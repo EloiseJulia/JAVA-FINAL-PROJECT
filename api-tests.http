@@ -46,7 +46,17 @@ Content-Type: application/json
   "password": "User#12345"
 }
 
-### 5. Create restaurant (admin token, expect 201)
+### 5. Create standalone customer (public, expect 201)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Walk-in Customer",
+  "email": "walkin@example.com",
+  "phone": "+86-188-0000-0009"
+}
+
+### 6. Create restaurant (admin token, expect 201)
 POST http://localhost:8080/api/restaurants
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
@@ -60,16 +70,16 @@ Content-Type: application/json
   "closingTime": "22:00"
 }
 
-### 6. List restaurants (public, expect 200)
+### 7. List restaurants (public, expect 200)
 GET http://localhost:8080/api/restaurants
 
-### 7. Restaurant details (public, expect 200)
+### 8. Restaurant details (public, expect 200)
 GET http://localhost:8080/api/restaurants/1
 
-### 8. Restaurant availability (public, expect 200)
+### 9. Restaurant availability (public, expect 200)
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-24&partySize=2
 
-### 9. Create reservation (user token, expect 201)
+### 10. Create reservation (user token, expect 201)
 POST http://localhost:8080/api/reservations
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
@@ -83,11 +93,19 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 10. Fetch reservation details (user token, expect 200)
+### 11. Fetch reservation details (user token, expect 200)
 GET http://localhost:8080/api/reservations/1
 Authorization: Bearer {{userToken}}
 
-### 11. Double-booking same table/time (user token, expect 409)
+### 12. Confirm reservation (admin token, expect CONFIRMED)
+POST http://localhost:8080/api/reservations/1/confirm
+Authorization: Bearer {{adminToken}}
+
+### 13. Complete reservation (admin token, expect COMPLETED)
+POST http://localhost:8080/api/reservations/1/complete
+Authorization: Bearer {{adminToken}}
+
+### 14. Double-booking same table/time (user token, expect 409)
 POST http://localhost:8080/api/reservations
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
@@ -101,7 +119,7 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 12. Exceed table capacity (user token, expect 400)
+### 15. Exceed table capacity (user token, expect 400)
 POST http://localhost:8080/api/reservations
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
@@ -115,7 +133,7 @@ Content-Type: application/json
   "guestCount": 12
 }
 
-### 13. Booking outside opening hours (user token, expect 400)
+### 16. Booking outside opening hours (user token, expect 400)
 POST http://localhost:8080/api/reservations
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
@@ -129,7 +147,7 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 14. Booking in the past (user token, expect 400)
+### 17. Booking in the past (user token, expect 400)
 POST http://localhost:8080/api/reservations
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
@@ -143,15 +161,15 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 15. Cancel reservation (user token, expect CANCELLED)
+### 18. Cancel reservation (user token, expect CANCELLED)
 POST http://localhost:8080/api/reservations/1/cancel
 Authorization: Bearer {{userToken}}
 
-### 16. Cancel same reservation again (user token, expect 409)
+### 19. Cancel same reservation again (user token, expect 409)
 POST http://localhost:8080/api/reservations/1/cancel
 Authorization: Bearer {{userToken}}
 
-### 17. Unauthorized creation attempt (missing token, expect 401)
+### 20. Unauthorized creation attempt (missing token, expect 401)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -164,7 +182,7 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 18. Submit review (user token; allowed only after COMPLETED, expect 409 otherwise)
+### 21. Submit review (user token; succeeds after completion)
 POST http://localhost:8080/api/restaurants/1/reviews
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
@@ -175,5 +193,5 @@ Content-Type: application/json
   "comment": "Great dinner after status COMPLETED!"
 }
 
-### 19. List restaurant reviews (public, expect 200)
+### 22. List restaurant reviews (public, expect 200)
 GET http://localhost:8080/api/restaurants/1/reviews

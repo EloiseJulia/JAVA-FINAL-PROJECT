@@ -8,6 +8,7 @@ import com.restaurant.exception.AuthorizationException;
 import com.restaurant.service.ReservationService;
 import com.restaurant.security.UserAccountDetails;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,6 +57,18 @@ public class ReservationController {
         Reservation reservation = reservationService.getById(id);
         ensureCustomerAccess(reservation.getCustomer().getId());
         return ReservationResponseMapper.toResponse(reservationService.cancel(id));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{id}/confirm")
+    public ReservationResponse confirm(@PathVariable Long id) {
+        return ReservationResponseMapper.toResponse(reservationService.confirm(id));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{id}/complete")
+    public ReservationResponse complete(@PathVariable Long id) {
+        return ReservationResponseMapper.toResponse(reservationService.complete(id));
     }
 
     private void ensureCustomerAccess(Long customerId) {

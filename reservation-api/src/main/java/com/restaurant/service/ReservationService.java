@@ -77,6 +77,26 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
+    public Reservation confirm(Long id) {
+        Reservation reservation = getById(id);
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ConflictException("Only pending reservations can be confirmed");
+        }
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservation.setUpdatedAt(LocalDateTime.now());
+        return reservationRepository.save(reservation);
+    }
+
+    public Reservation complete(Long id) {
+        Reservation reservation = getById(id);
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only confirmed reservations can be completed");
+        }
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        reservation.setUpdatedAt(LocalDateTime.now());
+        return reservationRepository.save(reservation);
+    }
+
     public List<Reservation> getByCustomer(Long customerId) {
         loadCustomer(customerId);
         return reservationRepository.findByCustomerIdOrderByReservationDateDesc(customerId);
