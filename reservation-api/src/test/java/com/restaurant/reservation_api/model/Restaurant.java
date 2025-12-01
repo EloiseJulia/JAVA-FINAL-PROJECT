@@ -3,6 +3,8 @@ package com.restaurant.reservation_api.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.time.LocalTime;
 import java.util.List;
 
