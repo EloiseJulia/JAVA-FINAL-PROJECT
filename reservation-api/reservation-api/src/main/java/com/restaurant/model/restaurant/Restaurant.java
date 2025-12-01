@@ -7,83 +7,83 @@ import java.util.List;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.CascadeType;
 
 @Entity
 @Table(name = "restaurants")
 public class Restaurant {
-  private Long id;
-  private String name;
-  private Address address;
-  private String phone;
-  private LocalTime openingTime;
-  private LocalTime closingTime;
+    private Long id;
+    private String name;
+    private Address address;
+    private String phone;
+    private LocalTime openingTime;
+    private LocalTime closingTime;
 
-  // @OneToMany(mappedBy = "restaurant", cascade = CascadeType.All, orphanRemoval
-  // = true)
-  private List<Table> tables = new ArrayList<>();
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Table> tables = new ArrayList<>();
 
-  public Restaurant() {
-    this.tables = new ArrayList<>();
-  }
+    public Restaurant() {
+        this.tables = new ArrayList<>();
+    }
 
-  public Restaurant(String name,
-      Address address,
-      String phone,
-      LocalTime openingTime,
-      LocalTime closingTime) {
-    this.name = name;
-    this.address = address;
-    this.phone = phone;
-    this.openingTime = openingTime;
-    this.closingTime = closingTime;
-  }
+    public Restaurant(String name,
+            Address address,
+            String phone,
+            LocalTime openingTime,
+            LocalTime closingTime) {
+        this.name = name;
+        this.address = address;
+        this.phone = phone;
+        this.openingTime = openingTime;
+        this.closingTime = closingTime;
+    }
 
-  public Long getId() {
-    return id;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-  public String getName() {
-    return name;
-  }
+    public String getName() {
+        return name;
+    }
 
-  public void setName(String name) {
-    this.name = name;
-  }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-  public Address getAddress() {
-    return address;
-  }
+    public Address getAddress() {
+        return address;
+    }
 
-  public void setAddress(Address address) {
-    this.address = address;
-  }
+    public void setAddress(Address address) {
+        this.address = address;
+    }
 
-  public String getPhone() {
-    return phone;
-  }
+    public String getPhone() {
+        return phone;
+    }
 
-  public void setPhone(String phone) {
-    this.phone = phone;
-  }
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
-  public LocalTime getOpeningTime() {
-    return openingTime;
-  }
+    public LocalTime getOpeningTime() {
+        return openingTime;
+    }
 
-  public void setOpeningTime(LocalTime openingTime) {
-    this.openingTime = openingTime;
-  }
+    public void setOpeningTime(LocalTime openingTime) {
+        this.openingTime = openingTime;
+    }
 
-  public LocalTime getClosingTime() {
-    return closingTime;
-  }
+    public LocalTime getClosingTime() {
+        return closingTime;
+    }
 
-  public void setClosingTime(LocalTime closingTime) {
-    this.closingTime = closingTime;
-  }
+    public void setClosingTime(LocalTime closingTime) {
+        this.closingTime = closingTime;
+    }
 
 }
