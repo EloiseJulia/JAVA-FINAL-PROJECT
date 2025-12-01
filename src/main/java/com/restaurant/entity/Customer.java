@@ -76,7 +76,6 @@ public class Customer {
         this.reservations = reservations;
     }
 
-    // Equals and HashCode
     @Override
     public boolean equals(Object o) {
         if (this == o)
@@ -92,7 +91,6 @@ public class Customer {
         return Objects.hash(id);
     }
 
-    // ToString
     @Override
     public String toString() {
         return "Customer{" +
