@@ -3,6 +3,7 @@ package com.restaurant.reservation_api.Model;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "restaurants")
@@ -11,8 +12,19 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 50)
+    @NotBlank(message = "Name is required")
+    @Size(min = 2, max = 50, message = "Name must be between 2 and 50 characters")
     private String name;
+
+    @Column(nullable = false, length = 200)
+    @NotBlank(message = "Address is required")
+    @Size(max = 200, message = "The address length cannot exceed 200 characters")
     private String address;
+
+    @Column(nullable = false, length = 20)
+    @NotBlank(message = "Phone is required")
+    @Pattern(regexp = "^\\+?[0-9\\- ]{7,20}$", message = "Phone format error, must be composed of numbers and less than 20 characters")
     private String phone;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)

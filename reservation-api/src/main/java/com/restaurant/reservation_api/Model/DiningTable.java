@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.Model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "diningTables")
@@ -13,7 +14,15 @@ public class DiningTable {
     @JoinColumn(name = "restaurant_id", referencedColumnName = "id", nullable = false)
     private Restaurant restaurant;
 
+    @Column(nullable = false)
+    @NotNull(message = "Capacity is required")
+    @Min(value = 0, message = "Capacity must be positive")
+    @Max(value = 20, message = "WOW what a big table!")
     private Integer capacity;
+
+    @Column(nullable = false)
+    @NotNull(message = "Table number is required")
+    @Min(value = 0, message = "Table number must be positive")
     private Integer table_number;
 
     public DiningTable() {

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "reservations")
@@ -12,9 +13,21 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, updatable = false)
     private LocalDate reservationDate;
+
+    @Column(nullable = false, updatable = false)
     private LocalTime reservationTime;
+
+    @Column(nullable = false)
+    @NotNull(message = "Number of guests is required")
+    @Min(value = 0, message = "Number of guests must be positive")
+    @Max(value = 20, message = "WOW what a big table!")
     private Integer numberOfGuests;
+
+    @Column(nullable = false, length = 20)
+    @NotBlank(message = "Status is required")
+    @Size(max = 20, message = "Status must less than 20 characters")
     private String status;
 
     @ManyToOne
@@ -33,9 +46,9 @@ public class Reservation {
 
     }
 
-    public Reservation(LocalDate data, LocalTime time, Integer numberOfGuests, String status) {
-        reservationDate = data;
-        reservationTime = time;
+    public Reservation(Integer numberOfGuests, String status) {
+        reservationDate = LocalDate.now();
+        reservationTime = LocalTime.now();
         this.numberOfGuests = numberOfGuests;
         this.status = status;
     }
