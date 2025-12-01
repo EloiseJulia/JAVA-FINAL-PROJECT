@@ -16,7 +16,7 @@ This is a **real-world scenario**: customers want to browse restaurants, check a
 
 **You are NOT building a toy project.** This is the kind of system that actually exists in production at companies like OpenTable, TheFork, or Resy.
 
----
+-------
 
 ## 🍴 The Business Problem
 
