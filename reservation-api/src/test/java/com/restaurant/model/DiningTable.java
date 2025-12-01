@@ -3,13 +3,12 @@ package com.restaurant.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.util.List;
 
 @Entity
 @Table(name = "tables")
-public class Table {
+public class DiningTable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,9 +29,6 @@ public class Table {
 
     @OneToMany(mappedBy = "table", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Reservation> reservations;
-
-    public Table() {
-    }
 
     public Table(String tableNumber, Integer capacity, Restaurant restaurant) {
         this.tableNumber = tableNumber;
