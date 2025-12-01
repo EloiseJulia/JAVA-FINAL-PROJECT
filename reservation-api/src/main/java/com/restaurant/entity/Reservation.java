@@ -47,7 +47,7 @@ public class Reservation {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "table_id", nullable = false)
-    private RestaurantTable restaurantTable;
+    private RestaurantTable table;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
@@ -99,12 +99,12 @@ public class Reservation {
         this.status = status;
     }
 
-    public RestaurantTable getRestaurantTable() {
-        return restaurantTable;
+    public RestaurantTable getTable() {
+        return table;
     }
 
-    public void setRestaurantTable(RestaurantTable restaurantTable) {
-        this.restaurantTable = restaurantTable;
+    public void setTable(RestaurantTable table) {
+        this.table = table;
     }
 
     public Customer getCustomer() {
