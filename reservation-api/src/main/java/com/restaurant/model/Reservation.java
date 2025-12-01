@@ -54,30 +54,66 @@ public class Reservation {
     }
     
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() { 
+        return id; 
+    }
+    public void setId(Long id) { 
+        this.id = id; 
+    }
     
-    public LocalDateTime getReservationTime() { return reservationTime; }
-    public void setReservationTime(LocalDateTime reservationTime) { this.reservationTime = reservationTime; }
+    public LocalDateTime getReservationTime() {
+        return reservationTime; 
+    }
+    public void setReservationTime(LocalDateTime reservationTime) { 
+        this.reservationTime = reservationTime; 
+    }
     
-    public Integer getNumberOfGuests() { return numberOfGuests; }
-    public void setNumberOfGuests(Integer numberOfGuests) { this.numberOfGuests = numberOfGuests; }
+    public Integer getNumberOfGuests() { 
+        return numberOfGuests; 
+    }
+    public void setNumberOfGuests(Integer numberOfGuests) { 
+        this.numberOfGuests = numberOfGuests; 
+    }
     
-    public ReservationStatus getStatus() { return status; }
-    public void setStatus(ReservationStatus status) { this.status = status; }
+    public ReservationStatus getStatus() { 
+        return status; 
+    }
+    public void setStatus(ReservationStatus status) { 
+        this.status = status; 
+    }
     
-    public String getSpecialRequests() { return specialRequests; }
-    public void setSpecialRequests(String specialRequests) { this.specialRequests = specialRequests; }
+    public String getSpecialRequests() { 
+        return specialRequests; 
+    }
+    public void setSpecialRequests(String specialRequests) { 
+        this.specialRequests = specialRequests; 
+    }
     
-    public Customer getCustomer() { return customer; }
-    public void setCustomer(Customer customer) { this.customer = customer; }
+    public Customer getCustomer() { 
+        return customer; 
+    }
+    public void setCustomer(Customer customer) { 
+        this.customer = customer; 
+    }
     
-    public RestaurantTable getTable() { return table; }
-    public void setTable(RestaurantTable table) { this.table = table; }
+    public RestaurantTable getTable() { 
+        return table; 
+    }
+    public void setTable(RestaurantTable table) { 
+        this.table = table; 
+    }
     
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getCreatedAt() { 
+        return createdAt; 
+    }
+    public void setCreatedAt(LocalDateTime createdAt) { 
+        this.createdAt = createdAt; 
+    }
     
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public LocalDateTime getUpdatedAt() { 
+        return updatedAt; 
+    }
+    public void setUpdatedAt(LocalDateTime updatedAt) { 
+        this.updatedAt = updatedAt; 
+    }
 }

@@ -44,24 +44,52 @@ public class Restaurant {
     }
     
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() { 
+        return id; 
+    }
+    public void setId(Long id) { 
+        this.id = id; 
+    }
     
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() { 
+        return name; 
+    }
+    public void setName(String name) { 
+        this.name = name; 
+    }
     
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+    public String getAddress() { 
+        return address; 
+    }
+    public void setAddress(String address) { 
+        this.address = address; 
+    }
     
-    public String getPhoneNumber() { return phoneNumber; }
-    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+    public String getPhoneNumber() { 
+        return phoneNumber; 
+    }
+    public void setPhoneNumber(String phoneNumber) { 
+        this.phoneNumber = phoneNumber; 
+    }
     
-    public LocalTime getOpeningTime() { return openingTime; }
-    public void setOpeningTime(LocalTime openingTime) { this.openingTime = openingTime; }
+    public LocalTime getOpeningTime() { 
+        return openingTime; 
+    }
+    public void setOpeningTime(LocalTime openingTime) { 
+        this.openingTime = openingTime; 
+    }
     
-    public LocalTime getClosingTime() { return closingTime; }
-    public void setClosingTime(LocalTime closingTime) { this.closingTime = closingTime; }
+    public LocalTime getClosingTime() { 
+        return closingTime; 
+    }
+    public void setClosingTime(LocalTime closingTime) { 
+        this.closingTime = closingTime; 
+    }
     
-    public List<RestaurantTable> getTables() { return tables; }
-    public void setTables(List<RestaurantTable> tables) { this.tables = tables; }
+    public List<RestaurantTable> getTables() { 
+        return tables; 
+    }
+    public void setTables(List<RestaurantTable> tables) { 
+        this.tables = tables; 
+    }
 }
