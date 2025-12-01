@@ -7,3 +7,13 @@ notes/
 *.tmp
 *.log
 
+# Maven / build output
+target/
+*.jar
+
+# IDE / editor
+.idea/
+*.iml
+.vscode/
+.DS_Store
+

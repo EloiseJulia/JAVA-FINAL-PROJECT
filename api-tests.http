@@ -1,0 +1,36 @@
+### Restaurant Reservation API - HTTP Tests (skeleton)
+
+### Restaurants
+GET http://localhost:8080/api/restaurants
+
+###
+GET http://localhost:8080/api/restaurants/1
+
+###
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-01&partySize=2
+
+### Customers
+###
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "email": "test@example.com"
+}
+
+### Reservations
+###
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-01",
+  "startTime": "18:00",
+  "guestCount": 2
+}
+
+
