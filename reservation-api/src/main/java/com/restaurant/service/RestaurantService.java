@@ -1,6 +1,8 @@
 package com.restaurant.service;
 
+import com.restaurant.dto.RestaurantCreateRequest;
 import com.restaurant.dto.RestaurantResponse;
+import com.restaurant.dto.RestaurantTableRequest;
 import com.restaurant.dto.RestaurantTableResponse;
 import com.restaurant.entity.Restaurant;
 import com.restaurant.entity.RestaurantTable;
@@ -30,6 +32,27 @@ public class RestaurantService {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + id));
         return mapToResponse(restaurant);
+    }
+
+    public RestaurantResponse createRestaurant(RestaurantCreateRequest request) {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setName(request.name());
+        restaurant.setAddress(request.address());
+        restaurant.setPhoneNumber(request.phoneNumber());
+        restaurant.setOpenTime(request.openTime());
+        restaurant.setCloseTime(request.closeTime());
+
+        request.tables().forEach(tableRequest -> restaurant.addTable(mapToEntity(tableRequest)));
+
+        Restaurant saved = restaurantRepository.save(restaurant);
+        return mapToResponse(saved);
+    }
+
+    private RestaurantTable mapToEntity(RestaurantTableRequest request) {
+        RestaurantTable table = new RestaurantTable();
+        table.setTableNumber(request.tableNumber());
+        table.setCapacity(request.capacity());
+        return table;
     }
 
     private RestaurantResponse mapToResponse(Restaurant restaurant) {

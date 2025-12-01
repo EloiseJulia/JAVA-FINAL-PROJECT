@@ -1,0 +1,91 @@
+@baseUrl = http://localhost:8080
+@reservationDate = 2030-01-01
+@reservationTime = 18:00:00
+
+### Create a restaurant with one table
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Sunrise Diner",
+  "address": "123 Main Street",
+  "phoneNumber": "123-456-7890",
+  "openTime": "10:00:00",
+  "closeTime": "22:00:00",
+  "tables": [
+    { "tableNumber": 1, "capacity": 4 }
+  ]
+}
+
+### Register Customer A
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Smith",
+  "email": "alice@example.com",
+  "phoneNumber": "111-222-3333"
+}
+
+### Register Customer B
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Bob",
+  "lastName": "Jones",
+  "email": "bob@example.com",
+  "phoneNumber": "444-555-6666"
+}
+
+### Happy path: Customer A books table 1
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "date": "{{reservationDate}}",
+  "time": "{{reservationTime}}",
+  "guestCount": 2
+}
+
+### Fetch Customer A reservation history
+GET {{baseUrl}}/api/reservations/customer/1
+
+### Error: double-booking same table/time (should return 409)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 2,
+  "date": "{{reservationDate}}",
+  "time": "{{reservationTime}}",
+  "guestCount": 2
+}
+
+### Error: booking in the past (should return 400)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "date": "2020-01-01",
+  "time": "18:00:00",
+  "guestCount": 2
+}
+
+### Error: exceeding capacity (should return 409 - no table fits)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "date": "{{reservationDate}}",
+  "time": "{{reservationTime}}",
+  "guestCount": 10
+}
