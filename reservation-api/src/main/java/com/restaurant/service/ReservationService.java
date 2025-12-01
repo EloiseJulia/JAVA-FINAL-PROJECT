@@ -69,7 +69,7 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
-                reservation.getStatus() == ReservationStatus.COMPLETED) {
+            reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException("Cannot cancel a reservation that is already processed");
         }
 
@@ -88,7 +88,7 @@ public class ReservationService {
 
     private void validateOpeningHours(LocalTime requestTime, Restaurant restaurant) {
         if (requestTime.isBefore(restaurant.getOpenTime()) ||
-                requestTime.plusHours(DINING_DURATION_HOURS).isAfter(restaurant.getCloseTime())) {
+            requestTime.plusHours(DINING_DURATION_HOURS).isAfter(restaurant.getCloseTime())) {
             throw new ConflictException("Reservation time is outside of opening hours");
         }
     }
@@ -111,7 +111,7 @@ public class ReservationService {
 
             LocalTime existingTime = res.getReservationTime();
             if (time.isBefore(existingTime.plusHours(DINING_DURATION_HOURS)) &&
-                    time.plusHours(DINING_DURATION_HOURS).isAfter(existingTime)) {
+                time.plusHours(DINING_DURATION_HOURS).isAfter(existingTime)) {
                 return false;
             }
         }
