@@ -1,26 +1,41 @@
-### Restaurant Reservation API - HTTP Tests (skeleton)
+### Restaurant Reservation API - HTTP Tests
 
-### Restaurants
+### 1. Create restaurant (expect 201)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Phase4 Bistro",
+  "address": "1 API Plaza",
+  "phone": "010-0000-0001",
+  "city": "Shanghai",
+  "openingTime": "10:00",
+  "closingTime": "22:00"
+}
+
+### 2. List restaurants (expect 200)
 GET http://localhost:8080/api/restaurants
 
-###
+### 3. Restaurant details (expect 200)
 GET http://localhost:8080/api/restaurants/1
 
-###
-GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-01&partySize=2
+### 4. Restaurant availability (expect 200 w/ slots)
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-24&partySize=2
 
-### Customers
-###
+### 5. Create customer (expect 201)
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "fullName": "Test User",
-  "email": "test@example.com"
+  "fullName": "Client Phase4",
+  "email": "phase4-client@example.com",
+  "phone": "+86-188-0000-0005"
 }
 
-### Reservations
-###
+### 6. Customer reservation history (initially empty, expect 200)
+GET http://localhost:8080/api/customers/1/reservations
+
+### 7. Create reservation (happy path, expect 201)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -28,22 +43,81 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 1,
   "customerId": 1,
-  "reservationDate": "2025-12-01",
+  "reservationDate": "2025-12-24",
   "startTime": "18:00",
   "guestCount": 2
 }
 
-### Cancel reservation (happy path)
-###
+### 8. Fetch reservation details (expect 200)
+GET http://localhost:8080/api/reservations/1
+
+### 9. Double-booking same table/time (expect 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-24",
+  "startTime": "18:00",
+  "guestCount": 2
+}
+
+### 10. Exceed table capacity (expect 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-24",
+  "startTime": "19:00",
+  "guestCount": 12
+}
+
+### 11. Booking outside opening hours (expect 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-24",
+  "startTime": "23:30",
+  "guestCount": 2
+}
+
+### 12. Booking in the past (expect 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2020-01-01",
+  "startTime": "18:00",
+  "guestCount": 2
+}
+
+### 13. Cancel reservation (expect 200 + status CANCELLED)
 POST http://localhost:8080/api/reservations/1/cancel
 
-### Error scenarios (examples for later)
-###
-# Double-booking same table/time should return 409 Conflict
-# Booking in the past should return 400 Bad Request
-# Exceeding table capacity should return 400 Bad Request
-# Booking outside opening hours should return 400 Bad Request
-# Cancelling completed reservation should return 409 Conflict
+### 14. Cancel same reservation again (expect 409)
+POST http://localhost:8080/api/reservations/1/cancel
 
+### 15. Submit review (requires completed reservation, expect 409 until completed)
+POST http://localhost:8080/api/restaurants/1/reviews
+Content-Type: application/json
 
+{
+  "reservationId": 1,
+  "rating": 5,
+  "comment": "Great dinner after status COMPLETED!"
+}
 
+### 16. List restaurant reviews (expect 200)
+GET http://localhost:8080/api/restaurants/1/reviews

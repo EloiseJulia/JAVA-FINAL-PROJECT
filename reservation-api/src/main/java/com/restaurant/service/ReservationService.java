@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.config.ReservationRules;
 import com.restaurant.entity.Customer;
 import com.restaurant.entity.DiningTable;
 import com.restaurant.entity.Reservation;
@@ -12,6 +13,7 @@ import com.restaurant.repository.CustomerRepository;
 import com.restaurant.repository.DiningTableRepository;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.RestaurantRepository;
+import com.restaurant.service.util.TimeSlotUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -21,8 +23,6 @@ import java.util.List;
 
 @Service
 public class ReservationService {
-
-    private static final int DEFAULT_DURATION_MINUTES = 120;
 
     private final ReservationRepository reservationRepository;
     private final RestaurantRepository restaurantRepository;
@@ -52,24 +52,10 @@ public class ReservationService {
         Restaurant restaurant = loadRestaurant(restaurantId);
         DiningTable table = loadTable(tableId);
         Customer customer = loadCustomer(customerId);
-        validateTableBelongsToRestaurant(table, restaurant);
-        validateGuestCount(guestCount, table.getCapacity());
-        validateNotInPast(date, startTime);
-        validateWithinOpeningHours(restaurant, startTime);
-        validateNoConflict(table, date, startTime);
-
-        Reservation reservation = new Reservation();
-        reservation.setRestaurant(restaurant);
-        reservation.setTable(table);
-        reservation.setCustomer(customer);
-        reservation.setReservationDate(date);
-        reservation.setStartTime(startTime);
-        reservation.setDurationMinutes(DEFAULT_DURATION_MINUTES);
-        reservation.setGuestCount(guestCount);
-        reservation.setStatus(ReservationStatus.CONFIRMED);
-        reservation.setCreatedAt(LocalDateTime.now());
-        reservation.setUpdatedAt(LocalDateTime.now());
-        return reservationRepository.save(reservation);
+        validateReservation(restaurant, table, date, startTime, guestCount);
+        return reservationRepository.save(
+                buildReservation(restaurant, table, customer, date, startTime, guestCount)
+        );
     }
 
     public Reservation getById(Long id) {
@@ -92,8 +78,45 @@ public class ReservationService {
     }
 
     public List<Reservation> getByCustomer(Long customerId) {
-        Customer customer = loadCustomer(customerId);
-        return customer.getReservations();
+        loadCustomer(customerId);
+        return reservationRepository.findByCustomerIdOrderByReservationDateDesc(customerId);
+    }
+
+    private Reservation buildReservation(
+            Restaurant restaurant,
+            DiningTable table,
+            Customer customer,
+            LocalDate date,
+            LocalTime startTime,
+            int guestCount
+    ) {
+        Reservation reservation = new Reservation();
+        reservation.setRestaurant(restaurant);
+        reservation.setTable(table);
+        reservation.setCustomer(customer);
+        reservation.setReservationDate(date);
+        reservation.setStartTime(startTime);
+        reservation.setDurationMinutes(ReservationRules.RESERVATION_DURATION_MINUTES);
+        reservation.setGuestCount(guestCount);
+        reservation.setStatus(ReservationStatus.PENDING);
+        LocalDateTime now = LocalDateTime.now();
+        reservation.setCreatedAt(now);
+        reservation.setUpdatedAt(now);
+        return reservation;
+    }
+
+    private void validateReservation(
+            Restaurant restaurant,
+            DiningTable table,
+            LocalDate date,
+            LocalTime startTime,
+            int guestCount
+    ) {
+        validateTableBelongsToRestaurant(table, restaurant);
+        validateGuestCount(guestCount, table.getCapacity());
+        validateNotInPast(date, startTime);
+        validateWithinOpeningHours(restaurant, startTime);
+        validateNoConflict(table, date, startTime);
     }
 
     private Restaurant loadRestaurant(Long id) {
@@ -134,7 +157,7 @@ public class ReservationService {
     }
 
     private void validateWithinOpeningHours(Restaurant restaurant, LocalTime startTime) {
-        LocalTime endTime = startTime.plusMinutes(DEFAULT_DURATION_MINUTES);
+        LocalTime endTime = startTime.plusMinutes(ReservationRules.RESERVATION_DURATION_MINUTES);
         if (startTime.isBefore(restaurant.getOpeningTime())
                 || endTime.isAfter(restaurant.getClosingTime())) {
             throw new ValidationException("Reservation must be within opening hours");
@@ -146,27 +169,21 @@ public class ReservationService {
             LocalDate date,
             LocalTime startTime
     ) {
-        LocalTime endTime = startTime.plusMinutes(DEFAULT_DURATION_MINUTES);
+        LocalTime endTime = startTime.plusMinutes(ReservationRules.RESERVATION_DURATION_MINUTES);
         List<Reservation> existing = reservationRepository
                 .findByTableAndReservationDate(table, date);
         boolean hasOverlap = existing
                 .stream()
-                .anyMatch(current -> hasOverlap(startTime, endTime, current));
+                .filter(reservation -> reservation.getStatus() != ReservationStatus.CANCELLED)
+                .anyMatch(reservation -> TimeSlotUtils.overlaps(
+                        startTime,
+                        endTime,
+                        reservation.getStartTime(),
+                        reservation.getStartTime().plusMinutes(reservation.getDurationMinutes())
+                ));
         if (hasOverlap) {
             throw new ConflictException("Table already reserved for this time");
         }
-    }
-
-    private boolean hasOverlap(
-            LocalTime startTime,
-            LocalTime endTime,
-            Reservation reservation
-    ) {
-        LocalTime currentStart = reservation.getStartTime();
-        LocalTime currentEnd = currentStart.plusMinutes(reservation.getDurationMinutes());
-        boolean endsBefore = endTime.compareTo(currentStart) <= 0;
-        boolean startsAfter = startTime.compareTo(currentEnd) >= 0;
-        return !(endsBefore || startsAfter);
     }
 }
 
