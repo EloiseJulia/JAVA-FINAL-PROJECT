@@ -33,4 +33,17 @@ Content-Type: application/json
   "guestCount": 2
 }
 
+### Cancel reservation (happy path)
+###
+POST http://localhost:8080/api/reservations/1/cancel
+
+### Error scenarios (examples for later)
+###
+# Double-booking same table/time should return 409 Conflict
+# Booking in the past should return 400 Bad Request
+# Exceeding table capacity should return 400 Bad Request
+# Booking outside opening hours should return 400 Bad Request
+# Cancelling completed reservation should return 409 Conflict
+
+
 
