@@ -1,9 +1,10 @@
-package com.restaurant.reservation_api.model;
+package com.restaurant.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.util.List;
 
 @Entity
