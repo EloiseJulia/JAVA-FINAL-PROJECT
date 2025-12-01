@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.Model;
+package com.restaurant.reservation_api.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;

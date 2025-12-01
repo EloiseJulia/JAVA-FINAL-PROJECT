@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.Model;
+package com.restaurant.reservation_api.model;
 
 import java.util.List;
 
