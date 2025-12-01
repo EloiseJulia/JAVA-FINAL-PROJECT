@@ -11,6 +11,6 @@ import java.util.List;
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     List<Reservation> findByCustomerId(Long customerId);
 
-    List<Reservation> findByRestaurantTableIdAndReservationDate(Long tableId, LocalDate date);
+    List<Reservation> findByTableIdAndReservationDate(Long tableId, LocalDate date);
 }
 
