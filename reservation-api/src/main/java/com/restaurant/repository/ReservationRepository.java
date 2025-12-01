@@ -19,4 +19,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findConflicts(@Param("table") TableEntity table,
                                     @Param("startTime") LocalDateTime startTime,
                                     @Param("endTime") LocalDateTime endTime);
+
+    List<Reservation> findByCustomerIdOrderByStartTimeDesc(Long customerId);
 }
