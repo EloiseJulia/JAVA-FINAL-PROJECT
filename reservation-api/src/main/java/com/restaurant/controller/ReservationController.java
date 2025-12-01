@@ -3,8 +3,13 @@ package com.restaurant.controller;
 import com.restaurant.dto.request.CreateReservationRequest;
 import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.dto.response.ReservationResponseMapper;
+import com.restaurant.entity.Reservation;
+import com.restaurant.exception.AuthorizationException;
 import com.restaurant.service.ReservationService;
+import com.restaurant.security.UserAccountDetails;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,6 +31,7 @@ public class ReservationController {
     public ReservationResponse create(
             @Valid @RequestBody CreateReservationRequest request
     ) {
+        ensureCustomerAccess(request.customerId());
         return ReservationResponseMapper.toResponse(
                 reservationService.createReservation(
                         request.restaurantId(),
@@ -40,12 +46,31 @@ public class ReservationController {
 
     @GetMapping("/{id}")
     public ReservationResponse getById(@PathVariable Long id) {
-        return ReservationResponseMapper.toResponse(reservationService.getById(id));
+        Reservation reservation = reservationService.getById(id);
+        ensureCustomerAccess(reservation.getCustomer().getId());
+        return ReservationResponseMapper.toResponse(reservation);
     }
 
     @PostMapping("/{id}/cancel")
     public ReservationResponse cancel(@PathVariable Long id) {
+        Reservation reservation = reservationService.getById(id);
+        ensureCustomerAccess(reservation.getCustomer().getId());
         return ReservationResponseMapper.toResponse(reservationService.cancel(id));
+    }
+
+    private void ensureCustomerAccess(Long customerId) {
+        UserAccountDetails user = currentUser();
+        if (!user.isAdmin() && !customerId.equals(user.getCustomerId())) {
+            throw new AuthorizationException("Operation not allowed for this customer");
+        }
+    }
+
+    private UserAccountDetails currentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof UserAccountDetails user)) {
+            throw new AuthorizationException("Authentication required");
+        }
+        return user;
     }
 }
 
