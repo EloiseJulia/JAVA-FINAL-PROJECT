@@ -6,7 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 @Entity
-@jakarta.persistence.Table(name = "tables")
+@jakarta.persistence.Table(name = "tables", uniqueConstraints = @UniqueConstraint(columnNames = { "restaurant_id",
+        "table_number" }))
 public class Table {
     private static final int MIN_CAPACITY = 1;
     private static final int MAX_CAPACITY = 20;
@@ -16,7 +17,7 @@ public class Table {
     private Long id;
 
     @NotNull(message = "Table number is required")
-    @Column(nullable = false, unique = true)
+    @Column(name = "table_number", nullable = false)
     private Integer tableNumber;
 
     @NotNull(message = "Capacity is required")
