@@ -1,0 +1,30 @@
+# —— Must be placed at the very beginning: keep LF (to avoid warnings + ensure cross-platform consistency) ——
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+
+# —— Source Code & Configuration Files: The repository uses LF uniformly; files are converted according to core.autocrlf during checkout ——
+*.java         text eol=lf
+*.xml          text eol=lf
+*.properties   text eol=lf
+*.yml          text eol=lf
+*.yaml         text eol=lf
+*.sql          text eol=lf
+*.md           text eol=lf
+*.txt          text eol=lf
+*.sh           text eol=lf
+
+# —— Windows Script: The workspace must use CRLF to run ——
+*.cmd          text eol=crlf
+*.bat          text eol=crlf
+
+# —— Binary file: Do not convert line endings ——
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.gif          binary
+*.jar          binary
+*.war          binary
+*.zip          binary
+*.pdf          binary
+
+*              text=auto
