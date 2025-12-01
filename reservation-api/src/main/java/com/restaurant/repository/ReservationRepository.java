@@ -1,0 +1,22 @@
+package com.restaurant.repository;
+
+import com.restaurant.model.Reservation;
+import com.restaurant.model.TableEntity;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.table = :table
+              AND r.status <> 'CANCELLED'
+              AND (r.startTime < :endTime AND r.endTime > :startTime)
+            """)
+    List<Reservation> findConflicts(@Param("table") TableEntity table,
+                                    @Param("startTime") LocalDateTime startTime,
+                                    @Param("endTime") LocalDateTime endTime);
+}
