@@ -52,6 +52,11 @@ public class RestaurantService {
         return restaurantRepository.save(restaurant);
     }
 
+    public List<DiningTable> getTables(Long restaurantId) {
+        getById(restaurantId);
+        return diningTableRepository.findByRestaurantId(restaurantId);
+    }
+
     public List<AvailabilitySlot> getAvailability(Long restaurantId, LocalDate date, int partySize) {
         if (date == null) {
             throw new ValidationException("Reservation date is required");

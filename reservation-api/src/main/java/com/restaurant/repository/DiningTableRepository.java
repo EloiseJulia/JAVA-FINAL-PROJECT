@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface DiningTableRepository extends JpaRepository<DiningTable, Long> {
 
+    List<DiningTable> findByRestaurantId(Long restaurantId);
+
     List<DiningTable> findByRestaurantIdAndCapacityGreaterThanEqual(Long restaurantId, int capacity);
 }
 

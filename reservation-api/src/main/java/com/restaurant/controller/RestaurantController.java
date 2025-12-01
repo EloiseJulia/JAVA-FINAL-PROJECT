@@ -2,7 +2,9 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.request.CreateRestaurantRequest;
 import com.restaurant.dto.response.AvailabilitySlotResponse;
+import com.restaurant.dto.response.DiningTableResponse;
 import com.restaurant.dto.response.RestaurantResponse;
+import com.restaurant.entity.DiningTable;
 import com.restaurant.entity.Restaurant;
 import com.restaurant.service.RestaurantService;
 import com.restaurant.service.model.AvailabilitySlot;
@@ -35,13 +37,15 @@ public class RestaurantController {
         return restaurantService
                 .getAll()
                 .stream()
-                .map(this::toResponse)
+                .map(restaurant -> toResponse(restaurant, List.of()))
                 .toList();
     }
 
     @GetMapping("/{id}")
     public RestaurantResponse getById(@PathVariable Long id) {
-        return toResponse(restaurantService.getById(id));
+        Restaurant restaurant = restaurantService.getById(id);
+        List<DiningTable> tables = restaurantService.getTables(id);
+        return toResponse(restaurant, tables);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -56,7 +60,7 @@ public class RestaurantController {
         restaurant.setCity(request.city());
         restaurant.setOpeningTime(request.openingTime());
         restaurant.setClosingTime(request.closingTime());
-        return toResponse(restaurantService.create(restaurant));
+        return toResponse(restaurantService.create(restaurant), List.of());
     }
 
     @GetMapping("/{id}/availability")
@@ -74,7 +78,7 @@ public class RestaurantController {
                 .toList();
     }
 
-    private RestaurantResponse toResponse(Restaurant restaurant) {
+    private RestaurantResponse toResponse(Restaurant restaurant, List<DiningTable> tables) {
         RestaurantResponse response = new RestaurantResponse();
         response.setId(restaurant.getId());
         response.setName(restaurant.getName());
@@ -84,7 +88,21 @@ public class RestaurantController {
         response.setOpeningTime(restaurant.getOpeningTime().toString());
         response.setClosingTime(restaurant.getClosingTime().toString());
         response.setAverageRating(restaurant.getAverageRating());
+        response.setTables(toTableResponses(tables));
         return response;
+    }
+
+    private List<DiningTableResponse> toTableResponses(List<DiningTable> tables) {
+        return tables
+                .stream()
+                .map(table -> {
+                    DiningTableResponse dto = new DiningTableResponse();
+                    dto.setId(table.getId());
+                    dto.setTableNumber(table.getTableNumber());
+                    dto.setCapacity(table.getCapacity());
+                    return dto;
+                })
+                .toList();
     }
 
     private AvailabilitySlotResponse toAvailabilityResponse(AvailabilitySlot slot) {

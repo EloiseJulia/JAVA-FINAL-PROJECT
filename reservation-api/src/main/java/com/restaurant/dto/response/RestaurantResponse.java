@@ -1,5 +1,7 @@
 package com.restaurant.dto.response;
 
+import java.util.List;
+
 public class RestaurantResponse {
 
     private Long id;
@@ -10,6 +12,7 @@ public class RestaurantResponse {
     private String openingTime;
     private String closingTime;
     private Double averageRating;
+    private List<DiningTableResponse> tables;
 
     public Long getId() {
         return id;
@@ -74,6 +77,13 @@ public class RestaurantResponse {
     public void setAverageRating(Double averageRating) {
         this.averageRating = averageRating;
     }
-}
 
+    public List<DiningTableResponse> getTables() {
+        return tables;
+    }
+
+    public void setTables(List<DiningTableResponse> tables) {
+        this.tables = tables;
+    }
+}
 
