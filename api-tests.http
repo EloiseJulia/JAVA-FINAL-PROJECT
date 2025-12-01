@@ -1,11 +1,58 @@
 ### Restaurant Reservation API - HTTP Tests
 
-### 1. Create restaurant (expect 201)
-POST http://localhost:8080/api/restaurants
+@adminToken = REPLACE_WITH_ADMIN_TOKEN
+@userToken = REPLACE_WITH_USER_TOKEN
+
+### 1. Register admin (expect 201 + JWT)
+POST http://localhost:8080/api/auth/register
 Content-Type: application/json
 
 {
-  "name": "Phase4 Bistro",
+  "username": "admin",
+  "password": "Admin#12345",
+  "fullName": "Platform Admin",
+  "email": "admin@example.com",
+  "phone": "+86-188-0000-0000",
+  "role": "ADMIN"
+}
+
+### 2. Register user (expect 201 + JWT)
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "phase5-user",
+  "password": "User#12345",
+  "fullName": "Client Phase5",
+  "email": "phase5-user@example.com",
+  "phone": "+86-188-0000-0005"
+}
+
+### 3. Admin login (use token to fill @adminToken)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin#12345"
+}
+
+### 4. User login (use token to fill @userToken)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "phase5-user",
+  "password": "User#12345"
+}
+
+### 5. Create restaurant (admin token, expect 201)
+POST http://localhost:8080/api/restaurants
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Phase5 Bistro",
   "address": "1 API Plaza",
   "phone": "010-0000-0001",
   "city": "Shanghai",
@@ -13,104 +60,113 @@ Content-Type: application/json
   "closingTime": "22:00"
 }
 
-### 2. List restaurants (expect 200)
+### 6. List restaurants (public, expect 200)
 GET http://localhost:8080/api/restaurants
 
-### 3. Restaurant details (expect 200)
+### 7. Restaurant details (public, expect 200)
 GET http://localhost:8080/api/restaurants/1
 
-### 4. Restaurant availability (expect 200 w/ slots)
+### 8. Restaurant availability (public, expect 200)
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-24&partySize=2
 
-### 5. Create customer (expect 201)
-POST http://localhost:8080/api/customers
-Content-Type: application/json
-
-{
-  "fullName": "Client Phase4",
-  "email": "phase4-client@example.com",
-  "phone": "+86-188-0000-0005"
-}
-
-### 6. Customer reservation history (initially empty, expect 200)
-GET http://localhost:8080/api/customers/1/reservations
-
-### 7. Create reservation (happy path, expect 201)
+### 9. Create reservation (user token, expect 201)
 POST http://localhost:8080/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
   "restaurantId": 1,
   "tableId": 1,
-  "customerId": 1,
+  "customerId": 2,
   "reservationDate": "2025-12-24",
   "startTime": "18:00",
   "guestCount": 2
 }
 
-### 8. Fetch reservation details (expect 200)
+### 10. Fetch reservation details (user token, expect 200)
 GET http://localhost:8080/api/reservations/1
+Authorization: Bearer {{userToken}}
 
-### 9. Double-booking same table/time (expect 409)
+### 11. Double-booking same table/time (user token, expect 409)
 POST http://localhost:8080/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
   "restaurantId": 1,
   "tableId": 1,
-  "customerId": 1,
+  "customerId": 2,
   "reservationDate": "2025-12-24",
   "startTime": "18:00",
   "guestCount": 2
 }
 
-### 10. Exceed table capacity (expect 400)
+### 12. Exceed table capacity (user token, expect 400)
 POST http://localhost:8080/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
   "restaurantId": 1,
   "tableId": 1,
-  "customerId": 1,
+  "customerId": 2,
   "reservationDate": "2025-12-24",
   "startTime": "19:00",
   "guestCount": 12
 }
 
-### 11. Booking outside opening hours (expect 400)
+### 13. Booking outside opening hours (user token, expect 400)
 POST http://localhost:8080/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
   "restaurantId": 1,
   "tableId": 1,
-  "customerId": 1,
+  "customerId": 2,
   "reservationDate": "2025-12-24",
   "startTime": "23:30",
   "guestCount": 2
 }
 
-### 12. Booking in the past (expect 400)
+### 14. Booking in the past (user token, expect 400)
+POST http://localhost:8080/api/reservations
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 2,
+  "reservationDate": "2020-01-01",
+  "startTime": "18:00",
+  "guestCount": 2
+}
+
+### 15. Cancel reservation (user token, expect CANCELLED)
+POST http://localhost:8080/api/reservations/1/cancel
+Authorization: Bearer {{userToken}}
+
+### 16. Cancel same reservation again (user token, expect 409)
+POST http://localhost:8080/api/reservations/1/cancel
+Authorization: Bearer {{userToken}}
+
+### 17. Unauthorized creation attempt (missing token, expect 401)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "restaurantId": 1,
   "tableId": 1,
-  "customerId": 1,
-  "reservationDate": "2020-01-01",
-  "startTime": "18:00",
+  "customerId": 2,
+  "reservationDate": "2025-12-24",
+  "startTime": "20:00",
   "guestCount": 2
 }
 
-### 13. Cancel reservation (expect 200 + status CANCELLED)
-POST http://localhost:8080/api/reservations/1/cancel
-
-### 14. Cancel same reservation again (expect 409)
-POST http://localhost:8080/api/reservations/1/cancel
-
-### 15. Submit review (requires completed reservation, expect 409 until completed)
+### 18. Submit review (user token; allowed only after COMPLETED, expect 409 otherwise)
 POST http://localhost:8080/api/restaurants/1/reviews
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
@@ -119,5 +175,5 @@ Content-Type: application/json
   "comment": "Great dinner after status COMPLETED!"
 }
 
-### 16. List restaurant reviews (expect 200)
+### 19. List restaurant reviews (public, expect 200)
 GET http://localhost:8080/api/restaurants/1/reviews
