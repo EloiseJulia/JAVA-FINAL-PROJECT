@@ -1,0 +1,135 @@
+package com.restaurant.service;
+
+import com.restaurant.dto.ReservationRequest;
+import com.restaurant.dto.ReservationResponse;
+import com.restaurant.entity.Customer;
+import com.restaurant.entity.Reservation;
+import com.restaurant.entity.ReservationStatus;
+import com.restaurant.entity.Restaurant;
+import com.restaurant.entity.RestaurantTable;
+import com.restaurant.exception.ConflictException;
+import com.restaurant.exception.ResourceNotFoundException;
+import com.restaurant.repository.CustomerRepository;
+import com.restaurant.repository.ReservationRepository;
+import com.restaurant.repository.RestaurantRepository;
+import com.restaurant.repository.RestaurantTableRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class ReservationService {
+
+    private final ReservationRepository reservationRepository;
+    private final RestaurantRepository restaurantRepository;
+    private final CustomerRepository customerRepository;
+    private final RestaurantTableRepository tableRepository;
+
+    private static final int DINING_DURATION_HOURS = 2;
+
+    public ReservationService(ReservationRepository reservationRepository,
+                              RestaurantRepository restaurantRepository,
+                              CustomerRepository customerRepository,
+                              RestaurantTableRepository tableRepository) {
+        this.reservationRepository = reservationRepository;
+        this.restaurantRepository = restaurantRepository;
+        this.customerRepository = customerRepository;
+        this.tableRepository = tableRepository;
+    }
+
+    @Transactional
+    public ReservationResponse createReservation(ReservationRequest request) {
+        Restaurant restaurant = restaurantRepository.findById(request.restaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+        Customer customer = customerRepository.findById(request.customerId())
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+
+        validateOpeningHours(request.time(), restaurant);
+
+        RestaurantTable table = findAvailableTable(restaurant, request.date(), request.time(), request.guestCount());
+
+        Reservation reservation = new Reservation();
+        reservation.setReservationDate(request.date());
+        reservation.setReservationTime(request.time());
+        reservation.setGuestCount(request.guestCount());
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservation.setCustomer(customer);
+        reservation.setTable(table);
+
+        return mapToResponse(reservationRepository.save(reservation));
+    }
+
+    @Transactional
+    public void cancelReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
+                reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Cannot cancel a reservation that is already processed");
+        }
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+    }
+
+    public List<ReservationResponse> getReservationsByCustomer(Long customerId) {
+        if (!customerRepository.existsById(customerId)) {
+            throw new ResourceNotFoundException("Customer not found");
+        }
+        return reservationRepository.findByCustomerId(customerId).stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private void validateOpeningHours(LocalTime requestTime, Restaurant restaurant) {
+        if (requestTime.isBefore(restaurant.getOpenTime()) ||
+                requestTime.plusHours(DINING_DURATION_HOURS).isAfter(restaurant.getCloseTime())) {
+            throw new ConflictException("Reservation time is outside of opening hours");
+        }
+    }
+
+    private RestaurantTable findAvailableTable(Restaurant restaurant, LocalDate date, LocalTime time, Integer guests) {
+        return tableRepository.findByRestaurantId(restaurant.getId()).stream()
+                .filter(table -> table.getCapacity() >= guests)
+                .filter(table -> isTableFree(table, date, time))
+                .findFirst()
+                .orElseThrow(() -> new ConflictException("No tables available for this time and guest count"));
+    }
+
+    private boolean isTableFree(RestaurantTable table, LocalDate date, LocalTime time) {
+        List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(table.getId(), date);
+
+        for (Reservation existing : existingReservations) {
+            if (existing.getStatus() == ReservationStatus.CANCELLED) {
+                continue;
+            }
+
+            LocalTime existingTime = existing.getReservationTime();
+            if (time.isBefore(existingTime.plusHours(DINING_DURATION_HOURS)) &&
+                    time.plusHours(DINING_DURATION_HOURS).isAfter(existingTime)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private ReservationResponse mapToResponse(Reservation reservation) {
+        return new ReservationResponse(
+                reservation.getId(),
+                reservation.getTable().getRestaurant().getId(),
+                reservation.getTable().getRestaurant().getName(),
+                reservation.getCustomer().getId(),
+                reservation.getCustomer().getFirstName(),
+                reservation.getTable().getTableNumber(),
+                reservation.getReservationDate(),
+                reservation.getReservationTime(),
+                reservation.getGuestCount(),
+                reservation.getStatus().name()
+        );
+    }
+}
