@@ -30,7 +30,7 @@ public class DiningTable {
     @OneToMany(mappedBy = "table", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Reservation> reservations;
 
-    public Table(String tableNumber, Integer capacity, Restaurant restaurant) {
+    public DiningTable(String tableNumber, Integer capacity, Restaurant restaurant) {
         this.tableNumber = tableNumber;
         this.capacity = capacity;
         this.restaurant = restaurant;
