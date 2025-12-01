@@ -1,7 +1,6 @@
 package com.restaurant.reservation_api.Model;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -14,10 +13,7 @@ public class Reservation {
     private Long id;
 
     @Column(nullable = false, updatable = false)
-    private LocalDate reservationDate;
-
-    @Column(nullable = false, updatable = false)
-    private LocalTime reservationTime;
+    private LocalDateTime createdAt;
 
     @Column(nullable = false)
     @NotNull(message = "Number of guests is required")
@@ -47,8 +43,7 @@ public class Reservation {
     }
 
     public Reservation(Integer numberOfGuests, String status) {
-        reservationDate = LocalDate.now();
-        reservationTime = LocalTime.now();
+        this.createdAt = LocalDateTime.now();
         this.numberOfGuests = numberOfGuests;
         this.status = status;
     }
@@ -61,20 +56,12 @@ public class Reservation {
         this.id = id;
     }
 
-    public LocalDate getReservationDate() {
-        return reservationDate;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setReservationDate(LocalDate reservationDate) {
-        this.reservationDate = reservationDate;
-    }
-
-    public LocalTime getReservationTime() {
-        return reservationTime;
-    }
-
-    public void setReservationTime(LocalTime reservationTime) {
-        this.reservationTime = reservationTime;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public Integer getNumberOfGuests() {
