@@ -1,0 +1,69 @@
+package com.restaurant.reservation_api.Model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "diningTables")
+public class DiningTable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "restaurant_id", referencedColumnName = "id", nullable = false)
+    private Restaurant restaurant;
+
+    private Integer capacity;
+    private Integer table_number;
+
+    public DiningTable() {
+
+    }
+
+    public DiningTable(Integer capacity, Integer table_number) {
+        this.capacity = capacity;
+        this.table_number = table_number;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Restaurant getRestaurant() {
+        return restaurant;
+    }
+
+    public void setRestaurant(Restaurant restaurant) {
+        this.restaurant = restaurant;
+    }
+
+    public Integer getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
+    }
+
+    public Integer getTable_number() {
+        return table_number;
+    }
+
+    public void setTable_number(Integer table_number) {
+        this.table_number = table_number;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    private String status;
+}
