@@ -104,12 +104,12 @@ public class ReservationService {
     private boolean isTableFree(RestaurantTable table, LocalDate date, LocalTime time) {
         List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(table.getId(), date);
 
-        for (Reservation existing : existingReservations) {
-            if (existing.getStatus() == ReservationStatus.CANCELLED) {
+        for (Reservation res : existingReservations) {
+            if (res.getStatus() == ReservationStatus.CANCELLED) {
                 continue;
             }
 
-            LocalTime existingTime = existing.getReservationTime();
+            LocalTime existingTime = res.getReservationTime();
             if (time.isBefore(existingTime.plusHours(DINING_DURATION_HOURS)) &&
                     time.plusHours(DINING_DURATION_HOURS).isAfter(existingTime)) {
                 return false;
@@ -118,18 +118,18 @@ public class ReservationService {
         return true;
     }
 
-    private ReservationResponse mapToResponse(Reservation reservation) {
+    private ReservationResponse mapToResponse(Reservation res) {
         return new ReservationResponse(
-                reservation.getId(),
-                reservation.getTable().getRestaurant().getId(),
-                reservation.getTable().getRestaurant().getName(),
-                reservation.getCustomer().getId(),
-                reservation.getCustomer().getFirstName(),
-                reservation.getTable().getTableNumber(),
-                reservation.getReservationDate(),
-                reservation.getReservationTime(),
-                reservation.getGuestCount(),
-                reservation.getStatus().name()
+                res.getId(),
+                res.getTable().getRestaurant().getId(),
+                res.getTable().getRestaurant().getName(),
+                res.getCustomer().getId(),
+                res.getCustomer().getFirstName(),
+                res.getTable().getTableNumber(),
+                res.getReservationDate(),
+                res.getReservationTime(),
+                res.getGuestCount(),
+                res.getStatus().name()
         );
     }
 }
