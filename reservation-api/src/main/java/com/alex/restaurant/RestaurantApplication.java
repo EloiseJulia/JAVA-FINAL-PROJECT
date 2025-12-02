@@ -1,4 +1,4 @@
-package com.restaurant;  // 你的最终包名
+package com.alex.restaurant;  // 你的最终包名
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;

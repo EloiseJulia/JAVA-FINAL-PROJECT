@@ -1,4 +1,4 @@
-package com.restaurant;
+package com.alex.restaurant;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
