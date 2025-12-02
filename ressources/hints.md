@@ -2,9 +2,7 @@
 
 **This document provides guidance, NOT solutions.**
 
-You must design and implement everything yourself.
 
----
 
 ## 🧭 Design Guidance
 

@@ -128,7 +128,7 @@ Before touching the keyboard:
 
 ### Why Commits Matter
 
-Professor Baptiste will review:
+
 
 - ✅ Your commit frequency (minimum 10 commits recommended)
 - ✅ Your commit messages (must be in English)

@@ -1,8 +1,6 @@
 # Restaurant Reservation System - Grading Rubric 📊
 
-**Evaluated by:** Professor Baptiste
 
----
 
 ## ⚠️ Automatic Penalties (Applied First)
 
@@ -193,10 +191,6 @@ Check all that apply:
 
 ---
 
-\
 
-**Evaluated by:** Professor Baptiste
-
----
 
 _This evaluation has been pushed to your repository branch. Review the feedback carefully and use it to improve your skills._

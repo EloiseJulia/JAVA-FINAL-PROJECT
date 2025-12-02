@@ -1,8 +1,7 @@
-# Restaurant Reservation System - Final Exam 🍽️
+# Restaurant Reservation System 🍽️
 
 **Course:** Java Programming (OOP) - Spring Boot  
-**Instructor:** Prof. Baptiste Dupuis  
-**DEADLINE:** Sunday 7 decdember 11:42 pm
+
 
 [INVITATION TO GITEE REPOSITORY](https://gitee.com/professor_baptiste/java-final-project/invite_link?invite=6955991ca0cc86b6b524b9da4d402fd9848adc1e69448057e511b1509403e86e979e6d726f06c4678da87cab6e3c90fa) - Link available Monday 1 December
 
@@ -259,7 +258,6 @@ Implementing bonus features can earn extra points:
 ## ⚠️ Important Notes
 
 1. **This is an individual project** - Collaboration is not allowed
-2. **Plagiarism = 0** - Including from AI without understanding
 3. **Commits matter** - Show your development process
 4. **Clean Code is not optional** - It's a core requirement
 
@@ -279,8 +277,5 @@ Implementing bonus features can earn extra points:
 
 ---
 
-**Remember:** This exam tests your ability to design and implement a professional system, not just follow instructions. Show us what you've learned! 💪
-
----
 
 **Good luck! 🍀**
