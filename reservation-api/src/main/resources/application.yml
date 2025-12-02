@@ -1,16 +1,17 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:restaurantdb
-    driverClassName: org.h2.Driver
-    username: sa
-    password:
-  h2:
-    console:
-      enabled: true
+    url: jdbc:postgresql://localhost:5433/postgres
+    driverClassName: org.postgresql.Driver
+    username: postgres
+    password: Yuziqian
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
 
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
