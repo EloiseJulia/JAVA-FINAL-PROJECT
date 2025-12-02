@@ -18,5 +18,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     List<Customer> findByNameContainingIgnoreCase(String name);
 
     // Find customers by name + phone ending with last 4 digits
-    List<Customer> findByNameContainingIgnoreCaseAndPhoneEndingWith(String name, String phoneSuffix);
+    Optional<Customer> findByNameContainingIgnoreCaseAndPhoneEndingWith(String name, String phoneSuffix);
 }
