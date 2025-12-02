@@ -17,8 +17,8 @@ public class ReservationResponse {
 
     public ReservationResponse(Reservation reservation) {
         this.id = reservation.getId();
-        this.customerName = reservation.getCustomerName();
-        this.customerPhone = reservation.getCustomerPhone();
+        this.customerName = reservation.getCustomer().getName();
+        this.customerPhone = reservation.getCustomer().getPhone();
         this.reservationTime = reservation.getReservationTime();
         this.partySize = reservation.getPartySize();
         this.status = reservation.getStatus().name();
