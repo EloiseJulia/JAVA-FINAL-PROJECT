@@ -1,0 +1,233 @@
+package com.resturant.reservation_api.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Entity
+@Table(name = "restaurants")
+public class Restaurant {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @NotBlank(message = "Restaurant name cannot be empty")
+    @Size(max = 100, message = "Restaurant name cannot exceed 100 characters")
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+    
+    @Size(max = 200, message = "Address cannot exceed 200 characters")
+    @Column(name = "address", length = 200)
+    private String address;
+    
+    @Size(max = 20, message = "Phone number cannot exceed 20 characters")
+    @Column(name = "phone", length = 20)
+    private String phone;
+    
+    @Size(max = 500, message = "Description cannot exceed 500 characters")
+    @Column(name = "description", length = 500)
+    private String description;
+    
+    @Column(name = "capacity", nullable = false)
+    private int capacity;
+    
+    @Column(name = "open_time", nullable = false)
+    private LocalTime openTime;
+    
+    @Column(name = "close_time", nullable = false)
+    private LocalTime closeTime;
+    
+    // One-to-many relationship: one restaurant has multiple tables
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Table> tables = new ArrayList<>();
+    
+    // One-to-many relationship: one restaurant has multiple reservations
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Reservation> reservations = new ArrayList<>();
+    
+    public Restaurant() {}
+    
+    public Restaurant(String name, String address, String phone, String description, 
+                     int capacity, LocalTime openTime, LocalTime closeTime) {
+        this.name = name;
+        this.address = address;
+        this.phone = phone;
+        this.description = description;
+        this.capacity = capacity;
+        this.openTime = openTime;
+        this.closeTime = closeTime;
+    }
+    
+    /**
+     * 检查指定时间是否在营业时间内
+     */
+    public boolean isWithinOperatingHours(LocalTime time) {
+        return !time.isBefore(openTime) && !time.isAfter(closeTime);
+    }
+    
+    /**
+     * 检查餐厅是否在指定时间营业
+     */
+    public boolean isOpenAt(java.time.LocalDateTime dateTime) {
+        return isWithinOperatingHours(dateTime.toLocalTime());
+    }
+    
+    /**
+     * 获取营业时长（分钟）
+     */
+    public int getOperatingMinutes() {
+        return (int) java.time.Duration.between(openTime, closeTime).toMinutes();
+    }
+    
+    /**
+     * 添加餐桌
+     */
+    public void addTable(Table table) {
+        tables.add(table);
+        table.setRestaurant(this);
+        updateCapacity();
+    }
+    
+    /**
+     * 移除餐桌
+     */
+    public void removeTable(Table table) {
+        tables.remove(table);
+        table.setRestaurant(null);
+        updateCapacity();
+    }
+    
+    /**
+     * 更新餐厅总容量
+     */
+    public void updateCapacity() {
+        this.capacity = tables.stream()
+                .mapToInt(Table::getCapacity)
+                .sum();
+    }
+    
+    /**
+     * 获取可用餐桌数量
+     */
+    public long getAvailableTableCount() {
+        return tables.stream()
+                .filter(table -> table.getStatus() == TableStatus.AVAILABLE)
+                .count();
+    }
+    
+    // Getters and Setters
+    
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getName() {
+        return name;
+    }
+    
+    public void setName(String name) {
+        this.name = name;
+    }
+    
+    public String getAddress() {
+        return address;
+    }
+    
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    
+    public String getPhone() {
+        return phone;
+    }
+    
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    public int getCapacity() {
+        return capacity;
+    }
+    
+    public void setCapacity(int capacity) {
+        this.capacity = capacity;
+    }
+    
+    public LocalTime getOpenTime() {
+        return openTime;
+    }
+    
+    public void setOpenTime(LocalTime openTime) {
+        this.openTime = openTime;
+    }
+    
+    public LocalTime getCloseTime() {
+        return closeTime;
+    }
+    
+    public void setCloseTime(LocalTime closeTime) {
+        this.closeTime = closeTime;
+    }
+    
+    public List<Table> getTables() {
+        return new ArrayList<>(tables);
+    }
+    
+    public void setTables(List<Table> tables) {
+        this.tables = new ArrayList<>(tables);
+    }
+    
+    public List<Reservation> getReservations() {
+        return new ArrayList<>(reservations);
+    }
+    
+    public void setReservations(List<Reservation> reservations) {
+        this.reservations = new ArrayList<>(reservations);
+    }
+    
+    @Override
+    public String toString() {
+        return "Restaurant{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", address='" + address + '\'' +
+                ", phone='" + phone + '\'' +
+                ", capacity=" + capacity +
+                ", openTime=" + openTime +
+                ", closeTime=" + closeTime +
+                ", tableCount=" + tables.size() +
+                '}';
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        
+        Restaurant that = (Restaurant) o;
+        
+        return id != null && id.equals(that.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : 0;
+    }
+}
