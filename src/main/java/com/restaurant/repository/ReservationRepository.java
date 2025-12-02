@@ -26,10 +26,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     );
     
     @Query("SELECT r FROM Reservation r WHERE r.table.restaurant.id = :restaurantId " +
-           "AND DATE(r.reservationTime) = DATE(:date)")
+           "AND r.reservationTime >= :startOfDay AND r.reservationTime < :endOfDay")
     List<Reservation> findByRestaurantIdAndDate(
         @Param("restaurantId") Long restaurantId,
-        @Param("date") LocalDateTime date
+        @Param("startOfDay") LocalDateTime startOfDay,
+        @Param("endOfDay") LocalDateTime endOfDay
     );
 }
 
