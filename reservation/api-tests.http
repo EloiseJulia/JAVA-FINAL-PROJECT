@@ -3,8 +3,9 @@
 ### ==============================================
 @base_url = http://localhost:8080/api
 
-// 修正：将 'tomorrow' 替换为明确的未来日期，避免运行时错误
+// 修正：使用明确的未来日期
 @future_date = 2026-12-02 
+@past_date = 2024-12-01 // 新增：用于测试预订过去日期
 @time_slot = 19:00:00
 
 ### ==============================================
@@ -12,7 +13,6 @@
 ### ==============================================
 
 ### 1.1 成功创建餐厅 (Happy Path) - ID 1
-// 业务规则: 营业时间 open < close
 POST {{base_url}}/restaurants
 Content-Type: application/json
 
@@ -24,7 +24,7 @@ Content-Type: application/json
     "closeTime": "23:00:00"
 }
 
-### 1.2 失败创建餐厅 (Error Path: Validation)
+### 1.2 失败创建餐厅 (Error Path: Business Rule)
 // 业务规则: 营业时间 open >= close (冲突)
 // 预期返回 400 Bad Request
 POST {{base_url}}/restaurants
@@ -40,6 +40,35 @@ Content-Type: application/json
 
 ### 1.3 获取所有餐厅 (GET All)
 GET {{base_url}}/restaurants
+
+### 1.4 失败创建餐厅 (Error Path: Validation - Missing Field)
+// 业务规则: 必填字段 (name) 缺失
+// 预期返回 400 Bad Request
+POST {{base_url}}/restaurants
+Content-Type: application/json
+
+{
+    // "name": "Missing Name Test", // 缺失 name 字段
+    "address": "No Name Street",
+    "phoneNumber": "13800138002",
+    "openTime": "17:00:00",
+    "closeTime": "23:00:00"
+}
+
+### 1.5 失败创建餐厅 (Error Path: Validation - Invalid Phone)
+// 业务规则: 电话号码格式错误
+// 预期返回 400 Bad Request
+POST {{base_url}}/restaurants
+Content-Type: application/json
+
+{
+    "name": "Invalid Phone Diner",
+    "address": "Test Street",
+    "phoneNumber": "abc", // 格式错误
+    "openTime": "17:00:00",
+    "closeTime": "23:00:00"
+}
+
 
 ### ==============================================
 ### 2. 顾客模块测试 (Customer Module)
@@ -57,7 +86,7 @@ Content-Type: application/json
 
 ### 2.2 失败注册顾客 (Error Path: Email Unique)
 // 业务规则: Email 必须唯一
-// 预期返回 409 Conflict 或 400 Bad Request
+// 预期返回 400 Bad Request (由 Service 层抛出)
 POST {{base_url}}/customers
 Content-Type: application/json
 
@@ -82,8 +111,7 @@ Content-Type: application/json
 }
 
 ### 3.2 成功创建预订 (Happy Path) - Reservation ID 1
-// Customer ID 1, Table ID 1, 时间在营业时间内
-// 修正日期，确保使用明确的未来日期 @future_date
+// Customer ID 1, Table ID 1, 时间在营业时间内，日期为未来
 POST {{base_url}}/reservations
 Content-Type: application/json
 
@@ -129,7 +157,7 @@ Content-Type: application/json
 PATCH {{base_url}}/reservations/1/cancel
 
 ### 3.6 查询可用性 (Availability Check)
-// 检查 2026-12-02 19:00 是否可用（应该显示可用，因为 Reservation 1 已取消）
+// 检查 {{future_date}} 19:00 是否可用（应该显示可用，因为 Reservation 1 已取消）
 GET {{base_url}}/restaurants/1/availability?date={{future_date}}
 
 ### 3.7 失败取消预订 (Error Path: Already Cancelled)
@@ -150,3 +178,51 @@ Content-Type: application/json
     "time": "16:00:00",
     "guests": 2
 }
+
+### 3.9 失败创建预订 (Error Path: Past Reservation)
+// 业务规则: 预订日期不能在过去
+// 预期返回 400 Bad Request
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{past_date}}", // 使用过去的日期
+    "time": "18:00:00",
+    "guests": 2
+}
+
+### 3.10 失败创建预订 (Error Path: Validation - Negative Guests)
+// 业务规则: 客人数不能为负数
+// 预期返回 400 Bad Request
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{future_date}}",
+    "time": "21:00:00",
+    "guests": -1 // 负数
+}
+
+
+### ==============================================
+### 4. 资源找不到测试 (Not Found Errors)
+### ==============================================
+
+### 4.1 失败查询 (Error Path: Not Found)
+// 业务规则: 查询不存在的 Reservation ID 999
+// 预期返回 404 Not Found
+GET {{base_url}}/reservations/999
+
+### 4.2 失败取消 (Error Path: Not Found)
+// 业务规则: 尝试取消不存在的 Reservation ID 999
+// 预期返回 404 Not Found
+PATCH {{base_url}}/reservations/999/cancel
+
+### 4.3 失败查询 (Error Path: Not Found - Table)
+// 业务规则: 查询不存在的 Table ID 999
+// 预期返回 404 Not Found
+GET {{base_url}}/tables/999
