@@ -1,0 +1,33 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Build
+build/
+out/
+bin/
+
+# Logs
+*.log
+logs/
+
+# H2 Database files
+*.db
+*.mv.db
+*.trace.db
+
+# Spring Boot
+application-local.properties
+
