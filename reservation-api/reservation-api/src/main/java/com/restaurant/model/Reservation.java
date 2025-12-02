@@ -28,6 +28,20 @@ public class Reservation {
     private Customer customer;
     @OneToMany
     private RestaurantTable restaurantTable;
+
     private LocalDateTime createdAt;
 
+    public Reservation() {
+
+    }
+
+    public Reservation(Long id, LocalDate reservationDate, LocalTime startTime,
+            LocalTime endTime, Integer numberOfGuests, ReservationStatus status) {
+        this.id = id;
+        this.reservationDate = reservationDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.numberOfGuests = numberOfGuests;
+        this.status = status;
+    }
 }
