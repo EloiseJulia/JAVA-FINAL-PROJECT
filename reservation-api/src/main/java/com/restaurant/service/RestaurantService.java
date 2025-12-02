@@ -1,15 +1,23 @@
 package com.restaurant.service;
 
+import com.restaurant.dto.AvailabilityResponse;
+import com.restaurant.dto.AvailabilityResponse;
 import com.restaurant.dto.RestaurantCreateRequest;
 import com.restaurant.dto.RestaurantResponse;
 import com.restaurant.dto.RestaurantTableRequest;
 import com.restaurant.dto.RestaurantTableResponse;
+import com.restaurant.entity.Reservation;
+import com.restaurant.entity.ReservationStatus;
 import com.restaurant.entity.Restaurant;
 import com.restaurant.entity.RestaurantTable;
 import com.restaurant.exception.ResourceNotFoundException;
+import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.RestaurantRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,9 +25,12 @@ import java.util.stream.Collectors;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final ReservationRepository reservationRepository;
+    private static final int DINING_DURATION_HOURS = 2;
 
-    public RestaurantService(RestaurantRepository restaurantRepository) {
+    public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository) {
         this.restaurantRepository = restaurantRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     public List<RestaurantResponse> getAllRestaurants() {
@@ -46,6 +57,46 @@ public class RestaurantService {
 
         Restaurant saved = restaurantRepository.save(restaurant);
         return mapToResponse(saved);
+    }
+
+    public AvailabilityResponse getAvailability(Long restaurantId, LocalDate date) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + restaurantId));
+
+        List<RestaurantTable> tables = restaurant.getTables();
+        List<LocalTime> availableTimes = generateTimeSlots(restaurant.getOpenTime(), restaurant.getCloseTime()).stream()
+                .filter(time -> isAnyTableFree(tables, date, time))
+                .collect(Collectors.toList());
+
+        return new AvailabilityResponse(restaurantId, availableTimes);
+    }
+
+    private List<LocalTime> generateTimeSlots(LocalTime open, LocalTime close) {
+        List<LocalTime> slots = new ArrayList<>();
+        LocalTime cursor = open;
+        while (!cursor.plusHours(DINING_DURATION_HOURS).isAfter(close)) {
+            slots.add(cursor);
+            cursor = cursor.plusHours(1);
+        }
+        return slots;
+    }
+
+    private boolean isAnyTableFree(List<RestaurantTable> tables, LocalDate date, LocalTime time) {
+        for (RestaurantTable table : tables) {
+            List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(table.getId(), date);
+            boolean free = existingReservations.stream()
+                    .filter(res -> res.getStatus() != ReservationStatus.CANCELLED)
+                    .noneMatch(res -> overlaps(time, res.getReservationTime()));
+            if (free) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean overlaps(LocalTime requested, LocalTime existing) {
+        return requested.isBefore(existing.plusHours(DINING_DURATION_HOURS)) &&
+                requested.plusHours(DINING_DURATION_HOURS).isAfter(existing);
     }
 
     private RestaurantTable mapToEntity(RestaurantTableRequest request) {

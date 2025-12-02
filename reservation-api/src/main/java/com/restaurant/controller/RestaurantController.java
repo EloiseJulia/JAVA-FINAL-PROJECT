@@ -1,5 +1,6 @@
 package com.restaurant.controller;
 
+import com.restaurant.dto.AvailabilityResponse;
 import com.restaurant.dto.RestaurantCreateRequest;
 import com.restaurant.dto.RestaurantResponse;
 import com.restaurant.service.RestaurantService;
@@ -11,8 +12,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -39,5 +42,11 @@ public class RestaurantController {
     public ResponseEntity<RestaurantResponse> createRestaurant(@Valid @RequestBody RestaurantCreateRequest request) {
         RestaurantResponse response = restaurantService.createRestaurant(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{id}/availability")
+    public AvailabilityResponse getAvailability(@PathVariable Long id,
+                                                @RequestParam LocalDate date) {
+        return restaurantService.getAvailability(id, date);
     }
 }
