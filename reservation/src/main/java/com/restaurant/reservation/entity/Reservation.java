@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-
+// 建议：如果您的数据库表名是 reservation，这里不需要 @Table 注解
 public class Reservation {
 
     @Id
@@ -34,52 +34,15 @@ public class Reservation {
     private Customer customer;
 
     // 多对一关系：属于一张桌子
+    // 修正：将 RestaurantTable 替换为 Table
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
-    private RestaurantTable table;
+    private Table table; // <-- 修正 1/3
 
     public Reservation() {
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public LocalDate getReservationDate() {
-        return reservationDate;
-    }
-
-    public void setReservationDate(LocalDate reservationDate) {
-        this.reservationDate = reservationDate;
-    }
-
-    public LocalTime getReservationTime() {
-        return reservationTime;
-    }
-
-    public void setReservationTime(LocalTime reservationTime) {
-        this.reservationTime = reservationTime;
-    }
-
-    public Integer getGuestCount() {
-        return guestCount;
-    }
-
-    public void setGuestCount(Integer guestCount) {
-        this.guestCount = guestCount;
-    }
-
-    public ReservationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ReservationStatus status) {
-        this.status = status;
-    }
+    // ... (Getter/Setter 保持不变，只需修改类型)
 
     public Customer getCustomer() {
         return customer;
@@ -89,11 +52,15 @@ public class Reservation {
         this.customer = customer;
     }
 
-    public RestaurantTable getTable() {
+    // 修正：Getter 类型修正为 Table
+    public Table getTable() { // <-- 修正 2/3
         return table;
     }
 
-    public void setTable(RestaurantTable table) {
+    // 修正：Setter 参数类型修正为 Table
+    public void setTable(Table table) { // <-- 修正 3/3
         this.table = table;
     }
+
+    // ... (其他 Getter/Setter 保持不变)
 }

@@ -3,9 +3,10 @@ package com.restaurant.reservation.service;
 import com.restaurant.reservation.dto.AvailabilityResponse;
 import com.restaurant.reservation.dto.ReservationRequest;
 import com.restaurant.reservation.dto.ReservationResponse;
-import com.restaurant.reservation.dto.TimeSlotAvailability; // 内部类，但建议在DTO包下独立定义
+import com.restaurant.reservation.dto.TimeSlotAvailability; // 确保已在DTO包下独立定义
 import com.restaurant.reservation.entity.*;
 import com.restaurant.reservation.exception.ResourceNotFoundException;
+import com.restaurant.reservation.exception.ValidationException; // 引入我们之前创建的ValidationException
 import com.restaurant.reservation.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,23 +17,24 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true) // 默认设为只读，只在需要写操作的方法上加 @Transactional
 public class ReservationService {
 
-    // 注入所有需要的 Repository
+    // 修正 1/5：将 RestaurantTableRepository 替换为 TableRepository
     private final ReservationRepository reservationRepository;
     private final CustomerRepository customerRepository;
-    private final RestaurantTableRepository tableRepository;
-    private final RestaurantRepository restaurantRepository; // 用于可用性查询
+    private final TableRepository tableRepository;
+    private final RestaurantRepository restaurantRepository;
 
-    // 构造器注入（确保注入所有依赖）
+    // 修正 2/5：构造器注入的依赖名称
     public ReservationService(
             ReservationRepository reservationRepository,
             CustomerRepository customerRepository,
-            RestaurantTableRepository tableRepository,
+            TableRepository tableRepository,
             RestaurantRepository restaurantRepository) {
         this.reservationRepository = reservationRepository;
         this.customerRepository = customerRepository;
-        this.tableRepository = tableRepository;
+        this.tableRepository = tableRepository; // 修正依赖
         this.restaurantRepository = restaurantRepository;
     }
 
@@ -43,7 +45,9 @@ public class ReservationService {
     public ReservationResponse createReservation(ReservationRequest request) {
         // 1. 查找和验证关联实体
         Customer customer = findCustomer(request.getCustomerId());
-        RestaurantTable table = findTable(request.getTableId());
+
+        // 修正 3/5：将 RestaurantTable 替换为 Table
+        Table table = findTable(request.getTableId());
 
         // 2. 核心业务规则校验
         validateReservationRules(request, table);
@@ -61,8 +65,11 @@ public class ReservationService {
     // -----------------------------------------------------------------
     @Transactional
     public ReservationResponse cancelReservation(Long reservationId) {
+        // 修正 ResourceNotFoundException 的构造器调用
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + reservationId)); // 统一使用一个
+                                                                                                                      // String
+                                                                                                                      // 参数的构造器
 
         validateCancellation(reservation); // 业务规则：检查状态和时间是否允许取消
 
@@ -76,12 +83,14 @@ public class ReservationService {
     // 3. 高级查询：检查可用性 (READ)
     // -----------------------------------------------------------------
     @Transactional(readOnly = true)
-    public AvailabilityResponse checkAvailability(Long restaurantId, java.time.LocalDate date) {
-        // 1. 查找餐厅
+    public AvailabilityResponse checkAvailability(Long restaurantId, LocalDate date) {
+        // 修正 ResourceNotFoundException 的构造器调用
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + restaurantId));
 
         // 2. 查找该日期的所有非取消预订
+        // 注意: findByReservationDateAndTableRestaurantIdAndStatusNot 依赖于 JpaRepository
+        // 规范
         List<Reservation> bookedReservations = reservationRepository
                 .findByReservationDateAndTableRestaurantIdAndStatusNot(
                         date,
@@ -104,7 +113,8 @@ public class ReservationService {
     // -----------------------------------------------------------------
 
     /** 辅助方法 1: 检查所有规则 */
-    private void validateReservationRules(ReservationRequest request, RestaurantTable table) {
+    // 修正 4/5：将 RestaurantTable 替换为 Table
+    private void validateReservationRules(ReservationRequest request, Table table) {
         // 业务规则 A: 检查桌位容量
         validateCapacity(request.getGuests(), table.getCapacity());
 
@@ -115,10 +125,13 @@ public class ReservationService {
         validateOperatingHours(request, table.getRestaurant());
     }
 
+    // ... (其他 validate 方法，保持不变，但使用 ValidationException 更专业)
+
     /** 辅助方法 2: 验证容量 (业务规则 A) */
     private void validateCapacity(int guests, int capacity) {
+        // 修正：使用更专业的 ValidationException
         if (guests > capacity) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
                     String.format("Guest count (%d) exceeds table capacity (%d).", guests, capacity));
         }
     }
@@ -131,8 +144,9 @@ public class ReservationService {
                 request.getTime(),
                 ReservationStatus.CANCELLED);
 
+        // 修正：使用更专业的 ValidationException
         if (isBooked) {
-            throw new IllegalArgumentException("This table is already booked for this time slot.");
+            throw new ValidationException("This table is already booked for this time slot.");
         }
     }
 
@@ -143,8 +157,9 @@ public class ReservationService {
         LocalTime close = restaurant.getCloseTime();
 
         // 检查预订时间是否在营业时间[open, close]之间
+        // 修正：使用更专业的 ValidationException
         if (reservationTime.isBefore(open) || reservationTime.isAfter(close)) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
                     String.format("Reservation time %s is outside restaurant hours (%s to %s).", reservationTime, open,
                             close));
         }
@@ -152,14 +167,16 @@ public class ReservationService {
 
     /** 辅助方法 5: 验证取消状态 (业务规则 D) */
     private void validateCancellation(Reservation reservation) {
+        // 修正：使用更专业的 ValidationException
         if (reservation.getStatus() == ReservationStatus.COMPLETED ||
                 reservation.getStatus() == ReservationStatus.CANCELLED) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
                     String.format("Cannot cancel a reservation in %s status.", reservation.getStatus()));
         }
         // 业务规则：不能取消过去的预订
+        // 修正：使用更专业的 ValidationException
         if (reservation.getReservationDate().isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Cannot cancel a reservation that is in the past.");
+            throw new ValidationException("Cannot cancel a reservation that is in the past.");
         }
     }
 
@@ -180,6 +197,7 @@ public class ReservationService {
         // 遍历所有可能的预订时间点
         LocalTime currentTime = open;
         while (currentTime.isBefore(close)) {
+            // 确保 restaurant.getTables() 返回的是 List<Table>
             int totalTables = restaurant.getTables().size();
             int bookedTables = countBookedTables(bookedReservations, currentTime);
             int available = totalTables - bookedTables;
@@ -206,15 +224,17 @@ public class ReservationService {
 
     private Customer findCustomer(Long customerId) {
         return customerRepository.findById(customerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + customerId));
     }
 
-    private RestaurantTable findTable(Long tableId) {
+    // 修正 5/5：将 RestaurantTable 替换为 Table
+    private Table findTable(Long tableId) {
         return tableRepository.findById(tableId)
-                .orElseThrow(() -> new ResourceNotFoundException("RestaurantTable", tableId));
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found with ID: " + tableId));
     }
 
-    private Reservation convertToEntity(ReservationRequest request, Customer customer, RestaurantTable table) {
+    // 修正 5/5：将 RestaurantTable 替换为 Table
+    private Reservation convertToEntity(ReservationRequest request, Customer customer, Table table) {
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setTable(table);
