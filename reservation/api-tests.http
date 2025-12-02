@@ -1,0 +1,89 @@
+@baseUrl = http://localhost:8090
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcGl1c2VyMSIsImlhdCI6MTc2NDY3NTg1OCwiZXhwIjoxNzY0Njc5NDU4fQ.XHxOB1IMsh_0mv8p-US3VQNxyIjRvb4m1WeCQyV1to4
+
+### Register (may return 409 if already exists)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "apiuser1",
+  "email": "apiuser1@example.com",
+  "password": "Password123!"
+}
+
+### Login and capture token
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "apiuser1",
+  "password": "Password123!"
+}
+> {% client.global.set("token", response.body.token); %}
+
+### Create customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Bob Tester",
+  "email": "bob@example.com",
+  "phone": "555-0000"
+}
+
+### List restaurants
+GET {{baseUrl}}/api/restaurants
+Authorization: Bearer {{token}}
+
+### Get restaurant detail
+GET {{baseUrl}}/api/restaurants/1
+Authorization: Bearer {{token}}
+
+### Check availability for today at 13:00
+GET {{baseUrl}}/api/restaurants/1/availability?date={{$datetime "YYYY-MM-DD"}}&time=13:00
+Authorization: Bearer {{token}}
+
+### Create reservation (table 2, today 13:00)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": 1,
+  "restaurantTableId": 2,
+  "reservationDate": "{{$datetime "YYYY-MM-DD"}}",
+  "startTime": "13:00",
+  "partySize": 2
+}
+
+### Get reservation by id (replace {id} if needed)
+GET {{baseUrl}}/api/reservations/1
+Authorization: Bearer {{token}}
+
+### Cancel reservation (replace {id} if needed)
+POST {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{token}}
+
+### List customer reservations
+GET {{baseUrl}}/api/customers/1/reservations
+Authorization: Bearer {{token}}
+
+### Create review for completed reservation 1
+POST {{baseUrl}}/api/reviews?customerId=1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "reservationId": 1,
+  "rating": 5,
+  "comment": "Great experience!"
+}
+
+### List reviews by restaurant
+GET {{baseUrl}}/api/reviews/restaurant/1
+Authorization: Bearer {{token}}
+
+### List reviews by customer
+GET {{baseUrl}}/api/reviews/customer/1
+Authorization: Bearer {{token}}
