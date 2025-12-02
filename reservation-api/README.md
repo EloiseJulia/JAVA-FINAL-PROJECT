@@ -5,6 +5,11 @@ A production-ready Restaurant Reservation System built with Spring Boot 3.5.8 an
 **Course:** Java Programming (OOP) - Spring Boot  
 **Project Type:** Final Exam Project
 
+## Author
+
+- Name: 张沈宁 (Eloise)
+- Student ID: 2023900907
+
 ## Project Overview
 
 This API enables customers to browse restaurants, check table availability, and make reservations. Restaurant owners can manage their tables and track bookings.
@@ -90,38 +95,46 @@ The data model follows these relationships:
 
 ## API Endpoints
 
-### Public Endpoints
+### Authentication
 
-#### Authentication
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login and get JWT token
+| Method | Endpoint | Description | Authentication |
+|---------|----------|-------------|----------------|
+| POST | `/api/auth/register` | Register a new user | Public |
+| POST | `/api/auth/login` | Login and get JWT token | Public |
 
-#### Restaurants
-- `GET /api/restaurants` - Get all restaurants
-- `GET /api/restaurants/{id}` - Get restaurant details
-- `GET /api/restaurants/{id}/availability?date=YYYY-MM-DD` - Check availability
-- `GET /api/restaurants/{id}/tables` - Get restaurant tables
+### Restaurants
 
-#### Customers
-- `POST /api/customers` - Register a new customer
+| Method | Endpoint | Description | Authentication |
+|---------|----------|-------------|----------------|
+| GET | `/api/restaurants` | Get all restaurants | Public |
+| GET | `/api/restaurants/{id}` | Get restaurant details | Public |
+| GET | `/api/restaurants/{id}/availability?date=YYYY-MM-DD` | Check availability | Public |
+| GET | `/api/restaurants/{id}/tables` | Get restaurant tables | Public |
+| POST | `/api/restaurants` | Create a new restaurant | Admin only |
 
-### Protected Endpoints (Requires JWT Token)
+### Customers
 
-#### Reservations
-- `POST /api/reservations` - Create a new reservation
-- `GET /api/reservations/{id}` - Get reservation details
-- `PUT /api/reservations/{id}/cancel` - Cancel a reservation
-- `GET /api/customers/{customerId}/reservations` - Get customer's reservations
+| Method | Endpoint | Description | Authentication |
+|---------|----------|-------------|----------------|
+| POST | `/api/customers` | Register a new customer | Public |
+| GET | `/api/customers/{id}` | Get customer profile | Public |
 
-#### Reviews
-- `POST /api/reviews` - Create a review (requires completed reservation)
-- `GET /api/restaurants/{restaurantId}/reviews` - Get restaurant reviews
-- `GET /api/customers/{customerId}/reviews` - Get customer reviews
+### Reservations
 
-### Admin Endpoints (Requires ADMIN Role)
+| Method | Endpoint | Description | Authentication |
+|---------|----------|-------------|----------------|
+| POST | `/api/reservations` | Create a new reservation | JWT required |
+| GET | `/api/reservations/{id}` | Get reservation details | JWT required |
+| PUT | `/api/reservations/{id}/cancel` | Cancel a reservation | JWT required |
+| GET | `/api/reservations/customers/{customerId}` | Get customer's reservations | JWT required |
 
-#### Restaurants
-- `POST /api/restaurants` - Create a new restaurant
+### Reviews
+
+| Method | Endpoint | Description | Authentication |
+|---------|----------|-------------|----------------|
+| POST | `/api/reviews` | Create a review (requires completed reservation) | JWT required |
+| GET | `/api/reviews/restaurants/{restaurantId}` | Get restaurant reviews | Public |
+| GET | `/api/reviews/customers/{customerId}` | Get customer reviews | Public |
 
 ## Business Rules
 
@@ -416,6 +429,50 @@ All magic numbers are centralized in `Constants.java`:
 - **Layer 1 - DTO Validation**: Bean Validation annotations on Request DTOs
 - **Layer 2 - Service Validation**: Business rule validation in Service layer
 - **Layer 3 - Entity Validation**: JPA constraints on entities
+
+## Challenges & Solutions
+
+### Challenge 1: Time Slot Conflict Detection
+
+**Problem:** Preventing double-booking required checking if two time slots overlap, which is more complex than simple equality checks.
+
+**Solution:** Implemented interval intersection logic in `AvailabilityService.checkTableAvailability()`. Two time slots overlap if `start1 < end2 AND start2 < end1`. This ensures accurate conflict detection even when reservation slots have duration (2 hours).
+
+### Challenge 2: Automatic Table Assignment
+
+**Problem:** When creating a reservation, the system needed to automatically find and assign an available table that can accommodate the number of guests, while also checking for time conflicts.
+
+**Solution:** Implemented a two-step process in `ReservationService.findAvailableTable()`:
+1. First filter tables by capacity using `TableService.findAvailableTablesForReservation()`
+2. Then check each candidate table for time slot availability using `AvailabilityService.checkTableAvailability()`
+This ensures both capacity and time availability are validated before assignment.
+
+### Challenge 3: Operating Hours Validation with Slot Duration
+
+**Problem:** Reservations must fit entirely within restaurant operating hours, not just start within them. A 2-hour reservation starting at 21:00 would end at 23:00, which might be outside closing time.
+
+**Solution:** Modified `ReservationService.validateRestaurantOperatingHours()` to check that the reservation time is between `openingTime` and `(closingTime - slotDuration)`. This ensures the entire reservation slot fits within operating hours.
+
+### Challenge 4: JWT Authentication Integration
+
+**Problem:** Integrating JWT authentication with Spring Security while maintaining clean separation between authentication (User entity) and business entities (Customer entity).
+
+**Solution:** Created separate `User` entity for authentication that implements `UserDetails`. Customer entity remains separate for business logic. `JwtAuthenticationFilter` extracts and validates tokens, while `SecurityConfig` configures protected endpoints. This maintains clear separation of concerns.
+
+### Challenge 5: Review Validation for Completed Reservations Only
+
+**Problem:** Ensuring reviews can only be created for completed reservations, and preventing duplicate reviews for the same reservation.
+
+**Solution:** Implemented `ReviewService.validateReviewEligibility()` that checks:
+1. Customer owns the reservation
+2. Reservation status is COMPLETED
+3. No existing review for the reservation (checked via `ReviewRepository.findByReservationId()`)
+
+### Challenge 6: Method Length and Code Quality
+
+**Problem:** Some business logic methods could become too long, violating the ≤25 lines requirement.
+
+**Solution:** Refactored complex methods into smaller, focused private methods. For example, `ReservationService.createReservation()` delegates to `validateReservationDateTime()`, `validateRestaurantOperatingHours()`, and `findAvailableTable()`. This keeps methods under 25 lines while maintaining readability.
 
 ## License
 
