@@ -1,0 +1,28 @@
+### Create Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{ "name": "Ray", "email": "ray@example.com", "phone": "1234567890" }
+
+### Create Restaurant (via CommandLineRunner or separate endpoint if added)
+
+### Get All Restaurants
+GET http://localhost:8080/api/restaurants
+
+### Create Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{ "customerId": 1, "tableId": 1, "reservationTime": "2025-12-10T19:30", "numberOfGuests": 2 }
+
+### Create Same Again → 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{ "customerId": 1, "tableId": 1, "reservationTime": "2025-12-10T20:00", "numberOfGuests": 3 }
+
+### Cancel Reservation
+DELETE http://localhost:8080/api/reservations/1
+
+### Get Customer Reservations
+GET http://localhost:8080/api/reservations/customer/1
