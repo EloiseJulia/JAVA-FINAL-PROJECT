@@ -9,12 +9,12 @@ public class ErrorResponse {
     private String message;
     private String path;
 
-    private ErrorResponse(int status, String error, String message, String path) {
-        this.timestamp = LocalDateTime.now();
+    public ErrorResponse(int status, String error, String message, String path) {
         this.status = status;
         this.error = error;
         this.message = message;
         this.path = path;
+        this.timestamp = LocalDateTime.now();
     }
 
     public LocalDateTime getTimestamp() {
