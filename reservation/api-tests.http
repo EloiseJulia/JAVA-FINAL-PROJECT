@@ -1,0 +1,126 @@
+### ==============================================
+### 0. 准备工作：设置变量
+### ==============================================
+@base_url = http://localhost:8080/api
+
+### ==============================================
+### 1. 餐厅模块测试 (Restaurant Module)
+### ==============================================
+
+### 1.1 成功创建餐厅 (Happy Path) - ID 1
+# 业务规则: 营业时间 open < close
+POST {{base_url}}/restaurants
+Content-Type: application/json
+
+{
+    "name": "Chez Clean Code",
+    "address": "123 Clean Code Lane",
+    "phoneNumber": "13800138000",
+    "openTime": "17:00:00",
+    "closeTime": "23:00:00"
+}
+
+### 1.2 失败创建餐厅 (Error Path: Validation)
+# 业务规则: 营业时间 open >= close (冲突)
+POST {{base_url}}/restaurants
+Content-Type: application/json
+
+{
+    "name": "Bad Hours Diner",
+    "address": "404 Error Street",
+    "phoneNumber": "13800138001",
+    "openTime": "22:00:00",
+    "closeTime": "19:00:00"
+}
+
+### 1.3 获取所有餐厅 (GET All)
+GET {{base_url}}/restaurants
+
+
+### ==============================================
+### 2. 顾客模块测试 (Customer Module)
+### ==============================================
+
+### 2.1 成功注册顾客 - ID 1
+POST {{base_url}}/customers
+Content-Type: application/json
+
+{
+    "firstName": "Neo",
+    "lastName": "Matrix",
+    "email": "neo@matrix.com"
+}
+
+### 2.2 失败注册顾客 (Error Path: Email Unique)
+# 业务规则: Email 必须唯一
+POST {{base_url}}/customers
+Content-Type: application/json
+
+{
+    "firstName": "Neo Two",
+    "lastName": "Matrix",
+    "email": "neo@matrix.com"
+}
+
+### ==============================================
+### 3. 预订模块测试 (Reservation Module)
+### ==============================================
+
+### 3.1 成功创建桌位 (Table 1) - Restaurant ID 1
+# 用于后续预订测试，假设 Table ID 为 1
+POST {{base_url}}/restaurants/1/tables
+Content-Type: application/json
+
+{
+    "tableNumber": "T1",
+    "capacity": 4
+}
+
+### 3.2 成功创建预订 (Happy Path) - Reservation ID 1
+# Customer ID 1, Table ID 1, 时间在营业时间内 (17:00-23:00)
+@tomorrow = {{$datetime iso8601 'tomorrow'}}
+@time_slot = 19:00:00
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{tomorrow}}",
+    "time": "{{time_slot}}",
+    "guests": 2
+}
+
+### 3.3 失败创建预订 (Error Path: Double Booking)
+# 业务规则: 重复预订 (同一张桌子，同一时间)
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{tomorrow}}",
+    "time": "{{time_slot}}",
+    "guests": 2
+}
+
+### 3.4 失败创建预订 (Error Path: Capacity Violation)
+# 业务规则: 容量检查 (Table 1 capacity=4, guests=5)
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{tomorrow}}",
+    "time": "20:00:00",
+    "guests": 5
+}
+
+### 3.5 成功取消预订 - Reservation ID 1
+# 业务规则: 只能取消 PENDING 或 CONFIRMED 的订单
+PATCH {{base_url}}/reservations/1/cancel
+
+### 3.6 查询可用性 (Availability Check)
+# 检查明天 19:00 是否可用（应该显示可用，因为 Reservation 1 已取消）
+GET {{base_url}}/restaurants/1/availability?date={{tomorrow}}
