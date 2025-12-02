@@ -83,6 +83,10 @@ public class RestaurantService {
         return mapToTableResponse(savedTable);
     }
 
+    public Restaurant getById(Long id) {
+        return findRestaurantOrThrow(id);
+    }
+
     // ======================================
     // 辅助方法
     // ======================================
