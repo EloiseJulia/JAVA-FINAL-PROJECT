@@ -8,11 +8,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
-@Table(name = "restaurant_tables")
+@Table(name = "restaurant_tables", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"restaurant_id", "tableNumber"})
+})
 public class RestaurantTable {
 
     @Id
@@ -63,4 +66,3 @@ public class RestaurantTable {
         this.restaurant = restaurant;
     }
 }
-
