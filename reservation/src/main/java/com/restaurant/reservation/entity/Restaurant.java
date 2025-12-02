@@ -31,15 +31,17 @@ public class Restaurant {
     @NotNull(message = "Closing time is required")
     private LocalTime closeTime;
 
+    // 修正 1/4：将 List<RestaurantTable> 替换为 List<Table>
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RestaurantTable> tables = new ArrayList<>();
+    private List<Table> tables = new ArrayList<>();
 
     // ---------------------- 构造函数和Getters/Setters----------------------
 
     public Restaurant() {
     }
 
-    public void addTable(RestaurantTable table) {
+    // 修正 2/4：addTable 方法的参数类型
+    public void addTable(Table table) {
         this.tables.add(table);
         table.setRestaurant(this);
     }
@@ -93,11 +95,13 @@ public class Restaurant {
         this.closeTime = closeTime;
     }
 
-    public List<RestaurantTable> getTables() {
+    // 修正 3/4：getTables 的返回类型
+    public List<Table> getTables() {
         return tables;
     }
 
-    public void setTables(List<RestaurantTable> tables) {
+    // 修正 4/4：setTables 的参数类型
+    public void setTables(List<Table> tables) {
         this.tables = tables;
     }
 }
