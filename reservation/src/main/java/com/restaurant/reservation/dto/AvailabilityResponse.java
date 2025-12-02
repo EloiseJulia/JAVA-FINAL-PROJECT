@@ -9,7 +9,7 @@ public class AvailabilityResponse {
     private String restaurantName;
     // 查询的日期
     private java.time.LocalDate date;
-    // 可用的时间段列表
+    // 可用的时间段列表 (现在它引用的是一个独立的 public 类)
     private List<TimeSlotAvailability> availableSlots;
 
     public AvailabilityResponse() {
@@ -37,45 +37,5 @@ public class AvailabilityResponse {
 
     public void setAvailableSlots(List<TimeSlotAvailability> availableSlots) {
         this.availableSlots = availableSlots;
-    }
-}
-
-// 内部类或单独文件：用于表示特定时间段的可用性
-class TimeSlotAvailability {
-    private LocalTime time;
-    private int totalTables; // 该时间段总桌数
-    private int availableTables; // 该时间段可用桌数
-
-    public TimeSlotAvailability() {
-    }
-
-    public TimeSlotAvailability(LocalTime time, int totalTables, int availableTables) {
-        this.time = time;
-        this.totalTables = totalTables;
-        this.availableTables = availableTables;
-    }
-
-    public LocalTime getTime() {
-        return time;
-    }
-
-    public void setTime(LocalTime time) {
-        this.time = time;
-    }
-
-    public int getTotalTables() {
-        return totalTables;
-    }
-
-    public void setTotalTables(int totalTables) {
-        this.totalTables = totalTables;
-    }
-
-    public int getAvailableTables() {
-        return availableTables;
-    }
-
-    public void setAvailableTables(int availableTables) {
-        this.availableTables = availableTables;
     }
 }
