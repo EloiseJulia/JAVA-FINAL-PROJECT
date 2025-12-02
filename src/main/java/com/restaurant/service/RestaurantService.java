@@ -1,4 +1,4 @@
-package main.java.com.restaurant.service;
+package com.restaurant.service;
 
 import com.restaurant.model.dto.request.CreateRestaurantRequest;
 import com.restaurant.model.dto.response.RestaurantResponse;

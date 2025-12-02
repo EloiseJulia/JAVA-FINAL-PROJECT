@@ -1,4 +1,4 @@
-package main.java.com.restaurant.model.dto.response;
+package com.restaurant.model.dto.response;
 
 import com.restaurant.model.entity.ReservationStatus;
 import lombok.Data;

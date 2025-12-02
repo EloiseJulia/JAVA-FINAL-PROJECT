@@ -1,4 +1,4 @@
-package main.java.com.restaurant.service;
+package com.restaurant.service;
 
 import com.restaurant.model.dto.request.CreateReservationRequest;
 import com.restaurant.model.dto.request.UpdateReservationRequest;
@@ -54,7 +54,7 @@ public class ReservationService {
         }
 
         // 查找可用餐桌
-        Table table = findAvailableTable(restaurant, request.getReservationDate(),
+        RestaurantTable table = findAvailableTable(restaurant, request.getReservationDate(),
                 request.getReservationTime(), request.getNumberOfGuests());
 
         // 验证餐桌容量
@@ -191,14 +191,14 @@ public class ReservationService {
     /**
      * 查找可用餐桌
      */
-    private Table findAvailableTable(Restaurant restaurant, LocalDate date,
+    private RestaurantTable findAvailableTable(Restaurant restaurant, LocalDate date,
             LocalTime time, Integer numberOfGuests) {
-        List<Table> availableTables = tableService.findAvailableTables(restaurant.getId(), numberOfGuests)
+        List<RestaurantTable> availableTables = tableService.findAvailableTables(restaurant.getId(), numberOfGuests)
                 .stream()
                 .map(response -> tableService.getTableEntity(response.getId()))
                 .collect(Collectors.toList());
 
-        for (Table table : availableTables) {
+        for (RestaurantTable table : availableTables) {
             // 检查时间冲突
             boolean hasConflict = reservationRepository.existsConflictingReservation(
                     table.getId(), date, time);

@@ -1,4 +1,4 @@
-package main.java.com.restaurant.model.entity;
+package com.restaurant.model.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Future;
@@ -43,14 +43,14 @@ public class Reservation {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
-    private Table table;
+    private RestaurantTable table;
 
     // 构造函数
     public Reservation() {
     }
 
     public Reservation(LocalDate reservationDate, LocalTime reservationTime,
-            Integer numberOfGuests, Customer customer, Table table) {
+            Integer numberOfGuests, Customer customer, RestaurantTable table) {
         this.reservationDate = reservationDate;
         this.reservationTime = reservationTime;
         this.numberOfGuests = numberOfGuests;
@@ -116,11 +116,11 @@ public class Reservation {
         this.customer = customer;
     }
 
-    public Table getTable() {
+    public RestaurantTable getTable() {
         return table;
     }
 
-    public void setTable(Table table) {
+    public void setTable(RestaurantTable table) {
         this.table = table;
     }
 

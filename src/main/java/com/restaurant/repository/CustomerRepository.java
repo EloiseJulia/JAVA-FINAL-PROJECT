@@ -1,4 +1,4 @@
-package main.java.com.restaurant.repository;
+package com.restaurant.repository;
 
 import com.restaurant.model.entity.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,9 +1,9 @@
-package main.java.com.restaurant.service;
+package com.restaurant.service;
 
 import com.restaurant.model.dto.request.CreateTableRequest;
 import com.restaurant.model.dto.response.TableResponse;
 import com.restaurant.model.entity.Restaurant;
-import com.restaurant.model.entity.Table;
+import com.restaurant.model.entity.RestaurantTable;
 import com.restaurant.repository.TableRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,12 +51,12 @@ public class TableService {
                     "' already exists in this restaurant");
         }
 
-        Table table = new Table();
+        RestaurantTable table = new RestaurantTable();
         table.setTableNumber(request.getTableNumber());
         table.setCapacity(request.getCapacity());
         table.setRestaurant(restaurant);
 
-        Table savedTable = tableRepository.save(table);
+        RestaurantTable savedTable = tableRepository.save(table);
         log.info("Table created successfully with id: {}", savedTable.getId());
 
         return TableResponse.from(savedTable);
@@ -68,7 +68,7 @@ public class TableService {
     @Transactional(readOnly = true)
     public TableResponse getTableById(Long id) {
         log.info("Fetching table by id: {}", id);
-        Table table = tableRepository.findById(id)
+        RestaurantTable table = tableRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Table not found with id: " + id));
 
         return TableResponse.from(table);
@@ -93,7 +93,7 @@ public class TableService {
      * 获取餐桌实体（内部使用）
      */
     @Transactional(readOnly = true)
-    public Table getTableEntity(Long id) {
+    public RestaurantTable getTableEntity(Long id) {
         return tableRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Table not found with id: " + id));
     }
@@ -101,7 +101,7 @@ public class TableService {
     /**
      * 验证餐桌容量
      */
-    public void validateTableCapacity(Table table, Integer numberOfGuests) {
+    public void validateTableCapacity(RestaurantTable table, Integer numberOfGuests) {
         if (!table.canAccommodate(numberOfGuests)) {
             throw new RuntimeException("Table capacity " + table.getCapacity() +
                     " is insufficient for " + numberOfGuests + " guests");

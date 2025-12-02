@@ -1,9 +1,9 @@
-package main.java.com.restaurant.service;
+package com.restaurant.service;
 
 import com.restaurant.model.dto.response.AvailabilityResponse;
 import com.restaurant.model.entity.ReservationStatus;
 import com.restaurant.model.entity.Restaurant;
-import com.restaurant.model.entity.Table;
+import com.restaurant.model.entity.RestaurantTable;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.TableRepository;
@@ -68,7 +68,7 @@ public class AvailabilityService {
             Long restaurantId, LocalDate date, LocalTime time, Integer numberOfGuests) {
 
         // 获取能容纳指定人数的餐桌
-        List<Table> suitableTables = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqual(
+        List<RestaurantTable> suitableTables = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqual(
                 restaurantId, numberOfGuests);
 
         return suitableTables.stream()
@@ -81,7 +81,7 @@ public class AvailabilityService {
     /**
      * 检查餐桌在特定时间是否可用
      */
-    private boolean isTableAvailable(Table table, LocalDate date, LocalTime time) {
+    private boolean isTableAvailable(RestaurantTable table, LocalDate date, LocalTime time) {
         // 检查是否有冲突的预订
         return !reservationRepository.existsConflictingReservation(table.getId(), date, time);
     }
