@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.ReservationRequest;
 import com.restaurant.dto.ReservationResponse;
+import com.restaurant.entity.ReservationStatus;
 import com.restaurant.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -10,8 +11,10 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -41,5 +44,11 @@ public class ReservationController {
     public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
         reservationService.cancelReservation(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/status")
+    public ReservationResponse updateStatus(@PathVariable Long id,
+                                            @RequestParam ReservationStatus status) {
+        return reservationService.updateStatus(id, status);
     }
 }

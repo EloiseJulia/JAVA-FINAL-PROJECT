@@ -78,6 +78,22 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
+    @Transactional
+    public ReservationResponse updateStatus(Long id, ReservationStatus status) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Cannot update a cancelled reservation");
+        }
+        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Reservation already completed");
+        }
+
+        reservation.setStatus(status);
+        return mapToResponse(reservationRepository.save(reservation));
+    }
+
     public List<ReservationResponse> getReservationsByCustomer(Long customerId) {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found");
