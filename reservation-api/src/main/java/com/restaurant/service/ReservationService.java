@@ -7,6 +7,7 @@ import com.restaurant.entity.Reservation;
 import com.restaurant.entity.ReservationStatus;
 import com.restaurant.entity.Restaurant;
 import com.restaurant.entity.RestaurantTable;
+import com.restaurant.exception.BadRequestException;
 import com.restaurant.exception.ConflictException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.repository.CustomerRepository;
@@ -48,7 +49,7 @@ public class ReservationService {
         Customer customer = customerRepository.findById(request.customerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
-        validateOpeningHours(request.time(), restaurant);
+        validateOpeningHours(request.date(), request.time(), restaurant);
 
         RestaurantTable table = findAvailableTable(restaurant, request.date(), request.time(), request.guestCount());
 
@@ -86,7 +87,10 @@ public class ReservationService {
                 .collect(Collectors.toList());
     }
 
-    private void validateOpeningHours(LocalTime requestTime, Restaurant restaurant) {
+    private void validateOpeningHours(LocalDate requestDate, LocalTime requestTime, Restaurant restaurant) {
+        if (requestDate.isEqual(LocalDate.now()) && requestTime.isBefore(LocalTime.now())) {
+            throw new BadRequestException("Cannot book a time in the past");
+        }
         if (requestTime.isBefore(restaurant.getOpenTime()) ||
             requestTime.plusHours(DINING_DURATION_HOURS).isAfter(restaurant.getCloseTime())) {
             throw new ConflictException("Reservation time is outside of opening hours");

@@ -23,6 +23,8 @@ public class GlobalExceptionHandler {
             status = HttpStatus.NOT_FOUND;
         } else if (exception instanceof ConflictException) {
             status = HttpStatus.CONFLICT;
+        } else if (exception instanceof BadRequestException) {
+            status = HttpStatus.BAD_REQUEST;
         }
 
         return new ResponseEntity<>(response, status);
