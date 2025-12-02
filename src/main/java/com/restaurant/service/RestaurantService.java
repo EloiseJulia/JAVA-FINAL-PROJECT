@@ -61,7 +61,7 @@ public class RestaurantService {
         Restaurant restaurant = findRestaurantById(restaurantId);
         List<Table> tables = tableRepository.findByRestaurantId(restaurantId);
         List<Reservation> reservations = reservationRepository.findByRestaurantIdAndDate(
-            restaurantId, date.atStartOfDay()
+            restaurantId, date.atStartOfDay(), date.plusDays(1).atStartOfDay()
         );
         
         List<AvailabilityResponse.AvailableTimeSlot> availableSlots = 
@@ -90,9 +90,15 @@ public class RestaurantService {
         List<AvailabilityResponse.AvailableTimeSlot> slots = new ArrayList<>();
         LocalTime currentTime = restaurant.getOpeningTime();
         LocalTime closingTime = restaurant.getClosingTime();
+        int maxIterations = 20;
+        int iterationCount = 0;
         
         while (currentTime.plusHours(TIME_SLOT_DURATION_HOURS).isBefore(closingTime) ||
                currentTime.plusHours(TIME_SLOT_DURATION_HOURS).equals(closingTime)) {
+            
+            if (iterationCount++ >= maxIterations) {
+                break;
+            }
             
             LocalDateTime slotStart = date.atTime(currentTime);
             LocalDateTime slotEnd = slotStart.plusHours(TIME_SLOT_DURATION_HOURS);
@@ -104,7 +110,11 @@ public class RestaurantService {
                 availableTables
             ));
             
-            currentTime = currentTime.plusHours(TIME_SLOT_DURATION_HOURS);
+            LocalTime nextTime = currentTime.plusHours(TIME_SLOT_DURATION_HOURS);
+            if (nextTime.equals(currentTime) || nextTime.isBefore(currentTime)) {
+                break;
+            }
+            currentTime = nextTime;
         }
         
         return slots;
