@@ -24,7 +24,6 @@ public class RestaurantTable {
     private List<Reservation> reservations = new ArrayList<>();
 
     public RestaurantTable() {
-        this.reservations = new ArrayList<>();
     }
 
     public RestaurantTable(Long id, int tableNumber, int capacity) {
