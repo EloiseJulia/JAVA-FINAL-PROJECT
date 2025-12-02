@@ -1,0 +1,47 @@
+package com.restaurant.reservationapi.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
+@Entity
+@Table(name = "dining_tables")
+public class DiningTable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotNull(message = "桌号不能为空")
+    @Column(nullable = false, unique = true)
+    private Integer tableNumber;
+
+    @Min(value = 1, message = "餐桌容量必须至少为1")
+    @Column(nullable = false)
+    private Integer capacity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurant_id", nullable = false)
+    private Restaurant restaurant;
+
+    // 构造方法
+    public DiningTable() {}
+
+    public DiningTable(Integer tableNumber, Integer capacity) {
+        this.tableNumber = tableNumber;
+        this.capacity = capacity;
+    }
+
+    // Getter和Setter
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Integer getTableNumber() { return tableNumber; }
+    public void setTableNumber(Integer tableNumber) { this.tableNumber = tableNumber; }
+
+    public Integer getCapacity() { return capacity; }
+    public void setCapacity(Integer capacity) { this.capacity = capacity; }
+
+    public Restaurant getRestaurant() { return restaurant; }
+    public void setRestaurant(Restaurant restaurant) { this.restaurant = restaurant; }
+}

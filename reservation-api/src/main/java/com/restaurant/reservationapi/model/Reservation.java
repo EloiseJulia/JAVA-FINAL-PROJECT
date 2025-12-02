@@ -1,0 +1,75 @@
+package com.restaurant.reservationapi.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "reservations")
+
+public enum ReservationStatus {
+    PENDING,    // 待确认
+    CONFIRMED,  // 已确认
+    CANCELLED,  // 已取消
+    COMPLETED   // 已完成
+}
+
+public class Reservation {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Future(message = "预订时间必须是未来时间")
+    @NotNull(message = "预订时间不能为空")
+    @Column(nullable = false)
+    private LocalDateTime reservationTime;
+
+    @Min(value = 1, message = "用餐人数必须至少为1")
+    @Column(nullable = false)
+    private Integer numberOfGuests;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ReservationStatus status = ReservationStatus.PENDING;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "table_id", nullable = false)
+    private DiningTable table;
+
+    // 构造方法
+    public Reservation() {}
+
+    public Reservation(LocalDateTime reservationTime, Integer numberOfGuests,
+                       Customer customer, DiningTable table) {
+        this.reservationTime = reservationTime;
+        this.numberOfGuests = numberOfGuests;
+        this.customer = customer;
+        this.table = table;
+    }
+
+    // Getter和Setter
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public LocalDateTime getReservationTime() { return reservationTime; }
+    public void setReservationTime(LocalDateTime reservationTime) { this.reservationTime = reservationTime; }
+
+    public Integer getNumberOfGuests() { return numberOfGuests; }
+    public void setNumberOfGuests(Integer numberOfGuests) { this.numberOfGuests = numberOfGuests; }
+
+    public ReservationStatus getStatus() { return status; }
+    public void setStatus(ReservationStatus status) { this.status = status; }
+
+    public Customer getCustomer() { return customer; }
+    public void setCustomer(Customer customer) { this.customer = customer; }
+
+    public DiningTable getTable() { return table; }
+    public void setTable(DiningTable table) { this.table = table; }
+}
