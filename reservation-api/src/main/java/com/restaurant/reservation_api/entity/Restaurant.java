@@ -3,6 +3,9 @@ package com.restaurant.reservation_api.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,5 +103,19 @@ public class Restaurant {
 
     public void setTables(List<RestaurantTable> tables) {
         this.tables = tables;
+    }
+
+    public boolean isWithinBusinessHours(LocalDateTime dateTime) {
+        LocalTime time = dateTime.toLocalTime();
+        LocalTime opening = LocalTime.parse(this.openingTime);
+        LocalTime closing = LocalTime.parse(this.closingTime);
+
+        return !time.isBefore(opening) && !time.isAfter(closing);
+    }
+
+    public boolean isBusinessDay(LocalDateTime dateTime) {
+        // Assuming the restaurant is open every day, you can implement specific
+        // business logic here
+        return true;
     }
 }
