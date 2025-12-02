@@ -32,19 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 
-### OS System Files ###
+### macOS ###
 .DS_Store
-.AppleDouble
-.LSOverride
-Thumbs.db
 
 ### Logs ###
 *.log
-logs/
 
-### H2 Database (If you switch to file mode) ###
-*.mv.db
-*.trace.db
-
-### Compiled classes (Safety) ###
-*.class
+### IntelliJ IDEA (Output) ###
+out/

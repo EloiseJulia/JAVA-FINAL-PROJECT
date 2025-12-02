@@ -1,24 +1,25 @@
 package com.restaurant.reservation_api.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
 import java.time.LocalDateTime;
 
 @Entity
-@Data
 public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotNull
+    @Future
     private LocalDateTime reservationTime;
 
-    private int numberOfGuests;
+    @NotNull
+    private Integer guestCount;
 
     @Enumerated(EnumType.STRING)
-    private ReservationStatus status = ReservationStatus.PENDING; // 默认状态
+    private ReservationStatus status;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")
@@ -27,8 +28,52 @@ public class Reservation {
     @ManyToOne
     @JoinColumn(name = "table_id")
     private RestaurantTable table;
-}
 
-enum ReservationStatus {
-    PENDING, CONFIRMED, CANCELLED, COMPLETED
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public LocalDateTime getReservationTime() {
+        return reservationTime;
+    }
+
+    public void setReservationTime(LocalDateTime reservationTime) {
+        this.reservationTime = reservationTime;
+    }
+
+    public Integer getGuestCount() {
+        return guestCount;
+    }
+
+    public void setGuestCount(Integer guestCount) {
+        this.guestCount = guestCount;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public RestaurantTable getTable() {
+        return table;
+    }
+
+    public void setTable(RestaurantTable table) {
+        this.table = table;
+    }
 }
