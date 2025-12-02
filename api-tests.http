@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:8080/api
+
+### 1. Register Customer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "firstName": "Zikang",
+  "lastName": "Cao",
+  "email": "zikang@test.com",
+  "phoneNumber": "1234567890"
+}
+
+### 2. Create Reservation (Success) - DATE MUST BE FUTURE
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-25T14:00:00",
+  "numberOfGuests": 2
+}
+
+### 3. Double Booking (Error 409)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-25T14:00:00",
+  "numberOfGuests": 2
+}
+
+### 4. Cancel Reservation
+DELETE {{baseUrl}}/reservations/1
+
+### 5. Get History
+GET {{baseUrl}}/reservations/customer/1
