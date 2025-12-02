@@ -1,0 +1,62 @@
+### 1. 获取所有餐厅 (确认初始化数据是否成功)
+GET http://localhost:8080/api/restaurants
+
+### 2. 注册一个新用户 (必须要先有用户才能预约)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "1234567890"
+}
+
+### 3. 创建预约 - 成功的情况 (Happy Path)
+# 假设餐厅ID是1，桌号1的ID是1，用户ID是1
+# 注意：时间必须是将来！
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-25T18:00:00",
+  "guestCount": 2
+}
+
+### 4. 创建预约 - 失败：人数超标 (Capacity Check)
+# 桌子1的容量是4人，这里我们试着坐10个人
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-26T18:00:00",
+  "guestCount": 10
+}
+
+### 5. 创建预约 - 失败：时间冲突 (Double Booking)
+# 再次尝试预定 2025-12-25T18:00:00 (上面第3步已经订过了)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-25T18:00:00",
+  "guestCount": 2
+}
+
+### 6. 创建预约 - 失败：没开门 (Opening Hours)
+# 餐厅是 12:00 - 22:00，我们试着订早上 08:00
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-27T08:00:00",
+  "guestCount": 2
+}
