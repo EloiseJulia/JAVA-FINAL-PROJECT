@@ -1,11 +1,11 @@
-# Restaurant Reservation API
+# Restaurant Reservation API - Temp
 
 ## Author
 - Name: Benyuan Dai
 - Student ID: 2023902791
 
 ## File Structure
-```plaintext
+```text
 restaurant-reservation-api/
 ├── src/
 │   └── main/
@@ -17,6 +17,13 @@ restaurant-reservation-api/
 │       │           ├── service/
 │       │           ├── repository/
 │       │           ├── model/
+│       │           │   ├── entity/
+│       │           │   │   ├── Restaurant.java
+│       │           │   │   ├── DiningTable.java
+│       │           │   │   ├── Reservation.java
+│       │           │   │   └── Customer.java
+│       │           │   └── enums/
+│       │           │       └── ReservationStatus.java
 │       │           ├── dto/
 │       │           │   ├── request/
 │       │           │   └── response/
