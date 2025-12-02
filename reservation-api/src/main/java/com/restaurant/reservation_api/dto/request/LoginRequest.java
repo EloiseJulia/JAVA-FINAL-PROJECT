@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.dto;
+package com.restaurant.reservation_api.dto.request;
 
 import jakarta.validation.constraints.*;
 
