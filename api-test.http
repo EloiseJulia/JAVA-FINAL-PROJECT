@@ -1,0 +1,45 @@
+# api-tests.http
+### get all restaurants
+GET http://localhost:8080/api/restaurants
+
+### create reservation 1
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerName": "张三",
+  "customerPhone": "13800138000",
+  "reservationTime": "2025-12-03T18:00:00",
+  "partySize": 4,
+  "restaurantId": 1
+}
+
+### create reservation 2(conflict test)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerName": "Li Si",
+  "customerPhone": "13900139000",
+  "reservationTime": "2025-12-03T18:30:00",
+  "partySize": 6,
+  "restaurantId": 1
+}
+
+### Serch by phone number
+GET http://localhost:8080/api/reservations/phone/13800138000
+
+### request cancellation
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### check conflict handling (no available tables)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerName": "",
+  "customerPhone": "123456",
+  "reservationTime": "2024-01-01T12:00:00",
+  "partySize": 0,
+  "restaurantId": null
+}
