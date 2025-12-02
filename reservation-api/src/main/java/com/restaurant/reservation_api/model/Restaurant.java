@@ -22,18 +22,18 @@ public class Restaurant {
     @Column(nullable = false)
     private String phone;
 
-    // Default opening hours: 11:30 – 22:00
+    // Default opening hours 11:30 – 22:00
     private LocalTime openingTime = LocalTime.of(11, 30);
     private LocalTime closingTime = LocalTime.of(22, 0);
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Table> tables = new ArrayList<>();
+    private List<RestaurantTable> tables = new ArrayList<>();
 
-    // --- Constructors ---
+    // Default constructor
     public Restaurant() {
     }
 
-    // --- Getters and Setters ---
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -78,25 +78,21 @@ public class Restaurant {
         return closingTime;
     }
 
-    public void setClosingTime(LocalTime closingTime) {
+    void setClosingTime(LocalTime closingTime) {
         this.closingTime = closingTime;
     }
 
-    public List<Table> getTables() {
+    public List<RestaurantTable> getTables() {
         return tables;
     }
 
-    public void setTables(List<Table> tables) {
+    public void setTables(List<RestaurantTable> tables) {
         this.tables = tables;
     }
 
     @Override
     public String toString() {
-        return "Restaurant{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", address='" + address + '\'' +
-                '}';
+        return "Restaurant{id=" + id + ", name='" + name + "'}";
     }
 
     @Override
