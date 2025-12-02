@@ -1,0 +1,264 @@
+### Restaurant Reservation API Tests
+### Base URL
+@baseUrl = http://localhost:8080
+
+### ============================================
+### 1. RESTAURANT ENDPOINTS
+### ============================================
+
+### Get all restaurants
+GET {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+### Get restaurant by ID
+GET {{baseUrl}}/api/restaurants/1
+Content-Type: application/json
+
+### Check restaurant availability for a specific date
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-15
+Content-Type: application/json
+
+### ============================================
+### 2. CUSTOMER ENDPOINTS
+### ============================================
+
+### Register a new customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "1234567890"
+}
+
+### Register another customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "jane.smith@example.com",
+  "phone": "0987654321"
+}
+
+### Get customer by ID
+GET {{baseUrl}}/api/customers/1
+Content-Type: application/json
+
+### ============================================
+### 3. RESERVATION ENDPOINTS - HAPPY PATHS
+### ============================================
+
+### Create a reservation (Happy Path)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2025-12-15T18:00:00",
+  "numberOfGuests": 2
+}
+
+### Get reservation by ID
+GET {{baseUrl}}/api/reservations/1
+Content-Type: application/json
+
+### View customer's reservation history
+GET {{baseUrl}}/api/reservations/customers/1
+Content-Type: application/json
+
+### Cancel a reservation
+PUT {{baseUrl}}/api/reservations/1/cancel
+Content-Type: application/json
+
+### ============================================
+### 4. BUSINESS RULE VIOLATIONS - ERROR SCENARIOS
+### ============================================
+
+### Try to double-book a table (same table, same time)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 2,
+  "reservationTime": "2025-12-15T18:00:00",
+  "numberOfGuests": 2
+}
+
+### Try to book in the past
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "reservationTime": "2024-01-01T18:00:00",
+  "numberOfGuests": 2
+}
+
+### Try to exceed table capacity
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2025-12-15T20:00:00",
+  "numberOfGuests": 10
+}
+
+### Try to book outside opening hours (before opening)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2025-12-15T10:00:00",
+  "numberOfGuests": 2
+}
+
+### Try to book outside opening hours (too late)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2025-12-15T21:00:00",
+  "numberOfGuests": 2
+}
+
+### Try to cancel a completed reservation (will fail if reservation is completed)
+PUT {{baseUrl}}/api/reservations/1/cancel
+Content-Type: application/json
+
+### ============================================
+### 5. VALIDATION ERRORS
+### ============================================
+
+### Missing required fields
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+### Invalid email format
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "invalid-email",
+  "phone": "1234567890"
+}
+
+### Invalid phone format
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "phone": "123"
+}
+
+### Invalid reservation request - missing fields
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1
+}
+
+### Invalid reservation request - negative guests
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2025-12-15T18:00:00",
+  "numberOfGuests": -1
+}
+
+### ============================================
+### 6. NOT FOUND ERRORS
+### ============================================
+
+### Restaurant not found
+GET {{baseUrl}}/api/restaurants/999
+Content-Type: application/json
+
+### Customer not found
+GET {{baseUrl}}/api/customers/999
+Content-Type: application/json
+
+### Reservation not found
+GET {{baseUrl}}/api/reservations/999
+Content-Type: application/json
+
+### ============================================
+### 7. CONFLICT ERRORS
+### ============================================
+
+### Try to register customer with existing email
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Another User",
+  "email": "john.doe@example.com",
+  "phone": "1111111111"
+}
+
+### ============================================
+### 8. COMPLETE WORKFLOW TEST
+### ============================================
+
+### Step 1: Check availability
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-20
+Content-Type: application/json
+
+### Step 2: Create a new customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "phone": "5555555555"
+}
+
+### Step 3: Create a reservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 3,
+  "reservationTime": "2025-12-20T19:00:00",
+  "numberOfGuests": 3
+}
+
+### Step 4: View the reservation
+GET {{baseUrl}}/api/reservations/2
+Content-Type: application/json
+
+### Step 5: View customer's reservations
+GET {{baseUrl}}/api/reservations/customers/3
+Content-Type: application/json
+
+### Step 6: Cancel the reservation
+PUT {{baseUrl}}/api/reservations/2/cancel
+Content-Type: application/json
+
+### Step 7: Verify cancellation
+GET {{baseUrl}}/api/reservations/2
+Content-Type: application/json
+
