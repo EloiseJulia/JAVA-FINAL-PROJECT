@@ -8,29 +8,21 @@
 ```plaintext
 restaurant-reservation-api/
 ├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── com/
-│   │   │       └── restaurant/
-│   │   │           ├── RestaurantReservationApplication.java
-│   │   │           ├── controller/
-│   │   │           ├── service/
-│   │   │           ├── repository/
-│   │   │           ├── model/
-│   │   │           ├── dto/
-│   │   │           │   ├── request/
-│   │   │           │   └── response/
-│   │   │           └── exception/
-│   │   └── resources/
-│   │       └── application.properties
-│   └── test/
+│   └── main/
 │       ├── java/
 │       │   └── com/
 │       │       └── restaurant/
+│       │           ├── RestaurantReservationApplication.java
+│       │           ├── controller/
 │       │           ├── service/
-│       │           └── controller/
+│       │           ├── repository/
+│       │           ├── model/
+│       │           ├── dto/
+│       │           │   ├── request/
+│       │           │   └── response/
+│       │           └── exception/
 │       └── resources/
-│           └── application-test.properties
+│           └── application.properties
 ├── docs/
 │   ├── api-tests.http
 │   └── ERD.md
