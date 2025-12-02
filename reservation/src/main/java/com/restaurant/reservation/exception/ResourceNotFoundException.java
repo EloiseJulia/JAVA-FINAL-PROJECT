@@ -12,4 +12,9 @@ public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String resourceName, Long resourceId) {
         super(String.format("%s not found with id: %d", resourceName, resourceId));
     }
+
+    // 只需要接受一个字符串参数，与 RestaurantService 中的调用保持一致
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
 }
