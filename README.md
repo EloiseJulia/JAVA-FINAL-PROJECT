@@ -1,5 +1,7 @@
 # Restaurant Reservation API
 
+> This is the English README. If you prefer the French version, click here: [READMEfr.md](READMEfr.md)
+
 ## Author Information
 
 - **Name**: Michael Yu  
