@@ -16,7 +16,6 @@ public class RestaurantController {
 
     private final RestaurantService restaurantService;
 
-    // 构造器注入
     public RestaurantController(RestaurantService restaurantService) {
         this.restaurantService = restaurantService;
     }
