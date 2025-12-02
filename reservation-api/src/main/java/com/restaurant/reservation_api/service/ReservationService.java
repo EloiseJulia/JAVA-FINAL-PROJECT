@@ -3,6 +3,7 @@ package com.restaurant.reservation_api.service;
 import com.restaurant.reservation_api.dto.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.ReservationResponse;
 import com.restaurant.reservation_api.entity.Reservation;
+import com.restaurant.reservation_api.entity.Restaurant;
 import com.restaurant.reservation_api.entity.RestaurantTable;
 import com.restaurant.reservation_api.exception.ReservationConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
@@ -48,6 +49,7 @@ public class ReservationService {
                 selectedTable);
 
         Reservation savedReservation = reservationRepository.save(reservation);
+
         return new ReservationResponse(savedReservation);
     }
 
@@ -86,4 +88,5 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("The reservation does not exist"));
         return new ReservationResponse(reservation);
     }
+
 }
