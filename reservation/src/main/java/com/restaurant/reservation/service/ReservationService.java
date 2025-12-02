@@ -1,31 +1,39 @@
 package com.restaurant.reservation.service;
 
+import com.restaurant.reservation.dto.AvailabilityResponse;
 import com.restaurant.reservation.dto.ReservationRequest;
 import com.restaurant.reservation.dto.ReservationResponse;
+import com.restaurant.reservation.dto.TimeSlotAvailability; // 内部类，但建议在DTO包下独立定义
 import com.restaurant.reservation.entity.*;
 import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ReservationService {
 
-    // 依赖注入，只注入 Repository
+    // 注入所有需要的 Repository
     private final ReservationRepository reservationRepository;
     private final CustomerRepository customerRepository;
     private final RestaurantTableRepository tableRepository;
+    private final RestaurantRepository restaurantRepository; // 用于可用性查询
 
-    // 构造器注入（手动）
+    // 构造器注入（确保注入所有依赖）
     public ReservationService(
             ReservationRepository reservationRepository,
             CustomerRepository customerRepository,
-            RestaurantTableRepository tableRepository) {
+            RestaurantTableRepository tableRepository,
+            RestaurantRepository restaurantRepository) {
         this.reservationRepository = reservationRepository;
         this.customerRepository = customerRepository;
         this.tableRepository = tableRepository;
+        this.restaurantRepository = restaurantRepository;
     }
 
     // -----------------------------------------------------------------
@@ -37,7 +45,7 @@ public class ReservationService {
         Customer customer = findCustomer(request.getCustomerId());
         RestaurantTable table = findTable(request.getTableId());
 
-        // 2. 核心业务规则校验 (所有复杂逻辑都隐藏在这个方法中)
+        // 2. 核心业务规则校验
         validateReservationRules(request, table);
 
         // 3. 转换并保存
@@ -65,10 +73,37 @@ public class ReservationService {
     }
 
     // -----------------------------------------------------------------
-    // 辅助方法：业务规则校验 (复杂逻辑的实现，职责分离)
+    // 3. 高级查询：检查可用性 (READ)
+    // -----------------------------------------------------------------
+    @Transactional(readOnly = true)
+    public AvailabilityResponse checkAvailability(Long restaurantId, java.time.LocalDate date) {
+        // 1. 查找餐厅
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
+
+        // 2. 查找该日期的所有非取消预订
+        List<Reservation> bookedReservations = reservationRepository
+                .findByReservationDateAndTableRestaurantIdAndStatusNot(
+                        date,
+                        restaurantId,
+                        ReservationStatus.CANCELLED);
+
+        // 3. 计算可用性 (复杂逻辑，抽取为辅助方法)
+        List<TimeSlotAvailability> slots = calculateAvailableSlots(restaurant, bookedReservations);
+
+        // 4. 构建 Response
+        AvailabilityResponse response = new AvailabilityResponse();
+        response.setRestaurantName(restaurant.getName());
+        response.setDate(date);
+        response.setAvailableSlots(slots);
+        return response;
+    }
+
+    // -----------------------------------------------------------------
+    // 私有辅助方法：业务规则校验 (Clean Code 核心)
     // -----------------------------------------------------------------
 
-    /** 辅助方法 1: 检查所有规则 (保持 createReservation 简洁) */
+    /** 辅助方法 1: 检查所有规则 */
     private void validateReservationRules(ReservationRequest request, RestaurantTable table) {
         // 业务规则 A: 检查桌位容量
         validateCapacity(request.getGuests(), table.getCapacity());
@@ -123,13 +158,50 @@ public class ReservationService {
                     String.format("Cannot cancel a reservation in %s status.", reservation.getStatus()));
         }
         // 业务规则：不能取消过去的预订
-        if (reservation.getReservationDate().isBefore(java.time.LocalDate.now())) {
+        if (reservation.getReservationDate().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Cannot cancel a reservation that is in the past.");
         }
     }
 
     // -----------------------------------------------------------------
-    // 辅助方法：Finders 和 Converters
+    // 私有辅助方法：可用性计算
+    // -----------------------------------------------------------------
+
+    /** 辅助方法 6: 计算可用的时间段和桌位数 */
+    private List<TimeSlotAvailability> calculateAvailableSlots(
+            Restaurant restaurant,
+            List<Reservation> bookedReservations) {
+        List<TimeSlotAvailability> availableSlots = new java.util.ArrayList<>();
+        LocalTime open = restaurant.getOpenTime();
+        LocalTime close = restaurant.getCloseTime();
+        // 假设预订间隔为 60 分钟 (1小时)
+        int reservationIntervalMinutes = 60;
+
+        // 遍历所有可能的预订时间点
+        LocalTime currentTime = open;
+        while (currentTime.isBefore(close)) {
+            int totalTables = restaurant.getTables().size();
+            int bookedTables = countBookedTables(bookedReservations, currentTime);
+            int available = totalTables - bookedTables;
+
+            availableSlots.add(new TimeSlotAvailability(currentTime, totalTables, available));
+
+            currentTime = currentTime.plusMinutes(reservationIntervalMinutes);
+        }
+
+        return availableSlots;
+    }
+
+    /** 辅助方法 7: 计算某个时间点已预订的桌子数量 (简单实现) */
+    private int countBookedTables(List<Reservation> bookedReservations, LocalTime slotTime) {
+        // 只检查预订时间完全匹配 slotTime 的预订
+        return (int) bookedReservations.stream()
+                .filter(r -> r.getReservationTime().equals(slotTime))
+                .count();
+    }
+
+    // -----------------------------------------------------------------
+    // 私有辅助方法：Finders 和 Converters
     // -----------------------------------------------------------------
 
     private Customer findCustomer(Long customerId) {
