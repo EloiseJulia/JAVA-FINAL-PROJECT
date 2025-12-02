@@ -9,7 +9,7 @@ import java.util.List;
 
 
 @Entity
-@Table(name = "customers")
+@jakarta.persistence.Table(name = "customer")
 public class Customer {
     
     @Id

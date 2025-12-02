@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
-@Table(name = "tables")
+@jakarta.persistence.Table(name = "restaurant_table")
 public class Table {
     
     @Id

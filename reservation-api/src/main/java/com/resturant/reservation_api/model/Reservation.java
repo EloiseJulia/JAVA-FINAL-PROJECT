@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 
 @Entity
-@Table(name = "reservations")
+@jakarta.persistence.Table(name = "reservation")
 public class Reservation {
     
     // Reservation duration constant (hours)

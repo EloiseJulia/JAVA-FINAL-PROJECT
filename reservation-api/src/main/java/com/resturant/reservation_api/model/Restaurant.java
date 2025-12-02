@@ -11,7 +11,7 @@ import java.util.List;
 
 
 @Entity
-@Table(name = "restaurants")
+@jakarta.persistence.Table(name = "restaurant")
 public class Restaurant {
     
     @Id
