@@ -1,0 +1,270 @@
+### Restaurant Reservation API Tests
+
+@baseUrl = http://localhost:8080/api
+@token = your_jwt_token_here
+
+### ========== AUTHENTICATION TESTS ==========
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "testuser@example.com",
+  "password": "password123"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {%
+    client.global.set("token", response.body.token);
+%}
+
+### ========== CUSTOMER TESTS ==========
+
+### Create a new customer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "phone": "+1555123456"
+}
+
+### Get customer by ID
+GET {{baseUrl}}/customers/1
+
+### Try to create duplicate customer (should fail)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "phone": "+1555123456"
+}
+
+### ========== RESTAURANT TESTS ==========
+
+### Get all restaurants
+GET {{baseUrl}}/restaurants
+
+### Get restaurant by ID
+GET {{baseUrl}}/restaurants/1
+
+### Get restaurant tables
+GET {{baseUrl}}/restaurants/1/tables
+
+### Check restaurant availability
+GET {{baseUrl}}/restaurants/1/availability?date=2025-12-15
+
+### Create restaurant (Admin only - requires auth)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "New Restaurant",
+  "address": "999 New Street",
+  "phone": "+1999999999",
+  "openingTime": "09:00:00",
+  "closingTime": "22:00:00"
+}
+
+### ========== RESERVATION TESTS - HAPPY PATHS ==========
+
+### Create a reservation
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-15T14:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1
+}
+
+### Get reservation by ID
+GET {{baseUrl}}/reservations/1
+Authorization: Bearer {{token}}
+
+### Get customer reservations
+GET {{baseUrl}}/reservations/customers/1
+Authorization: Bearer {{token}}
+
+### Cancel a reservation
+PUT {{baseUrl}}/reservations/1/cancel
+Authorization: Bearer {{token}}
+
+### ========== RESERVATION TESTS - ERROR SCENARIOS ==========
+
+### Try to book in the past (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2020-01-01T12:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1
+}
+
+### Try to exceed table capacity (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-15T16:00:00",
+  "numberOfGuests": 10,
+  "customerId": 1
+}
+
+### Try to book outside operating hours (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-15T23:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1
+}
+
+### Try to double-book same table (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-15T14:00:00",
+  "numberOfGuests": 2,
+  "customerId": 2
+}
+
+### Try to cancel already completed reservation (should fail)
+PUT {{baseUrl}}/reservations/999/cancel
+Authorization: Bearer {{token}}
+
+### ========== VALIDATION ERROR TESTS ==========
+
+### Create customer with invalid email
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Invalid User",
+  "email": "invalid-email",
+  "phone": "+1234567890"
+}
+
+### Create customer with missing fields
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Incomplete User"
+}
+
+### Create reservation with invalid data
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-15T14:00:00",
+  "numberOfGuests": -1,
+  "customerId": 1
+}
+
+### ========== NOT FOUND TESTS ==========
+
+### Get non-existent restaurant
+GET {{baseUrl}}/restaurants/999
+
+### Get non-existent customer
+GET {{baseUrl}}/customers/999
+
+### Get non-existent reservation
+GET {{baseUrl}}/reservations/999
+Authorization: Bearer {{token}}
+
+### ========== REVIEW TESTS (Requires completed reservation) ==========
+
+### Create a review (requires auth)
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "reservationId": 1,
+  "customerId": 1,
+  "rating": 5,
+  "comment": "Excellent food and service!"
+}
+
+### Get reviews by restaurant
+GET {{baseUrl}}/reviews/restaurants/1
+
+### Get reviews by customer
+GET {{baseUrl}}/reviews/customers/1
+
+### Try to create review with invalid rating (should fail)
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "reservationId": 1,
+  "customerId": 1,
+  "rating": 6,
+  "comment": "Invalid rating"
+}
+
+### ========== COMPLEX SCENARIOS ==========
+
+### Scenario: Check availability, make reservation, then try to book same slot
+GET {{baseUrl}}/restaurants/1/availability?date=2025-12-16
+
+### First reservation
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-16T18:00:00",
+  "numberOfGuests": 4,
+  "customerId": 1
+}
+
+### Try to book same slot again (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "reservationDateTime": "2025-12-16T18:00:00",
+  "numberOfGuests": 2,
+  "customerId": 2
+}
+
+### Check availability again (should show slot taken)
+GET {{baseUrl}}/restaurants/1/availability?date=2025-12-16
+
