@@ -1,5 +1,8 @@
-package main.java.com.restaurant.entity;
+package com.restaurant.entity;
 
-public class ReservationStatus {
-    
+public enum ReservationStatus {
+    PENDING,
+    CONFIRMED,
+    CANCELLED,
+    COMPLETED
 }
