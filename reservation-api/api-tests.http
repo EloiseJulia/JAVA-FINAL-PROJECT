@@ -17,6 +17,9 @@ Content-Type: application/json
   ]
 }
 
+### Check availability for the date
+GET {{baseUrl}}/api/restaurants/1/availability?date={{reservationDate}}
+
 ### Register Customer A
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
@@ -50,6 +53,9 @@ Content-Type: application/json
   "time": "{{reservationTime}}",
   "guestCount": 2
 }
+
+### Update reservation status to COMPLETED
+PUT {{baseUrl}}/api/reservations/1/status?status=COMPLETED
 
 ### Fetch Customer A reservation history
 GET {{baseUrl}}/api/reservations/customer/1
