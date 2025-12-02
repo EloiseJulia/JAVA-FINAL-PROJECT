@@ -9,4 +9,8 @@ import java.util.List;
 @Repository
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
     List<RestaurantTable> findByRestaurantId(Long restaurantId);
+
+    List<RestaurantTable> findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
+            Long restaurantId,
+            Integer capacity);
 }
