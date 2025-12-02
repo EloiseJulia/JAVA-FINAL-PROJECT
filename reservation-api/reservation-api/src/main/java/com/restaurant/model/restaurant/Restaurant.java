@@ -1,5 +1,6 @@
 package com.restaurant.model.restaurant;
 
+import com.restaurant.model.RestaurantTable;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,10 +29,10 @@ public class Restaurant {
     private LocalTime closingTime;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Table> tables = new ArrayList<>();
+    private List<RestaurantTable> restaurantTables = new ArrayList<>();
 
     public Restaurant() {
-        this.tables = new ArrayList<>();
+        this.restaurantTables = new ArrayList<>();
     }
 
     public Restaurant(String name,
