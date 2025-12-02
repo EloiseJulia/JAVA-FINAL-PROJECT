@@ -23,6 +23,7 @@ RESTful API for managing restaurants, tables, customers, and reservations with b
 | GET | /api/customers/{id} | Get customer info |
 | POST | /api/reservations | Create reservation |
 | GET | /api/reservations/customer/{customerId} | Get reservations for a customer |
+| GET | /api/reservations/{id} | Get reservation detail |
 | DELETE | /api/reservations/{id} | Cancel reservation |
 | PUT | /api/reservations/{id}/status?status=COMPLETED | Update reservation status |
 

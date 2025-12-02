@@ -40,6 +40,11 @@ public class ReservationController {
         return reservationService.getReservationsByCustomer(customerId);
     }
 
+    @GetMapping("/{id}")
+    public ReservationResponse getReservation(@PathVariable Long id) {
+        return reservationService.getReservationById(id);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
         reservationService.cancelReservation(id);

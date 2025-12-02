@@ -113,6 +113,12 @@ public class ReservationService {
                 .collect(Collectors.toList());
     }
 
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        return mapToResponse(reservation);
+    }
+
     private void validateOpeningHours(LocalDate requestDate, LocalTime requestTime, Restaurant restaurant) {
         if (requestDate.isEqual(LocalDate.now()) && requestTime.isBefore(LocalTime.now())) {
             throw new BadRequestException("Cannot book a time in the past");
