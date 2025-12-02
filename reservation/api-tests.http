@@ -3,12 +3,16 @@
 ### ==============================================
 @base_url = http://localhost:8080/api
 
+// 修正：将 'tomorrow' 替换为明确的未来日期，避免运行时错误
+@future_date = 2026-12-02 
+@time_slot = 19:00:00
+
 ### ==============================================
 ### 1. 餐厅模块测试 (Restaurant Module)
 ### ==============================================
 
 ### 1.1 成功创建餐厅 (Happy Path) - ID 1
-# 业务规则: 营业时间 open < close
+// 业务规则: 营业时间 open < close
 POST {{base_url}}/restaurants
 Content-Type: application/json
 
@@ -21,7 +25,8 @@ Content-Type: application/json
 }
 
 ### 1.2 失败创建餐厅 (Error Path: Validation)
-# 业务规则: 营业时间 open >= close (冲突)
+// 业务规则: 营业时间 open >= close (冲突)
+// 预期返回 400 Bad Request
 POST {{base_url}}/restaurants
 Content-Type: application/json
 
@@ -35,7 +40,6 @@ Content-Type: application/json
 
 ### 1.3 获取所有餐厅 (GET All)
 GET {{base_url}}/restaurants
-
 
 ### ==============================================
 ### 2. 顾客模块测试 (Customer Module)
@@ -52,7 +56,8 @@ Content-Type: application/json
 }
 
 ### 2.2 失败注册顾客 (Error Path: Email Unique)
-# 业务规则: Email 必须唯一
+// 业务规则: Email 必须唯一
+// 预期返回 409 Conflict 或 400 Bad Request
 POST {{base_url}}/customers
 Content-Type: application/json
 
@@ -67,7 +72,7 @@ Content-Type: application/json
 ### ==============================================
 
 ### 3.1 成功创建桌位 (Table 1) - Restaurant ID 1
-# 用于后续预订测试，假设 Table ID 为 1
+// 用于后续预订测试，假设 Table ID 为 1 (容量 4)
 POST {{base_url}}/restaurants/1/tables
 Content-Type: application/json
 
@@ -77,50 +82,71 @@ Content-Type: application/json
 }
 
 ### 3.2 成功创建预订 (Happy Path) - Reservation ID 1
-# Customer ID 1, Table ID 1, 时间在营业时间内 (17:00-23:00)
-@tomorrow = {{$datetime iso8601 'tomorrow'}}
-@time_slot = 19:00:00
+// Customer ID 1, Table ID 1, 时间在营业时间内
+// 修正日期，确保使用明确的未来日期 @future_date
 POST {{base_url}}/reservations
 Content-Type: application/json
 
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{tomorrow}}",
+    "date": "{{future_date}}",
     "time": "{{time_slot}}",
     "guests": 2
 }
 
 ### 3.3 失败创建预订 (Error Path: Double Booking)
-# 业务规则: 重复预订 (同一张桌子，同一时间)
+// 业务规则: 重复预订 (同一张桌子，同一时间)
+// 预期返回 400 Bad Request
 POST {{base_url}}/reservations
 Content-Type: application/json
 
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{tomorrow}}",
+    "date": "{{future_date}}",
     "time": "{{time_slot}}",
     "guests": 2
 }
 
 ### 3.4 失败创建预订 (Error Path: Capacity Violation)
-# 业务规则: 容量检查 (Table 1 capacity=4, guests=5)
+// 业务规则: 容量检查 (Table 1 capacity=4, guests=5)
+// 预期返回 400 Bad Request
 POST {{base_url}}/reservations
 Content-Type: application/json
 
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{tomorrow}}",
+    "date": "{{future_date}}",
     "time": "20:00:00",
     "guests": 5
 }
 
 ### 3.5 成功取消预订 - Reservation ID 1
-# 业务规则: 只能取消 PENDING 或 CONFIRMED 的订单
+// 业务规则: 只能取消 PENDING 或 CONFIRMED 的订单
+// 预期返回 200 OK，状态变为 CANCELLED
 PATCH {{base_url}}/reservations/1/cancel
 
 ### 3.6 查询可用性 (Availability Check)
-# 检查明天 19:00 是否可用（应该显示可用，因为 Reservation 1 已取消）
-GET {{base_url}}/restaurants/1/availability?date={{tomorrow}}
+// 检查 2026-12-02 19:00 是否可用（应该显示可用，因为 Reservation 1 已取消）
+GET {{base_url}}/restaurants/1/availability?date={{future_date}}
+
+### 3.7 失败取消预订 (Error Path: Already Cancelled)
+// 业务规则: 不能重复取消
+// 预期返回 400 Bad Request
+PATCH {{base_url}}/reservations/1/cancel
+
+### 3.8 失败创建预订 (Error Path: Outside Operating Hours)
+// 业务规则: 预订时间 16:00 不在营业时间 17:00-23:00 内
+// 预期返回 400 Bad Request
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{future_date}}",
+    "time": "16:00:00",
+    "guests": 2
+}
