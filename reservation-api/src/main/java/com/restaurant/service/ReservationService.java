@@ -83,11 +83,21 @@ public class ReservationService {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
-        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+        ReservationStatus current = reservation.getStatus();
+        if (current == ReservationStatus.CANCELLED) {
             throw new ConflictException("Cannot update a cancelled reservation");
         }
-        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+        if (current == ReservationStatus.COMPLETED) {
             throw new ConflictException("Reservation already completed");
+        }
+        if (status == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Use cancel endpoint to cancel a reservation");
+        }
+        if (status == ReservationStatus.PENDING) {
+            throw new ConflictException("Cannot revert a reservation to pending");
+        }
+        if (status == ReservationStatus.COMPLETED && current != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only confirmed reservations can be completed");
         }
 
         reservation.setStatus(status);

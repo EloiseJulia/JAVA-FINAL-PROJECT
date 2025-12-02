@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "restaurant_tables", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"restaurant_id", "tableNumber"})
+        @UniqueConstraint(columnNames = {"restaurant_id", "table_number"})
 })
 public class RestaurantTable {
 
