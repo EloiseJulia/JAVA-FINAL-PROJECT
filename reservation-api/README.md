@@ -1,5 +1,9 @@
 # Restaurant Reservation API
 
+## Author
+- Name: Joker
+- Student ID: 2023905496
+
 ## How to Run
 1. From the `reservation-api` directory run: `./mvnw spring-boot:run`
 2. API base URL: `http://localhost:8080`
@@ -9,12 +13,14 @@
 | --- | --- | --- |
 | GET | /api/restaurants | List restaurants |
 | GET | /api/restaurants/{id} | Get restaurant details with tables |
+| GET | /api/restaurants/{id}/availability?date=YYYY-MM-DD | Get available time slots for a date |
 | POST | /api/restaurants | Create restaurant with tables |
 | POST | /api/customers | Register a customer |
 | GET | /api/customers/{id} | Get customer info |
 | POST | /api/reservations | Create reservation |
 | GET | /api/reservations/customer/{customerId} | Get reservations for a customer |
 | DELETE | /api/reservations/{id} | Cancel reservation |
+| PUT | /api/reservations/{id}/status?status=COMPLETED | Update reservation status |
 
 ## Design Decisions
 - **DTO first**: Controllers exchange DTOs only to keep entities hidden and decoupled from HTTP payloads.
