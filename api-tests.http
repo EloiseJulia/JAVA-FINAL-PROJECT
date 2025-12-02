@@ -1,0 +1,91 @@
+### 获取所有餐厅
+GET http://localhost:8080/api/restaurants
+Accept: application/json
+
+### 创建餐厅
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Test Restaurant",
+  "address": "123 Test Street",
+  "phone": "021-12345678",
+  "openingTime": "11:00",
+  "closingTime": "22:00"
+}
+
+### 获取餐厅详情
+GET http://localhost:8080/api/restaurants/1
+Accept: application/json
+
+### 注册顾客
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "13800138000"
+}
+
+### 创建餐桌
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T1",
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+### 检查可用性
+GET http://localhost:8080/api/availability/restaurant/1?date=2024-12-25&guests=2
+Accept: application/json
+
+### 创建预订
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
+
+### 获取预订详情
+GET http://localhost:8080/api/reservations/1
+Accept: application/json
+
+### 取消预订
+PUT http://localhost:8080/api/reservations/1/cancel
+Content-Type: application/json
+
+### 获取顾客预订历史
+GET http://localhost:8080/api/reservations/customer/1
+Accept: application/json
+
+### 错误测试：重复预订（应返回409）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
+
+### 错误测试：预订过去时间（应返回400）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "reservationDate": "2020-01-01",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
