@@ -25,4 +25,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * 查询顾客的历史预订 (用于 CustomerController)
      */
     List<Reservation> findByCustomerIdOrderByReservationDateDesc(Long customerId);
+
+    List<Reservation> findByReservationDateAndTableRestaurantIdAndStatusNot(
+            LocalDate reservationDate,
+            Long restaurantId,
+            ReservationStatus status);
 }
