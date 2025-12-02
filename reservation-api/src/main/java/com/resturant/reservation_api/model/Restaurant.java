@@ -1,7 +1,9 @@
 package com.resturant.reservation_api.model;
 
+import com.resturant.reservation_api.model.enums.TableStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -36,9 +38,11 @@ public class Restaurant {
     @Column(name = "capacity", nullable = false)
     private int capacity;
     
+    @NotNull(message = "Opening time cannot be empty")
     @Column(name = "open_time", nullable = false)
     private LocalTime openTime;
     
+    @NotNull(message = "Closing time cannot be empty")
     @Column(name = "close_time", nullable = false)
     private LocalTime closeTime;
     
