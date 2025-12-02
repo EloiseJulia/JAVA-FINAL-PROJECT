@@ -1,5 +1,7 @@
-package main.java.com.restaurant.exception.custom;
+package com.restaurant.exception.custom;
 
-public class InvalidRequestException {
-    
+public class InvalidRequestException extends RuntimeException {
+    public InvalidRequestException(String message) {
+        super(message);
+    }
 }

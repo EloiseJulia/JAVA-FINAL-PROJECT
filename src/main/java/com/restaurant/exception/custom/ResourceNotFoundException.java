@@ -1,5 +1,7 @@
-package main.java.com.restaurant.exception.custom;
+package com.restaurant.exception.custom;
 
-public class ResourceNotFoundException {
-    
+public class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
 }

@@ -1,4 +1,3 @@
-// entity/Restaurant.java
 package com.restaurant.entity;
 
 import jakarta.persistence.*;

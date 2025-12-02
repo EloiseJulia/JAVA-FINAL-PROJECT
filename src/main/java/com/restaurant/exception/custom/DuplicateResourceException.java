@@ -1,5 +1,7 @@
-package main.java.com.restaurant.exception.custom;
+package com.restaurant.exception.custom;
 
-public class DuplicateResourceException {
-    
+public class DuplicateResourceException extends RuntimeException {
+    public DuplicateResourceException(String message) {
+        super(message);
+    }
 }

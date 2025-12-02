@@ -1,5 +1,7 @@
-package main.java.com.restaurant.exception.custom;
+package com.restaurant.exception.custom;
 
-public class BusinessRuleViolationException {
-    
+public class BusinessRuleViolationException extends RuntimeException {
+    public BusinessRuleViolationException(String message) {
+        super(message);
+    }
 }

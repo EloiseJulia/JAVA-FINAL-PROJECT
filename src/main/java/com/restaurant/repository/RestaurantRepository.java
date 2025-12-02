@@ -1,5 +1,9 @@
-package main.java.com.restaurant.repository;
+package com.restaurant.repository;
 
-public class RestaurantRepository {
-    
+import com.restaurant.entity.Restaurant;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
 }
