@@ -11,15 +11,9 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "The customer name cannot be blank")
-    @Size(max = 50, message = "The customer name cannot exceed 50 characters")
-    @Column(name = "customer_name", nullable = false)
-    private String customerName;
-
-    @NotBlank(message = "The customer phone cannot be blank")
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "The customer phone format is invalid")
-    @Column(name = "customer_phone", nullable = false)
-    private String customerPhone;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
     @NotNull(message = "The reservation time cannot be null")
     @Future(message = "The reservation time must be in the future")
@@ -51,11 +45,19 @@ public class Reservation {
 
     public Reservation(String customerName, String customerPhone, LocalDateTime reservationTime,
             Integer partySize, RestaurantTable table) {
-        this.customerName = customerName;
-        this.customerPhone = customerPhone;
+
+        this.customer = customer;
         this.reservationTime = reservationTime;
         this.partySize = partySize;
         this.table = table;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
     }
 
     public Long getId() {
@@ -64,22 +66,6 @@ public class Reservation {
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public void setCustomerName(String customerName) {
-        this.customerName = customerName;
-    }
-
-    public String getCustomerPhone() {
-        return customerPhone;
-    }
-
-    public void setCustomerPhone(String customerPhone) {
-        this.customerPhone = customerPhone;
     }
 
     public LocalDateTime getReservationTime() {
