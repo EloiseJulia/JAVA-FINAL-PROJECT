@@ -1,5 +1,7 @@
 package com.restaurant.exception;
 
-public class ResourceNotFoundException {
-    
+public class ResourceNotFoundException extends BusinessException {
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
 }
