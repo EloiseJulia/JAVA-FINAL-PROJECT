@@ -29,9 +29,11 @@ public class DiningTable {
 
     }
 
-    public DiningTable(Integer capacity, Integer table_number) {
+    public DiningTable(Integer capacity, Integer table_number, Restaurant restaurant) {
         this.capacity = capacity;
         this.table_number = table_number;
+        this.restaurant = restaurant;
+        restaurant.getTables().add(this);
     }
 
     public Long getId() {

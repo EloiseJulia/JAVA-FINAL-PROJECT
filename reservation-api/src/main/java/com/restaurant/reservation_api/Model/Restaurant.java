@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.model;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -47,6 +48,11 @@ public class Restaurant {
 
     public void setTables(List<DiningTable> tables) {
         this.tables = tables;
+    }
+
+    public Restaurant addTable(Integer capacity, Integer table_number) {
+        new DiningTable(capacity, table_number, this);
+        return this;
     }
 
     public Long getId() {

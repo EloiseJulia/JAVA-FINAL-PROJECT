@@ -1,6 +1,8 @@
 package com.restaurant.reservation_api.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -15,6 +17,15 @@ public class Reservation {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false, updatable = false)
+    private LocalDate reservedDate;
+
+    @Column(nullable = false, updatable = false)
+    private LocalTime reservedTime;
+
+    @Column(nullable = false, updatable = false)
+    private Integer durationMinutes;
+
     @Column(nullable = false)
     @NotNull(message = "Number of guests is required")
     @Min(value = 0, message = "Number of guests must be positive")
@@ -24,7 +35,7 @@ public class Reservation {
     @Column(nullable = false, length = 20)
     @NotBlank(message = "Status is required")
     @Size(max = 20, message = "Status must less than 20 characters")
-    private String status;
+    private String status; // CONFIRMED CANCELLED COMPLETED
 
     @ManyToOne
     @JoinColumn(name = "customer_id", nullable = false)
@@ -42,10 +53,38 @@ public class Reservation {
 
     }
 
-    public Reservation(Integer numberOfGuests, String status) {
+    public Reservation(LocalDate reservedDate, LocalTime reservedTime, Integer durationMinutes, Integer numberOfGuests,
+            String status) {
         this.createdAt = LocalDateTime.now();
+        this.reservedDate = reservedDate;
+        this.reservedTime = reservedTime;
+        this.durationMinutes = durationMinutes;
         this.numberOfGuests = numberOfGuests;
         this.status = status;
+    }
+
+    public LocalDate getReservedDate() {
+        return reservedDate;
+    }
+
+    public void setReservedDate(LocalDate reservedDate) {
+        this.reservedDate = reservedDate;
+    }
+
+    public LocalTime getReservedTime() {
+        return reservedTime;
+    }
+
+    public void setReservedTime(LocalTime reservedTime) {
+        this.reservedTime = reservedTime;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public void setDurationMinutes(Integer durationMinutes) {
+        this.durationMinutes = durationMinutes;
     }
 
     public Long getId() {
