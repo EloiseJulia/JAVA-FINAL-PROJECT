@@ -41,7 +41,12 @@ public class RestaurantService {
         }
 
         return tableRepository.findByRestaurantId(restaurantId).stream()
-                .map(this::convertToTableResponse)
+                .map(table -> new TableResponse(
+                        table.getId(),
+                        table.getTableNumber(),
+                        table.getCapacity(),
+                        restaurantId  // 直接使用传入的restaurantId
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -54,11 +59,5 @@ public class RestaurantService {
                 restaurant.getOpeningTime(),
                 restaurant.getClosingTime()
         );
-    }
-
-    private TableResponse convertToTableResponse(DiningTable table) {
-        RestaurantResponse restaurantResponse = convertToResponse(table.getRestaurant());
-        return new TableResponse(table.getId(), table.getTableNumber(),
-                table.getCapacity(), restaurantResponse);
     }
 }
