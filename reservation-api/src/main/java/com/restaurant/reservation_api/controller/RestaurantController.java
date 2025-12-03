@@ -60,9 +60,7 @@ public class RestaurantController {
     public ResponseEntity<AvailabilityResponse> getAvailability(
             @PathVariable Long id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        restaurantService.validateRestaurantExists(id);
-        var restaurant = restaurantService.getRestaurantEntity(id);
-        var availableSlots = availabilityService.calculateAvailableTimeSlots(restaurant, date);
+        var availableSlots = availabilityService.calculateAvailableTimeSlots(id, date);
         AvailabilityResponse response = new AvailabilityResponse(id, date, availableSlots);
         return ResponseEntity.ok(response);
     }
