@@ -1,0 +1,15 @@
+# IDE and editor
+.vscode/
+
+# Maven/Gradle build outputs
+**/target/
+
+# Reservation API local artifacts
+reservation-api/logs/
+reservation-api/full_log.txt
+reservation-api/*.log
+reservation-api/e2e-run*.ps1
+reservation-api/e2e-results.json
+
+# OS
+.DS_Store
