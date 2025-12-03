@@ -1,10 +1,9 @@
 ### Restaurant Reservation API Tests
-### Base URL
 @baseUrl = http://localhost:8080
 
-### ============================================
+###
 ### 0. AUTHENTICATION (Run these first!)
-### ============================================
+###
 
 ### Register a new user (Run this first)
 # @name register
@@ -27,7 +26,6 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### Save the token from login response
 @authToken = {{login.response.body.token}}
 
 ### ============================================
@@ -43,7 +41,7 @@ GET {{baseUrl}}/api/restaurants/1
 Content-Type: application/json
 
 ### Check restaurant availability for a specific date
-GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-15
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-25
 Content-Type: application/json
 
 ### ============================================
@@ -89,7 +87,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "2025-12-15T18:00:00",
+  "reservationTime": "2025-12-25T18:00:00",
   "numberOfGuests": 2
 }
 
@@ -120,7 +118,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 1,
   "customerId": 2,
-  "reservationTime": "2025-12-15T18:00:00",
+  "reservationTime": "2025-12-25T18:00:00",
   "numberOfGuests": 2
 }
 
@@ -144,7 +142,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "2025-12-15T20:00:00",
+  "reservationTime": "2025-12-25T20:00:00",
   "numberOfGuests": 10
 }
 
@@ -156,7 +154,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "2025-12-15T10:00:00",
+  "reservationTime": "2025-12-25T10:00:00",
   "numberOfGuests": 2
 }
 
@@ -168,7 +166,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "2025-12-15T21:00:00",
+  "reservationTime": "2025-12-25T21:00:00",
   "numberOfGuests": 2
 }
 
@@ -229,7 +227,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "2025-12-15T18:00:00",
+  "reservationTime": "2025-12-25T18:00:00",
   "numberOfGuests": -1
 }
 
@@ -271,7 +269,7 @@ Authorization: Bearer {{authToken}}
 ### ============================================
 
 ### Step 1: Check availability
-GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-20
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-28
 Content-Type: application/json
 
 ### Step 2: Create a new customer
@@ -293,7 +291,7 @@ Authorization: Bearer {{authToken}}
 {
   "tableId": 2,
   "customerId": 3,
-  "reservationTime": "2025-12-20T19:00:00",
+  "reservationTime": "2025-12-28T19:00:00",
   "numberOfGuests": 3
 }
 
@@ -322,7 +320,7 @@ Authorization: Bearer {{authToken}}
 ### ============================================
 
 ### Get smart time slot suggestions
-GET {{baseUrl}}/api/reservations/smart-suggestions?restaurantId=1&date=2025-12-15&numberOfGuests=4
+GET {{baseUrl}}/api/reservations/smart-suggestions?restaurantId=1&date=2025-12-25&numberOfGuests=4
 Content-Type: application/json
 
 ### Create reservation with auto table assignment
@@ -333,7 +331,8 @@ Authorization: Bearer {{authToken}}
 {
   "customerId": 1,
   "restaurantId": 1,
-  "preferredTime": "2025-12-16T19:00:00",
+  "date": "2025-12-26",
+  "preferredTime": "19:00:00",
   "numberOfGuests": 4,
   "flexibleTime": true
 }
@@ -342,8 +341,24 @@ Authorization: Bearer {{authToken}}
 ### 10. REVIEW SYSTEM
 ### ============================================
 
+### Create a review (requires completed reservation)
+### Note: You need to first complete a reservation by changing its status in the database
+POST {{baseUrl}}/api/reviews?customerId=1
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "reservationId": 1,
+  "rating": 5,
+  "comment": "Excellent food and service! Highly recommended."
+}
+
 ### Get restaurant reviews
 GET {{baseUrl}}/api/reviews/restaurants/1
+Content-Type: application/json
+
+### Get customer reviews
+GET {{baseUrl}}/api/reviews/customers/1
 Content-Type: application/json
 
 ### Get average rating
