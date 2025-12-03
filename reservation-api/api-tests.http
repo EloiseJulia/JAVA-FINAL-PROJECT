@@ -1,0 +1,142 @@
+### Configuration
+@baseUrl = http://localhost:8080/api
+@email = student_{{$randomInt}}@university.com
+@password = securePass123!
+
+### ============================================================================
+### AUTHENTICATION (Customer Service)
+### ============================================================================
+
+### 1. Register New Customer
+# Expect: 201 Created
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "userName": "Test Student",
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+### 2. Login User (Get Token)
+# Expect: 200 OK
+# Note: The token will be automatically captured in the @authToken variable below
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+### 3. Capture Token
+@authToken = {{login.response.body.token}}
+
+
+### ============================================================================
+### RESTAURANTS (Restaurant Service)
+### ============================================================================
+
+### 4. Get All Restaurants
+# Expect: 200 OK
+# Should return list including "Pasta Palace"
+GET {{baseUrl}}/restaurants
+Authorization: Bearer {{authToken}}
+
+
+### ============================================================================
+### RESERVATIONS (Reservation Service)
+### ============================================================================
+
+### 5. Create Reservation - Happy Path (Small Table)
+# Expect: 201 Created
+# Logic: Should automatically assign a 2-seater table (e.g., A1)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25 18:00:00",
+    "guestCount": 2
+}
+
+### 6. Get My Reservations
+# Expect: 200 OK
+# Should return the reservation created above
+GET {{baseUrl}}/reservations
+Authorization: Bearer {{authToken}}
+
+### 7. Test Automatic Table Assignment (Conflict Resolution)
+# Expect: 201 Created
+# Logic: Since A1 is taken at this time, system should automatically assign A2
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25 18:00:00",
+    "guestCount": 2
+}
+
+### 8. Test Larger Party Size (Capacity Check)
+# Expect: 201 Created
+# Logic: 5 people don't fit in A1/A2, system should assign the 6-seater table (e.g., B1)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25 18:00:00",
+    "guestCount": 5
+}
+
+### 9. Cancel Reservation
+# Expect: 204 No Content
+# Note: Replace '1' with a real ID from step 6 if needed
+DELETE {{baseUrl}}/reservations/1
+Authorization: Bearer {{authToken}}
+
+
+### ============================================================================
+### ERROR SCENARIOS (Validation & Business Rules)
+### ============================================================================
+
+### 10. Test Past Date Validation
+# Expect: 400 Bad Request
+# Logic: @Future validation should fail
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2020-01-01 12:00:00",
+    "guestCount": 2
+}
+
+### 11. Test Invalid Login
+# Expect: 400 Bad Request or 401 Unauthorized
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{email}}",
+    "password": "wrongpassword"
+}
+
+### 12. Test Capacity Exceeded (Optional Bonus Test)
+# Expect: 409 Conflict
+# Logic: Asking for 20 people when max table size is 6
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25 18:00:00",
+    "guestCount": 20
+}
