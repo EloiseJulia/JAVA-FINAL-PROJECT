@@ -50,24 +50,36 @@ public class RestaurantService {
         public List<DiningTableResponse> checkAvailability(Long restaurantId,
                         LocalDate targetDate,
                         LocalTime targetTime) {
+                Set<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
+                return diningTableRepository.findByRestaurantId(restaurantId)
+                                .stream()
+                                .filter(t -> !occupied.contains(t.getId()))
+                                .map(this::convertToResponse)
+                                .toList();
+        }
 
-                List<Reservation> reservations = reservationRepository
-                                .findByRestaurantIdAndReservedDateAndStatus(restaurantId, targetDate, "CONFIRMED");
+        public List<DiningTableResponse> checkOccupancy(Long restaurantId,
+                        LocalDate targetDate,
+                        LocalTime targetTime) {
+                Set<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
+                return diningTableRepository.findByRestaurantId(restaurantId)
+                                .stream()
+                                .filter(t -> occupied.contains(t.getId()))
+                                .map(this::convertToResponse)
+                                .toList();
+        }
 
-                Set<Long> confirmedTableIds = reservations.stream()
-                                .filter(r -> isTimeOverlapping(r, targetTime))
+        /* ================================================================== */
+
+        private Set<Long> findOccupiedTableIds(Long restaurantId,
+                        LocalDate date,
+                        LocalTime time) {
+                return reservationRepository
+                                .findByRestaurantIdAndReservedDateAndStatus(restaurantId, date, "CONFIRMED")
+                                .stream()
+                                .filter(r -> isTimeOverlapping(r, time))
                                 .map(r -> r.getTable().getId())
                                 .collect(Collectors.toSet());
-
-                List<DiningTable> allTables = diningTableRepository.findByRestaurantId(restaurantId);
-
-                List<DiningTable> freeTables = allTables.stream()
-                                .filter(t -> !confirmedTableIds.contains(t.getId()))
-                                .collect(Collectors.toList());
-
-                return freeTables.stream()
-                                .map(this::convertToResponse)
-                                .collect(Collectors.toList());
         }
 
         private boolean isTimeOverlapping(Reservation r, LocalTime time) {
