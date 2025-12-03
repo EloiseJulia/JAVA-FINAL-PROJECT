@@ -34,10 +34,17 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse createReservation(CreateReservationRequest request) {
+        // 1. 获取资源
         Customer customer = customerService.getCustomerById(request.customerId());
         ReservationTable table = restaurantService.getTableById(request.tableId());
+
+        // ✅ 关键：显式检查 restaurant 是否为空
+        if (table.getRestaurant() == null) {
+            throw new ValidationException("Table is not associated with any restaurant");
+        }
         Restaurant restaurant = table.getRestaurant();
 
+        // 2. 业务规则校验（顺序：时间 → 容量 → 营业时间）
         if (request.reservationTime().isBefore(LocalDateTime.now())) {
             throw new ValidationException("Reservation time cannot be in the past");
         }
@@ -56,36 +63,30 @@ public class ReservationService {
                             restaurant.getOpeningTime() + " and " + restaurant.getClosingTime());
         }
 
+        // 3. 冲突检查（唯一一次！）
         LocalDateTime slotStart = TimeSlotHelper.roundDownToNearestHour(request.reservationTime(), 2);
         LocalDateTime slotEnd = slotStart.plusHours(2);
 
-        System.out.println("Checking conflict for table " + table.getId() +
-                " between " + slotStart + " and " + slotEnd);
-
-        boolean hasConflict = reservationRepository.existsByTableAndTimeOverlap(
-                table.getId(), slotStart, slotEnd);
-        if (hasConflict) {
+        if (reservationRepository.existsByTableAndTimeOverlap(table.getId(), slotStart, slotEnd)) {
             throw new ConflictException("Table is already booked for this time slot");
         }
 
+        // 4. 保存预约
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setTable(table);
-        reservation.setReservationTime(slotStart); // 存对齐后的时间
+        reservation.setReservationTime(slotStart);
         reservation.setNumberOfGuests(request.numberOfGuests());
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservation = reservationRepository.save(reservation);
-
-        System.out.println("Conflict detected: " + hasConflict); // 查看控制台输出
-
-        if (hasConflict) {
-            throw new ConflictException("Table already booked for this time slot");
-        }
 
         return toResponse(reservation);
     }
 
     public ReservationResponse getReservation(Long id) {
+        if (id == null) {
+            throw new ValidationException("Reservation ID cannot be null");
+        }
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
         return toResponse(reservation);
@@ -93,6 +94,9 @@ public class ReservationService {
 
     @Transactional
     public void cancelReservation(Long id) {
+        if (id == null) {
+            throw new ValidationException("Reservation ID cannot be null");
+        }
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
 

@@ -22,102 +22,102 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class ReservationServiceTest {
 
-    @Mock
-    private ReservationRepository reservationRepository;
+        @Mock
+        private ReservationRepository reservationRepository;
 
-    @Mock
-    private CustomerService customerService;
+        @Mock
+        private CustomerService customerService;
 
-    @Mock
-    private RestaurantService restaurantService;
+        @Mock
+        private RestaurantService restaurantService;
 
-    @InjectMocks
-    private ReservationService reservationService;
+        @InjectMocks
+        private ReservationService reservationService;
 
-    private Customer customer;
-    private Restaurant restaurant;
-    private ReservationTable table;
+        private Customer customer;
+        private Restaurant restaurant;
+        private ReservationTable table;
 
-    @BeforeEach
-    void setUp() {
-        customer = new Customer();
-        customer.setId(1L);
-        customer.setName("Ray");
+        @BeforeEach
+        void setUp() {
+                customer = new Customer();
+                customer.setId(1L);
+                customer.setName("Ray");
 
-        restaurant = new Restaurant();
-        restaurant.setId(1L);
-        restaurant.setOpeningTime(LocalTime.of(10, 0));
-        restaurant.setClosingTime(LocalTime.of(22, 0));
+                restaurant = new Restaurant();
+                restaurant.setId(1L);
+                restaurant.setOpeningTime(LocalTime.of(10, 0));
+                restaurant.setClosingTime(LocalTime.of(22, 0));
 
-        table = new ReservationTable();
-        table.setId(1L);
-        table.setTableNumber("A1");
-        table.setCapacity(4);
-        table.setRestaurant(restaurant);
-    }
+                table = new ReservationTable();
+                table.setId(1L);
+                table.setTableNumber("A1");
+                table.setCapacity(4);
+                table.setRestaurant(restaurant);
+        }
 
-    @Test
-    void shouldThrowValidationException_whenReservationTimeIsInPast() {
-        var request = new CreateReservationRequest(1L, 1L,
-                LocalDateTime.of(2020, 1, 1, 19, 0), 2);
+        @Test
+        void shouldThrowValidationException_whenReservationTimeIsInPast() {
+                var request = new CreateReservationRequest(1L, 1L,
+                                LocalDateTime.of(2020, 1, 1, 19, 0), 2);
 
-        assertThrows(ValidationException.class,
-                () -> reservationService.createReservation(request));
-    }
+                assertThrows(ValidationException.class,
+                                () -> reservationService.createReservation(request));
+        }
 
-    @Test
-    void shouldThrowValidationException_whenExceedsTableCapacity() {
-        when(customerService.getCustomerById(1L)).thenReturn(customer);
-        when(restaurantService.getTableById(1L)).thenReturn(table);
+        @Test
+        void shouldThrowValidationException_whenExceedsTableCapacity() {
+                when(customerService.getCustomerById(1L)).thenReturn(customer);
+                when(restaurantService.getTableById(1L)).thenReturn(table);
 
-        var request = new CreateReservationRequest(1L, 1L,
-                LocalDateTime.of(2025, 12, 10, 19, 0), 5); // capacity=4
+                var request = new CreateReservationRequest(1L, 1L,
+                                LocalDateTime.of(2025, 12, 10, 19, 0), 5); // capacity=4
 
-        assertThrows(ValidationException.class,
-                () -> reservationService.createReservation(request));
-    }
+                assertThrows(ValidationException.class,
+                                () -> reservationService.createReservation(request));
+        }
 
-    @Test
-    void shouldThrowValidationException_whenOutsideOpeningHours() {
-        when(customerService.getCustomerById(1L)).thenReturn(customer);
-        when(restaurantService.getTableById(1L)).thenReturn(table);
+        @Test
+        void shouldThrowValidationException_whenOutsideOpeningHours() {
+                when(customerService.getCustomerById(1L)).thenReturn(customer);
+                when(restaurantService.getTableById(1L)).thenReturn(table);
 
-        var request = new CreateReservationRequest(1L, 1L,
-                LocalDateTime.of(2025, 12, 10, 9, 0), 2); // before 10:00
+                var request = new CreateReservationRequest(1L, 1L,
+                                LocalDateTime.of(2025, 12, 10, 9, 0), 2); // before 10:00
 
-        assertThrows(ValidationException.class,
-                () -> reservationService.createReservation(request));
-    }
+                assertThrows(ValidationException.class,
+                                () -> reservationService.createReservation(request));
+        }
 
-    @Test
-    void shouldThrowConflictException_whenTableAlreadyBooked() {
-        when(customerService.getCustomerById(1L)).thenReturn(customer);
-        when(restaurantService.getTableById(1L)).thenReturn(table);
-        when(reservationRepository.existsByTableAndTimeOverlap(anyLong(), any(), any()))
-                .thenReturn(true);
+        @Test
+        void shouldThrowConflictException_whenTableAlreadyBooked() {
+                when(customerService.getCustomerById(1L)).thenReturn(customer);
+                when(restaurantService.getTableById(1L)).thenReturn(table);
+                when(reservationRepository.existsByTableAndTimeOverlap(anyLong(), any(), any()))
+                                .thenReturn(true);
 
-        var request = new CreateReservationRequest(1L, 1L,
-                LocalDateTime.of(2025, 12, 10, 19, 0), 2);
+                var request = new CreateReservationRequest(1L, 1L,
+                                LocalDateTime.of(2025, 12, 10, 19, 0), 2);
 
-        assertThrows(ConflictException.class,
-                () -> reservationService.createReservation(request));
-    }
+                assertThrows(ConflictException.class,
+                                () -> reservationService.createReservation(request));
+        }
 
-    @Test
-    void shouldCreateReservationSuccessfully() {
-        when(customerService.getCustomerById(1L)).thenReturn(customer);
-        when(restaurantService.getTableById(1L)).thenReturn(table);
-        when(reservationRepository.existsByTableAndTimeOverlap(anyLong(), any(), any()))
-                .thenReturn(false);
-        when(reservationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        @Test
+        void shouldCreateReservationSuccessfully() {
+                when(customerService.getCustomerById(1L)).thenReturn(customer);
+                when(restaurantService.getTableById(1L)).thenReturn(table);
+                when(reservationRepository.existsByTableAndTimeOverlap(anyLong(), any(), any()))
+                                .thenReturn(false);
+                when(reservationRepository.save((Reservation) notNull())).thenAnswer(inv -> inv.getArgument(0));
 
-        var request = new CreateReservationRequest(1L, 1L,
-                LocalDateTime.of(2025, 12, 10, 19, 0), 2);
+                var request = new CreateReservationRequest(1L, 1L,
+                                LocalDateTime.of(2025, 12, 10, 19, 0), 2);
 
-        var result = reservationService.createReservation(request);
+                var result = reservationService.createReservation(request);
 
-        assertNotNull(result);
-        assertEquals(ReservationStatus.CONFIRMED, result.status());
-        verify(reservationRepository).save(any());
-    }
+                assertNotNull(result);
+                assertEquals(ReservationStatus.CONFIRMED, result.status());
+                verify(reservationRepository).save(any());
+        }
 }

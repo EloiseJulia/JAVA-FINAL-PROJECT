@@ -13,9 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,6 +39,9 @@ public class RestaurantService {
         }
 
         public RestaurantResponse getRestaurantById(Long id) {
+                if (id == null) {
+                        throw new IllegalArgumentException("Restaurant ID cannot be null");
+                }
                 Restaurant restaurant = restaurantRepository.findById(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 

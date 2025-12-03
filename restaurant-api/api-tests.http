@@ -48,9 +48,10 @@ Content-Type: application/json
 {
   "customerId": 1,
   "tableId": 1,
-  "reservationTime": "2025-12-10T19:30",  // 与上一预约在同一 2 小时节块
-  "numberOfGuests": 3
+  "reservationTime": "2025-12-10T20:00",
+  "numberOfGuests": 2
 }
+
 
 ### ⚠️ 7. 超过餐桌容量（400 Bad Request）
 POST http://localhost:8080/api/reservations
@@ -59,8 +60,8 @@ Content-Type: application/json
 {
   "customerId": 1,
   "tableId": 1,
-  "reservationTime": "2025-12-11T18:00",
-  "numberOfGuests": 10  // 假设 table 容量=4
+  "reservationTime": "2025-12-11T20:00",
+  "numberOfGuests": 20
 }
 
 ### ⚠️ 8. 预订营业时间外（400 Bad Request）
@@ -71,7 +72,7 @@ Content-Type: application/json
 {
   "customerId": 1,
   "tableId": 1,
-  "reservationTime": "2025-12-11T09:00",  // 早于 10:00
+  "reservationTime": "2025-12-11T09:00",
   "numberOfGuests": 2
 }
 
@@ -82,7 +83,7 @@ Content-Type: application/json
 {
   "customerId": 1,
   "tableId": 1,
-  "reservationTime": "2020-01-01T12:00",  // 过去时间
+  "reservationTime": "2025-11-10T20:00",
   "numberOfGuests": 2
 }
 
@@ -91,9 +92,9 @@ POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
-  "customerId": 999999,  // 不存在的客户
+  "customerId": 1111,
   "tableId": 1,
-  "reservationTime": "2025-12-12T19:00",
+  "reservationTime": "2025-12-10T20:00",
   "numberOfGuests": 2
 }
 

@@ -28,6 +28,9 @@ public class CustomerService {
     }
 
     public Customer getCustomerById(Long id) {
+        if (id == null) {
+            throw new ResourceNotFoundException("Customer ID cannot be null");
+        }
         return customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
     }
