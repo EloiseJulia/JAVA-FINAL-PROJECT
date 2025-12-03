@@ -324,7 +324,7 @@ public class Reservation {
                 now.getYear(), now.getMonthValue(), now.getDayOfMonth(),
                 now.getHour(), now.getMinute(), now.getSecond());
         int random = (int) (Math.random() * 1000);
-        return ReservationConstants.RESERVATION_PREFIX + dateTime + "-" + random;
+        return ReservationConstants.RESERVATION_PREFIX + "-" + dateTime + "-" + random;
     }
 
     @Override
