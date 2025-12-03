@@ -1,0 +1,222 @@
+### Restaurant Reservation System API Tests
+### Base URL
+
+@baseUrl = http://localhost:8080/api
+### Variables
+@customerId = 1
+@restaurantId = 1
+@tableId = 1
+@reservationId = 1
+
+###############################################
+### HAPPY PATH SCENARIOS
+###############################################
+
+### 1. Create a Customer (Success)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@example.com",
+    "phoneNumber": "1234567890"
+}
+
+### 2. Get Customer by ID
+GET {{baseUrl}}/customers/{{customerId}}
+
+### 3. Create a Restaurant (Success)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+    "name": "Fine Dining Restaurant",
+    "address": "123 Main Street, City",
+    "phoneNumber": "555-0100",
+    "openingTime": "10:00:00",
+    "closingTime": "22:00:00",
+    "tables":[
+        {
+            "tableNumber": "T1",
+            "capacity": 4
+        },
+        {
+            "tableNumber": "T2",
+            "capacity": 2
+        },
+        {
+            "tableNumber": "T3",
+            "capacity": 6
+        }
+    ]
+}
+
+### 4. Get All Restaurants
+GET {{baseUrl}}/restaurants
+
+### 5. Get Restaurant by ID
+GET {{baseUrl}}/restaurants/{{restaurantId}}
+
+### 6. Check Restaurant Availability (Success)
+GET {{baseUrl}}/restaurants/{{restaurantId}}/availability?date=2025-12-15
+
+### 7. Create a Reservation (Success)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15T14:00:00",
+    "numberOfGuests": 2,
+    "specialRequests": "Window seat please"
+}
+
+### 8. Get Reservation by ID
+GET {{baseUrl}}/reservations/{{reservationId}}
+
+### 8b. Get Non-Existent Reservation (404 Not Found)
+GET {{baseUrl}}/reservations/999
+
+### 9. Get Customer Reservations
+GET {{baseUrl}}/reservations/customers/{{customerId}}
+
+### 10. Cancel a Reservation (Success)
+PUT {{baseUrl}}/reservations/{{reservationId}}/cancel?customerId={{customerId}}
+
+###############################################
+### ERROR SCENARIOS
+###############################################
+
+### 11. Try to Create Customer with Duplicate Email (409 Conflict)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+{
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "email": "john.doe@example.com",
+    "phoneNumber": "0987654321"
+}
+
+### 12. Get Non-Existent Customer (404 Not Found)
+GET {{baseUrl}}/customers/999
+
+### 13. Create Reservation with Invalid Customer ID (404 Not Found)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 999,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15T14:00:00",
+    "numberOfGuests": 2
+}
+
+### 14. Create Reservation with Past Date (400 Bad Request)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2020-01-01T14:00:00",
+    "numberOfGuests": 2
+}
+
+### 14b. Create Reservation with Invalid Date Format (400 Bad Request)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15",
+    "numberOfGuests": 2
+}
+
+### 15. Create Reservation Exceeding Table Capacity (409 Conflict)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15T15:00:00",
+    "numberOfGuests": 10
+}
+
+### 16. Create Reservation Outside Opening Hours (409 Conflict)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15T23:00:00",
+    "numberOfGuests": 2
+}
+
+### 17. Try to Double-Book a Table (409 Conflict)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15T14:00:00",
+    "numberOfGuests": 2
+}
+
+### 18. Cancel Already Cancelled Reservation (409 Conflict)
+PUT {{baseUrl}}/reservations/{{reservationId}}/cancel?customerId={{customerId}}
+
+### 19. Cancel Reservation with Wrong Customer ID (404 Not Found)
+PUT {{baseUrl}}/reservations/{{reservationId}}/cancel?customerId=999
+
+### 20. Create Customer with Invalid Email Format (400 Bad Request)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+    "firstName": "Test",
+    "lastName": "User",
+    "email": "invalid-email",
+    "phoneNumber": "1234567890"
+}
+
+### 21. Create Customer with Missing Required Fields (400 Bad Request)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+    "firstName": "",
+    "lastName": "Doe",
+    "email": "test@example.com"
+}
+
+### 22. Create Reservation with Negative Number of Guests (400 Bad Request)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationDateTime": "2025-12-15T16:00:00",
+    "numberOfGuests": -1
+}
+
+### 23. Create Reservation with Missing Required Fields (400 Bad Request)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1
+}
+
+### 24. Get Non-Existent Restaurant (404 Not Found)
+GET {{baseUrl}}/restaurants/999
+
+### 25. Check Availability for Non-Existent Restaurant (404 Not Found)
+GET {{baseUrl}}/restaurants/999/availability?date=2025-12-15
