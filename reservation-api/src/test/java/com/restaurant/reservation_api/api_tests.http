@@ -9,3 +9,27 @@ GET http://localhost:8080/api/restaurants/2
 
 ###
 GET http://localhost:8080/api/restaurants/3
+
+###
+GET http://localhost:8080/api/reservations
+
+###
+GET http://localhost:8080/api/reservations/1
+
+### 新增预订 POST
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservedDate": "2025-12-26",
+  "reservedTime": "18:00:00",
+  "durationMinutes": 120,
+  "numberOfGuests": 4,
+  "status": "CONFIRMED",
+  "customer_id": 1,
+  "restaurant_id": 1,
+  "table_id": 1
+}
+
+### 
+GET http://localhost:8080/api/reservations/customers/1
