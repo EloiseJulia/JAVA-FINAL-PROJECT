@@ -212,18 +212,19 @@ public class ReservationService {
     /**
      * Check if a table has conflicting reservations at the given time
      * 
-     * @param tableId the table ID
+     * @param tableId             the table ID
      * @param reservationDateTime the proposed reservation date/time
      * @return true if conflict exists, false otherwise
      */
     private boolean hasConflictingReservation(Long tableId, LocalDateTime reservationDateTime) {
         LocalDateTime reservationEnd = reservationDateTime.plusHours(RESERVATION_DURATION_HOURS);
         List<Reservation> activeReservations = reservationRepository.findReservationsByTableIdActive(tableId);
-        
+
         for (Reservation existing : activeReservations) {
             LocalDateTime existingEnd = existing.getReservationDateTime().plusHours(RESERVATION_DURATION_HOURS);
             // Check if time slots overlap
-            if (reservationDateTime.isBefore(existingEnd) && reservationEnd.isAfter(existing.getReservationDateTime())) {
+            if (reservationDateTime.isBefore(existingEnd)
+                    && reservationEnd.isAfter(existing.getReservationDateTime())) {
                 return true;
             }
         }
