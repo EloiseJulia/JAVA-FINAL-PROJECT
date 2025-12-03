@@ -1,7 +1,3 @@
-### 🧪 0. 初始化：创建测试餐厅（用于后续测试）
-# 注意：如果你有 CommandLineRunner 初始化数据，可跳过此步
-# 否则需手动创建餐厅和餐桌（本系统暂无餐厅创建 API，假设 ID=1 已存在）
-
 ### 👤 1. 创建客户（Happy Path）
 POST http://localhost:8080/api/customers
 Content-Type: application/json
