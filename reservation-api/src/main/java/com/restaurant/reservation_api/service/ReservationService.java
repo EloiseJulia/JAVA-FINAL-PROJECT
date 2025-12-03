@@ -29,54 +29,124 @@ public class ReservationService {
         this.tableRepository = tableRepository;
     }
 
+    // 1. 创建预约 (主方法现在非常整洁，符合 <= 25 行的要求)
     @Transactional
     public Reservation createReservation(CreateReservationRequest request) {
-        // 1. 查找 Customer (找不到就报错 404)
-        Customer customer = customerRepository.findById(Objects.requireNonNull(request.getCustomerId()))
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + request.getCustomerId()));
+        Customer customer = validateAndGetCustomer(request.getCustomerId());
+        RestaurantTable table = validateAndGetTable(request.getTableId());
 
-        // 2. 查找 Table (找不到就报错 404)
-        RestaurantTable table = tableRepository.findById(Objects.requireNonNull(request.getTableId()))
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found with ID: " + request.getTableId()));
+        validateCapacity(request.getGuestCount(), table);
+        validateOpeningHours(request.getDateTime(), table.getRestaurant());
+        validateNoConflict(request.getTableId(), request.getDateTime());
 
-        // 3. 校验人数限制 (Capacity check)
-        if (request.getGuestCount() > table.getCapacity()) {
+        return saveReservation(customer, table, request);
+    }
+
+    // 2. 获取预约详情
+    public Reservation getReservationById(Long id) {
+        return reservationRepository.findById(Objects.requireNonNull(id))
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
+    }
+
+    // 3. 取消预约
+    @Transactional
+    public Reservation cancelReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new BusinessException("Reservation is already cancelled.");
+        }
+        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new BusinessException("Cannot cancel a completed reservation.");
+        }
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        return reservationRepository.save(reservation);
+    }
+
+    // 4. 获取客户历史
+    public List<Reservation> getCustomerReservations(Long customerId) {
+        customerRepository.findById(Objects.requireNonNull(customerId))
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + customerId));
+        return reservationRepository.findByCustomerId(customerId);
+    }
+
+    // ==========================================
+    // PRIVATE HELPER METHODS (Clean Code 重构区)
+    // ==========================================
+
+    private Customer validateAndGetCustomer(Long customerId) {
+        return customerRepository.findById(Objects.requireNonNull(customerId))
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + customerId));
+    }
+
+    private RestaurantTable validateAndGetTable(Long tableId) {
+        return tableRepository.findById(Objects.requireNonNull(tableId))
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found with ID: " + tableId));
+    }
+
+    private void validateCapacity(Integer guestCount, RestaurantTable table) {
+        if (guestCount > table.getCapacity()) {
             throw new BusinessException("Table capacity exceeded. Max capacity is " + table.getCapacity());
         }
+    }
 
-        // 4. 校验营业时间 (Opening hours respected)
-        var requestTime = request.getDateTime().toLocalTime();
-        var restaurant = table.getRestaurant();
+    private void validateOpeningHours(LocalDateTime dateTime, Restaurant restaurant) {
+        var requestTime = dateTime.toLocalTime();
         if (requestTime.isBefore(restaurant.getOpenTime()) || requestTime.isAfter(restaurant.getCloseTime())) {
-            throw new BusinessException("Restaurant is closed at this time. Open: " + restaurant.getOpenTime() + " - " + restaurant.getCloseTime());
+            throw new BusinessException("Restaurant is closed at this time. Open: "
+                    + restaurant.getOpenTime() + " - " + restaurant.getCloseTime());
         }
+    }
 
-        // 5. 校验是否有冲突 (No double-booking) - 使用时间段重叠检测
-        // 假设标准用餐时间为 2 小时
-        LocalDateTime requestStart = request.getDateTime();
-        LocalDateTime searchStart = requestStart.minusHours(2); // 往前推2小时
-        LocalDateTime searchEnd = requestStart.plusHours(2);    // 往后推2小时
-        
-        // 任何在这个 [searchStart, searchEnd] 区间内开始的预约，都会和当前请求冲突
+    private void validateNoConflict(Long tableId, LocalDateTime dateTime) {
+        // 逻辑：检查前后 2 小时是否有重叠
+        LocalDateTime start = dateTime;
+        LocalDateTime end = dateTime.plusHours(2);
+
         List<Reservation> conflicts = reservationRepository.findConflictingReservations(
-            request.getTableId(),
-            searchStart,
-            searchEnd,
-            ReservationStatus.CANCELLED // 已取消的预约不算冲突
+                tableId, start.minusHours(2), end, ReservationStatus.CANCELLED
         );
 
         if (!conflicts.isEmpty()) {
             throw new BusinessException("This table is already booked for the selected time slot (Overlap detected).");
         }
+    }
 
-        // 6. 一切正常，保存预定！
+    // 状态流转：PENDING -> CONFIRMED
+    @Transactional
+    public Reservation confirmReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new BusinessException("Only PENDING reservations can be confirmed.");
+        }
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        return reservationRepository.save(reservation);
+    }
+
+    // ✅ 新增：完成预约 (客人用餐完毕)
+    // 状态流转：CONFIRMED -> COMPLETED
+    @Transactional
+    public Reservation completeReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only CONFIRMED reservations can be completed.");
+        }
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        return reservationRepository.save(reservation);
+    }
+    
+    private Reservation saveReservation(Customer customer, RestaurantTable table, CreateReservationRequest request) {
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setTable(table);
         reservation.setDateTime(request.getDateTime());
         reservation.setGuestCount(request.getGuestCount());
         reservation.setStatus(ReservationStatus.PENDING);
-
         return reservationRepository.save(reservation);
     }
 }
