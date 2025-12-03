@@ -85,7 +85,7 @@ You must make your own architectural decisions:
 
 3. **What endpoints will you expose?**
 
-   - What HTTP methods?
+   - What HTTP methods?shi
    - What URL structure?
    - What request/response formats?
 
