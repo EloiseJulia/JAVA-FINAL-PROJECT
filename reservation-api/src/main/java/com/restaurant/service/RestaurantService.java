@@ -6,6 +6,7 @@ import com.restaurant.dto.RestaurantCreateRequest;
 import com.restaurant.dto.RestaurantResponse;
 import com.restaurant.dto.RestaurantTableRequest;
 import com.restaurant.dto.RestaurantTableResponse;
+import com.restaurant.dto.SuggestionResponse;
 import com.restaurant.entity.Reservation;
 import com.restaurant.entity.ReservationStatus;
 import com.restaurant.entity.Restaurant;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -71,6 +73,30 @@ public class RestaurantService {
         return new AvailabilityResponse(restaurantId, availableTimes);
     }
 
+    public SuggestionResponse getSuggestions(Long restaurantId, LocalDate date, Integer guests, LocalTime preferredTime) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + restaurantId));
+
+        List<RestaurantTable> tables = restaurant.getTables();
+        List<LocalTime> slots = generateTimeSlots(restaurant.getOpenTime(), restaurant.getCloseTime());
+        List<LocalTime> available = slots.stream()
+                .filter(time -> isAnyTableFreeForGuests(tables, date, time, guests))
+                .collect(Collectors.toList());
+
+        List<LocalTime> ordered = preferredTime == null
+                ? available.stream().sorted().toList()
+                : available.stream()
+                    .sorted((a, b) -> {
+                        long da = Math.abs(ChronoUnit.MINUTES.between(a, preferredTime));
+                        long db = Math.abs(ChronoUnit.MINUTES.between(b, preferredTime));
+                        return da != db ? Long.compare(da, db) : a.compareTo(b);
+                    })
+                    .toList();
+
+        List<LocalTime> top = ordered.size() > 5 ? ordered.subList(0, 5) : ordered;
+        return new SuggestionResponse(restaurantId, top);
+    }
+
     private List<LocalTime> generateTimeSlots(LocalTime open, LocalTime close) {
         List<LocalTime> slots = new ArrayList<>();
         LocalTime cursor = open;
@@ -83,6 +109,22 @@ public class RestaurantService {
 
     private boolean isAnyTableFree(List<RestaurantTable> tables, LocalDate date, LocalTime time) {
         for (RestaurantTable table : tables) {
+            List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(table.getId(), date);
+            boolean free = existingReservations.stream()
+                    .filter(res -> res.getStatus() != ReservationStatus.CANCELLED)
+                    .noneMatch(res -> overlaps(time, res.getReservationTime()));
+            if (free) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isAnyTableFreeForGuests(List<RestaurantTable> tables, LocalDate date, LocalTime time, Integer guests) {
+        for (RestaurantTable table : tables) {
+            if (table.getCapacity() < guests) {
+                continue;
+            }
             List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(table.getId(), date);
             boolean free = existingReservations.stream()
                     .filter(res -> res.getStatus() != ReservationStatus.CANCELLED)

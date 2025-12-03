@@ -3,6 +3,7 @@ package com.restaurant.controller;
 import com.restaurant.dto.AvailabilityResponse;
 import com.restaurant.dto.RestaurantCreateRequest;
 import com.restaurant.dto.RestaurantResponse;
+import com.restaurant.dto.SuggestionResponse;
 import com.restaurant.service.RestaurantService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -48,5 +50,13 @@ public class RestaurantController {
     public AvailabilityResponse getAvailability(@PathVariable Long id,
                                                 @RequestParam LocalDate date) {
         return restaurantService.getAvailability(id, date);
+    }
+
+    @GetMapping("/{id}/suggestions")
+    public SuggestionResponse getSuggestions(@PathVariable Long id,
+                                             @RequestParam LocalDate date,
+                                             @RequestParam Integer guests,
+                                             @RequestParam(required = false) LocalTime time) {
+        return restaurantService.getSuggestions(id, date, guests, time);
     }
 }
