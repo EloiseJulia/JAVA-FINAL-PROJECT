@@ -18,6 +18,7 @@ RESTful API for managing restaurants, tables, customers, and reservations with b
 | GET | /api/restaurants | List restaurants |
 | GET | /api/restaurants/{id} | Get restaurant details with tables |
 | GET | /api/restaurants/{id}/availability?date=YYYY-MM-DD | Get available time slots for a date |
+| GET | /api/restaurants/{id}/suggestions?date=YYYY-MM-DD&guests=N&time=HH:MM:SS | Smart time slot suggestions near preferred time |
 | POST | /api/restaurants | Create restaurant with tables |
 | POST | /api/customers | Register a customer |
 | GET | /api/customers/{id} | Get customer info |
@@ -26,12 +27,16 @@ RESTful API for managing restaurants, tables, customers, and reservations with b
 | GET | /api/reservations/{id} | Get reservation detail |
 | DELETE | /api/reservations/{id} | Cancel reservation |
 | PUT | /api/reservations/{id}/status?status=COMPLETED | Update reservation status |
+| POST | /api/auth/register | Register user (returns JWT) |
+| POST | /api/auth/login | Login (returns JWT) |
 
 ## Design Decisions
 - DTOs at the boundary: controllers accept/return DTOs only to avoid leaking entities.
 - Time split: `LocalDate` + `LocalTime` to compare business hours and same-day past checks safely.
 - Availability: 2-hour dining slots; availability endpoint reports slots where any table is free.
+- Suggestions: sort available slots by distance to preferred time and return top candidates (capacity-aware).
 - Business guards: Service layer enforces capacity, overlap, opening hours, past-time, and status transition rules with custom exceptions and global handler.
+- Security: JWT-based auth; most reservation endpoints require `Authorization: Bearer <token>`. Restaurant/customer public reads stay open.
 
 ## Challenges & Notes
 - Mocking with Java 21 required Mockito subclass mock-maker configuration; added under `src/test/resources/mockito-extensions`.
