@@ -13,6 +13,7 @@ public class ReservationResponse {
     private LocalTime startTime;
     private Integer guestCount;
     private ReservationStatus status;
+    private String tableNumber;
 
     public ReservationResponse() {
     }
@@ -79,6 +80,14 @@ public class ReservationResponse {
 
     public void setStatus(ReservationStatus status) {
         this.status = status;
+    }
+
+    public String getTableNumber() {
+        return tableNumber;
+    }
+
+    public void setTableNumber(String tableNumber) {
+        this.tableNumber = tableNumber;
     }
 
 }
