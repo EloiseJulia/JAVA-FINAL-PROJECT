@@ -37,7 +37,7 @@ public class Restaurant {
     @Column(nullable = false)
     private LocalTime closingTime;
 
-    @OneToMany(mappedBy = "restaurant")
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RestaurantTable> tables = new ArrayList<>();
 
     public Restaurant() {
