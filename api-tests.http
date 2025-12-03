@@ -1,0 +1,82 @@
+### 1. Create Restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Gourmet Haven",
+  "address": "123 Culinary Street, Food City",
+  "phoneNumber": "555-0199",
+  "email": "contact@gourmethaven.com",
+  "openingTime": "12:00:00",
+  "closingTime": "22:00:00"
+}
+
+> {%
+client.global.set("restaurantId", response.body.id);
+%}
+
+### 2. Add Table 1 (Capacity 4)
+POST http://localhost:8080/api/restaurants/{{restaurantId}}/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 1,
+  "capacity": 4
+}
+
+> {%
+client.global.set("tableId", response.body.id);
+%}
+
+### 3. Add Table 2 (Capacity 2)
+POST http://localhost:8080/api/restaurants/{{restaurantId}}/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 2,
+  "capacity": 2
+}
+
+### 4. Get Restaurant Details
+GET http://localhost:8080/api/restaurants/{{restaurantId}}
+
+### 5. Register Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "555-1234"
+}
+
+> {%
+client.global.set("customerId", response.body.id);
+%}
+
+### 6. Create Reservation (Happy Path)
+# Make sure to update the date to be in the future!
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2025-12-25T19:00:00",
+  "guestCount": 4
+}
+
+> {%
+client.global.set("reservationId", response.body.id);
+%}
+
+### 7. Get Reservation Details
+GET http://localhost:8080/api/reservations/{{reservationId}}
+
+### 8. Get Customer History
+GET http://localhost:8080/api/customers/{{customerId}}/reservations
+
+### 9. Cancel Reservation
+DELETE http://localhost:8080/api/reservations/{{reservationId}}
+
