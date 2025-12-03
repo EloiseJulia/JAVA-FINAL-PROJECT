@@ -6,7 +6,7 @@
 
 - **Nom** : Michael Yu  
 - **ID étudiant** : 2023902046  
-- **Cours** : Programmation Java (POO) – Spring Boot  
+- **Cours** : Programmation Java
 - **Enseignant** : Prof. Baptiste Dupuis
 
 ---
