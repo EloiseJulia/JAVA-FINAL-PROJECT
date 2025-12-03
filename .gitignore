@@ -35,13 +35,13 @@ dist/
 *.db
 *.sqlite
 
-# Maven Wrapper
+# Temporary files
+*.tmp
+*.temp
+
+# Maven wrapper
 !.mvn/wrapper/maven-wrapper.jar
 
-# Application properties (optional - can be committed if they contain non-sensitive config)
+# Application properties (optional - can be committed if they contain default values)
 # application.properties
 # application.yml
-
-# Temporary files
-tmp/
-temp/
