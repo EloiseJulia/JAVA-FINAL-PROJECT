@@ -24,22 +24,26 @@ import java.util.stream.Collectors;
 public class AvailabilityService {
 
     private final ReservationRepository reservationRepository;
+    private final RestaurantService restaurantService;
 
-    public AvailabilityService(ReservationRepository reservationRepository) {
+    public AvailabilityService(ReservationRepository reservationRepository, RestaurantService restaurantService) {
         this.reservationRepository = reservationRepository;
+        this.restaurantService = restaurantService;
     }
 
     /**
      * Calculates all available time slots for a restaurant on a given date.
      * Filters out time slots that conflict with existing active reservations.
      */
-    public List<LocalTime> calculateAvailableTimeSlots(Restaurant restaurant, LocalDate date) {
+    public List<LocalTime> calculateAvailableTimeSlots(Long restaurantId, LocalDate date) {
+        Restaurant restaurant = restaurantService.getRestaurantEntity(restaurantId);
+        
         if (!isValidOperatingHours(restaurant)) {
             return new ArrayList<>();
         }
 
         List<LocalTime> allTimeSlots = generateTimeSlots(restaurant);
-        List<Reservation> activeReservations = getActiveReservationsForDate(restaurant.getId(), date);
+        List<Reservation> activeReservations = getActiveReservationsForDate(restaurantId, date);
 
         return allTimeSlots.stream()
                 .filter(slot -> isSlotAvailable(slot, date, activeReservations))
