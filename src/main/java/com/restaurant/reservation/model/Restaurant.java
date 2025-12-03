@@ -39,6 +39,9 @@ public class Restaurant {
     @Column(nullable = false)
     private LocalTime closingTime;
 
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<RestaurantTable> tables = new java.util.ArrayList<>();
+
     public Restaurant() {
     }
 
@@ -105,6 +108,24 @@ public class Restaurant {
 
     public void setClosingTime(LocalTime closingTime) {
         this.closingTime = closingTime;
+    }
+
+    public java.util.List<RestaurantTable> getTables() {
+        return tables;
+    }
+
+    public void setTables(java.util.List<RestaurantTable> tables) {
+        this.tables = tables;
+    }
+
+    public void addTable(RestaurantTable table) {
+        tables.add(table);
+        table.setRestaurant(this);
+    }
+
+    public void removeTable(RestaurantTable table) {
+        tables.remove(table);
+        table.setRestaurant(null);
     }
 }
 
