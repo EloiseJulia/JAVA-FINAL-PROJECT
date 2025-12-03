@@ -18,6 +18,13 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByTableId(Long tableId);
 
+    List<Reservation> findByCustomerIdAndStatusIn(Long customerId, List<ReservationStatus> statuses);
+
+    List<Reservation> findByTableIdOrderByReservationTimeDesc(Long tableId);
+
+    @Query("SELECT r FROM Reservation r ORDER BY r.reservationTime DESC")
+    List<Reservation> findAllOrderByReservationTimeDesc();
+
     @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId AND r.reservationTime BETWEEN :startTime AND :endTime AND r.status IN :statuses")
     List<Reservation> findConflictingReservations(@Param("tableId") Long tableId,
                                                   @Param("startTime") LocalDateTime startTime,
