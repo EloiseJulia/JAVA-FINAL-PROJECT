@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/dto/ReservationRequestDTO.java
 package com.restaurant.reservation_api.dto;
 
 import jakarta.validation.constraints.Email;
@@ -7,9 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import java.time.LocalDateTime;
 
-/**
- * DTO for creating a reservation.
- */
 @Data
 public class ReservationRequestDTO {
     @NotNull

@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/controller/ReservationController.java
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.ReservationDTO;
@@ -9,9 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Controller for reservation endpoints.
- */
 @RestController
 @RequestMapping("/reservations")
 @RequiredArgsConstructor

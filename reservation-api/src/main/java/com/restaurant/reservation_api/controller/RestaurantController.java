@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/controller/RestaurantController.java
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.AvailabilityDTO;
@@ -10,9 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Controller for restaurant endpoints.
- */
 @RestController
 @RequestMapping("/restaurants")
 @RequiredArgsConstructor

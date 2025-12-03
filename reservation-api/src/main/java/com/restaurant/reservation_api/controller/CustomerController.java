@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/controller/CustomerController.java
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.CustomerDTO;
@@ -13,9 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Controller for customer endpoints.
- */
 @RestController
 @RequestMapping("/customers")
 @RequiredArgsConstructor
