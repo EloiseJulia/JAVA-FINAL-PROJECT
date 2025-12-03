@@ -23,6 +23,10 @@ public class Reservation {
     @Column(nullable = false)
     private Integer guestCount;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ReservationStatus status = ReservationStatus.PENDING;
+
     @ManyToOne 
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;

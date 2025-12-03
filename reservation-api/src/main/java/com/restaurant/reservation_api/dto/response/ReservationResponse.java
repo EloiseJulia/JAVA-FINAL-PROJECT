@@ -16,6 +16,8 @@ public class ReservationResponse {
     
     private Integer guestCount;
     
+    private String status;
+    
     private Long customerId;
     private String customerName;
     
