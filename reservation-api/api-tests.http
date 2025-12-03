@@ -1,0 +1,160 @@
+### Global Configuration
+@baseUrl = http://localhost:8080/api
+@contentType = application/json
+# NOTE: Ensure your server is running before executing tests.
+# Data assumptions: Based on the data.sql provided earlier (Restaurant ID 1 exists, Tables T1(2), T2(4) exist).
+
+# ==============================================================================
+# 1. RESTAURANT MANAGEMENT
+# ==============================================================================
+
+### Test 1: Get all restaurants
+# Expected: 200 OK. Should return a list of restaurants.
+GET {{baseUrl}}/restaurants
+
+### Test 2: Get specific restaurant details (with tables)
+# Expected: 200 OK. Should return details for ID 1 including its tables (T1, T2, etc.).
+GET {{baseUrl}}/restaurants/1
+
+### Test 3: Check restaurant availability
+# Expected: 200 OK. Checks slots for 2 people on a specific future date.
+GET {{baseUrl}}/restaurants/1/availability?date=2025-12-25&partySize=2
+
+### Test 4: Check availability for a non-existent restaurant
+# Expected: 404 Not Found.
+GET {{baseUrl}}/restaurants/999/availability?date=2025-12-25&partySize=2
+
+# ==============================================================================
+# 2. CUSTOMER MANAGEMENT
+# ==============================================================================
+
+### Test 5: Register a new customer (Alice)
+# Expected: 201 Created. Returns the created customer with ID.
+# @name createCustomer
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Alice",
+    "lastName": "Wonderland",
+    "email": "alice.wonder@example.com",
+    "phoneNumber": "+1234567890"
+}
+
+### Test 6: Try to register with an existing email
+# Expected: 409 Conflict. Email must be unique[cite: 56].
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Alice",
+    "lastName": "Duplicate",
+    "email": "alice.wonder@example.com",
+    "phoneNumber": "+0987654321"
+}
+
+### Test 7: Get customer details
+# Expected: 200 OK. Replace '1' with the ID returned from Test 5 if different.
+GET {{baseUrl}}/customers/1
+
+# ==============================================================================
+# 3. RESERVATION - HAPPY PATHS
+# ==============================================================================
+
+### Test 8: Create a valid reservation
+# Expected: 201 Created. Booking Table 1 (Capacity 2) for 2 people in the future.
+# @name createReservation
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationTime": "2025-12-25T18:00:00",
+    "partySize": 2
+}
+
+### Test 9: Get customer reservation history
+# Expected: 200 OK. Should show the reservation created in Test 8.
+GET {{baseUrl}}/customers/1/reservations
+
+# ==============================================================================
+# 4. RESERVATION - BUSINESS RULES & VALIDATION (Error Scenarios)
+# ==============================================================================
+
+### Test 10: Enforce "No Double Booking" rule
+# Expected: 409 Conflict. Trying to book the SAME table at the SAME time.
+# Business Rule: A table cannot be reserved twice for the same time slot[cite: 10].
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationTime": "2025-12-25T18:00:00",
+    "partySize": 2
+}
+
+### Test 11: Enforce "Capacity Check" rule
+# Expected: 400 Bad Request. Table 1 only has capacity for 2, but we request 5.
+# Business Rule: Number of guests must not exceed table capacity[cite: 10].
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationTime": "2025-12-26T19:00:00",
+    "partySize": 5
+}
+
+### Test 12: Enforce "No Past Reservations" rule
+# Expected: 400 Bad Request. Booking for the year 2020.
+# Business Rule: Cannot book for dates/times in the past[cite: 10].
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationTime": "2020-01-01T18:00:00",
+    "partySize": 2
+}
+
+### Test 13: Enforce "Opening Hours" rule
+# Expected: 400 Bad Request. Restaurant opens 10:00-22:00, booking is for 04:00 AM.
+# Business Rule: Reservations only during restaurant opening hours[cite: 10].
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "reservationTime": "2025-12-26T04:00:00",
+    "partySize": 2
+}
+
+### Test 14: Input Validation (Bean Validation)
+# Expected: 400 Bad Request. Missing required fields and negative party size.
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "partySize": -5
+}
+
+# ==============================================================================
+# 5. CANCELLATION FLOW
+# ==============================================================================
+
+### Test 15: Cancel a reservation
+# Expected: 204 No Content (Success).
+# Note: Replace '1' with the ID from Test 8 if needed.
+DELETE {{baseUrl}}/reservations/1
+
+### Test 16 (Bonus): Try to cancel an already cancelled reservation
+# Expected: 409 Conflict.
+# Business Rule: Can only cancel PENDING or CONFIRMED reservations[cite: 10].
+DELETE {{baseUrl}}/reservations/1
