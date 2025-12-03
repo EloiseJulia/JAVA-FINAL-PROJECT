@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.model.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "restaurant_tables")
@@ -18,6 +19,7 @@ public class RestaurantTable {
 
     @ManyToOne
     @JoinColumn(name = "restaurant_id", nullable = false)
+    @JsonIgnore
     private Restaurant restaurant;
 
     // 默认构造函数

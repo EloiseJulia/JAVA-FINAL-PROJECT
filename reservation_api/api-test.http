@@ -1,0 +1,157 @@
+@baseUrl = http://localhost:8080/api
+@contentType = application/json
+
+# ==========================================
+# 1. 初始化数据 (Setup Data)
+# ==========================================
+
+### 1.1 创建餐厅 (Happy Path)
+# 创建一个只有一个桌子的餐厅，方便测试冲突逻辑
+POST {{baseUrl}}/restaurants
+Content-Type: {{contentType}}
+
+{
+    "name": "Java Bistro",
+    "address": "123 Spring Boot Ave",
+    "phoneNumber": "0123456789",
+    "openTime": "10:00:00",
+    "closeTime": "22:00:00",
+    "tables": [
+        { "tableNumber": 1, "capacity": 4 }
+    ]
+}
+
+### 1.2 注册客户 (Happy Path)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Alice",
+    "lastName": "Wonderland",
+    "email": "alice@example.com",
+    "phoneNumber": "111-222-3333"
+}
+
+# ==========================================
+# 2. 查询基础信息 (Basic Queries)
+# ==========================================
+
+### 2.1 获取所有餐厅
+GET {{baseUrl}}/restaurants
+
+### 2.2 获取单个餐厅详情
+GET {{baseUrl}}/restaurants/1
+
+### 2.3 获取客户详情
+GET {{baseUrl}}/customers/1
+
+# ==========================================
+# 3. 预订流程 - 成功场景 (Happy Paths)
+# ==========================================
+
+### 3.1 创建成功预订
+# 预订 12月25日 18:00，2人
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25T18:00:00",
+    "guestCount": 2
+}
+
+### 3.2 查看预订详情
+GET {{baseUrl}}/reservations/1
+
+### 3.3 查看客户的历史预订
+GET {{baseUrl}}/customers/1/reservations
+
+# ==========================================
+# 4. 业务规则验证 - 错误场景 (Error Scenarios)
+# ==========================================
+
+### 4.1 测试：重复预订 (Double Booking) -> 应返回 409 Conflict
+# 尝试在同一时间(12月25日 18:00)预订同一家餐厅
+# 因为餐厅只有一张桌子，且已被 3.1 预订，这里应该失败
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25T18:00:00",
+    "guestCount": 2
+}
+
+### 4.2 测试：超出容量 (Capacity Exceeded) -> 应返回 409 Conflict
+# 尝试预订 10 人，但桌子最大容量是 4
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-26T18:00:00",
+    "guestCount": 10
+}
+
+### 4.3 测试：营业时间外 (Outside Opening Hours) -> 应返回 409 Conflict
+# 餐厅 10:00 - 22:00 营业，尝试在 08:00 预订
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-26T08:00:00",
+    "guestCount": 2
+}
+
+### 4.4 测试：过去的时间 (Past Date) -> 应返回 400 Bad Request
+# 尝试预订 2020 年
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2020-01-01T18:00:00",
+    "guestCount": 2
+}
+
+# ==========================================
+# 5. 输入验证错误 (Validation Errors)
+# ==========================================
+
+### 5.1 测试：无效的邮箱格式 -> 应返回 400 Bad Request
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Bad",
+    "lastName": "Email",
+    "email": "not-an-email",
+    "phoneNumber": "123"
+}
+
+### 5.2 测试：缺少必填字段 -> 应返回 400 Bad Request
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "restaurantId": 1,
+    "guestCount": 2
+    // 缺少 customerId 和 reservationTime
+}
+
+# ==========================================
+# 6. 取消流程 (Cancellation)
+# ==========================================
+
+### 6.1 取消预订 (Happy Path) -> 应返回 204 No Content
+DELETE {{baseUrl}}/reservations/1
+
+### 6.2 测试：取消已取消的预订 -> 应返回 409 Conflict
+# 再次尝试取消同一个预订
+DELETE {{baseUrl}}/reservations/1
