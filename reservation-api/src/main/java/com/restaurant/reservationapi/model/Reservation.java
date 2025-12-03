@@ -1,3 +1,4 @@
+// model/Reservation.java
 package com.restaurant.reservationapi.model;
 
 import jakarta.persistence.*;
@@ -18,6 +19,11 @@ public class Reservation {
     @NotNull(message = "预订时间不能为空")
     @Column(nullable = false)
     private LocalDateTime reservationTime;
+
+    // 新增：结束时间字段
+    @NotNull(message = "结束时间不能为空")
+    @Column(nullable = false)
+    private LocalDateTime endTime;
 
     @Min(value = 1, message = "用餐人数必须至少为1")
     @Column(nullable = false)
@@ -41,6 +47,7 @@ public class Reservation {
     public Reservation(LocalDateTime reservationTime, Integer numberOfGuests,
                        Customer customer, DiningTable table) {
         this.reservationTime = reservationTime;
+        this.endTime = reservationTime.plusHours(2); // 自动计算结束时间
         this.numberOfGuests = numberOfGuests;
         this.customer = customer;
         this.table = table;
@@ -51,7 +58,13 @@ public class Reservation {
     public void setId(Long id) { this.id = id; }
 
     public LocalDateTime getReservationTime() { return reservationTime; }
-    public void setReservationTime(LocalDateTime reservationTime) { this.reservationTime = reservationTime; }
+    public void setReservationTime(LocalDateTime reservationTime) {
+        this.reservationTime = reservationTime;
+        this.endTime = reservationTime.plusHours(2); // 自动设置结束时间
+    }
+
+    public LocalDateTime getEndTime() { return endTime; }
+    public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
 
     public Integer getNumberOfGuests() { return numberOfGuests; }
     public void setNumberOfGuests(Integer numberOfGuests) { this.numberOfGuests = numberOfGuests; }

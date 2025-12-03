@@ -25,7 +25,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("SELECT r FROM Reservation r ORDER BY r.reservationTime DESC")
     List<Reservation> findAllOrderByReservationTimeDesc();
 
-    @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId AND r.reservationTime BETWEEN :startTime AND :endTime AND r.status IN :statuses")
+    // 修改：使用结束时间字段进行正确的冲突检测
+    @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId " +
+            "AND r.status IN :statuses " +
+            "AND ((r.reservationTime < :endTime AND r.endTime > :startTime))")
     List<Reservation> findConflictingReservations(@Param("tableId") Long tableId,
                                                   @Param("startTime") LocalDateTime startTime,
                                                   @Param("endTime") LocalDateTime endTime,

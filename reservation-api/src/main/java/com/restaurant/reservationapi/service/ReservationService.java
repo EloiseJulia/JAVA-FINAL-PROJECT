@@ -48,11 +48,13 @@ public class ReservationService {
 
         validateBusinessRules(request, table);
 
-        Reservation reservation = new Reservation();
-        reservation.setReservationTime(request.getReservationTime());
-        reservation.setNumberOfGuests(request.getNumberOfGuests());
-        reservation.setCustomer(customer);
-        reservation.setTable(table);
+        // 创建预订并设置结束时间
+        Reservation reservation = new Reservation(
+                request.getReservationTime(),
+                request.getNumberOfGuests(),
+                customer,
+                table
+        );
         reservation.setStatus(ReservationStatus.PENDING);
 
         Reservation savedReservation = reservationRepository.save(reservation);
@@ -74,8 +76,10 @@ public class ReservationService {
         // 检查营业时间
         Restaurant restaurant = table.getRestaurant();
         LocalTime reservationTime = request.getReservationTime().toLocalTime();
+        LocalTime reservationEndTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
+
         if (reservationTime.isBefore(restaurant.getOpeningTime()) ||
-                reservationTime.isAfter(restaurant.getClosingTime().minusHours(1))) {
+                reservationEndTime.isAfter(restaurant.getClosingTime())) {
             throw new ConflictException("预订时间不在餐厅营业时间内。营业时间: " +
                     restaurant.getOpeningTime() + " - " + restaurant.getClosingTime());
         }
@@ -163,19 +167,20 @@ public class ReservationService {
                 restaurant.getClosingTime()
         );
 
-        // 创建TableResponse
+        // 创建TableResponse（只包含餐厅ID）
         DiningTable table = reservation.getTable();
         TableResponse tableResponse = new TableResponse(
                 table.getId(),
                 table.getTableNumber(),
                 table.getCapacity(),
-                restaurantResponse
+                restaurant.getId()
         );
 
-        // 创建完整的ReservationResponse
+        // 创建完整的ReservationResponse（包含结束时间）
         return new ReservationResponse(
                 reservation.getId(),
                 reservation.getReservationTime(),
+                reservation.getEndTime(), // 新增结束时间
                 reservation.getNumberOfGuests(),
                 reservation.getStatus(),
                 customerResponse,
