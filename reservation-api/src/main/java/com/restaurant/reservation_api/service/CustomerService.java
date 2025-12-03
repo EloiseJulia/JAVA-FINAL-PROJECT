@@ -1,0 +1,26 @@
+package com.restaurant.reservation_api.service;
+
+import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.repository.CustomerRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CustomerService {
+    private final CustomerRepository customerRepository;
+
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
+
+    public Customer register(String name, String email, String phone) {
+        Customer c = new Customer();
+        c.setName(name);
+        c.setEmail(email);
+        c.setPhone(phone);
+        return customerRepository.save(c);
+    }
+
+    public Customer getById(long id) {
+        return customerRepository.findById(id).orElseThrow(() -> new RuntimeException("Customer not found"));
+    }
+}
