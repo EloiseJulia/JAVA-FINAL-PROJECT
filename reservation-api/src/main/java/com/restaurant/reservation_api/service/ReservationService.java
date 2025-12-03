@@ -15,13 +15,16 @@ import com.restaurant.reservation_api.repository.TableRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class ReservationService {
+    private static final int RESERVATION_SLOT_HOURS = 2;
     private static final List<ReservationStatus> ACTIVE_STATUSES = List.of(
         ReservationStatus.PENDING,
         ReservationStatus.CONFIRMED
@@ -93,8 +96,32 @@ public class ReservationService {
     }
 
     private void validateReservationRequest(CreateReservationRequest request, Table table) {
+        validateNotInPast(request.reservationDateTime());
+        validateWithinOpeningHours(request.reservationDateTime(), table);
         validateCapacity(request.numberOfGuests(), table);
-        validateNoDoubleBooking(request.tableId(), request.reservationDateTime());
+        validateNoDoubleBooking(table.getId(), request.reservationDateTime());
+    }
+
+    private void validateNotInPast(LocalDateTime reservationDateTime) {
+        if (reservationDateTime.isBefore(LocalDateTime.now())) {
+            throw new ValidationException("Reservation date and time must be in the future");
+        }
+    }
+
+    private void validateWithinOpeningHours(LocalDateTime reservationDateTime, Table table) {
+        LocalTime reservationTime = reservationDateTime.toLocalTime();
+        LocalTime openingTime = table.getRestaurant().getOpeningTime();
+        LocalTime closingTime = table.getRestaurant().getClosingTime();
+        if (openingTime == null || closingTime == null) {
+            throw new ValidationException("Restaurant opening hours are not configured");
+        }
+        if (reservationTime.isBefore(openingTime)) {
+            throw new ValidationException("Reservation time is before restaurant opening time");
+        }
+        LocalTime latestStartTime = closingTime.minusHours(RESERVATION_SLOT_HOURS);
+        if (reservationTime.isAfter(latestStartTime)) {
+            throw new ValidationException("Reservation time is too late for restaurant closing time");
+        }
     }
 
     private void validateCapacity(Integer numberOfGuests, Table table) {
@@ -106,7 +133,12 @@ public class ReservationService {
     }
 
     private void validateNoDoubleBooking(Long tableId, LocalDateTime reservationDateTime) {
-        if (reservationRepository.findConflictingReservation(tableId, reservationDateTime, ACTIVE_STATUSES).isPresent()) {
+        LocalDate date = reservationDateTime.toLocalDate();
+        LocalDateTime slotStart = LocalDateTime.of(date, reservationDateTime.toLocalTime());
+        LocalDateTime slotEnd = slotStart.plusHours(RESERVATION_SLOT_HOURS);
+        if (!reservationRepository
+            .findOverlappingReservations(tableId, slotStart, slotEnd, ACTIVE_STATUSES)
+            .isEmpty()) {
             throw new ConflictException("Table is already reserved at this time");
         }
     }

@@ -1,8 +1,10 @@
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
+import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantSummaryResponse;
+import com.restaurant.reservation_api.service.AvailabilityService;
 import com.restaurant.reservation_api.service.RestaurantService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -21,9 +24,11 @@ import java.util.List;
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
+    private final AvailabilityService availabilityService;
 
-    public RestaurantController(RestaurantService restaurantService) {
+    public RestaurantController(RestaurantService restaurantService, AvailabilityService availabilityService) {
         this.restaurantService = restaurantService;
+        this.availabilityService = availabilityService;
     }
 
     @PostMapping
@@ -44,6 +49,15 @@ public class RestaurantController {
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
         RestaurantResponse restaurant = restaurantService.getRestaurantById(id);
         return ResponseEntity.ok(restaurant);
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<AvailabilityResponse> getAvailability(
+        @PathVariable Long id,
+        @org.springframework.web.bind.annotation.RequestParam("date") LocalDate date
+    ) {
+        AvailabilityResponse availability = availabilityService.getAvailability(id, date);
+        return ResponseEntity.ok(availability);
     }
 }
 
