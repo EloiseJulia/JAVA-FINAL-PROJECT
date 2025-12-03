@@ -18,7 +18,7 @@ public class RestaurantTable {
 
     @NotNull(message = "Capacity is required")
     @Min(value = 1, message = "Capacity must be at least 1")
-    @Column(nullable = false, name = "table_name")
+    @Column(nullable = false)
     private Integer capacity;
 
     @ManyToOne
