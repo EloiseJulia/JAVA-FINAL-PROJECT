@@ -19,7 +19,7 @@ public class Restaurant {
     @NotBlank(message = "Address is required")
     private String address;
 
-    @Pattern(regexp = "^\n?(?:\\+?\\d{1,3})? ?(?:[0-9\\-\\s]{7,})$", message = "Invalid phone number")
+    @Pattern(regexp = "^(?:\\+?\\d{1,3})? ?(?:[0-9\\-\\s]{7,})$", message = "Invalid phone number")
     private String phone;
 
     @Column(nullable = false)

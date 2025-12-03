@@ -3,6 +3,7 @@ package com.restaurant.reservation_api.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 public class DiningTable {
@@ -13,6 +14,9 @@ public class DiningTable {
     @NotNull
     @Min(value = 1, message = "Table number must be positive")
     private Integer tableNumber;
+
+    @NotBlank(message = "Table name is required")
+    private String name;
 
     @NotNull
     @Min(value = 1, message = "Capacity must be at least 1")
@@ -47,5 +51,13 @@ public class DiningTable {
 
     public void setRestaurant(Restaurant restaurant) {
         this.restaurant = restaurant;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }
