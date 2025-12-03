@@ -1,0 +1,148 @@
+package com.restaurant.reservation_api.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
+import com.restaurant.reservation_api.dto.response.ReservationResponse;
+import com.restaurant.reservation_api.enums.ReservationStatus;
+import com.restaurant.reservation_api.exception.ConflictException;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.model.Reservation;
+import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.repository.CustomerRepository;
+import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantRepository;
+import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+
+@Service
+public class ReservationService {
+    private final ReservationRepository reservationRepository;
+    private final RestaurantRepository restaurantRepository;
+    private final CustomerRepository customerRepository;
+    private final RestaurantTableRepository restaurantTableRepository;
+
+    public ReservationService(ReservationRepository reservationRepository, RestaurantRepository restaurantRepository,
+            CustomerRepository customerRepository, RestaurantTableRepository restaurantTableRepository) {
+        this.reservationRepository = reservationRepository;
+        this.restaurantRepository = restaurantRepository;
+        this.customerRepository = customerRepository;
+        this.restaurantTableRepository = restaurantTableRepository;
+    }
+
+    public List<ReservationResponse> getAllReservations() {
+        return reservationRepository.findAll()
+                .stream()
+                .map(this::convertToResponse)
+                .collect(Collectors.toList());
+    }
+
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
+
+        ReservationResponse reservationResponse = convertToResponse(reservation);
+        return reservationResponse;
+    }
+
+    public void cancelReservation(Long reservationId, String userEmail) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
+
+        if (!reservation.getCustomer().getEmail().equals(userEmail)) {
+            throw new ConflictException("You can only cancel your own reservations");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
+                reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Cannot cancel a reservation that is already cancelled or completed");
+        }
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+    }
+
+    public List<ReservationResponse> getMyReservations(String userEmail) {
+        Customer customer = customerRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+
+        return reservationRepository.findByCustomerId(customer.getId())
+                .stream()
+                .map(this::convertToResponse)
+                .collect(Collectors.toList());
+    }
+
+    public ReservationResponse createReservation(CreateReservationRequest request, String userEmail) {
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", request.getRestaurantId()));
+
+        Customer customer = customerRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+
+        List<RestaurantTable> candidateTables = restaurantTableRepository
+                .findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
+                        restaurant.getId(),
+                        request.getGuestCount());
+
+        if (candidateTables.isEmpty()) {
+            throw new ConflictException("No tables found with sufficient capacity");
+        }
+
+        RestaurantTable selectedTable = null;
+        LocalDateTime startTime = request.getReservationTime();
+        LocalDateTime endTime = startTime.plusHours(2);
+
+        for (RestaurantTable table : candidateTables) {
+            if (isTableAvailable(table.getId(), startTime, endTime)) {
+                selectedTable = table;
+                break;
+            }
+        }
+        if (selectedTable == null) {
+            throw new ConflictException("All tables are booked for this time slot");
+        }
+
+        Reservation reservation = new Reservation();
+        reservation.setTable(selectedTable);
+        reservation.setCustomer(customer);
+        reservation.setReservationTime(startTime);
+        reservation.setGuestCount(request.getGuestCount());
+        reservation.setStatus(ReservationStatus.PENDING);
+
+        Reservation savedReservation = reservationRepository.save(reservation);
+
+        return convertToResponse(savedReservation);
+    }
+
+    private boolean isTableAvailable(Long tableId, LocalDateTime start, LocalDateTime end) {
+        LocalDateTime startOfDay = start.toLocalDate().atStartOfDay();
+        LocalDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1);
+
+        List<Reservation> todaysReservations = reservationRepository
+                .findByTableIdAndReservationTimeBetweenAndStatusNot(
+                        tableId, startOfDay, endOfDay, ReservationStatus.CANCELLED);
+
+        for (Reservation existing : todaysReservations) {
+            LocalDateTime existingStart = existing.getReservationTime();
+            LocalDateTime existingEnd = existingStart.plusHours(2);
+
+            if (start.isBefore(existingEnd) && end.isAfter(existingStart)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public ReservationResponse convertToResponse(Reservation reservation) {
+        return new ReservationResponse(reservation.getId(), reservation.getTable().getRestaurant().getId(),
+                reservation.getTable().getRestaurant().getName(),
+                reservation.getStatus(),
+                reservation.getReservationTime(), reservation.getGuestCount(), reservation.getTable().getTableName(),
+                reservation.getTable().getCapacity());
+    }
+}
