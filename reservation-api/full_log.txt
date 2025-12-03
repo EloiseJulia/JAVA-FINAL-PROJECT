@@ -1,0 +1,198 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.restaurant:reservation-api >-------------------
+[INFO] Building reservation-api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.4:run (default-cli) > test-compile @ reservation-api >>>
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-java) @ reservation-api ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ reservation-api ---
+[WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ reservation-api ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reservation-api ---
+[WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
+[INFO] skip non existing resourceDirectory C:\Users\22970\java-final-project\reservation-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ reservation-api ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] <<< spring-boot:3.3.4:run (default-cli) < test-compile @ reservation-api <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.4:run (default-cli) @ reservation-api ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2025-12-02T19:44:21.781+08:00  INFO 14964 --- [           main] c.restaurant.reservationapi.Application  : Starting Application using Java 21.0.8 with PID 14964 (C:\Users\22970\java-final-project\reservation-api\target\classes started by 22970 in C:\Users\22970\java-final-project\reservation-api)
+2025-12-02T19:44:21.784+08:00  INFO 14964 --- [           main] c.restaurant.reservationapi.Application  : No active profile set, falling back to 1 default profile: "default"
+2025-12-02T19:44:22.193+08:00  INFO 14964 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-02T19:44:22.224+08:00  INFO 14964 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 33 ms. Found 4 JPA repository interfaces.
+2025-12-02T19:44:22.525+08:00  INFO 14964 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2025-12-02T19:44:22.525+08:00  INFO 14964 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-12-02T19:44:22.525+08:00  INFO 14964 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.30]
+2025-12-02T19:44:22.572+08:00  INFO 14964 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-12-02T19:44:22.572+08:00  INFO 14964 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 765 ms
+2025-12-02T19:44:22.588+08:00  INFO 14964 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-02T19:44:22.697+08:00  INFO 14964 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:restaurantdb user=SA
+2025-12-02T19:44:22.697+08:00  INFO 14964 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-02T19:44:22.697+08:00  INFO 14964 --- [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:restaurantdb'
+2025-12-02T19:44:22.758+08:00  INFO 14964 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-02T19:44:22.787+08:00  INFO 14964 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2025-12-02T19:44:22.818+08:00  INFO 14964 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2025-12-02T19:44:22.976+08:00  INFO 14964 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-12-02T19:44:23.561+08:00  INFO 14964 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    drop table if exists customer cascade 
+Hibernate: 
+    drop table if exists dining_table cascade 
+Hibernate: 
+    drop table if exists reservation cascade 
+Hibernate: 
+    drop table if exists restaurant cascade 
+Hibernate: 
+    create table customer (
+        id bigint generated by default as identity,
+        phone varchar(20) not null,
+        name varchar(100) not null,
+        email varchar(150) not null,
+        primary key (id)
+    )
+Hibernate: 
+    create table dining_table (
+        capacity integer not null check (capacity>=1),
+        table_number integer not null,
+        id bigint generated by default as identity,
+        restaurant_id bigint,
+        primary key (id)
+    )
+Hibernate: 
+    create table reservation (
+        date date not null,
+        guests integer not null check (guests>=1),
+        time time(6) not null,
+        customer_id bigint,
+        id bigint generated by default as identity,
+        table_id bigint,
+        status enum ('CANCELLED','COMPLETED','CONFIRMED','PENDING'),
+        primary key (id)
+    )
+Hibernate: 
+    create table restaurant (
+        closing_time time(6) not null,
+        opening_time time(6) not null,
+        id bigint generated by default as identity,
+        phone varchar(20) not null,
+        name varchar(100) not null,
+        address varchar(200) not null,
+        primary key (id)
+    )
+Hibernate: 
+    alter table if exists dining_table 
+       add constraint FK4mid64p7bx9e0pymsbvfa5ki7 
+       foreign key (restaurant_id) 
+       references restaurant
+Hibernate: 
+    alter table if exists reservation 
+       add constraint FK41v6ueo0hiran65w8y1cta2c2 
+       foreign key (customer_id) 
+       references customer
+Hibernate: 
+    alter table if exists reservation 
+       add constraint FKarab6o324oagupooctuexfwsi 
+       foreign key (table_id) 
+       references dining_table
+2025-12-02T19:44:23.576+08:00  INFO 14964 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-02T19:44:23.750+08:00  INFO 14964 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-12-02T19:44:24.079+08:00  WARN 14964 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-02T19:44:24.299+08:00  INFO 14964 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2025-12-02T19:44:24.299+08:00  INFO 14964 --- [           main] c.restaurant.reservationapi.Application  : Started Application in 2.726 seconds (process running for 2.975)
+2025-12-02T19:44:24.379+08:00  INFO 14964 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-12-02T19:44:24.379+08:00  INFO 14964 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-12-02T19:44:24.379+08:00  INFO 14964 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+Hibernate: 
+    insert 
+    into
+        restaurant
+        (address, closing_time, name, opening_time, phone, id) 
+    values
+        (?, ?, ?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        dining_table
+        (capacity, restaurant_id, table_number, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        dining_table
+        (capacity, restaurant_id, table_number, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    select
+        dt1_0.id,
+        dt1_0.capacity,
+        dt1_0.restaurant_id,
+        dt1_0.table_number 
+    from
+        dining_table dt1_0 
+    where
+        dt1_0.restaurant_id=?
+Hibernate: 
+    select
+        r1_0.id,
+        r1_0.address,
+        r1_0.closing_time,
+        r1_0.name,
+        r1_0.opening_time,
+        r1_0.phone 
+    from
+        restaurant r1_0
+Hibernate: 
+    select
+        dt1_0.id,
+        dt1_0.capacity,
+        dt1_0.restaurant_id,
+        dt1_0.table_number 
+    from
+        dining_table dt1_0 
+    where
+        dt1_0.restaurant_id=?
+Hibernate: 
+    select
+        r1_0.id,
+        r1_0.address,
+        r1_0.closing_time,
+        r1_0.name,
+        r1_0.opening_time,
+        r1_0.phone 
+    from
+        restaurant r1_0
+Hibernate: 
+    select
+        dt1_0.id,
+        dt1_0.capacity,
+        dt1_0.restaurant_id,
+        dt1_0.table_number 
+    from
+        dining_table dt1_0 
+    where
+        dt1_0.restaurant_id=?

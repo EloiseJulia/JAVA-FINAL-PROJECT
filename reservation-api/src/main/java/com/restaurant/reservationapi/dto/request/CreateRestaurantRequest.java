@@ -43,6 +43,7 @@ public class CreateRestaurantRequest {
             this.tableNumber = tableNumber;
         }
 
+        @jakarta.validation.constraints.Min(1)
         public Integer getCapacity() {
             return capacity;
         }

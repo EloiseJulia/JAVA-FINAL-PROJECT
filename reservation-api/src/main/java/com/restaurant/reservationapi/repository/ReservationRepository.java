@@ -14,10 +14,11 @@ import java.util.List;
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     List<Reservation> findByTableAndDate(DiningTable table, LocalDate date);
 
-    @Query("SELECT r FROM Reservation r WHERE r.table = :table AND r.date = :date AND r.time = :time AND r.status != 'CANCELLED'")
+    @Query("SELECT r FROM Reservation r WHERE r.table = :table AND r.date = :date AND r.time = :time AND r.status != :excludedStatus")
     List<Reservation> findConflicts(@Param("table") DiningTable table,
             @Param("date") LocalDate date,
-            @Param("time") LocalTime time);
+            @Param("time") LocalTime time,
+            @Param("excludedStatus") ReservationStatus excludedStatus);
 
     List<Reservation> findByCustomerId(Long customerId);
 
