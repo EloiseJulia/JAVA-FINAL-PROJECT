@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.restaurant.reservation_api.constants.ReservationConstants;
+
 @Entity
 @Table(name = "reservations")
 public class Reservation {
@@ -322,7 +324,7 @@ public class Reservation {
                 now.getYear(), now.getMonthValue(), now.getDayOfMonth(),
                 now.getHour(), now.getMinute(), now.getSecond());
         int random = (int) (Math.random() * 1000);
-        return "RES-" + dateTime + "-" + random;
+        return ReservationConstants.RESERVATION_PREFIX + dateTime + "-" + random;
     }
 
     @Override
