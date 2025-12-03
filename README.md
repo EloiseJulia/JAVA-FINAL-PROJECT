@@ -39,6 +39,7 @@ A Spring Boot REST API for managing restaurant reservations. It allows customers
 2. **DTO Pattern:** Implemented `CreateReservationRequest` and `ReservationResponse` to hide Entity internals and prevent infinite recursion in JSON.
 3. **Exception Handling:** Created a `GlobalExceptionHandler` to return meaningful JSON errors (404, 409, 400) instead of stack traces.
 4. **Validation:** Used `@Valid` and custom business logic checks in the Service layer to ensure data integrity.
+5. **Advanced Conflict Detection:** Instead of checking for exact time matches, implemented a time-window overlap check (assuming 2-hour duration) using custom JPQL queries. This prevents overlapping reservations (e.g., booking at 19:00 when someone booked at 18:00).
 
 ## Challenges & Solutions 💡
 - **Challenge:** Handling time conflict detection.
