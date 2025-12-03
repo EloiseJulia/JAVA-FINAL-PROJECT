@@ -80,3 +80,71 @@ GET http://localhost:8080/api/customers/{{customerId}}/reservations
 ### 9. Cancel Reservation
 DELETE http://localhost:8080/api/reservations/{{reservationId}}
 
+### --- ERROR SCENARIOS ---
+
+### 10. Error: Double Booking
+# Try to book the same table at the same time again (should fail after re-creating the first booking)
+# First, recreate the cancelled booking
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2025-12-25T19:00:00",
+  "guestCount": 4
+}
+
+# Now try to book it again (Expect 409 Conflict)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2025-12-25T19:00:00",
+  "guestCount": 4
+}
+
+### 11. Error: Capacity Exceeded
+# Try to book for 10 people on a table for 4 (Expect 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2025-12-26T19:00:00",
+  "guestCount": 10
+}
+
+### 12. Error: Outside Opening Hours
+# Try to book at 11:00 AM when restaurant opens at 12:00 PM (Expect 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2025-12-26T11:00:00",
+  "guestCount": 2
+}
+
+### 13. Error: Booking in the Past
+# Try to book a date in 2020 (Expect 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2020-01-01T19:00:00",
+  "guestCount": 2
+}
+
+### 14. Error: Cancel Already Cancelled Reservation
+# First cancel the active reservation from step 10
+DELETE http://localhost:8080/api/reservations/{{reservationId}}
+
+# Try to cancel it again (Expect 409 Conflict)
+DELETE http://localhost:8080/api/reservations/{{reservationId}}
