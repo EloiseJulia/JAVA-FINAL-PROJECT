@@ -106,6 +106,18 @@ class ReservationServiceTest {
     }
 
     @Test
+    void cancelReservationRejectsWhenAlreadyCancelledOrCompleted() {
+        Reservation reservation = new Reservation();
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        when(reservationRepository.findById(13L)).thenReturn(Optional.of(reservation));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+            () -> reservationService.cancelReservation(13L));
+
+        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
     void completeReservationOnlyWhenConfirmed() {
         Reservation reservation = new Reservation();
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -127,6 +139,20 @@ class ReservationServiceTest {
             () -> reservationService.completeReservation(12L));
 
         assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
+    void createReservationFailsOutsideBusinessHours() {
+        CreateReservationRequest request = baseRequest();
+        request.setStartTime(LocalTime.of(9, 0)); // before open 10:00
+        RestaurantTable table = buildTable(2, 4);
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(buildCustomer(1L)));
+        when(restaurantTableRepository.findById(2L)).thenReturn(Optional.of(table));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+            () -> reservationService.createReservation(request));
+
+        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     private CreateReservationRequest baseRequest() {

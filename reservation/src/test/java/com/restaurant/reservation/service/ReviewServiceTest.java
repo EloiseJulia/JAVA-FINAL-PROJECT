@@ -86,6 +86,21 @@ class ReviewServiceTest {
         assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.FORBIDDEN.value());
     }
 
+    @Test
+    void createReviewFailsWhenReservationNotFound() {
+        CreateReviewRequest request = new CreateReviewRequest();
+        request.setReservationId(99L);
+        request.setRating(4);
+        request.setComment("Ok");
+
+        when(reservationRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+            () -> reviewService.createReview(1L, request));
+
+        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.NOT_FOUND.value());
+    }
+
     private Reservation buildReservation(ReservationStatus status, Long customerId) {
         Reservation reservation = new Reservation();
         reservation.setStatus(status);
