@@ -3,7 +3,35 @@
 @baseUrl = http://localhost:8080
 
 ### ============================================
-### 1. RESTAURANT ENDPOINTS
+### 0. AUTHENTICATION (Run these first!)
+### ============================================
+
+### Register a new user (Run this first)
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "testuser@example.com",
+  "password": "password123"
+}
+
+### Login to get JWT token (Run this second)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+### Save the token from login response
+@authToken = {{login.response.body.token}}
+
+### ============================================
+### 1. RESTAURANT ENDPOINTS (No auth required)
 ### ============================================
 
 ### Get all restaurants
@@ -19,12 +47,13 @@ GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-15
 Content-Type: application/json
 
 ### ============================================
-### 2. CUSTOMER ENDPOINTS
+### 2. CUSTOMER ENDPOINTS (Auth required)
 ### ============================================
 
 ### Register a new customer
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": "John Doe",
@@ -35,6 +64,7 @@ Content-Type: application/json
 ### Register another customer
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": "Jane Smith",
@@ -45,6 +75,7 @@ Content-Type: application/json
 ### Get customer by ID
 GET {{baseUrl}}/api/customers/1
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### ============================================
 ### 3. RESERVATION ENDPOINTS - HAPPY PATHS
@@ -53,6 +84,7 @@ Content-Type: application/json
 ### Create a reservation (Happy Path)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1,
@@ -64,14 +96,17 @@ Content-Type: application/json
 ### Get reservation by ID
 GET {{baseUrl}}/api/reservations/1
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### View customer's reservation history
 GET {{baseUrl}}/api/reservations/customers/1
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### Cancel a reservation
 PUT {{baseUrl}}/api/reservations/1/cancel
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### ============================================
 ### 4. BUSINESS RULE VIOLATIONS - ERROR SCENARIOS
@@ -80,6 +115,7 @@ Content-Type: application/json
 ### Try to double-book a table (same table, same time)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1,
@@ -91,6 +127,7 @@ Content-Type: application/json
 ### Try to book in the past
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 2,
@@ -102,6 +139,7 @@ Content-Type: application/json
 ### Try to exceed table capacity
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1,
@@ -113,6 +151,7 @@ Content-Type: application/json
 ### Try to book outside opening hours (before opening)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1,
@@ -124,6 +163,7 @@ Content-Type: application/json
 ### Try to book outside opening hours (too late)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1,
@@ -135,6 +175,7 @@ Content-Type: application/json
 ### Try to cancel a completed reservation (will fail if reservation is completed)
 PUT {{baseUrl}}/api/reservations/1/cancel
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### ============================================
 ### 5. VALIDATION ERRORS
@@ -143,6 +184,7 @@ Content-Type: application/json
 ### Missing required fields
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": ""
@@ -151,6 +193,7 @@ Content-Type: application/json
 ### Invalid email format
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": "Test User",
@@ -161,6 +204,7 @@ Content-Type: application/json
 ### Invalid phone format
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": "Test User",
@@ -171,6 +215,7 @@ Content-Type: application/json
 ### Invalid reservation request - missing fields
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1
@@ -179,6 +224,7 @@ Content-Type: application/json
 ### Invalid reservation request - negative guests
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 1,
@@ -198,10 +244,12 @@ Content-Type: application/json
 ### Customer not found
 GET {{baseUrl}}/api/customers/999
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### Reservation not found
 GET {{baseUrl}}/api/reservations/999
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### ============================================
 ### 7. CONFLICT ERRORS
@@ -210,6 +258,7 @@ Content-Type: application/json
 ### Try to register customer with existing email
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": "Another User",
@@ -228,6 +277,7 @@ Content-Type: application/json
 ### Step 2: Create a new customer
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "name": "Alice Johnson",
@@ -238,6 +288,7 @@ Content-Type: application/json
 ### Step 3: Create a reservation
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "tableId": 2,
@@ -249,16 +300,53 @@ Content-Type: application/json
 ### Step 4: View the reservation
 GET {{baseUrl}}/api/reservations/2
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### Step 5: View customer's reservations
 GET {{baseUrl}}/api/reservations/customers/3
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### Step 6: Cancel the reservation
 PUT {{baseUrl}}/api/reservations/2/cancel
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### Step 7: Verify cancellation
 GET {{baseUrl}}/api/reservations/2
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+### ============================================
+### 9. BONUS FEATURES - SMART SUGGESTIONS
+### ============================================
+
+### Get smart time slot suggestions
+GET {{baseUrl}}/api/reservations/smart-suggestions?restaurantId=1&date=2025-12-15&numberOfGuests=4
+Content-Type: application/json
+
+### Create reservation with auto table assignment
+POST {{baseUrl}}/api/reservations/auto-assign
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "preferredTime": "2025-12-16T19:00:00",
+  "numberOfGuests": 4,
+  "flexibleTime": true
+}
+
+### ============================================
+### 10. REVIEW SYSTEM
+### ============================================
+
+### Get restaurant reviews
+GET {{baseUrl}}/api/reviews/restaurants/1
+Content-Type: application/json
+
+### Get average rating
+GET {{baseUrl}}/api/reviews/restaurants/1/average-rating
 Content-Type: application/json
 
