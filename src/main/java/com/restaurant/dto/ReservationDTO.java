@@ -13,4 +13,5 @@ public class ReservationDTO {
     private LocalDateTime reservationTime;
     private int durationMinutes;
     private String status;
+    private int numGuests; 
 }

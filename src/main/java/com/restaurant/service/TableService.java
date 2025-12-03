@@ -4,9 +4,12 @@ package com.restaurant.service;
 import com.restaurant.dto.TableDTO;
 import com.restaurant.entity.Restaurant;
 import com.restaurant.entity.Table;
+import com.restaurant.exception.BusinessRuleException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.TableRepository;
+
+import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +38,9 @@ public class TableService {
     }
 
     public TableDTO createTable(TableDTO tableDTO) {
+        if (tableDTO.getRestaurantId() == null) {
+            throw new BusinessRuleException("restaurantId is required");
+        }
         Restaurant restaurant = restaurantRepository.findById(tableDTO.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id " + tableDTO.getRestaurantId()));
 
@@ -61,6 +67,10 @@ public class TableService {
     }
 
     public void deleteTable(Long id) {
+        boolean exists = tableRepository.existsById(id);
+        if (!exists) {
+            throw new ResourceNotFoundException("Table not found with id " + id);
+        }
         tableRepository.deleteById(id);
     }
 

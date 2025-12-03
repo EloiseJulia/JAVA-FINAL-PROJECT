@@ -1,13 +1,344 @@
+################################################################
+# Restaurant API
+################################################################
+
+### get all restaurant
+GET http://localhost:8080/api/restaurants
+Accept: application/json
+
+###
+
+### get specific restaurant(exist)
+GET http://localhost:8080/api/restaurants/1
+Accept: application/json
+
+###
+
+### get specific restaurant(not exist)
+GET http://localhost:8080/api/restaurants/9999
+Accept: application/json
+
+###
+
+### create restaurant (useful)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Happy Pizza",
+  "address": "123 Main St",
+  "phone": "123-456-7890"
+}
+
+###
+
+### create restaurant(lack of info,400)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "address": "No Name St"
+}
+
+###
+
+### update restaurant(exist)
+PUT http://localhost:8080/api/restaurants/1
+Content-Type: application/json
+
+{
+  "name": "Happy Pizza Deluxe",
+  "address": "123 Main St",
+  "phone": "987-654-3210"
+}
+
+###
+
+### update restaurant（not exist，404）
+PUT http://localhost:8080/api/restaurants/9999
+Content-Type: application/json
+
+{
+  "name": "Nonexistent Restaurant",
+  "address": "Nowhere",
+  "phone": "000-000-0000"
+}
+
+###
+
+### delete restaurant (exist)
+DELETE http://localhost:8080/api/restaurants/1
+
+###
+
+### delete restaurant (not exist)
+DELETE http://localhost:8080/api/restaurants/9999
+
+################################################################
+# Customer API - 高级测试
+################################################################
+
+### get all cutomer
+GET http://localhost:8080/api/customers
+Accept: application/json
+
+###
+
+### get specific customer (exist)
+GET http://localhost:8080/api/customers/1
+Accept: application/json
+
+###
+
+### get specific customer (not exist)
+GET http://localhost:8080/api/customers/9999
+Accept: application/json
+
+###
+
+### create customer
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "name": "David",
-  "email": "david@example.com",
-  "phone": "98765432"
+  "name": "John Doe",
+  "email": "johndoe@example.com",
+  "phone": "123-456-7890"
+}
+
+###
+
+### create customer (lack info)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "email": "no_name@example.com"
+}
+
+###
+
+### update customer (exist)
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "John Doe Updated",
+  "email": "john.updated@example.com",
+  "phone": "987-654-3210"
+}
+
+###
+
+### update customer (not exist)
+PUT http://localhost:8080/api/customers/9999
+Content-Type: application/json
+
+{
+  "name": "Ghost",
+  "email": "ghost@example.com",
+  "phone": "000-000-0000"
+}
+
+###
+
+### delete customer (exist)
+DELETE http://localhost:8080/api/customers/2
+
+###
+
+### delete customer (not exist)
+DELETE http://localhost:8080/api/customers/9999
+
+################################################################
+# Reservation API - 高级测试
+################################################################
+
+### 获取所有预订
+GET http://localhost:8080/api/reservations
+Accept: application/json
+
+###
+
+### 获取指定预订（存在）
+GET http://localhost:8080/api/reservations/1
+Accept: application/json
+
+###
+
+### 获取指定预订（不存在，404）
+GET http://localhost:8080/api/reservations/9999
+Accept: application/json
+
+###
+
+### 创建预订（有效）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-03T19:00:00",
+  "numGuests": 4
+}
+
+###
+
+### 创建预订（缺少字段，400）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1
+}
+
+###
+
+### 更新预订（存在）
+PUT http://localhost:8080/api/reservations/1
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-03T20:00:00",
+  "numGuests": 5
+}
+
+###
+
+### 更新预订（不存在，404）
+PUT http://localhost:8080/api/reservations/9999
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-03T20:00:00",
+  "numGuests": 5
+}
+
+###
+
+### 删除预订（存在）
+DELETE http://localhost:8080/api/reservations/1
+
+###
+
+### 删除预订（不存在，404）
+DELETE http://localhost:8080/api/reservations/9999
+
+### double book
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-03T19:00:00",
+  "durationMinutes": 60
+}
+### reserve past time 
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2020-01-01T19:00:00",
+  "durationMinutes": 60
 }
 
 
+################################################################
+# Table API - 高级测试
+################################################################
 
-GET http://localhost:8080/api/customers
+### 获取所有桌位
+GET http://localhost:8080/api/tables
+Accept: application/json
 
+###
+
+### 获取指定桌位（存在）
+GET http://localhost:8080/api/tables/1
+Accept: application/json
+
+###
+
+### 获取指定桌位（不存在，404）
+GET http://localhost:8080/api/tables/9999
+Accept: application/json
+
+###
+
+### 创建桌位（有效）
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 1,
+  "seats": 4
+}
+
+###
+
+### 创建桌位（缺少字段，400）
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 1,
+  "capacity": 4
+}
+###
+
+### 更新桌位（存在）
+PUT http://localhost:8080/api/tables/1
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 1,
+  "seats": 6
+}
+
+###
+
+### 更新桌位（不存在，404）
+PUT http://localhost:8080/api/tables/9999
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 9,
+  "seats": 2
+}
+
+###
+
+### 删除桌位（存在）
+DELETE http://localhost:8080/api/tables/1
+
+###
+
+### 删除桌位（不存在，404）
+DELETE http://localhost:8080/api/tables/9999
+
+### exceed capacity
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-09T14:00:00",
+  "numGuests": 10
+}
+
+ 

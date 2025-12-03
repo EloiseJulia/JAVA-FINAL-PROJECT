@@ -43,6 +43,11 @@ public class ReservationService {
     }
 
     public ReservationDTO createReservation(ReservationDTO reservationDTO) {
+        if (reservationDTO.getCustomerId() == null ||
+            reservationDTO.getTableId() == null ||
+            reservationDTO.getReservationTime() == null) {
+            throw new BusinessRuleException("Missing required fields: customerId, tableId, reservationTime are required.");
+        }
         Customer customer = customerRepository.findById(reservationDTO.getCustomerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id " + reservationDTO.getCustomerId()));
 
@@ -50,12 +55,16 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found with id " + reservationDTO.getTableId()));
 
         LocalDateTime startTime = reservationDTO.getReservationTime();
-        LocalDateTime endTime = startTime.plusMinutes(reservationDTO.getDurationMinutes());
+        int duration = reservationDTO.getDurationMinutes() > 0 ? reservationDTO.getDurationMinutes() : 60;
+        LocalDateTime endTime = startTime.plusMinutes(duration);
+        reservationDTO.setDurationMinutes(duration); 
 
         if (!DateTimeUtils.isValidTimeSlot(startTime, reservationDTO.getDurationMinutes())) {
             throw new BusinessRuleException("Invalid time slot for reservation.");
         }
-
+        if (reservationDTO.getNumGuests() > table.getCapacity()) {
+            throw new BusinessRuleException("Number of guests exceeds table capacity.");
+        }
         // 查找潜在重叠预约
         List<Reservation> potentialOverlaps = reservationRepository.findPotentialOverlaps(
                 table.getId(), endTime);
@@ -127,6 +136,10 @@ public class ReservationService {
     }
 
     public void deleteReservation(Long id) {
+        boolean exists = reservationRepository.existsById(id);
+        if (!exists) {
+            throw new ResourceNotFoundException("Reservation not found with id " + id);
+        }
         reservationRepository.deleteById(id);
     }
 

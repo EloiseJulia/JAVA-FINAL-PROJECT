@@ -12,6 +12,10 @@ public class DateTimeUtils {
     private static final int MAX_DURATION = 120;
 
     public static boolean isValidTimeSlot(LocalDateTime startTime, int durationMinutes) {
+        LocalDateTime now = LocalDateTime.now();
+        if (startTime.isBefore(now)) {
+            return false; 
+        }
         LocalTime start = startTime.toLocalTime();
         LocalTime end = start.plusMinutes(durationMinutes);
 
@@ -22,7 +26,6 @@ public class DateTimeUtils {
         if (durationMinutes < MIN_DURATION || durationMinutes > MAX_DURATION) {
             return false;
         }
-
         // Additional checks, e.g., round to nearest 15 min, etc.
         return true;
     }

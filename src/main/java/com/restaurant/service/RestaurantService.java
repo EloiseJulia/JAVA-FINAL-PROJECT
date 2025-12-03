@@ -44,6 +44,10 @@ public class RestaurantService {
     }
 
     public void deleteRestaurant(Long id) {
+        boolean exists = restaurantRepository.existsById(id);
+        if (!exists) {
+            throw new ResourceNotFoundException("Restaurant not found with id " + id);
+        }
         restaurantRepository.deleteById(id);
     }
 

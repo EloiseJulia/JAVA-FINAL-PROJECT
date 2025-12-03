@@ -44,7 +44,9 @@ public class CustomerService {
     }
 
     public void deleteCustomer(Long id) {
-        customerRepository.deleteById(id);
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id " + id));
+        customerRepository.delete(customer);
     }
 
     private CustomerDTO convertToDTO(Customer customer) {
