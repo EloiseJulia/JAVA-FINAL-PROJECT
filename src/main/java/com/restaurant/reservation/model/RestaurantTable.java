@@ -28,6 +28,9 @@ public class RestaurantTable {
     @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
 
+    @OneToMany(mappedBy = "table", cascade = CascadeType.ALL)
+    private java.util.List<Reservation> reservations = new java.util.ArrayList<>();
+
     public RestaurantTable() {
     }
 
@@ -67,6 +70,14 @@ public class RestaurantTable {
 
     public void setRestaurant(Restaurant restaurant) {
         this.restaurant = restaurant;
+    }
+
+    public java.util.List<Reservation> getReservations() {
+        return reservations;
+    }
+
+    public void setReservations(java.util.List<Reservation> reservations) {
+        this.reservations = reservations;
     }
 }
 

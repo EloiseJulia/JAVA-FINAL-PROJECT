@@ -29,6 +29,9 @@ public class Customer {
     @Column(nullable = false)
     private String phoneNumber;
 
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
+    private java.util.List<Reservation> reservations = new java.util.ArrayList<>();
+
     public Customer() {
     }
 
@@ -77,6 +80,14 @@ public class Customer {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public java.util.List<Reservation> getReservations() {
+        return reservations;
+    }
+
+    public void setReservations(java.util.List<Reservation> reservations) {
+        this.reservations = reservations;
     }
 }
 
