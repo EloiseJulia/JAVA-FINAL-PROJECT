@@ -48,7 +48,17 @@ Content-Type: application/json
 {
   "customerId": 1,
   "tableId": 1,
-  "reservationTime": "2025-12-10T20:00",
+  "reservationTime": "2025-12-10T19:30",
+  "numberOfGuests": 2
+}
+### ✅ 6b. 创建另一个预约 - 不同时间段（Happy Path）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T20:30",
   "numberOfGuests": 2
 }
 
@@ -107,11 +117,14 @@ GET http://localhost:8080/api/reservations/999999
 ### 🗑️ 13. 取消预约（Happy Path）
 DELETE http://localhost:8080/api/reservations/1
 
-### ⚠️ 14. 取消已取消的预约（409 Conflict）
+### ⚠️ 14. 取消预约
+DELETE http://localhost:8080/api/reservations/2
+
+### ⚠️ 14b. 取消已取消的预约（409 Conflict）
 DELETE http://localhost:8080/api/reservations/1
 
 ### 📜 15. 获取客户预约历史（Happy Path）
 GET http://localhost:8080/api/reservations/customer/1
 
-### 🔍 16. 检查已预订日期的可用性（应返回空列表）
+### 🔍 16. 检查已预订日期的可用性
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
