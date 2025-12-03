@@ -20,12 +20,10 @@ import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.ReservationStatus;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
-import com.restaurant.reservation_api.model.TableType;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
-import com.restaurant.reservation_api.util.TableCapacityConstants;
 
 @Service
 public class ReservationService {
@@ -60,15 +58,25 @@ public class ReservationService {
     }
 
     private RestaurantTable findAvailableTable(ReservationRequest request) {
+        
         restaurantRepo.findById(request.getRestaurantId())
             .orElseThrow(() -> new ResourceNotFoundException("Restaurant", request.getRestaurantId()));
         
-        TableType neededType = determineTableType(request.getGuestCount());
-        List<RestaurantTable> candidates = tableRepo.findByRestaurantIdAndTableType(
-            request.getRestaurantId(), neededType
-        );
         
-        for (RestaurantTable table : candidates) {
+        List<RestaurantTable> allTables = tableRepo.findByRestaurantId(request.getRestaurantId());
+        
+        
+        allTables.sort((t1, t2) -> {
+            int diff1 = t1.getCapacity() - request.getGuestCount();
+            int diff2 = t2.getCapacity() - request.getGuestCount();
+            
+            if (diff1 < 0 && diff2 < 0) return 0; 
+            if (diff1 < 0) return 1; 
+            if (diff2 < 0) return -1; 
+            return Integer.compare(diff1, diff2); 
+        });
+      
+        for (RestaurantTable table : allTables) {
             if (isTableSuitable(request, table)) {
                 return table;
             }
@@ -122,21 +130,6 @@ public class ReservationService {
         return reservation;
     }
 
-    private TableType determineTableType(int count) {
-        if (count <= TableCapacityConstants.BAR_SEAT_MAX) {
-            return TableType.BAR_SEAT;
-        }
-        if (count <= TableCapacityConstants.SMALL_TABLE_MAX) {
-            return TableType.SMALL_TABLE;
-        }
-        if (count <= TableCapacityConstants.STANDARD_TABLE_MAX) {
-            return TableType.STANDARD_TABLE;
-        }
-        if (count <= TableCapacityConstants.LARGE_ROUND_MAX) {
-            return TableType.LARGE_ROUND;
-        }
-        return TableType.PRIVATE_ROOM;
-    }
 
     public ReservationResponse getReservationById(Long id) {
         Reservation reservation = reservationRepo.findById(id)

@@ -1,16 +1,22 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
-import com.restaurant.reservation_api.dto.response.RestaurantResponse;
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
-import com.restaurant.reservation_api.model.*;
-import com.restaurant.reservation_api.repository.*;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.stream.Collectors;
+import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
+import com.restaurant.reservation_api.dto.response.RestaurantResponse;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.model.ReservationStatus;
+import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantRepository;
+import com.restaurant.reservation_api.repository.RestaurantTableRepository;
 
 @Service
 public class RestaurantService {
@@ -43,9 +49,17 @@ public class RestaurantService {
         // 获取该餐厅的所有桌子
         List<RestaurantTable> allTables = tableRepository.findByRestaurantId(restaurantId);
         
-        // 获取该日期该餐厅已预订的桌子ID
+        // 获取该日期该餐厅已预订的桌子ID（只检查PENDING和CONFIRMED状态）
+        // 注意：这里只检查日期，不检查具体时间，因为可用性查询通常用于查看某一天有哪些桌子可用
+        // 如果需要检查特定时间，应该在创建预订时检查
+        List<ReservationStatus> activeStatuses = Arrays.asList(
+            ReservationStatus.PENDING,
+            ReservationStatus.CONFIRMED
+        );
+        
         List<Long> bookedTableIds = reservationRepository.findByReservationDateAndRestaurantId(date, restaurantId)
             .stream()
+            .filter(r -> activeStatuses.contains(r.getStatus())) // 只考虑活跃状态的预订
             .map(r -> r.getTable().getId())
             .distinct()
             .collect(Collectors.toList());
