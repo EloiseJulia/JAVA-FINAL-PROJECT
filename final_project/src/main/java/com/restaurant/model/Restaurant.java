@@ -1,14 +1,23 @@
 package com.restaurant.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 @Entity
-@Table(name = "restaurants")  // name = "restaurants" (字符串)
+@Table(name = "restaurants")
 public class Restaurant {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,8 +37,8 @@ public class Restaurant {
     @Column(name = "closing_time")
     private LocalTime closingTime;
 
-    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)  // @OneToMany 注解
-    private List<Table> tables = new ArrayList<>();  // List<Table> (类型，不是注解)
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<RestaurantTable> tables = new ArrayList<>();  // 更新：RestaurantTable
 
     // Constructors
     public Restaurant() {}
@@ -52,6 +61,6 @@ public class Restaurant {
     public void setOpeningTime(LocalTime openingTime) { this.openingTime = openingTime; }
     public LocalTime getClosingTime() { return closingTime; }
     public void setClosingTime(LocalTime closingTime) { this.closingTime = closingTime; }
-    public List<Table> getTables() { return tables; }
-    public void setTables(List<Table> tables) { this.tables = tables; }
+    public List<RestaurantTable> getTables() { return tables; }  // 更新：RestaurantTable
+    public void setTables(List<RestaurantTable> tables) { this.tables = tables; }  // 更新：RestaurantTable
 }
