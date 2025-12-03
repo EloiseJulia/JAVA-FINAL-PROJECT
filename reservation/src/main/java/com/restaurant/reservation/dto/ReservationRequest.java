@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 public class ReservationRequest {
 
@@ -16,10 +17,12 @@ public class ReservationRequest {
 
     // Bean Validation：强制要求日期在未来 (No past reservations)
     @NotNull(message = "Reservation date is required")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @Future(message = "Reservation date must be in the future")
     private LocalDate date;
 
     @NotNull(message = "Reservation time is required")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
     private LocalTime time;
 
     @Min(value = 1, message = "Guest count must be at least 1")

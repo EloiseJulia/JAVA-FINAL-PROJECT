@@ -13,6 +13,8 @@ This project implements a professional, RESTful backend API for a Restaurant Res
 
 ## The solution rigorously enforces all **5 mandatory business rules** and adheres strictly to **Clean Code principles**, with a clear separation of concerns across the architectural layers.
 
+---
+
 ## 🛠️ 2. Technology Stack & Core Design
 
 | Component       | Technology / Principle               | Description                                             |

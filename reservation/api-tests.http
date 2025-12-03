@@ -1,20 +1,28 @@
 ### ==============================================
-### 0. 准备工作：设置变量 (使用固定的 ID 和未来日期)
+### 0. 准备工作：设置变量 (仅用于日期和时间)
 ### ==============================================
 @base_url = http://localhost:8080/api
 
-// 确保在运行时是未来的日期，请根据当前日期手动调整 (例如设置为 2026 年)
+// 确保在运行时是未来的日期
 @future_date = 2026-12-02 
+// 过去日期
 @past_date = 2024-01-01 
 @time_slot = 19:00:00
 
-// 注意：本文件假设您的数据库是空的，并且您会按照顺序运行，创建的实体 ID 依次为 1, 2, 3...
+// 统一 LocalTime 格式
+@time_before_open = 16:00:00
+@time_within_hours = 20:00:00
+@time_review_2 = 21:00:00
+@time_review_3 = 22:00:00
+
+// **注意:** 所有实体 ID (Restaurant/Table/Customer/Reservation) 都假设为 1, 2, 3... 递增
+
 
 ### ==============================================
 ### 1. 餐厅模块测试 (Restaurant Module)
 ### ==============================================
 
-### 1.1 成功创建餐厅 (Happy Path) - 预期 ID 为 1
+### 1.1 成功创建餐厅 (Happy Path) - ID 1
 // 预期状态码: 201 Created
 POST {{base_url}}/restaurants
 Content-Type: application/json
@@ -28,7 +36,6 @@ Content-Type: application/json
 }
 
 ### 1.2 失败创建餐厅 (Error Path: Validation - Open > Close)
-// 业务规则: 营业时间 open 必须在 close 之前
 // 预期状态码: 400 Bad Request
 POST {{base_url}}/restaurants
 Content-Type: application/json
@@ -74,6 +81,7 @@ Content-Type: application/json
 
 ### 1.6 成功创建桌位 (Table 1) - Restaurant ID 1
 // 预期状态码: 201 Created
+// URL 中直接使用硬编码 ID 1
 POST {{base_url}}/restaurants/1/tables
 Content-Type: application/json
 
@@ -87,7 +95,7 @@ Content-Type: application/json
 ### 2. 顾客模块测试 (Customer Module)
 ### ==============================================
 
-### 2.1 成功注册顾客 (Happy Path) - 预期 ID 为 1
+### 2.1 成功注册顾客 (Happy Path) - ID 1
 // 预期状态码: 201 Created
 POST {{base_url}}/customers
 Content-Type: application/json
@@ -99,7 +107,6 @@ Content-Type: application/json
 }
 
 ### 2.2 失败注册顾客 (Error Path: Email Unique)
-// **修正：** 业务规则冲突，预期返回 409 Conflict
 // 预期状态码: 409 Conflict
 POST {{base_url}}/customers
 Content-Type: application/json
@@ -111,17 +118,17 @@ Content-Type: application/json
 }
 
 ### 2.3 成功查询顾客详情 (Happy Path)
-// **新增**：确保 GET /customers/{id} 端点可用
+// URL 中直接使用硬编码 ID 1
 // 预期状态码: 200 OK
-GET {{base_url}}/customers/1
+GET {{base_url}}/customers/1 
+Accept: application/json
 
 
 ### ==============================================
 ### 3. 预订模块测试 (Reservation Module)
 ### ==============================================
 
-### 3.1 成功创建预订 (Happy Path) - 预期 ID 为 1
-// Customer ID 1, Table ID 1, 时间在营业时间内，日期为未来
+### 3.1 成功创建预订 1 (Happy Path) - ID 1
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -135,7 +142,6 @@ Content-Type: application/json
 }
 
 ### 3.2 失败创建预订 (Error Path: Double Booking)
-// **修正：** 业务规则冲突，预期返回 409 Conflict
 // 预期状态码: 409 Conflict
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -143,13 +149,12 @@ Content-Type: application/json
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{future_date}}",
+    "date": "{{future_date}}", 
     "time": "{{time_slot}}",
-    "guests": 2
+    "guests": 3
 }
 
 ### 3.3 失败创建预订 (Error Path: Capacity Violation)
-// 业务规则: 容量检查 (Table 1 capacity=4, guests=5)
 // 预期状态码: 400 Bad Request
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -158,12 +163,11 @@ Content-Type: application/json
     "customerId": 1,
     "tableId": 1,
     "date": "{{future_date}}",
-    "time": "20:00:00",
+    "time": "{{time_within_hours}}",
     "guests": 5
 }
 
 ### 3.4 成功查询预订详情 (Happy Path)
-// **新增**：确保 GET /reservations/{id} 端点可用
 // 预期状态码: 200 OK
 GET {{base_url}}/reservations/1
 
@@ -172,12 +176,10 @@ GET {{base_url}}/reservations/1
 PATCH {{base_url}}/reservations/1/cancel
 
 ### 3.6 失败取消预订 (Error Path: Already Cancelled)
-// **修正：** 业务规则冲突，预期返回 409 Conflict
 // 预期状态码: 409 Conflict
 PATCH {{base_url}}/reservations/1/cancel
 
 ### 3.7 失败创建预订 (Error Path: Outside Operating Hours)
-// 业务规则: 预订时间 16:00 不在营业时间 17:00-23:00 内
 // 预期状态码: 400 Bad Request
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -186,12 +188,11 @@ Content-Type: application/json
     "customerId": 1,
     "tableId": 1,
     "date": "{{future_date}}",
-    "time": "16:00:00",
+    "time": "{{time_before_open}}",
     "guests": 2
 }
 
 ### 3.8 失败创建预订 (Error Path: Past Reservation)
-// 业务规则: 预订日期不能在过去
 // 预期状态码: 400 Bad Request
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -205,7 +206,6 @@ Content-Type: application/json
 }
 
 ### 3.9 失败创建预订 (Error Path: Validation - Negative Guests)
-// 业务规则: 客人数不能为负数 (Bean Validation)
 // 预期状态码: 400 Bad Request
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -215,18 +215,31 @@ Content-Type: application/json
     "tableId": 1,
     "date": "{{future_date}}",
     "time": "21:00:00",
-    "guests": -1 
+    "guests": 0
 }
 
 ### 3.10 查询可用性 (Availability Check)
-// 检查 {{future_date}} 19:00 是否可用（应该显示可用，因为 Reservation 1 已取消）
+// 餐厅 ID 1, 预订时间 19:00 (Reservation 1 已取消，应该可用)
 // 预期状态码: 200 OK
 GET {{base_url}}/restaurants/1/availability?date={{future_date}}
 
 ### 3.11 成功查询顾客历史预订 (Happy Path)
-// **新增**：确保 GET /customers/{id}/reservations 端点可用
+// 顾客 ID 1
 // 预期状态码: 200 OK
 GET {{base_url}}/customers/1/reservations
+
+### 3.12 成功创建第二笔预订 (Reservation 2) - ID 2 (用于 Bonus 3)
+// 预期状态码: 201 Created
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{future_date}}",
+    "time": "{{time_review_2}}",
+    "guests": 3
+}
 
 
 ### ==============================================
@@ -242,15 +255,100 @@ GET {{base_url}}/reservations/999
 PATCH {{base_url}}/reservations/999/cancel
 
 ### 4.3 失败查询 (Error Path: Not Found - Table)
+// 餐厅 ID 1
 // 预期状态码: 404 Not Found
 GET {{base_url}}/restaurants/1/tables/999
 
 ### 4.4 失败查询 (Error Path: Not Found - Restaurant)
-// **新增**：查询不存在的餐厅
 // 预期状态码: 404 Not Found
 GET {{base_url}}/restaurants/999
 
 ### 4.5 失败查询 (Error Path: Not Found - Customer)
-// **新增**：查询不存在的客户
 // 预期状态码: 404 Not Found
 GET {{base_url}}/customers/999
+
+
+### ==============================================
+### 6. 点评模块测试 (Review Module) - Bonus 3
+### ==============================================
+
+// **前提条件：** Reservation 1 (ID 1) 已被取消。Reservation 2 (ID 2) 将用于点评。
+
+### 6.1 失败创建点评 (Error Path: Cannot review cancelled)
+// 预订 ID 1 (已取消)
+// 预期状态码: 400 Bad Request (ValidationException)
+POST {{base_url}}/reservations/1/reviews
+Content-Type: application/json
+
+{
+    "rating": 5,
+    "comment": "This reservation was cancelled, should fail."
+}
+
+### 6.2 成功创建点评 (Happy Path: Review Reservation 2, Rating 5)
+// 预订 ID 2
+// 预期状态码: 201 Created
+POST {{base_url}}/reservations/2/reviews
+Content-Type: application/json
+
+{
+    "rating": 5,
+    "comment": "Great food and service, loved the atmosphere!"
+}
+
+### 6.3 验证餐厅评分更新 (Check Rating)
+// 餐厅 ID 1
+// 预期: averageRating = 5.0, reviewCount = 1
+GET {{base_url}}/restaurants/1
+
+### 6.4 失败创建点评 (Error Path: Already Reviewed)
+// 预订 ID 2 已点评
+// 预期状态码: 409 Conflict (ResourceConflictException)
+POST {{base_url}}/reservations/2/reviews
+Content-Type: application/json
+
+{
+    "rating": 4,
+    "comment": "Trying to review again, should fail."
+}
+
+### 6.5 失败创建点评 (Error Path: Invalid Rating Input)
+// 验证规则: 评分必须在 1-5 之间 (DTO Bean Validation)。
+// 预期状态码: 400 Bad Request
+POST {{base_url}}/reservations/2/reviews
+Content-Type: application/json
+
+{
+    "rating": 10,
+    "comment": "Too high rating."
+}
+
+### 6.6 成功创建第三笔预订 (Reservation 3) - ID 3
+// 预期状态码: 201 Created
+POST {{base_url}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{future_date}}", 
+    "time": "{{time_review_3}}",
+    "guests": 2
+}
+
+### 6.7 创建第二条点评 (Rating 3)
+// 预订 ID 3
+// 预期状态码: 201 Created
+POST {{base_url}}/reservations/3/reviews
+Content-Type: application/json
+
+{
+    "rating": 3,
+    "comment": "Second review to test averaging."
+}
+
+### 6.8 最终平均分验证 (Final Rating Check)
+// 餐厅 ID 1
+// 预期: 总分 (5 + 3) / 总数 (2) = 4.0
+// 验证: Restaurant 1 的 averageRating = 4.0, reviewCount = 2
+GET {{base_url}}/restaurants/1

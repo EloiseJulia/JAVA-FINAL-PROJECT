@@ -160,13 +160,16 @@ public class ReservationService {
     }
 
     /** 辅助方法 4: 验证营业时间 (业务规则 C) */
+    // 在 ReservationService.java 中
     private void validateOperatingHours(ReservationRequest request, Restaurant restaurant) {
         LocalTime reservationTime = request.getTime();
         LocalTime open = restaurant.getOpenTime();
         LocalTime close = restaurant.getCloseTime();
 
-        // 检查预订时间是否在营业时间[open, close]之间
-        if (reservationTime.isBefore(open) || reservationTime.isAfter(close)) {
+        // 校验逻辑：预订时间必须在 [openTime, closeTime) 之间
+        // 即：reservationTime >= open 且 reservationTime < close
+
+        if (reservationTime.isBefore(open) || !reservationTime.isBefore(close)) {
             throw new ValidationException(
                     String.format("Reservation time %s is outside restaurant hours (%s to %s).", reservationTime, open,
                             close));

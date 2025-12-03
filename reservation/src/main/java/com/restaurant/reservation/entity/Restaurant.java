@@ -35,6 +35,14 @@ public class Restaurant {
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Table> tables = new ArrayList<>();
 
+    // --- 新增 Bonus 3 字段 ---
+    // 餐厅平均评分（使用 Double 保证精度）
+    private Double averageRating = 0.0;
+
+    // 餐厅总点评数
+    private Integer reviewCount = 0;
+    // -------------------------
+
     // ---------------------- 构造函数和Getters/Setters----------------------
 
     public Restaurant() {
@@ -104,4 +112,22 @@ public class Restaurant {
     public void setTables(List<Table> tables) {
         this.tables = tables;
     }
+
+    // --- 新增 Bonus 3 Getters and Setters ---
+    public Double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(Double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public Integer getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(Integer reviewCount) {
+        this.reviewCount = reviewCount;
+    }
+    // ------------------------------------------
 }
