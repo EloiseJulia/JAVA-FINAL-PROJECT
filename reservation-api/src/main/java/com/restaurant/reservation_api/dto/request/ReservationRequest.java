@@ -14,6 +14,7 @@ public class ReservationRequest {
     @NotNull(message = "customerId is required") 
     private Long customerId;
 
+    
     @Future(message = "date must be in the future") 
     @NotNull(message = "date is required")
     private LocalDate date;
