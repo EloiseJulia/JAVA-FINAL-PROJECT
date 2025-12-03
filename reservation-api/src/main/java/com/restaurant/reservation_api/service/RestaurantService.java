@@ -15,6 +15,13 @@ public class RestaurantService {
         this.restaurantRepository = restaurantRepository;
     }
 
+    public Restaurant createRestaurant(Restaurant restaurant) {
+        if (restaurant.getTables() != null) {
+            restaurant.getTables().forEach(table -> table.setRestaurant(restaurant));
+        }
+        return restaurantRepository.save(restaurant);
+    }
+
     public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();
     }

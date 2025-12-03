@@ -15,12 +15,10 @@ public class ReservationService {
     private final RestaurantTableRepository tableRepository;
     private final CustomerRepository customerRepository;
 
-    public ReservationService(ReservationRepository reservationRepo,
-            RestaurantTableRepository tableRepo,
-            CustomerRepository customerRepo) {
-        this.reservationRepository = reservationRepo;
-        this.tableRepository = tableRepo;
-        this.customerRepository = customerRepo;
+    public ReservationService(ReservationRepository r, RestaurantTableRepository t, CustomerRepository c) {
+        this.reservationRepository = r;
+        this.tableRepository = t;
+        this.customerRepository = c;
     }
 
     public Reservation createReservation(ReservationRequest request) {
@@ -40,6 +38,31 @@ public class ReservationService {
         reservation.setStatus(ReservationStatus.CONFIRMED);
 
         return reservationRepository.save(reservation);
+    }
+
+    public void cancelReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
+                reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Cannot cancel this reservation");
+        }
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+    }
+
+    public Reservation getReservationById(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+    }
+
+    public List<Reservation> getReservationsByCustomer(Long customerId) {
+        if (!customerRepository.existsById(customerId)) {
+            throw new ResourceNotFoundException("Customer not found");
+        }
+        return reservationRepository.findByCustomerId(customerId);
     }
 
     private void validateReservation(ReservationRequest request, RestaurantTable table) {
@@ -68,18 +91,4 @@ public class ReservationService {
                 ReservationStatus.CANCELLED);
         return conflicts.isEmpty();
     }
-
-    public void cancelReservation(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-
-        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
-                reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Cannot cancel this reservation");
-        }
-
-        reservation.setStatus(ReservationStatus.CANCELLED);
-        reservationRepository.save(reservation);
-    }
-
 }
