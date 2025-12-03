@@ -1,0 +1,268 @@
+### Restaurant Reservation System API Tests
+### Student ID: 2023903114
+### Name: Marco
+### Course: Java Programming (OOP) - Spring Boot
+
+### Test 1: Get All Restaurants (Initial - should be empty or have test data)
+GET http://localhost:8080/api/restaurants
+Accept: application/json
+
+### Test 2: Create First Restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "French Bistro Paris",
+  "address": "123 Rue de la Paix, 75001 Paris",
+  "phone": "+33123456789",
+  "openingTime": "11:30",
+  "closingTime": "23:00",
+  "description": "Authentic French cuisine in the heart of Paris"
+}
+
+### Test 3: Create Second Restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Tokyo Sushi House",
+  "address": "456 Ginza, Chuo-ku, Tokyo",
+  "phone": "+81312345678",
+  "openingTime": "12:00",
+  "closingTime": "22:30",
+  "description": "Fresh sushi and Japanese specialties"
+}
+
+### Test 4: Get Restaurant by ID
+GET http://localhost:8080/api/restaurants/1
+Accept: application/json
+
+### Test 5: Add Tables to Restaurant 1
+POST http://localhost:8080/api/restaurants/1/tables?tableNumber=T01&capacity=4&description=Window%20table%20with%20view
+
+###
+POST http://localhost:8080/api/restaurants/1/tables?tableNumber=T02&capacity=2&description=Cozy%20corner%20table
+
+###
+POST http://localhost:8080/api/restaurants/1/tables?tableNumber=T03&capacity=6&description=Large%20family%20table
+
+### Test 6: Add Tables to Restaurant 2
+POST http://localhost:8080/api/restaurants/2/tables?tableNumber=S01&capacity=4&description=Sushi%20bar%20counter
+
+###
+POST http://localhost:8080/api/restaurants/2/tables?tableNumber=S02&capacity=8&description=Private%20tatami%20room
+
+### Test 7: Get All Tables for Restaurant 1
+GET http://localhost:8080/api/restaurants/1/tables
+Accept: application/json
+
+### Test 8: Register First Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Marco Chen",
+  "email": "marco.chen@example.com",
+  "phone": "+8613800138000"
+}
+
+### Test 9: Register Second Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Emma Johnson",
+  "email": "emma.johnson@example.com",
+  "phone": "+447911123456"
+}
+
+### Test 10: Get Customer by ID
+GET http://localhost:8080/api/customers/1
+Accept: application/json
+
+### Test 11: Check Availability for Christmas Dinner
+GET http://localhost:8080/api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=4
+Accept: application/json
+
+### Test 12: Create Reservation (Success Case)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "19:00",
+  "numberOfGuests": 3,
+  "specialRequests": "Birthday celebration, please prepare cake"
+}
+
+### Test 13: Get Reservation Details
+GET http://localhost:8080/api/reservations/1
+Accept: application/json
+
+### Test 14: Confirm the Reservation
+PUT http://localhost:8080/api/reservations/1/confirm
+Content-Type: application/json
+
+### Test 15: Create Second Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 2,
+  "tableId": 4,
+  "customerId": 2,
+  "reservationDate": "2024-12-26",
+  "reservationTime": "18:30",
+  "numberOfGuests": 4,
+  "specialRequests": "Allergic to shellfish"
+}
+
+### Test 16: Get Customer's Reservation History
+GET http://localhost:8080/api/reservations/customer/1
+Accept: application/json
+
+### Test 17: Cancel a Reservation
+PUT http://localhost:8080/api/reservations/2/cancel
+Content-Type: application/json
+
+### Test 18: Check Availability After Cancellation
+GET http://localhost:8080/api/reservations/availability?restaurantId=2&date=2024-12-26&partySize=4
+Accept: application/json
+
+### --- ERROR SCENARIOS (Business Rule Violations) ---
+
+### Test 19: Double Booking Attempt (Should return 409 Conflict)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 2,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "19:00",
+  "numberOfGuests": 2
+}
+
+### Test 20: Exceed Table Capacity (Should return 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "20:00",
+  "numberOfGuests": 4
+}
+
+### Test 21: Past Reservation Date (Should return 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2020-01-01",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
+
+### Test 22: Outside Opening Hours (Should return 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "23:30",
+  "numberOfGuests": 2
+}
+
+### --- ERROR SCENARIOS (Validation Errors) ---
+
+### Test 23: Invalid Email Format (Should return 400 Bad Request)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "invalid-email-format",
+  "phone": "1234567890"
+}
+
+### Test 24: Missing Required Fields (Should return 400 Bad Request)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Incomplete Restaurant"
+}
+
+### Test 25: Negative Number of Guests (Should return 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2024-12-25",
+  "reservationTime": "19:00",
+  "numberOfGuests": -1
+}
+
+### --- ERROR SCENARIOS (Not Found) ---
+
+### Test 26: Non-existent Restaurant (Should return 404 Not Found)
+GET http://localhost:8080/api/restaurants/999
+
+### Test 27: Non-existent Reservation (Should return 404 Not Found)
+GET http://localhost:8080/api/reservations/999
+
+### Test 28: Cancel Already Cancelled Reservation (Should return 409 Conflict)
+PUT http://localhost:8080/api/reservations/2/cancel
+Content-Type: application/json
+
+### --- ADDITIONAL FUNCTIONAL TESTS ---
+
+### Test 29: Update Customer Information
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "Marco Chen Updated",
+  "email": "marco.updated@example.com",
+  "phone": "+8613800138001"
+}
+
+### Test 30: Get All Customers
+GET http://localhost:8080/api/customers
+Accept: application/json
+
+### Test 31: Get Restaurant Availability for Different Party Sizes
+GET http://localhost:8080/api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=2
+
+###
+GET http://localhost:8080/api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=6
+
+### Test 32: Create Reservation for Large Group
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationDate": "2024-12-31",
+  "reservationTime": "20:00",
+  "numberOfGuests": 5,
+  "specialRequests": "New Year's Eve celebration"
+}
