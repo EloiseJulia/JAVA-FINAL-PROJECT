@@ -1,0 +1,334 @@
+### Restaurant Reservation API - Comprehensive Test Suite
+
+### Variables
+@baseUrl = http://localhost:8080/api
+
+### ========================================
+### AUTH SETUP
+### ========================================
+
+### 1. Register a new user for RBAC testing
+# @name registerRbacUser
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "rbac_tester",
+  "email": "rbac_tester@example.com",
+  "password": "password123",
+  "firstName": "Rbac",
+  "lastName": "Tester",
+  "phoneNumber": "555-0100"
+}
+
+### 2. Login as User
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user123"
+}
+
+# ### Login as RBAC User
+# # @name loginRbacUser
+# POST {{baseUrl}}/auth/login
+# Content-Type: application/json
+
+# {
+#   "username": "rbac_tester",
+#   "password": "password123"
+# } 
+
+
+### 3. Login as Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### 4. Get Current User Info
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginUser.response.body.token}}
+### Get current user info (admin)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+
+### ========================================
+### RESTAURANT MANAGEMENT
+### ========================================
+
+### 5. Get All Restaurants (Public)
+GET {{baseUrl}}/restaurants
+
+### 6. Create Restaurant (Admin)
+# @name createRestaurant
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "RBAC Test Bistro",
+  "address": "123 Test Avenue",
+  "phoneNumber": "1234567890",
+  "openingTime": "10:00:00",
+  "closingTime": "22:00:00",
+  "tables": [
+    { "tableNumber": 1, "capacity": 2 },
+    { "tableNumber": 2, "capacity": 4 }
+  ]
+}
+
+### 7. Get Restaurant by ID (Public)
+GET {{baseUrl}}/restaurants/2
+
+### 8. Get Restaurant Details (Public)
+GET {{baseUrl}}/restaurants/2/details
+
+### 9. Check Availability (Public)
+GET {{baseUrl}}/restaurants/1/availability?date=2026-12-25
+
+### 10. Update Restaurant (Admin)
+# @name updateRestaurant
+PUT {{baseUrl}}/restaurants/2
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "RBAC Test Bistro Updated",
+  "address": "123 Test Avenue Updated",
+  "phoneNumber": "1234567890",
+  "openingTime": "09:00:00",
+  "closingTime": "23:00:00",
+  "tables": [
+    { "tableNumber": 1, "capacity": 2 },
+    { "tableNumber": 2, "capacity": 4 },
+    { "tableNumber": 3, "capacity": 6 }
+  ]
+}
+
+### ========================================
+### CUSTOMER MANAGEMENT
+### ========================================
+
+### Get all customers (Admin)
+GET {{baseUrl}}/customers
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 11. Get Customer Profile (User - Own Profile)
+# @name getCustomer
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginUser.response.body.token}}
+
+> {%
+    client.global.set("customer_id", response.body.customer.id);
+%}
+
+### 12. Get Customer by ID (User - Own Profile)
+GET {{baseUrl}}/customers/1
+Authorization: Bearer {{loginUser.response.body.token}}
+### Access other's info as a normal user ,this will raise 500
+GET {{baseUrl}}/customers/2
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### 13. Update Customer Profile (User - Own Profile)
+PUT {{baseUrl}}/customers/1
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "firstName": "Ben",
+  "lastName": "Black",
+  "email": "ben.black@example.com",
+  "phoneNumber": "555-0199"
+}
+
+### Update other's profile as a normal user ,this will raise 500
+PUT {{baseUrl}}/customers/2
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "firstName": "RbacUpdated",
+  "lastName": "Tester",
+  "email": "rbac.tester@example.com",
+  "phoneNumber": "555-0199"
+}
+
+### ========================================
+### RESERVATION MANAGEMENT
+### ========================================
+
+### 14. Create Reservation (User)
+# @name createReservation
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationTime": "2026-12-25T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 15. Get Reservation by ID (User - Own)
+#can get only your own reservation,or raise error
+GET {{baseUrl}}/reservations/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### 16. Get Customer Reservations (User - Own)
+GET {{baseUrl}}/reservations/customer/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### 17. Update Reservation (User - Own)
+# Update the reservation created in step 14
+PUT {{baseUrl}}/reservations/5
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 5,
+  "customerId": 1,
+  "reservationTime": "2026-12-25T19:00:00",
+  "numberOfGuests": 2
+}
+
+### 18. Admin Update Reservation (Admin)
+# Admin can update any reservation
+PUT {{baseUrl}}/reservations/5
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationTime": "2026-12-25T20:00:00",
+  "numberOfGuests": 2
+}
+
+### 19. Complete Reservation (Admin)
+# Mark the reservation as completed
+PUT {{baseUrl}}/reservations/5/complete
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+
+### ========================================
+### REVIEW MANAGEMENT
+### ========================================
+
+### 20. Create Review (User)
+# @name createReview
+POST {{baseUrl}}/reviews
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "reservationId": 5,
+  "rating": 5,
+  "comment": "Great experience!"
+}
+
+### 21. Get Review by ID (Public/User)
+GET {{baseUrl}}/reviews/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+
+### 22. Get Restaurant Reviews (Public/User)
+GET {{baseUrl}}/reviews/restaurant/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### 23. Get Customer Reviews (Public/User)
+GET {{baseUrl}}/reviews/customer/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+
+### ========================================
+### CLEANUP & DELETION
+### ========================================
+
+### 24. Create Temporary Reservation for Testing
+# Create a new reservation to test update and cancel operations
+# @name createTempReservation
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationTime": "2026-12-26T20:00:00",
+  "numberOfGuests": 2
+}
+
+### 25. Update Temporary Reservation (User - Own)
+# Update the reservation created in step 24 - change table and time
+PUT {{baseUrl}}/reservations/6
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 4,
+  "customerId": 1,
+  "reservationTime": "2026-12-26T21:00:00",
+  "numberOfGuests": 4
+}
+
+### 26. Cancel Temporary Reservation (User - Own)
+# Cancel the reservation created in step 24
+DELETE {{baseUrl}}/reservations/6
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### 27. Delete Restaurant (Admin)
+# Delete the restaurant created in step 6
+DELETE {{baseUrl}}/restaurants/3
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+
+### ========================================
+### RBAC & ERROR SCENARIOS
+### ========================================
+
+### 28. User Try Create Restaurant (Fail - 403)
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Hacker Restaurant",
+  "address": "Hacker Way",
+  "phoneNumber": "000",
+  "openingTime": "10:00:00",
+  "closingTime": "22:00:00",
+  "tables": []
+}
+
+### 29. User Try Update Restaurant (Fail - 403)
+# Note: Restaurant was deleted in step 27, but permission check happens first
+PUT {{baseUrl}}/restaurants/1
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Hacked"
+}
+
+### 30. User Try Delete Restaurant (Fail - 403)
+DELETE {{baseUrl}}/restaurants/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### 31. User Try Access Other Customer Profile (Fail - 403)
+# User (customer ID 1) tries to access admin's customer profile (ID 2) - should fail
+GET {{baseUrl}}/customers/2
+Authorization: Bearer {{loginUser.response.body.token}}
