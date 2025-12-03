@@ -1,13 +1,24 @@
 package com.restaurant.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
 @Entity
-@Table(name = "reservations")  // name = "reservations" (字符串)
+@Table(name = "reservations")
 public class Reservation {
     public static final int DURATION_MINUTES = 120;
     public static final int BUFFER_MINUTES = 30;
@@ -24,7 +35,7 @@ public class Reservation {
     @NotNull(message = "Table is required")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
-    private Table table;
+    private RestaurantTable table;  // 更新：RestaurantTable
 
     @NotNull(message = "Date is required")
     @Column(name = "reservation_date")
@@ -44,7 +55,7 @@ public class Reservation {
     // Constructors
     public Reservation() {}
 
-    public Reservation(Customer customer, Table table, LocalDate date, LocalTime startTime, Integer guests) {
+    public Reservation(Customer customer, RestaurantTable table, LocalDate date, LocalTime startTime, Integer guests) {  // 更新：RestaurantTable
         this.customer = customer;
         this.table = table;
         this.date = date;
@@ -57,8 +68,8 @@ public class Reservation {
     public void setId(Long id) { this.id = id; }
     public Customer getCustomer() { return customer; }
     public void setCustomer(Customer customer) { this.customer = customer; }
-    public Table getTable() { return table; }
-    public void setTable(Table table) { this.table = table; }
+    public RestaurantTable getTable() { return table; }  // 更新：RestaurantTable
+    public void setTable(RestaurantTable table) { this.table = table; }  // 更新：RestaurantTable
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
     public LocalTime getStartTime() { return startTime; }
