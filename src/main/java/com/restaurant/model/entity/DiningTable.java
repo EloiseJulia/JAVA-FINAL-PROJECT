@@ -40,6 +40,13 @@ public class DiningTable {
 
     }
 
+    public DiningTable(Integer tableNumber, Integer capacity, String location, Restaurant restaurant) {
+        this.tableNumber = tableNumber;
+        this.capacity = capacity;
+        this.location = location;
+        this.restaurant = restaurant;
+    }
+
     public Long getId() {
         return id;
     }

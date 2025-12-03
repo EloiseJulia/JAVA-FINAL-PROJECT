@@ -67,6 +67,19 @@ public class Restaurant {
 
     }
 
+    public Restaurant(String name, String address, String city, String phone, String email,
+            LocalTime openingTime, LocalTime closingTime, Integer priceRange, String description) {
+        this.name = name;
+        this.address = address;
+        this.city = city;
+        this.phone = phone;
+        this.email = email;
+        this.openingTime = openingTime;
+        this.closingTime = closingTime;
+        this.priceRange = priceRange;
+        this.description = description;
+    }
+
     public Long getId() {
         return id;
     }

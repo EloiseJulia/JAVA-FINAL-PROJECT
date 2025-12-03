@@ -1,11 +1,13 @@
 package com.restaurant.model.entity;
 
+import com.restaurant.model.enums.ReservationStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import com.restaurant.model.enums.ReservationStatus;
 
 @Entity
 @Table(name = "reservations")
@@ -42,8 +44,8 @@ public class Reservation {
     private ReservationStatus status = ReservationStatus.PENDING;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
@@ -57,6 +59,19 @@ public class Reservation {
 
     public Reservation() {
 
+    }
+
+    public Reservation(LocalDate reservationDate, LocalTime startTime, LocalTime endTime,
+            Integer numberOfGuests, String specialRequests, ReservationStatus status,
+            User user, DiningTable table) {
+        this.reservationDate = reservationDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.numberOfGuests = numberOfGuests;
+        this.specialRequests = specialRequests;
+        this.status = status;
+        this.user = user;
+        this.table = table;
     }
 
     public Long getId() {
@@ -115,12 +130,12 @@ public class Reservation {
         this.status = status;
     }
 
-    public Customer getCustomer() {
-        return customer;
+    public User getUser() {
+        return user;
     }
 
-    public void setCustomer(Customer customer) {
-        this.customer = customer;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public DiningTable getTable() {
