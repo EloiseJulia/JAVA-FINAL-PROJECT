@@ -115,8 +115,7 @@ public class ReservationService {
     @Transactional
     public void completeReservation(Long id) {
         Reservation reservation = getReservationById(id);
-        
-        // 简单的状态检查
+
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new BusinessException("Cannot complete a cancelled reservation.");
         }
