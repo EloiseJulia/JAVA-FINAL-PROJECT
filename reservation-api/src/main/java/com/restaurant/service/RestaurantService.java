@@ -19,9 +19,9 @@ public class RestaurantService {
     }
 
     /**
-     * Create or update a restaurant.
+     * Create a new restaurant.
      */
-    public Restaurant saveRestaurant(Restaurant restaurant) {
+    public Restaurant createRestaurant(Restaurant restaurant) {
         return restaurantRepository.save(restaurant);
     }
 
