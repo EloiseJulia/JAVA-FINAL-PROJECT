@@ -32,30 +32,14 @@ This is a Restaurant Reservation API built with Spring Boot that allows customer
 | PUT | /api/reservations/{id} | Update reservation |
 | DELETE | /api/reservations/{id} | Cancel reservation |
 
-### Customers
-| Method | Endpoint | Description |
-| ------ | -------- | ----------- |
-| GET | /api/customers | Get all customers |
-| POST | /api/customers | Create customer |
-| GET | /api/customers/{id} | Get customer by ID |
-| GET | /api/customers/{id}/reservations | Get customer's reservations |
-
 ## Design Decisions
-- **Layered Architecture**: Clear separation between Controller, Service, and Repository layers
-- **DTO Pattern**: Entities are never exposed directly to the API
-- **Business Rules**: Enforced at Service layer with custom exceptions
-- **Validation**: Comprehensive input validation using Bean Validation
-
-## Business Rules
-- No double-booking (same table, same time)
-- Capacity validation (guests ≤ table capacity)
-- Opening hours respected
-- No past reservations allowed
-- Proper status transitions
+- **Architecture**: Clean architecture with Controller-Service-Repository layers
+- **Validation**: Bean Validation for input validation with custom error handling
+- **Business Rules**: Prevents double-booking, validates capacity, respects opening hours
+- **Data Model**: JPA entities with proper relationships and constraints
 
 ## Technologies Used
 - Spring Boot 3.x with Java 21
 - Spring Data JPA for persistence
 - H2 Database (in-memory for development)
 - Spring Validation for input validation
-- Maven for dependency management
