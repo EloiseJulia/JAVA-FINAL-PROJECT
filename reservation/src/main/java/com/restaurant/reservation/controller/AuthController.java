@@ -41,10 +41,10 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody AuthRegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            return ResponseEntity.badRequest().body("Username already taken");
+            return ResponseEntity.status(409).body("Username already taken");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.badRequest().body("Email already taken");
+            return ResponseEntity.status(409).body("Email already taken");
         }
         User user = new User();
         user.setUsername(request.getUsername());
