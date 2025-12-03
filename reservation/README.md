@@ -11,7 +11,7 @@
 
 This project implements a professional, RESTful backend API for a Restaurant Reservation System. It is designed to be the robust core service powering a digital booking platform.
 
-The solution rigorously enforces all **5 mandatory business rules** and adheres strictly to **Clean Code principles**, with a clear separation of concerns across the architectural layers.
+## The solution rigorously enforces all **5 mandatory business rules** and adheres strictly to **Clean Code principles**, with a clear separation of concerns across the architectural layers.
 
 ## 🛠️ 2. Technology Stack & Core Design
 
@@ -27,7 +27,26 @@ The solution rigorously enforces all **5 mandatory business rules** and adheres 
 
 The project structure strictly adheres to the principles of separation of concerns, which enhances maintainability and testability.
 
-src/main/java/com/reservation/system ├── controller/ // Handles HTTP requests and DTO conversion ONLY ├── service/ // Core Business Logic (5 business rules and transactions) ├── repository/ // Data Persistence (JPA Repository interfaces) ├── entity/ // JPA Entity Classes (Data Model) ├── dto/ // Data Transfer Objects (Strict input/output encapsulation) │ ├── customer/ │ ├── reservation/ │ ├── restaurant/ │ └── table/ └── exception/ // Custom Exception Handling ├── ResourceConflictException.java // Maps to 409 Conflict ├── ResourceNotFoundException.java // Maps to 404 Not Found └── ValidationException.java // Maps to 400 Bad Request
+```
+
+src/main/java/com/reservation/system
+├── controller/         // Handles HTTP requests and DTO conversion ONLY
+├── service/            // Core Business Logic (5 business rules and transactions)
+├── repository/         // Data Persistence (JPA Repository interfaces)
+├── entity/             // JPA Entity Classes (Data Model)
+├── dto/                // Data Transfer Objects (Strict input/output encapsulation)
+│   ├── customer/
+│   ├── reservation/
+│   ├── restaurant/
+│   └── table/
+└── exception/          // Custom Exception Handling
+├── ResourceConflictException.java  // Maps to 409 Conflict
+├── ResourceNotFoundException.java  // Maps to 404 Not Found
+└── ValidationException.java        // Maps to 400 Bad Request
+
+```
+
+---
 
 ## 📐 3. Key Design Decisions (The Grade Factor)
 
@@ -41,7 +60,7 @@ To achieve the "Excellent" grading standard, specific architectural and design c
 
 All business rule violations are handled using custom exceptions and mapped to appropriate HTTP status codes via a central `@RestControllerAdvice` component.
 
-- **Mapping Strategy:** The custom exceptions implemented (`ResourceConflictException`, `ResourceNotFoundException`, `ValidationException`) allow for precise error signaling: 409 for concurrency/status errors, 404 for missing resources, and 400 for input/business constraint violations.
+- **Mapping Strategy:** The custom exceptions implemented (`ResourceConflictException`, `ResourceNotFoundException`, `ValidationException`) allow for precise error signaling: **409** for concurrency/status errors, **404** for missing resources, and **400** for input/business constraint violations.
 
 ### 3.3 Availability Check and Conflict Detection
 
@@ -49,6 +68,8 @@ The system ensures accurate booking by implementing a time conflict check based 
 
 - **Design Assumption:** A fixed reservation duration of **90 minutes** is assumed for every booking.
 - **Logic:** Availability is determined by checking if any existing reservation on the target table (`T`) on the target date (`D`) **overlaps** with the new reservation time window `[NewTime, NewTime + 90 min)`. This logic is implemented using efficient JPA queries to avoid concurrent booking issues.
+
+---
 
 ## 🛑 4. Business Rules Enforcement
 
@@ -60,11 +81,15 @@ All five mandatory business rules are enforced within the `ReservationService` l
 4.  **No Past Reservations:** Checks that the booking is not for a past date/time, throwing `ValidationException` (400).
 5.  **Cancellation Rules:** Only allows cancellation of reservations with `PENDING` or `CONFIRMED` status. Invalid transitions throw `ResourceConflictException` (409).
 
+---
+
 ## 🏆 5. Bonus Feature: Unit Tests (Bonus 1)
 
 **(Implemented)** Comprehensive unit tests were developed for the `Service` layer using **JUnit 5** and **Mockito**.
 
 - **Coverage:** Tests cover success paths and all **business exception scenarios** (e.g., testing double-booking logic) by mocking the `Repository` layer and verifying service logic, as required.
+
+---
 
 ## 🚧 6. Technical Challenges & Solutions
 
@@ -81,6 +106,8 @@ All five mandatory business rules are enforced within the `ReservationService` l
 1.  **Clone Branch:** Ensure you are on the correct branch: `git checkout 2023905317`.
 2.  **Compile & Run:** Execute the application using Maven: `mvn clean install` followed by `mvn spring-boot:run`.
 3.  **API Testing:** Execute all requests in the **`api-tests.http`** file sequentially to verify all Happy Paths and business rule violations.
+
+---
 
 ## 📝 8. API Endpoints
 
