@@ -14,23 +14,27 @@ public class ReservationController {
 
     private final ReservationService reservationService;
 
-    // 手动构造函数注入
     public ReservationController(ReservationService reservationService) {
         this.reservationService = reservationService;
     }
 
-    @PostMapping // RESTful: 创建新资源使用 POST
+    // 创建预订
+    @PostMapping
     public ResponseEntity<Reservation> createReservation(@Valid @RequestBody ReservationRequestDTO request) {
-        Reservation newReservation = reservationService.createReservation(request);
-        // 返回 201 Created
-        return new ResponseEntity<>(newReservation, HttpStatus.CREATED);
+        Reservation createdReservation = reservationService.createReservation(request);
+        return new ResponseEntity<>(createdReservation, HttpStatus.CREATED);
     }
-    
-    // 还需要添加 GET, DELETE (取消) 等其他 Reservation 端点
-    
+
+    // 查看预订详情
     @GetMapping("/{id}")
-    public ResponseEntity<Reservation> getReservationDetails(@PathVariable Long id) {
-        // 实际调用 service.findById()
-        return new ResponseEntity<>(new Reservation(), HttpStatus.OK); 
+    public ResponseEntity<Reservation> getReservation(@PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.getReservationById(id));
+    }
+
+    // 取消预订
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
+        reservationService.cancelReservation(id);
+        return ResponseEntity.noContent().build();
     }
 }
