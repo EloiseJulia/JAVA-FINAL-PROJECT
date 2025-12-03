@@ -16,8 +16,8 @@ public class Customer {
     @NotBlank
     private String fullName;
 
-    @Email
-    @NotBlank
+    @Column(unique = true)
+    @Email @NotBlank
     private String email;
 
     @Pattern(regexp = "\\+?[0-9\\s\\-()]{7,}")

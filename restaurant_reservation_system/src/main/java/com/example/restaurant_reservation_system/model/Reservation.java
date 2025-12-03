@@ -1,14 +1,13 @@
 package com.example.restaurant_reservation_system.model;
 
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "reservations")
+@jakarta.persistence.Table(name = "reservations")
 public class Reservation {
     public enum Status {
         PENDING,      // 待确认（如需人工审核）
@@ -41,37 +40,76 @@ public class Reservation {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    private LocalDateTime reservationEndTime;
+
     // Constructors
     public Reservation() {}
 
-    public Reservation(Customer customer, Table table, LocalDateTime reservationTime, int numberOfGuests) {
+    public Reservation(Customer customer, Table table, LocalDateTime reservationTime, int numberOfGuests, LocalDateTime reservationEndTime) {
         this.customer = customer;
         this.table = table;
         this.reservationTime = reservationTime;
         this.numberOfGuests = numberOfGuests;
+        this.reservationEndTime = reservationEndTime;
     }
 
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public Customer getCustomer() { return customer; }
-    public void setCustomer(Customer customer) { this.customer = customer; }
+    public Customer getCustomer() {
+        return customer;
+    }
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
 
-    public Table getTable() { return table; }
-    public void setTable(Table table) { this.table = table; }
+    public Table getTable() {
+        return table;
+    }
+    public void setTable(Table table) {
+        this.table = table;
+    }
 
-    public LocalDateTime getReservationTime() { return reservationTime; }
-    public void setReservationTime(LocalDateTime reservationTime) { this.reservationTime = reservationTime; }
+    public LocalDateTime getReservationTime() {
+        return reservationTime;
+    }
+    public void setReservationTime(LocalDateTime reservationTime) {
+        this.reservationTime = reservationTime;
+    }
 
-    public int getNumberOfGuests() { return numberOfGuests; }
-    public void setNumberOfGuests(int numberOfGuests) { this.numberOfGuests = numberOfGuests; }
+    public LocalDateTime getReservationEndTime() {
+        return  reservationEndTime;
+    }
 
-    public Status getStatus() { return status; }
-    public void setStatus(Status status) { this.status = status; }
+    public void setReservationEndTime(LocalDateTime reservationTime) {
+        this.reservationEndTime = reservationTime;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public int getNumberOfGuests() {
+        return numberOfGuests;
+    }
+    public void setNumberOfGuests(int numberOfGuests) {
+        this.numberOfGuests = numberOfGuests;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
     @Override
     public boolean equals(Object o) {

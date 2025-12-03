@@ -2,12 +2,12 @@ package com.example.restaurant_reservation_system.model;
 
 
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
-@Table(name = "tables")
+//avoid one restaurant having the same tableNumber
+@jakarta.persistence.Table(name = "tables", uniqueConstraints = @UniqueConstraint(columnNames = {"restaurant_id", "tableNumber"}))
 public class Table {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
