@@ -1,0 +1,39 @@
+// controller/CustomerController.java
+package com.restaurant.reservationapi.controller;
+
+import com.restaurant.reservationapi.dto.request.CreateCustomerRequest;
+import com.restaurant.reservationapi.dto.response.CustomerResponse;
+import com.restaurant.reservationapi.service.CustomerService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/customers")
+public class CustomerController {
+
+    @Autowired
+    private CustomerService customerService;
+
+    @PostMapping
+    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CreateCustomerRequest request) {
+        CustomerResponse response = customerService.createCustomer(request);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CustomerResponse> getCustomer(@PathVariable Long id) {
+        CustomerResponse response = customerService.getCustomerById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
+        List<CustomerResponse> responses = customerService.getAllCustomers();
+        return ResponseEntity.ok(responses);
+    }
+}
