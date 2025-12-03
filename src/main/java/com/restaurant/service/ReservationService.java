@@ -2,6 +2,9 @@ package com.restaurant.service;
 
 import com.restaurant.dto.request.ReservationRequest;
 import com.restaurant.dto.response.ReservationResponse;
+import com.restaurant.exception.ResourceNotFoundException;
+import com.restaurant.exception.ValidationException;
+import com.restaurant.exception.ConflictException;
 import com.restaurant.model.*;
 import com.restaurant.repository.CustomerRepository;
 import com.restaurant.repository.ReservationRepository;
@@ -35,13 +38,15 @@ public class ReservationService {
 
     public ReservationResponse createReservation(ReservationRequest request) {
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
-                .orElseThrow(() -> new RuntimeException("Restaurant not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Restaurant not found with id: " + request.getRestaurantId()));
 
         RestaurantTable table = tableRepository.findById(request.getTableId())
-                .orElseThrow(() -> new RuntimeException("Table not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id: " + request.getTableId()));
 
         Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Customer not found with id: " + request.getCustomerId()));
 
         validateReservation(request, restaurant, table);
 
@@ -66,16 +71,17 @@ public class ReservationService {
         LocalDateTime now = LocalDateTime.now();
 
         if (reservationDateTime.isBefore(now)) {
-            throw new RuntimeException("Cannot make reservation in the past");
+            throw new ValidationException("Cannot make reservation in the past");
         }
 
         if (request.getReservationTime().isBefore(restaurant.getOpeningTime()) ||
                 request.getReservationTime().isAfter(restaurant.getClosingTime().minusHours(1))) {
-            throw new RuntimeException("Reservation time must be within restaurant opening hours");
+            throw new ValidationException("Reservation time must be within restaurant opening hours (" +
+                    restaurant.getOpeningTime() + " - " + restaurant.getClosingTime() + ")");
         }
 
         if (request.getNumberOfGuests() > table.getCapacity()) {
-            throw new RuntimeException("Number of guests exceeds table capacity. Max: " + table.getCapacity());
+            throw new ValidationException("Number of guests exceeds table capacity. Max: " + table.getCapacity());
         }
 
         List<ReservationStatus> excludedStatuses = Arrays.asList(ReservationStatus.CANCELLED);
@@ -86,13 +92,13 @@ public class ReservationService {
                 excludedStatuses);
 
         if (!conflictingReservations.isEmpty()) {
-            throw new RuntimeException("Table is already booked for this time slot");
+            throw new ConflictException("Table is already booked for this time slot");
         }
     }
 
     public ReservationResponse getReservationById(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reservation not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
         return convertToResponse(reservation);
     }
 
@@ -104,14 +110,14 @@ public class ReservationService {
 
     public ReservationResponse cancelReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reservation not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
 
         if (reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new RuntimeException("Cannot cancel a completed reservation");
+            throw new ConflictException("Cannot cancel a completed reservation");
         }
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
-            throw new RuntimeException("Reservation is already cancelled");
+            throw new ConflictException("Reservation is already cancelled");
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);
@@ -121,10 +127,10 @@ public class ReservationService {
 
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reservation not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
 
         if (reservation.getStatus() != ReservationStatus.PENDING) {
-            throw new RuntimeException("Only pending reservations can be confirmed");
+            throw new ConflictException("Only pending reservations can be confirmed");
         }
 
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -134,7 +140,7 @@ public class ReservationService {
 
     public List<RestaurantTable> checkAvailability(Long restaurantId, LocalDate date, Integer partySize) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new RuntimeException("Restaurant not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + restaurantId));
 
         List<RestaurantTable> suitableTables = tableRepository.findByRestaurantIdAndCapacity(restaurantId, partySize);
 
@@ -144,7 +150,7 @@ public class ReservationService {
                 .filter(table -> {
                     List<Reservation> reservations = reservationRepository.findByTableAndDate(
                             table.getId(), date, excludedStatuses);
-                    return reservations.size() < 3; // Assume max 3 reservations per table per day
+                    return reservations.size() < 3;
                 })
                 .collect(java.util.stream.Collectors.toList());
     }
