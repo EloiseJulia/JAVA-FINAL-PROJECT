@@ -46,7 +46,7 @@ public class DataInitializer implements CommandLineRunner {
             restaurant.setTables(tables);
             restaurantRepository.save(restaurant);
             
-            System.out.println("✅ 数据升级完成：创建了6张不同大小的桌子！");
+            System.out.println("✅ Data initialization complete: Created 6 tables with different capacities");
         }
     }
 
