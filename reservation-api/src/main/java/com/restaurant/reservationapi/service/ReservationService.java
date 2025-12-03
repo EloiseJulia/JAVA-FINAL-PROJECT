@@ -32,6 +32,8 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse create(CreateReservationRequest req) {
+        java.util.Objects.requireNonNull(req.getTableId(), "tableId must not be null");
+        java.util.Objects.requireNonNull(req.getCustomerId(), "customerId must not be null");
         DiningTable table = findTable(req.getTableId());
         Customer customer = findCustomer(req.getCustomerId());
 
@@ -44,11 +46,13 @@ public class ReservationService {
     }
 
     private DiningTable findTable(Long tableId) {
+        java.util.Objects.requireNonNull(tableId, "tableId must not be null");
         return diningTableRepository.findById(tableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
     }
 
     private Customer findCustomer(Long customerId) {
+        java.util.Objects.requireNonNull(customerId, "customerId must not be null");
         return customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
     }
@@ -79,7 +83,8 @@ public class ReservationService {
     }
 
     private void checkConflicts(DiningTable table, LocalDate date, LocalTime time) {
-        List<Reservation> conflicts = reservationRepository.findConflicts(table, date, time);
+        List<Reservation> conflicts = reservationRepository.findConflicts(table, date, time,
+                ReservationStatus.CANCELLED);
         if (!conflicts.isEmpty()) {
             throw new ConflictException("Table already booked for this time");
         }
@@ -96,6 +101,7 @@ public class ReservationService {
         return r;
     }
 
+    @Transactional(readOnly = true)
     public ReservationResponse getById(Long id) {
         Reservation r = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
@@ -106,28 +112,33 @@ public class ReservationService {
     public ReservationResponse cancel(Long id) {
         Reservation r = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-        if (r.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Cannot cancel a completed reservation");
+        switch (r.getStatus()) {
+            case COMPLETED -> throw new ConflictException("Cannot cancel a completed reservation");
+            case CANCELLED -> {
+                return toResponse(r);
+            }
+            default -> {
+                r.setStatus(ReservationStatus.CANCELLED);
+                return toResponse(r);
+            }
         }
-        if (r.getStatus() == ReservationStatus.CANCELLED) {
-            return toResponse(r);
-        }
-        r.setStatus(ReservationStatus.CANCELLED);
-        return toResponse(r);
     }
 
     @Transactional
     public ReservationResponse confirm(Long id) {
         Reservation r = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-        if (r.getStatus() == ReservationStatus.CANCELLED) {
-            throw new ConflictException("Cannot confirm a cancelled reservation");
+        switch (r.getStatus()) {
+            case CANCELLED -> throw new ConflictException("Cannot confirm a cancelled reservation");
+            case COMPLETED -> throw new ConflictException("Cannot confirm a completed reservation");
+            case CONFIRMED -> {
+                return toResponse(r); // already confirmed
+            }
+            default -> {
+                r.setStatus(ReservationStatus.CONFIRMED);
+                return toResponse(r);
+            }
         }
-        if (r.getStatus() == ReservationStatus.COMPLETED) {
-            return toResponse(r);
-        }
-        r.setStatus(ReservationStatus.CONFIRMED);
-        return toResponse(r);
     }
 
     @Transactional
@@ -137,12 +148,21 @@ public class ReservationService {
         if (r.getStatus() == ReservationStatus.CANCELLED) {
             throw new ConflictException("Cannot complete a cancelled reservation");
         }
+        if (r.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only confirmed reservations can be completed");
+        }
         r.setStatus(ReservationStatus.COMPLETED);
         return toResponse(r);
     }
 
+    @Transactional(readOnly = true)
     public List<ReservationResponse> byCustomer(Long customerId) {
         return reservationRepository.findByCustomerId(customerId).stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> all() {
+        return reservationRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     private ReservationResponse toResponse(Reservation r) {

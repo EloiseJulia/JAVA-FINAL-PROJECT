@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@SuppressWarnings("nullness")
 class ReservationServiceTest {
 
     @Mock
@@ -77,7 +78,7 @@ class ReservationServiceTest {
 
         when(diningTableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(reservationRepository.findConflicts(any(), any(), any())).thenReturn(new ArrayList<>());
+        when(reservationRepository.findConflicts(any(), any(), any(), any())).thenReturn(new ArrayList<>());
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> {
             Reservation r = i.getArgument(0);
             r.setStatus(ReservationStatus.PENDING);
@@ -212,7 +213,7 @@ class ReservationServiceTest {
 
         when(diningTableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(reservationRepository.findConflicts(any(), any(), any()))
+        when(reservationRepository.findConflicts(any(), any(), any(), any()))
                 .thenReturn(List.of(existingReservation));
 
         // When & Then
@@ -275,4 +276,27 @@ class ReservationServiceTest {
         assertNotNull(response);
         assertEquals(ReservationStatus.CONFIRMED, reservation.getStatus());
     }
+
+    @Test
+    void shouldNotConfirmCompletedReservation() {
+        Reservation reservation = new Reservation();
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        reservation.setTable(table);
+        reservation.setCustomer(customer);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        ConflictException ex = assertThrows(ConflictException.class, () -> reservationService.confirm(1L));
+        assertEquals("Cannot confirm a completed reservation", ex.getMessage());
+    }
+
+    @Test
+    void shouldNotCompletePendingReservation() {
+        Reservation reservation = new Reservation();
+        reservation.setStatus(ReservationStatus.PENDING);
+        reservation.setTable(table);
+        reservation.setCustomer(customer);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        ConflictException ex = assertThrows(ConflictException.class, () -> reservationService.complete(1L));
+        assertEquals("Only confirmed reservations can be completed", ex.getMessage());
+    }
+
 }

@@ -51,6 +51,11 @@ public class ReservationController {
         return reservationService.complete(id);
     }
 
+    @GetMapping
+    public List<ReservationResponse> all() {
+        return reservationService.all();
+    }
+
     @GetMapping("/customer/{customerId}")
     public List<ReservationResponse> byCustomer(@PathVariable Long customerId) {
         return reservationService.byCustomer(customerId);

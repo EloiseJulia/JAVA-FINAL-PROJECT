@@ -15,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,9 +26,12 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+@SuppressWarnings("nullness")
 class RestaurantServiceTest {
 
     @Mock
@@ -77,7 +82,7 @@ class RestaurantServiceTest {
 
         when(restaurantRepository.save(any(Restaurant.class))).thenReturn(savedRestaurant);
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(savedRestaurant));
-        when(diningTableRepository.findByRestaurant(any())).thenReturn(new ArrayList<>());
+        when(diningTableRepository.findByRestaurantId(1L)).thenReturn(new ArrayList<>());
 
         // When
         RestaurantResponse response = restaurantService.create(request);
@@ -90,10 +95,32 @@ class RestaurantServiceTest {
     }
 
     @Test
+    void shouldRejectDuplicateTableNumbers() {
+        CreateRestaurantRequest request = new CreateRestaurantRequest();
+        request.setName("Dup Tables");
+        request.setAddress("X");
+        request.setPhone("000");
+        request.setOpeningTime(LocalTime.of(12, 0));
+        request.setClosingTime(LocalTime.of(22, 0));
+        List<CreateRestaurantRequest.TableDefinition> tables = new ArrayList<>();
+        CreateRestaurantRequest.TableDefinition t1 = new CreateRestaurantRequest.TableDefinition();
+        t1.setTableNumber(1);
+        t1.setCapacity(2);
+        CreateRestaurantRequest.TableDefinition t2 = new CreateRestaurantRequest.TableDefinition();
+        t2.setTableNumber(1);
+        t2.setCapacity(4);
+        tables.add(t1);
+        tables.add(t2);
+        request.setTables(tables);
+        assertThrows(com.restaurant.reservationapi.exception.ValidationException.class,
+                () -> restaurantService.create(request));
+    }
+
+    @Test
     void shouldGetAllRestaurants() {
         // Given
         when(restaurantRepository.findAll()).thenReturn(List.of(restaurant));
-        when(diningTableRepository.findByRestaurant(any())).thenReturn(new ArrayList<>());
+        when(diningTableRepository.findByRestaurantId(restaurant.getId())).thenReturn(new ArrayList<>());
 
         // When
         List<RestaurantResponse> responses = restaurantService.getAll();
@@ -108,7 +135,7 @@ class RestaurantServiceTest {
     void shouldGetRestaurantById() {
         // Given
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
-        when(diningTableRepository.findByRestaurant(restaurant)).thenReturn(new ArrayList<>());
+        when(diningTableRepository.findByRestaurantId(1L)).thenReturn(new ArrayList<>());
 
         // When
         RestaurantResponse response = restaurantService.getById(1L);
@@ -144,8 +171,8 @@ class RestaurantServiceTest {
         table2.setCapacity(2);
 
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
-        when(diningTableRepository.findByRestaurant(restaurant)).thenReturn(List.of(table1, table2));
-        when(reservationRepository.findConflicts(any(), any(), any())).thenReturn(new ArrayList<>());
+        when(diningTableRepository.findByRestaurantId(1L)).thenReturn(List.of(table1, table2));
+        when(reservationRepository.findConflicts(any(), any(), any(), any())).thenReturn(new ArrayList<>());
 
         LocalDate futureDate = LocalDate.now().plusDays(1);
 
