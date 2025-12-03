@@ -1,40 +1,95 @@
 package com.restaurant.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "reservations")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Reservation {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private LocalDate reservationDate;
+    @NotNull(message = "Reservation time is required")
+    private LocalDateTime reservationTime;
 
-    @Column(nullable = false)
-    private LocalTime reservationTime;
-
-    @Column(nullable = false)
-    private int guestCount;
+    @Min(value = 1, message = "Party size must be at least 1")
+    private int partySize;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private ReservationStatus status = ReservationStatus.PENDING;
+    @NotNull
+    private ReservationStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "table_id", nullable = false)
-    private DiningTable table;
+    @JoinColumn(name = "dining_table_id", nullable = false)
+    private DiningTable diningTable;
+
+    // Constructors
+    public Reservation() {
+    }
+
+    public Reservation(LocalDateTime reservationTime, int partySize, ReservationStatus status, Customer customer,
+            DiningTable diningTable) {
+        this.reservationTime = reservationTime;
+        this.partySize = partySize;
+        this.status = status;
+        this.customer = customer;
+        this.diningTable = diningTable;
+    }
+
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public LocalDateTime getReservationTime() {
+        return reservationTime;
+    }
+
+    public void setReservationTime(LocalDateTime reservationTime) {
+        this.reservationTime = reservationTime;
+    }
+
+    public int getPartySize() {
+        return partySize;
+    }
+
+    public void setPartySize(int partySize) {
+        this.partySize = partySize;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public DiningTable getDiningTable() {
+        return diningTable;
+    }
+
+    public void setDiningTable(DiningTable diningTable) {
+        this.diningTable = diningTable;
+    }
 }
