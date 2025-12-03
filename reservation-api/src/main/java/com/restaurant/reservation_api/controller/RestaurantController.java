@@ -8,7 +8,6 @@ import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
 import com.restaurant.reservation_api.service.RestaurantService;
 import com.restaurant.reservation_api.service.ReservationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +23,6 @@ public class RestaurantController {
     private final RestaurantService restaurantService;
     private final ReservationService reservationService;
     
-    @Autowired
     public RestaurantController(RestaurantService restaurantService,
                                 ReservationService reservationService) {
         this.restaurantService = restaurantService;

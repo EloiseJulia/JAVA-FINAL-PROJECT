@@ -7,7 +7,6 @@ import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +18,6 @@ public class CustomerService {
     
     private final CustomerRepository customerRepository;
     
-    @Autowired
     public CustomerService(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
     }

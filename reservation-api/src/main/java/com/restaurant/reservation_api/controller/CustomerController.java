@@ -4,7 +4,6 @@ package com.restaurant.reservation_api.controller;
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.service.CustomerService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,8 +16,7 @@ import java.util.List;
 public class CustomerController {
     
     private final CustomerService customerService;
-    
-    @Autowired
+
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }

@@ -10,7 +10,6 @@ import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,8 +21,7 @@ public class RestaurantService {
     
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
-    
-    @Autowired
+
     public RestaurantService(RestaurantRepository restaurantRepository,
                              RestaurantTableRepository tableRepository) {
         this.restaurantRepository = restaurantRepository;

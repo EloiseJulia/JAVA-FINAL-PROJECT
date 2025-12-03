@@ -11,7 +11,6 @@ import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
 import com.restaurant.reservation_api.util.Constants;
 import com.restaurant.reservation_api.util.TimeUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +31,6 @@ public class ReservationService {
     private final List<ReservationStatus> activeStatuses = 
         Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED);
     
-    @Autowired
     public ReservationService(ReservationRepository reservationRepository,
                               RestaurantTableRepository tableRepository,
                               RestaurantService restaurantService,
