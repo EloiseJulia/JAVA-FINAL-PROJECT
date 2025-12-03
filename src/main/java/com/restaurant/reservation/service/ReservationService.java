@@ -7,6 +7,7 @@ import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.exception.ValidationException;
 import com.restaurant.reservation.model.Customer;
 import com.restaurant.reservation.model.Reservation;
+import com.restaurant.reservation.model.ReservationStatus;
 import com.restaurant.reservation.model.Restaurant;
 import com.restaurant.reservation.model.RestaurantTable;
 import com.restaurant.reservation.repository.CustomerRepository;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ReservationService {
@@ -64,6 +66,33 @@ public class ReservationService {
         Reservation reservation = reservationRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
         return mapToReservationResponse(reservation);
+    }
+
+    @Transactional
+    public void cancelReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Reservation is already cancelled");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.PENDING || reservation.getStatus() == ReservationStatus.CONFIRMED) {
+            reservation.setStatus(ReservationStatus.CANCELLED);
+            reservationRepository.save(reservation);
+        } else {
+            throw new ConflictException("Cannot cancel reservation with status: " + reservation.getStatus());
+        }
+    }
+
+    public List<ReservationResponse> getCustomerReservations(Long customerId) {
+        if (!customerRepository.existsById(customerId)) {
+            throw new ResourceNotFoundException("Customer not found with id: " + customerId);
+        }
+        
+        return reservationRepository.findByCustomerId(customerId).stream()
+            .map(this::mapToReservationResponse)
+            .collect(Collectors.toList());
     }
 
     private void validateReservation(CreateReservationRequest request, RestaurantTable table) {
