@@ -1,0 +1,71 @@
+# ==========================================
+# Java Final Project - Git Ignore
+# ==========================================
+
+# Maven
+target/
+*.jar
+*.war
+*.ear
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Gradle
+.gradle/
+build/
+out/
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# IDE - VS Code
+.vscode/
+
+# IDE - NetBeans
+nbproject/
+nbbuild/
+dist/
+nbdist/
+
+# OS Files
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temp Files
+*.tmp
+*.swp
+*.swo
+*~
+*.bak
+
+# Spring Boot
+*.pid
+
+# H2 Database
+*.db
+*.mv.db
+*.trace.db
+
+# Environment
+.env
+.env.local
+
