@@ -1,0 +1,167 @@
+### ========================================================================
+### MANUAL TEST FILE (手动 ID 版 - 绝对稳定)
+### ========================================================================
+
+@baseUrl = http://localhost:8080/api
+@dateFuture = 2026-12-01
+@timeValid = 18:00:00
+
+# --------------------------------------------------------------------------
+# 1. SETUP (必须按顺序点击 Send Request)
+# --------------------------------------------------------------------------
+
+### S1: Create Restaurant
+# 点击 Send Request 后，右边结果里应该显示 "id": 1
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+    "name": "The Golden Fork",
+    "address": "123 Main St",
+    "openingTime": "12:00:00",
+    "closingTime": "22:00:00"
+}
+
+### S2: Create Table 1
+# 如果 S1 返回的 ID 是 1，这里 URL 中间就是 /1/。如果是 2，请手动改成 /2/
+POST {{baseUrl}}/restaurants/1/tables
+Content-Type: application/json
+
+{
+    "tableName": "Table 2 (Small)",
+    "capacity": 4
+}
+
+### S3: Create Table 2
+# 同样使用 Restaurant ID 1
+POST {{baseUrl}}/restaurants/1/tables
+Content-Type: application/json
+
+{
+    "tableName": "Table 2 (Large)",
+    "capacity": 10
+}
+
+### S4: Register Customer
+# 预期返回 "id": 1
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+    "name": "Alice Smith",
+    "email": "alice.smith@test.com",
+    "phone": "5551234"
+}
+
+# --------------------------------------------------------------------------
+# 2. HAPPY PATH (验证核心功能)
+# --------------------------------------------------------------------------
+
+### H1: Check Availability
+# 只要 S1 成功，这里应该能查到 ID 为 1 的餐厅可用性
+GET {{baseUrl}}/restaurants/1/availability?date={{dateFuture}}
+Accept: application/json
+
+### H2: Create Reservation
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    // 尝试改成 3 (如果之前误操作生成了多余的桌子)
+    // 或者重启服务器后，保持为 2
+    "tableId": 2, 
+    "startTime": "{{dateFuture}}T{{timeValid}}",
+    
+    // 或者把人数改小，改成 4 就能通过了
+    "partySize": 5
+}
+
+### H3: View Reservation
+# 假设刚刚创建的 Reservation ID 是 1
+GET {{baseUrl}}/reservations/1
+Accept: application/json
+
+### H4: Cancel Reservation
+PUT {{baseUrl}}/reservations/1/cancel
+Content-Type: application/json
+# --------------------------------------------------------------------------
+# 3. ERROR SCENARIOS (必须验证的业务规则 - 考试核心要求)
+# --------------------------------------------------------------------------
+
+### E1: SETUP - Create Active Reservation B (for Conflict Test)
+# 先创建一个有效的预订，用于测试双重预订
+# 假设 Customer ID 1, Table ID 1 (小桌)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "startTime": "{{dateFuture}}T18:00:00",
+    "partySize": 2
+}
+
+### E2: ERROR - Double Booking Conflict (双重预订)
+# 尝试在同一时间预订同一张桌子 (Table 1)
+# 预期结果: 409 Conflict
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "startTime": "{{dateFuture}}T18:00:00",
+    "partySize": 2
+}
+
+### E3: ERROR - Capacity Check (容量检查)
+# Table 1 容量是 4，尝试预订 5 人
+# 预期结果: 409 Conflict
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "startTime": "{{dateFuture}}T20:00:00",
+    "partySize": 5 
+}
+
+### E4: ERROR - No Past Reservations (不订过去)
+# 尝试预订过去的时间
+# 预期结果: 400 Bad Request
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "startTime": "2020-01-01T18:00:00",
+    "partySize": 2
+}
+
+### E5: ERROR - Opening Hours (营业时间)
+# 餐厅 12:00 开门，尝试 10:00 预订
+# 预期结果: 409 Conflict
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "startTime": "{{dateFuture}}T10:00:00",
+    "partySize": 2
+}
+
+### E6: ERROR - Input Validation (输入验证)
+# 缺少名字，邮箱格式错误
+# 预期结果: 400 Bad Request
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+    "name": "",
+    "email": "not-an-email",
+    "phone": "123"
+}

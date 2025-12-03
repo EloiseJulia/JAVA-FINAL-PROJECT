@@ -4,8 +4,6 @@ import com.restaurant.reservationapi.dto.request.CreateCustomerRequest;
 import com.restaurant.reservationapi.dto.response.CustomerResponse;
 import com.restaurant.reservationapi.dto.response.ReservationResponse;
 import com.restaurant.reservationapi.service.CustomerService;
-import com.restaurant.reservationapi.service.ReservationService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,19 +12,21 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/customers")
-@RequiredArgsConstructor
 public class CustomerController {
 
     private final CustomerService customerService;
-    private final ReservationService reservationService;
+
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
 
     @PostMapping
-    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CreateCustomerRequest request) {
-        return new ResponseEntity<>(customerService.createCustomer(request), HttpStatus.CREATED);
+    public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CreateCustomerRequest request) {
+        return new ResponseEntity<>(customerService.registerNewCustomer(request), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}/reservations")
-    public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long id) {
-        return ResponseEntity.ok(reservationService.getCustomerReservations(id));
+    public ResponseEntity<List<ReservationResponse>> getCustomerHistory(@PathVariable Long id) {
+        return ResponseEntity.ok(customerService.getReservationHistory(id));
     }
 }

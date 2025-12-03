@@ -1,37 +1,53 @@
 package com.restaurant.reservationapi.controller;
 
-import com.restaurant.reservationapi.dto.response.RestaurantResponse;
-import com.restaurant.reservationapi.dto.response.ReviewResponse;
+import com.restaurant.reservationapi.dto.request.CreateRestaurantRequest;
+import com.restaurant.reservationapi.dto.request.CreateTableRequest; // 新增
+import com.restaurant.reservationapi.dto.response.*;
 import com.restaurant.reservationapi.service.RestaurantService;
-import com.restaurant.reservationapi.service.ReviewService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/restaurants")
-@RequiredArgsConstructor
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
-    private final ReviewService reviewService;
+
+    public RestaurantController(RestaurantService restaurantService) {
+        this.restaurantService = restaurantService;
+    }
+
+    @PostMapping
+    public ResponseEntity<RestaurantResponse> createRestaurant(@Valid @RequestBody CreateRestaurantRequest request) {
+        return new ResponseEntity<>(restaurantService.createRestaurant(request), HttpStatus.CREATED);
+    }
+
+    // --- 新增：创建桌位端点 (修复 S2 404 的关键) ---
+    @PostMapping("/{restaurantId}/tables")
+    public ResponseEntity<TableSummaryResponse> createTable(
+            @PathVariable Long restaurantId,
+            @Valid @RequestBody CreateTableRequest request) {
+        return new ResponseEntity<>(restaurantService.createTable(restaurantId, request), HttpStatus.CREATED);
+    }
 
     @GetMapping
-    public ResponseEntity<Page<RestaurantResponse>> getAllRestaurants(Pageable pageable) {
-        return ResponseEntity.ok(restaurantService.getAllRestaurants(pageable));
+    public ResponseEntity<List<RestaurantResponse>> findAllRestaurants() {
+        return ResponseEntity.ok(restaurantService.findAllRestaurants());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
-        return ResponseEntity.ok(restaurantService.getRestaurantById(id));
+    @GetMapping("/{restaurantId}")
+    public ResponseEntity<RestaurantResponse> findRestaurantById(@PathVariable Long restaurantId) {
+        return ResponseEntity.ok(restaurantService.findRestaurantById(restaurantId));
     }
 
-    @GetMapping("/{id}/reviews")
-    public ResponseEntity<List<ReviewResponse>> getRestaurantReviews(@PathVariable Long id) {
-        return ResponseEntity.ok(reviewService.getRestaurantReviews(id));
+    @GetMapping("/{restaurantId}/availability")
+    public ResponseEntity<List<TableAvailabilityResponse>> checkAvailability(
+            @PathVariable Long restaurantId,
+            @RequestParam LocalDate date) {
+        return ResponseEntity.ok(restaurantService.checkAvailability(restaurantId, date));
     }
 }
