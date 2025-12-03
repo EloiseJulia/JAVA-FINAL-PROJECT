@@ -1,0 +1,13 @@
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "David",
+  "email": "david@example.com",
+  "phone": "98765432"
+}
+
+
+
+GET http://localhost:8080/api/customers
+
