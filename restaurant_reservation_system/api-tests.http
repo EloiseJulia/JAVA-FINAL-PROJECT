@@ -3,7 +3,7 @@ POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "fullName": "Alice Smith",
+  "fullName": "Alice Johnson",
   "email": "alice@example.com",
   "phoneNumber": "+1234567890"
 }
@@ -12,20 +12,18 @@ Content-Type: application/json
     client.global.set("customerId", response.body.id);
 %}
 
-### 2. 查看所有餐厅
+### 2. 获取所有餐厅（假设已有数据，或先用 H2 控制台插入）
 GET http://localhost:8080/api/restaurants
 
 > {%
-    const res = response.body[0];
-    client.global.set("restaurantId", res.id);
-    client.global.set("tableName", res.tables[0].tableNumber);
-    client.global.set("tableId", res.tables[0].id);
+    client.global.set("restaurantId", response.body[0].id);
+    client.global.set("tableId", response.body[0].tables[0].id);
 %}
 
-### 3. 查询某餐厅在指定时间的可用桌位（未来时间）
+### 3. 查看某餐厅在未来的可用桌位（替换为未来时间）
 GET http://localhost:8080/api/restaurants/{{restaurantId}}/availability?timeSlot=2025-12-10T19:00:00
 
-### 4. 成功创建预订（使用可用桌位）
+### 4. 成功创建预订（使用未来时间、有效 ID）
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -40,18 +38,15 @@ Content-Type: application/json
     client.global.set("reservationId", response.body.id);
 %}
 
-### 5. 再次预订同一桌位 → 应失败（冲突）
-POST http://localhost:8080/api/reservations
-Content-Type: application/json
+### 5. 查看顾客的预订历史
+GET http://localhost:8080/api/reservations/customer/{{customerId}}
 
-{
-  "customerId": {{customerId}},
-  "tableId": {{tableId}},
-  "reservationTime": "2025-12-10T19:30:00",
-  "numberOfGuests": 2
-}
+### 6. 取消预订
+PATCH http://localhost:8080/api/reservations/{{reservationId}}/cancel
 
-### 6. 尝试预订过去时间 → 应失败
+### === 错误场景 ===
+
+### 7. 尝试预订过去的时间（应 409）
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -62,8 +57,47 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 7. 取消预订
-PATCH http://localhost:8080/api/reservations/{{reservationId}}/cancel
+### 8. 超过桌位容量（假设 table capacity=2，订3人）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
 
-### 8. 查询顾客预订历史
-GET http://localhost:8080/api/reservations/customer/{{customerId}}
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-11T20:00:00",
+  "numberOfGuests": 5
+}
+
+### 9. 重复预订同一桌同一时段（先成功订一次，再订一次）
+### 先订一次（同上）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-12T18:00:00",
+  "numberOfGuests": 2
+}
+
+
+### 再订一次（冲突）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-12T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 10. 无效输入（邮箱格式错误）
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Bad Email",
+  "email": "not-an-email",
+  "phoneNumber": "123"
+}

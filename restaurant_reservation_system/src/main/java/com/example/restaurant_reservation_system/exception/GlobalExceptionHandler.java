@@ -2,10 +2,12 @@ package com.example.restaurant_reservation_system.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -19,7 +21,6 @@ public class GlobalExceptionHandler {
     }
 
     // 可选：处理验证错误（如 @Valid 失败）
-    /*
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail handleValidationExceptions(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult().getFieldErrors().stream()
@@ -30,5 +31,5 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty("timestamp", Instant.now());
         return problemDetail;
     }
-    */
+
 }
