@@ -59,6 +59,9 @@ public class ReservationService {
         LocalDateTime slotStart = TimeSlotHelper.roundDownToNearestHour(request.reservationTime(), 2);
         LocalDateTime slotEnd = slotStart.plusHours(2);
 
+        System.out.println("Checking conflict for table " + table.getId() +
+                " between " + slotStart + " and " + slotEnd);
+
         boolean hasConflict = reservationRepository.existsByTableAndTimeOverlap(
                 table.getId(), slotStart, slotEnd);
         if (hasConflict) {
@@ -72,6 +75,12 @@ public class ReservationService {
         reservation.setNumberOfGuests(request.numberOfGuests());
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservation = reservationRepository.save(reservation);
+
+        System.out.println("Conflict detected: " + hasConflict); // 查看控制台输出
+
+        if (hasConflict) {
+            throw new ConflictException("Table already booked for this time slot");
+        }
 
         return toResponse(reservation);
     }

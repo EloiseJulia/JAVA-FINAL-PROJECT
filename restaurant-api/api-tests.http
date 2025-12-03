@@ -1,28 +1,116 @@
-### Create Customer
+### 🧪 0. 初始化：创建测试餐厅（用于后续测试）
+# 注意：如果你有 CommandLineRunner 初始化数据，可跳过此步
+# 否则需手动创建餐厅和餐桌（本系统暂无餐厅创建 API，假设 ID=1 已存在）
+
+### 👤 1. 创建客户（Happy Path）
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
-{ "name": "Ray", "email": "ray@example.com", "phone": "1234567890" }
+{
+  "name": "Ray",
+  "email": "ray@example.com",
+  "phone": "1234567890"
+}
 
-### Create Restaurant (via CommandLineRunner or separate endpoint if added)
+### 👤 2. 创建客户 - 邮箱格式错误（400 Bad Request）
+POST http://localhost:8080/api/customers
+Content-Type: application/json
 
-### Get All Restaurants
+{
+  "name": "Invalid Email User",
+  "email": "invalid-email",
+  "phone": "0987654321"
+}
+
+### 🍽️ 3. 获取所有餐厅（Happy Path）
 GET http://localhost:8080/api/restaurants
 
-### Create Reservation
+### 🕒 4. 检查餐厅可用性（Happy Path）
+# 假设餐厅 ID=1 存在，且 2025-12-10 无预约
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
+
+### 📅 5. 创建预约（Happy Path）
+# 假设 table ID=1 存在，容量=4
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
-{ "customerId": 1, "tableId": 1, "reservationTime": "2025-12-10T19:30", "numberOfGuests": 2 }
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T19:00",
+  "numberOfGuests": 2
+}
 
-### Create Same Again → 409 Conflict
+### ⚠️ 6. 双重预订 - 同一餐桌同一时段（409 Conflict）
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
-{ "customerId": 1, "tableId": 1, "reservationTime": "2025-12-10T20:00", "numberOfGuests": 3 }
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T19:30",  // 与上一预约在同一 2 小时节块
+  "numberOfGuests": 3
+}
 
-### Cancel Reservation
+### ⚠️ 7. 超过餐桌容量（400 Bad Request）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-11T18:00",
+  "numberOfGuests": 10  // 假设 table 容量=4
+}
+
+### ⚠️ 8. 预订营业时间外（400 Bad Request）
+# 假设餐厅营业时间 10:00-22:00
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-11T09:00",  // 早于 10:00
+  "numberOfGuests": 2
+}
+
+### ⚠️ 9. 预订过去时间（400 Bad Request）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2020-01-01T12:00",  // 过去时间
+  "numberOfGuests": 2
+}
+
+### ⚠️ 10. 无效客户 ID（404 Not Found）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 999999,  // 不存在的客户
+  "tableId": 1,
+  "reservationTime": "2025-12-12T19:00",
+  "numberOfGuests": 2
+}
+
+### ✅ 11. 获取预约详情（Happy Path）
+GET http://localhost:8080/api/reservations/1
+
+### ❌ 12. 获取不存在的预约（404 Not Found）
+GET http://localhost:8080/api/reservations/999999
+
+### 🗑️ 13. 取消预约（Happy Path）
 DELETE http://localhost:8080/api/reservations/1
 
-### Get Customer Reservations
+### ⚠️ 14. 取消已取消的预约（409 Conflict）
+DELETE http://localhost:8080/api/reservations/1
+
+### 📜 15. 获取客户预约历史（Happy Path）
 GET http://localhost:8080/api/reservations/customer/1
+
+### 🔍 16. 检查已预订日期的可用性（应返回空列表）
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10

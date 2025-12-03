@@ -43,4 +43,14 @@ public class GlobalExceptionHandler {
 
     public record ErrorResponse(String code, Object message) {
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
+        // 记录日志（生产环境必需）
+        e.printStackTrace(); // 或使用 Logger
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred"));
+    }
+
 }
