@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.restaurant.reservation_api.constant.BusinessConstants;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.enums.ReservationStatus;
@@ -84,38 +85,15 @@ public class ReservationService {
         Customer customer = customerRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
-        List<RestaurantTable> candidateTables = restaurantTableRepository
-                .findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
-                        restaurant.getId(),
-                        request.getGuestCount());
-
-        if (candidateTables.isEmpty()) {
-            throw new ConflictException("No tables found with sufficient capacity");
-        }
-
-        RestaurantTable selectedTable = null;
-        LocalDateTime startTime = request.getReservationTime();
-        LocalDateTime endTime = startTime.plusHours(2);
-
-        for (RestaurantTable table : candidateTables) {
-            if (isTableAvailable(table.getId(), startTime, endTime)) {
-                selectedTable = table;
-                break;
-            }
-        }
-        if (selectedTable == null) {
-            throw new ConflictException("All tables are booked for this time slot");
-        }
+        RestaurantTable selectedTable = findAvailableTable(restaurant.getId(), request);
 
         Reservation reservation = new Reservation();
         reservation.setTable(selectedTable);
         reservation.setCustomer(customer);
-        reservation.setReservationTime(startTime);
+        reservation.setReservationTime(request.getReservationTime());
         reservation.setGuestCount(request.getGuestCount());
         reservation.setStatus(ReservationStatus.PENDING);
-
         Reservation savedReservation = reservationRepository.save(reservation);
-
         return convertToResponse(savedReservation);
     }
 
@@ -144,5 +122,26 @@ public class ReservationService {
                 reservation.getStatus(),
                 reservation.getReservationTime(), reservation.getGuestCount(), reservation.getTable().getTableName(),
                 reservation.getTable().getCapacity());
+    }
+
+    private RestaurantTable findAvailableTable(Long restaurantId, CreateReservationRequest request) {
+        List<RestaurantTable> candidateTables = restaurantTableRepository
+                .findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
+                        restaurantId, request.getGuestCount());
+
+        if (candidateTables.isEmpty()) {
+            throw new ConflictException("No tables found with sufficient capacity");
+        }
+
+        LocalDateTime startTime = request.getReservationTime();
+        LocalDateTime endTime = startTime.plusHours(BusinessConstants.DINING_DURATION_HOURS);
+
+        for (RestaurantTable table : candidateTables) {
+            if (isTableAvailable(table.getId(), startTime, endTime)) {
+                return table;
+            }
+        }
+
+        throw new ConflictException("All tables are booked for this time slot");
     }
 }

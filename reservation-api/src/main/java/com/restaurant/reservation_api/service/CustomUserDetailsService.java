@@ -19,10 +19,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Customer customer = customerRepository.findByEmail(email)
+        Customer customer = customerRepository.findByEmail(email)// Instead of userName, use email to login
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
-        // 3. 构建 UserDetails 对象
         return org.springframework.security.core.userdetails.User
                 .withUsername(customer.getEmail())
                 .password(customer.getPassword())
