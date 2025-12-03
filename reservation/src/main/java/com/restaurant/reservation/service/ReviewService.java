@@ -35,6 +35,10 @@ public class ReviewService {
         if (reservation.getCustomer() == null || !reservation.getCustomer().getId().equals(customerId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Review not allowed for this reservation");
         }
+        if (reservation.getRestaurantTable() == null
+            || reservation.getRestaurantTable().getRestaurant() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Table missing restaurant");
+        }
         Review review = ReviewMapper.fromRequest(
             request,
             reservation.getCustomer(),
