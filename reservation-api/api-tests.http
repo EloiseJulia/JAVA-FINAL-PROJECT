@@ -1,0 +1,215 @@
+### Restaurant Reservation API Tests
+
+# Base URL
+@baseUrl = http://localhost:8080
+
+### Create Restaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Sunset Dine",
+  "address": "123 Ocean Ave",
+  "phone": "1234567890",
+  "openingTime": "12:00:00",
+  "closingTime": "22:00:00",
+  "tables": [
+    {"tableNumber": 1, "capacity": 2},
+    {"tableNumber": 2, "capacity": 4},
+    {"tableNumber": 3, "capacity": 6}
+  ]
+}
+
+### Get all restaurants
+GET {{baseUrl}}/api/restaurants
+
+### Get restaurant by ID
+GET {{baseUrl}}/api/restaurants/1
+
+### Check restaurant availability for a date
+GET {{baseUrl}}/api/restaurants/1/availability?date=2030-01-01
+
+### Register customer (use unique email to avoid 409)
+@ts = {{$timestamp}}
+@uniqueEmail = alice+{{$ts}}@example.com
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "email": "{{uniqueEmail}}",
+  "phone": "18800001111"
+}
+
+### Get customer by ID
+GET {{baseUrl}}/api/customers/1
+
+### Create reservation (happy path)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "date": "2030-01-02",
+  "time": "13:00:00",
+  "guests": 2
+}
+
+### Get reservation by id
+GET {{baseUrl}}/api/reservations/1
+
+### Confirm reservation
+POST {{baseUrl}}/api/reservations/1/confirm
+
+### Complete reservation
+POST {{baseUrl}}/api/reservations/1/complete
+
+### Cancel reservation (should fail - already completed)
+POST {{baseUrl}}/api/reservations/1/cancel
+
+### Create second reservation for testing cancellation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "date": "2030-01-02",
+  "time": "14:00:00",
+  "guests": 3
+}
+
+### Cancel second reservation (should succeed)
+POST {{baseUrl}}/api/reservations/2/cancel
+
+### Customer reservation history
+GET {{baseUrl}}/api/reservations/customer/1
+
+### Error: Double booking same table/time
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2030-01-01",
+  "time": "12:00:00",
+  "guests": 2
+}
+
+### Error: Exceed table capacity
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2030-01-05",
+  "time": "14:00:00",
+  "guests": 5
+}
+
+### Error: Past reservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2020-01-01",
+  "time": "12:00:00",
+  "guests": 2
+}
+
+### Error: Outside opening hours (before opening)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2030-01-01",
+  "time": "10:00:00",
+  "guests": 2
+}
+
+### Error: Outside opening hours (after closing)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2030-01-01",
+  "time": "23:00:00",
+  "guests": 2
+}
+
+### Error: Table not found
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 999,
+  "customerId": 1,
+  "date": "2030-01-01",
+  "time": "14:00:00",
+  "guests": 2
+}
+
+### Error: Customer not found
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 999,
+  "date": "2030-01-01",
+  "time": "16:00:00",
+  "guests": 2
+}
+
+### Error: Invalid email validation
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Bob",
+  "email": "invalid-email",
+  "phone": "18800002222"
+}
+
+### Error: Missing required fields
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "test@example.com"
+}
+
+### List all reservations (if exists)
+GET {{baseUrl}}/api/reservations
+
+### List all customers
+GET {{baseUrl}}/api/customers
+
+### Duplicate email should return 409
+@ts = {{$datetime iso8601}}
+@dupEmail = auto+{{$ts}}@example.com
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Dup",
+  "email": "{{dupEmail}}"
+}
+
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Dup",
+  "email": "{{dupEmail}}"
+}
