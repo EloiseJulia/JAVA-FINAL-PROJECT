@@ -146,7 +146,7 @@ public class ReservationService {
         
         if (!TimeUtil.isWithinTimeRange(time, restaurant.getOpeningTime(), 
                                        restaurant.getClosingTime())) {
-            throw new ValidationException(Constants.ERROR_OUTSIDE_HOURS);
+            throw new ConflictException(Constants.ERROR_OUTSIDE_HOURS);
         }
     }
     
@@ -166,10 +166,10 @@ public class ReservationService {
     }
     
     private void validateTableCapacity(RestaurantTable table, Integer numberOfGuests) {
-        if (numberOfGuests > table.getCapacity()) {
-            throw new ValidationException(Constants.ERROR_EXCEEDS_CAPACITY);
-        }
+    if (numberOfGuests > table.getCapacity()) {
+        throw new ConflictException(Constants.ERROR_EXCEEDS_CAPACITY);
     }
+}
     
     private void validateNoDoubleBooking(RestaurantTable table, 
                                          LocalDate date, 

@@ -1,7 +1,5 @@
 package com.restaurant.reservation_api.exception;
 
-
-
 import com.restaurant.reservation_api.dto.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -68,19 +66,42 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationExceptions(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
-        Map<String, String> errors = new HashMap<>();
+        Map<String, String> fieldErrors = new HashMap<>();
+        StringBuilder errorMessageBuilder = new StringBuilder("Validation failed: ");
         
         ex.getBindingResult().getAllErrors().forEach((error) -> {
             String fieldName = ((FieldError) error).getField();
             String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
+            fieldErrors.put(fieldName, errorMessage);
         });
         
-        String errorMessage = "Validation failed for " + errors.size() + " field(s)";
+        // Build detailed error message
+        int errorCount = fieldErrors.size();
+        if (errorCount == 1) {
+            Map.Entry<String, String> entry = fieldErrors.entrySet().iterator().next();
+            errorMessageBuilder.append("Field '")
+                .append(entry.getKey())
+                .append("' ")
+                .append(entry.getValue().toLowerCase());
+        } else {
+            errorMessageBuilder.append(errorCount).append(" errors found: ");
+            int i = 1;
+            for (Map.Entry<String, String> entry : fieldErrors.entrySet()) {
+                errorMessageBuilder.append(entry.getKey())
+                    .append(" (")
+                    .append(entry.getValue().toLowerCase())
+                    .append(")");
+                if (i < errorCount) {
+                    errorMessageBuilder.append(", ");
+                }
+                i++;
+            }
+        }
+        
         ErrorResponse errorResponse = createErrorResponse(
             HttpStatus.BAD_REQUEST,
             "Validation Error",
-            errorMessage,
+            errorMessageBuilder.toString(),
             request.getRequestURI()
         );
         
