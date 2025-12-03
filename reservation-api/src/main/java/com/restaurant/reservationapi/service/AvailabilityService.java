@@ -3,6 +3,10 @@ package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.request.AvailabilityRequest;
 import com.restaurant.reservationapi.dto.response.AvailabilityResponse;
+import com.restaurant.reservationapi.dto.response.TableAvailability;
+import com.restaurant.reservationapi.dto.response.TableResponse;
+import com.restaurant.reservationapi.dto.response.RestaurantResponse;
+import com.restaurant.reservationapi.dto.response.TimeSlot;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Restaurant;
 import com.restaurant.reservationapi.model.DiningTable;
@@ -37,46 +41,49 @@ public class AvailabilityService {
 
     public AvailabilityResponse checkAvailability(AvailabilityRequest request) {
         // 检查餐厅是否存在
-        if (!restaurantRepository.existsById(request.getRestaurantId())) {
-            throw new ResourceNotFoundException("餐厅不存在，ID: " + request.getRestaurantId());
-        }
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在，ID: " + request.getRestaurantId()));
 
         // 获取该餐厅的所有桌子
         List<DiningTable> tables = tableRepository.findByRestaurantId(request.getRestaurantId());
 
         // 生成当天的可用时间段
         LocalDateTime date = request.getDate();
-        List<AvailabilityResponse.TableAvailability> tableAvailabilities = tables.stream()
+        List<TableAvailability> tableAvailabilities = tables.stream()
                 .map(table -> calculateAvailableSlotsForTable(table, date))
                 .collect(Collectors.toList());
 
         return new AvailabilityResponse(request.getRestaurantId(), date, tableAvailabilities);
     }
 
-    private AvailabilityResponse.TableAvailability calculateAvailableSlotsForTable(DiningTable table, LocalDateTime date) {
+    private TableAvailability calculateAvailableSlotsForTable(DiningTable table, LocalDateTime date) {
         // 获取餐厅信息
         Restaurant restaurant = table.getRestaurant();
         LocalTime openingTime = restaurant.getOpeningTime();
         LocalTime closingTime = restaurant.getClosingTime();
 
         // 生成当天的所有可能时间段
-        List<AvailabilityResponse.TimeSlot> allSlots = generateTimeSlotsForDate(date, openingTime, closingTime);
+        List<TimeSlot> allSlots = generateTimeSlotsForDate(date, openingTime, closingTime);
 
         // 检查每个时间段是否可用
-        List<AvailabilityResponse.TimeSlot> availableSlots = allSlots.stream()
+        List<TimeSlot> availableSlots = allSlots.stream()
                 .filter(slot -> isSlotAvailable(table, slot))
                 .collect(Collectors.toList());
 
-        return new AvailabilityResponse.TableAvailability(
+        // 创建 TableResponse
+        RestaurantResponse restaurantResponse = convertToRestaurantResponse(restaurant);
+        TableResponse tableResponse = new TableResponse(
                 table.getId(),
                 table.getTableNumber(),
                 table.getCapacity(),
-                availableSlots
+                restaurantResponse
         );
+
+        return new TableAvailability(tableResponse, availableSlots);
     }
 
-    private List<AvailabilityResponse.TimeSlot> generateTimeSlotsForDate(LocalDateTime date, LocalTime openingTime, LocalTime closingTime) {
-        List<AvailabilityResponse.TimeSlot> slots = new ArrayList<>();
+    private List<TimeSlot> generateTimeSlotsForDate(LocalDateTime date, LocalTime openingTime, LocalTime closingTime) {
+        List<TimeSlot> slots = new ArrayList<>();
         LocalDateTime currentSlotStart = date.with(openingTime);
         LocalDateTime dayEnd = date.with(closingTime);
 
@@ -85,19 +92,33 @@ public class AvailabilityService {
             if (slotEnd.isAfter(dayEnd)) {
                 break;
             }
-            slots.add(new AvailabilityResponse.TimeSlot(currentSlotStart, slotEnd));
+            slots.add(new TimeSlot(currentSlotStart, slotEnd));
             currentSlotStart = currentSlotStart.plusMinutes(TIME_SLOT_INTERVAL_MINUTES);
         }
 
         return slots;
     }
 
-    private boolean isSlotAvailable(DiningTable table, AvailabilityResponse.TimeSlot slot) {
+    private boolean isSlotAvailable(DiningTable table, TimeSlot slot) {
         // 检查该时间段内是否有已确认或待确认的预订
         List<Reservation> conflicts = reservationService.findConflictingReservations(
-                table.getId(), slot.getStartTime(), slot.getEndTime(),
-                Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED));
+                table.getId(),
+                slot.getStartTime(),
+                slot.getEndTime(),
+                Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED)
+        );
 
         return conflicts.isEmpty();
+    }
+
+    private RestaurantResponse convertToRestaurantResponse(Restaurant restaurant) {
+        return new RestaurantResponse(
+                restaurant.getId(),
+                restaurant.getName(),
+                restaurant.getAddress(),
+                restaurant.getPhoneNumber(),
+                restaurant.getOpeningTime(),
+                restaurant.getClosingTime()
+        );
     }
 }
