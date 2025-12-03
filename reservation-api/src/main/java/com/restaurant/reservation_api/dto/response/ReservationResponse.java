@@ -16,12 +16,12 @@ public record ReservationResponse(
         int guestCount,
         ReservationStatus status,
 
-        // Table info (so frontend doesn't need extra call)
+        // Table information
         Long tableId,
-        int tableNumber,
-        int tableCapacity,
+        int tableNumber, // ← 新增：桌号（比如 1、2、3）
+        int tableCapacity, // ← 新增：桌子容量
 
-        // Customer info
+        // Customer information
         Long customerId,
         String customerName,
         String customerPhone) {

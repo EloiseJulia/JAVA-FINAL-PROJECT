@@ -90,9 +90,11 @@ public class ReservationService {
                 saved.getGuestCount(),
                 saved.getStatus(),
                 table.getId(),
-                String.valueOf(table.getTableNumber()),
+                table.getTableNumber(),
+                table.getCapacity(),
                 customer.getId(),
-                customer.getName());
+                customer.getName(),
+                customer.getPhone());
     }
 
     // Get reservation details
@@ -102,9 +104,18 @@ public class ReservationService {
         RestaurantTable t = r.getTable();
         Customer c = r.getCustomer();
         return new ReservationResponse(
-                r.getId(), r.getDate(), r.getStartTime(), r.getEndTime(),
-                r.getGuestCount(), r.getStatus(), t.getId(),
-                String.valueOf(t.getTableNumber()), c.getId(), c.getName());
+                r.getId(),
+                r.getDate(),
+                r.getStartTime(),
+                r.getEndTime(),
+                r.getGuestCount(),
+                r.getStatus(),
+                t.getId(),
+                t.getTableNumber(),
+                t.getCapacity(),
+                c.getId(),
+                c.getName(),
+                c.getPhone());
     }
 
     // Cancel reservation (only PENDING or CONFIRMED)
