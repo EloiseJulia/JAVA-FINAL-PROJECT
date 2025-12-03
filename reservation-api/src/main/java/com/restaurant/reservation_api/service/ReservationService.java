@@ -68,7 +68,7 @@ public class ReservationService {
     
     @Transactional(readOnly = true)
     public List<ReservationResponse> getCustomerReservations(Long customerId) {
-        customerService.findCustomerById(customerId); // 验证客户存在
+        customerService.findCustomerById(customerId); 
         
         List<Reservation> reservations = reservationRepository.findByCustomerId(customerId);
         return reservations.stream()
@@ -83,6 +83,11 @@ public class ReservationService {
         
         ReservationStatus newStatus = parseReservationStatus(request.getStatus());
         validateStatusTransition(reservation.getStatus(), newStatus);
+        
+        if (reservation.getStatus() == ReservationStatus.COMPLETED && 
+            newStatus == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Cannot cancel a completed reservation");
+        }
         
         reservation.setStatus(newStatus);
         Reservation updatedReservation = reservationRepository.save(reservation);
@@ -146,7 +151,7 @@ public class ReservationService {
         
         if (!TimeUtil.isWithinTimeRange(time, restaurant.getOpeningTime(), 
                                        restaurant.getClosingTime())) {
-            throw new ConflictException(Constants.ERROR_OUTSIDE_HOURS);
+            throw new ValidationException(Constants.ERROR_OUTSIDE_HOURS);
         }
     }
     
@@ -166,10 +171,10 @@ public class ReservationService {
     }
     
     private void validateTableCapacity(RestaurantTable table, Integer numberOfGuests) {
-    if (numberOfGuests > table.getCapacity()) {
-        throw new ConflictException(Constants.ERROR_EXCEEDS_CAPACITY);
+        if (numberOfGuests > table.getCapacity()) {
+            throw new ValidationException(Constants.ERROR_EXCEEDS_CAPACITY);
+        }
     }
-}
     
     private void validateNoDoubleBooking(RestaurantTable table, 
                                          LocalDate date, 
