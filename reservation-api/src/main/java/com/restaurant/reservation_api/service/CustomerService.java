@@ -48,7 +48,7 @@ public class CustomerService {
         Customer customer = customerRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + request.getEmail()));
 
-        if (!passwordEncoder.encode(request.getPassword()).matches(customer.getPassword())) {
+        if (!passwordEncoder.matches(request.getPassword(), customer.getPassword())) {
             throw new BadRequestException("Invalid password");
         }
 
