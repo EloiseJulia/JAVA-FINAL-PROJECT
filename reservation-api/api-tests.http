@@ -1,0 +1,143 @@
+### 注意：每次运行前重启应用清空数据库
+
+### 1. 创建餐厅
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Gourmet Paradise",
+  "address": "123 Main Street, Shanghai",
+  "phone": "+8613812345678",
+  "openingTime": "11:00",
+  "closingTime": "22:00"
+}
+
+### 2. 为餐厅添加餐桌
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "Table 1",
+  "capacity": 4
+}
+
+### 3. 为餐厅添加更多餐桌
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "Table 2",
+  "capacity": 6
+}
+
+### 4. 创建客户
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "+8613812345679"
+}
+
+### 5. 检查餐厅可用性
+POST http://localhost:8080/api/restaurants/1/availability
+Content-Type: application/json
+
+{
+  "date": "2026-12-02",
+  "time": "18:00",
+  "numberOfGuests": 4
+}
+
+### 6. 创建预订
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2026-12-02",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4
+}
+
+### 7. 获取预订详情
+GET http://localhost:8080/api/reservations/1
+
+### 8. 获取客户的预订历史
+GET http://localhost:8080/api/reservations/customer/1
+
+### 9. 确认预订
+PUT http://localhost:8080/api/reservations/1/status
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### 10. 错误场景：重复预订（此时预订状态为CONFIRMED，应该失败）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2026-12-02",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4
+}
+
+### 11. 取消预订
+DELETE http://localhost:8080/api/reservations/1
+
+### 12. 错误场景：超过餐桌容量
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2026-12-02",
+  "reservationTime": "19:00",
+  "numberOfGuests": 10
+}
+
+### 13. 错误场景：非营业时间
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2026-12-02",
+  "reservationTime": "23:00",
+  "numberOfGuests": 2
+}
+
+### 14. 错误场景：过去的时间
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2020-01-01",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
+
+### 15. 错误场景：无效的邮箱
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Invalid User",
+  "email": "invalid-email",
+  "phone": "+8613812345670"
+}
