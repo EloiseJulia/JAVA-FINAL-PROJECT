@@ -1,0 +1,146 @@
+### Base URL
+@baseUrl = http://localhost:8080
+
+###
+### 1. Happy path - create restaurant (with opening hours)
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Clean Code Bistro",
+  "address": "123 Clean Street",
+  "phone": "+33 1 23 45 67 89",
+  "openingTime": "12:00:00",
+  "closingTime": "22:00:00"
+}
+
+###
+### 2. Happy path - create tables for restaurant 1
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 999,
+  "tableNumber": 1,
+  "capacity": 4
+}
+
+###
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 999,
+  "tableNumber": 2,
+  "capacity": 6
+}
+
+###
+### 3. Happy path - register customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Clean",
+  "email": "alice@example.com",
+  "phone": "+33 6 11 22 33 44"
+}
+
+###
+### 4. Happy path - create reservation (today + 1 day, 18:00, table 1)
+### Adjust the dateTime before running if needed
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDateTime": "2030-01-01T18:00:00",
+  "numberOfGuests": 4
+}
+
+###
+### 5. Happy path - view restaurant availability for that day
+GET {{baseUrl}}/api/restaurants/1/availability?date=2030-01-01
+
+###
+### 6. Happy path - view reservation details
+GET {{baseUrl}}/api/reservations/1
+
+###
+### 7. Happy path - cancel reservation
+POST {{baseUrl}}/api/reservations/1/cancel
+
+###
+### 8. Error - double-booking same table and time (409 Conflict)
+### First create a valid reservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationDateTime": "2030-01-02T18:00:00",
+  "numberOfGuests": 4
+}
+
+###
+### Then try to double-book same table and overlapping time
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationDateTime": "2030-01-02T18:30:00",
+  "numberOfGuests": 2
+}
+
+###
+### 9. Error - booking in the past (400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDateTime": "2000-01-01T18:00:00",
+  "numberOfGuests": 2
+}
+
+###
+### 10. Error - booking outside opening hours (400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDateTime": "2030-01-03T23:00:00",
+  "numberOfGuests": 2
+}
+
+###
+### 11. Error - exceeding table capacity (400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDateTime": "2030-01-04T18:00:00",
+  "numberOfGuests": 10
+}
+
+###
+### 12. Error - validation error (missing required fields)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "phone": ""
+}
+
+
