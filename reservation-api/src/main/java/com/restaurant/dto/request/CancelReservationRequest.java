@@ -1,5 +1,7 @@
 package com.restaurant.dto.request;
 
-public class CancelReservationRequest {
-    
+import jakarta.validation.constraints.NotNull;
+
+public record CancelReservationRequest(
+        @NotNull Long reservationId) {
 }
