@@ -1,5 +1,97 @@
 package com.example.restaurant_reservation_system.model;
 
-public class Reservation {
+import jakarta.persistence.*;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "reservations")
+public class Reservation {
+    public enum Status {
+        PENDING,      // 待确认（如需人工审核）
+        CONFIRMED,    // 已确认
+        CANCELLED,    // 已取消
+        COMPLETED     // 已完成（可选，用于评价）
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "table_id", nullable = false)
+    private Table table;
+
+    @NotNull
+    private LocalDateTime reservationTime; // 预订的开始时间
+
+    @Min(1)
+    private int numberOfGuests;
+
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    private Status status = Status.PENDING;
+
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    // Constructors
+    public Reservation() {}
+
+    public Reservation(Customer customer, Table table, LocalDateTime reservationTime, int numberOfGuests) {
+        this.customer = customer;
+        this.table = table;
+        this.reservationTime = reservationTime;
+        this.numberOfGuests = numberOfGuests;
+    }
+
+    // Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Customer getCustomer() { return customer; }
+    public void setCustomer(Customer customer) { this.customer = customer; }
+
+    public Table getTable() { return table; }
+    public void setTable(Table table) { this.table = table; }
+
+    public LocalDateTime getReservationTime() { return reservationTime; }
+    public void setReservationTime(LocalDateTime reservationTime) { this.reservationTime = reservationTime; }
+
+    public int getNumberOfGuests() { return numberOfGuests; }
+    public void setNumberOfGuests(int numberOfGuests) { this.numberOfGuests = numberOfGuests; }
+
+    public Status getStatus() { return status; }
+    public void setStatus(Status status) { this.status = status; }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Reservation)) return false;
+        Reservation that = (Reservation) o;
+        return id != null && id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : 0;
+    }
+
+    @Override
+    public String toString() {
+        return "Reservation{id=" + id +
+                ", reservationTime=" + reservationTime +
+                ", guests=" + numberOfGuests +
+                ", status=" + status +
+                '}';
+    }
 }
