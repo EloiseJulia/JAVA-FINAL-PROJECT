@@ -2,9 +2,12 @@ package com.restaurant.reservation.service;
 
 import com.restaurant.reservation.dto.request.CreateReservationRequest;
 import com.restaurant.reservation.dto.response.ReservationResponse;
+import com.restaurant.reservation.exception.ConflictException;
 import com.restaurant.reservation.exception.ResourceNotFoundException;
+import com.restaurant.reservation.exception.ValidationException;
 import com.restaurant.reservation.model.Customer;
 import com.restaurant.reservation.model.Reservation;
+import com.restaurant.reservation.model.Restaurant;
 import com.restaurant.reservation.model.RestaurantTable;
 import com.restaurant.reservation.repository.CustomerRepository;
 import com.restaurant.reservation.repository.ReservationRepository;
@@ -12,12 +15,18 @@ import com.restaurant.reservation.repository.RestaurantTableRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+
 @Service
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final CustomerRepository customerRepository;
     private final RestaurantTableRepository tableRepository;
+
+    private static final int RESERVATION_DURATION_HOURS = 2;
 
     public ReservationService(ReservationRepository reservationRepository, 
                             CustomerRepository customerRepository, 
@@ -36,12 +45,10 @@ public class ReservationService {
         RestaurantTable table = tableRepository.findById(request.getTableId())
             .orElseThrow(() -> new ResourceNotFoundException("Table not found with id: " + request.getTableId()));
 
-        // TODO: Task 13 - Availability Checks
-        // - Check capacity
-        // - Check restaurant opening hours
-        // - Check for double booking
+        // 2. Business Logic Validation
+        validateReservation(request, table);
 
-        // 2. Create and save
+        // 3. Create and save
         Reservation reservation = new Reservation(
             request.getReservationDateTime(),
             request.getGuestCount(),
@@ -59,6 +66,41 @@ public class ReservationService {
         return mapToReservationResponse(reservation);
     }
 
+    private void validateReservation(CreateReservationRequest request, RestaurantTable table) {
+        // Rule: Cannot book in the past
+        if (request.getReservationDateTime().isBefore(LocalDateTime.now())) {
+            throw new ValidationException("Reservation time cannot be in the past");
+        }
+
+        // Rule: Capacity check
+        if (request.getGuestCount() > table.getCapacity()) {
+            throw new ValidationException("Guest count exceeds table capacity (" + table.getCapacity() + ")");
+        }
+
+        // Rule: Opening hours check
+        Restaurant restaurant = table.getRestaurant();
+        LocalTime requestTime = request.getReservationDateTime().toLocalTime();
+        LocalTime requestEndTime = requestTime.plusHours(RESERVATION_DURATION_HOURS);
+        
+        if (requestTime.isBefore(restaurant.getOpeningTime()) || 
+            requestEndTime.isAfter(restaurant.getClosingTime())) {
+            throw new ValidationException("Reservation time is outside opening hours (" + 
+                restaurant.getOpeningTime() + " - " + restaurant.getClosingTime() + ")");
+        }
+
+        // Rule: Double booking check (conflict detection)
+        LocalDateTime endTime = request.getReservationDateTime().plusHours(RESERVATION_DURATION_HOURS);
+        List<Reservation> conflicts = reservationRepository.findOverlappingReservations(
+            table.getId(), 
+            request.getReservationDateTime(), 
+            endTime
+        );
+
+        if (!conflicts.isEmpty()) {
+            throw new ConflictException("Table is already booked for the selected time slot");
+        }
+    }
+
     private ReservationResponse mapToReservationResponse(Reservation reservation) {
         ReservationResponse response = new ReservationResponse();
         response.setId(reservation.getId());
@@ -71,4 +113,3 @@ public class ReservationService {
         return response;
     }
 }
-
