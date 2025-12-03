@@ -1,5 +1,7 @@
 HELP.md
 target/
+run.log
+run.err
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
