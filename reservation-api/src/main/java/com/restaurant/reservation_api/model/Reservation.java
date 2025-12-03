@@ -316,7 +316,7 @@ public class Reservation {
     }
 
     private String generateReservationNumber() {
-        // 格式: RES-YYYYMMDD-HHMMSS-RANDOM
+        // format: RES-YYYYMMDD-HHMMSS-RANDOM
         LocalDateTime now = LocalDateTime.now();
         String dateTime = String.format("%04d%02d%02d-%02d%02d%02d",
                 now.getYear(), now.getMonthValue(), now.getDayOfMonth(),
