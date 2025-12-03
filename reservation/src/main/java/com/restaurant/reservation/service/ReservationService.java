@@ -9,6 +9,7 @@ import com.restaurant.reservation.entity.Reservation;
 import com.restaurant.reservation.entity.ReservationStatus;
 import com.restaurant.reservation.entity.Restaurant;
 import com.restaurant.reservation.entity.Table;
+import com.restaurant.reservation.exception.ResourceConflictException; // ⭐️ 导入 409 异常
 import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.exception.ValidationException;
 import com.restaurant.reservation.repository.CustomerRepository;
@@ -70,7 +71,7 @@ public class ReservationService {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + reservationId));
 
-        validateCancellation(reservation);
+        validateCancellation(reservation); // 包含重复取消的校验
 
         reservation.setStatus(ReservationStatus.CANCELLED);
         Reservation cancelledReservation = reservationRepository.save(reservation);
@@ -105,22 +106,35 @@ public class ReservationService {
     }
 
     // -----------------------------------------------------------------
+    // 4. 获取单个预订详情 (READ - By ID) ⭐️ 新增此方法
+    // -----------------------------------------------------------------
+    @Transactional(readOnly = true)
+    public ReservationResponse getReservationById(Long reservationId) {
+        // 查找预订实体。如果找不到，抛出 ResourceNotFoundException (映射到 404)
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + reservationId));
+
+        // 转换为 DTO 返回
+        return new ReservationResponse(reservation);
+    }
+
+    // -----------------------------------------------------------------
     // 私有辅助方法：业务规则校验
     // -----------------------------------------------------------------
 
     /** 辅助方法 1: 检查所有规则 */
     private void validateReservationRules(ReservationRequest request, Table table) {
         // 业务规则 D: 检查日期是否在过去 (新增的校验)
-        validateFutureDate(request.getDate());
+        validateFutureDate(request.getDate()); // 抛出 ValidationException (400)
 
         // 业务规则 A: 检查桌位容量
-        validateCapacity(request.getGuests(), table.getCapacity());
+        validateCapacity(request.getGuests(), table.getCapacity()); // 抛出 ValidationException (400)
 
         // 业务规则 B: 检查是否重复预订
-        validateDoubleBooking(request, table.getId());
+        validateDoubleBooking(request, table.getId()); // ⭐️ 修正：抛出 ResourceConflictException (409)
 
         // 业务规则 C: 检查营业时间
-        validateOperatingHours(request, table.getRestaurant());
+        validateOperatingHours(request, table.getRestaurant()); // 抛出 ValidationException (400)
     }
 
     /** 辅助方法 2: 验证容量 (业务规则 A) */
@@ -140,7 +154,8 @@ public class ReservationService {
                 ReservationStatus.CANCELLED);
 
         if (isBooked) {
-            throw new ValidationException("This table is already booked for this time slot.");
+            // ⭐️ 修正：双重预订是业务冲突，返回 409 Conflict
+            throw new ResourceConflictException("This table is already booked for this time slot.");
         }
     }
 
@@ -167,12 +182,15 @@ public class ReservationService {
 
     /** 辅助方法 5: 验证取消状态 (业务规则 E) */
     private void validateCancellation(Reservation reservation) {
+        // 重复取消或状态无效的取消，属于业务冲突
         if (reservation.getStatus() == ReservationStatus.COMPLETED ||
                 reservation.getStatus() == ReservationStatus.CANCELLED) {
-            throw new ValidationException(
-                    String.format("Cannot cancel a reservation in %s status.", reservation.getStatus()));
+            // ⭐️ 修正：重复取消是业务冲突，返回 409 Conflict
+            throw new ResourceConflictException(
+                    String.format("Cannot transition from status %s. Reservation is already cancelled or completed.",
+                            reservation.getStatus()));
         }
-        // 业务规则：不能取消过去的预订
+        // 业务规则：不能取消过去的预订 (属于输入/逻辑校验错误)
         if (reservation.getReservationDate().isBefore(LocalDate.now())) {
             throw new ValidationException("Cannot cancel a reservation that is in the past.");
         }

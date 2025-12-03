@@ -1,5 +1,6 @@
 package com.restaurant.reservation.service;
 
+import com.restaurant.reservation.exception.ResourceConflictException;
 import com.restaurant.reservation.dto.CustomerRequest;
 import com.restaurant.reservation.dto.CustomerResponse;
 import com.restaurant.reservation.dto.ReservationResponse;
@@ -44,11 +45,23 @@ public class CustomerService {
     }
 
     // -----------------------------------------------------------------
-    // 2. 获取顾客历史订单 (READ)
+    // 2. 获取单个顾客详情 (READ - By ID) ⭐️ 修复 2.3 404 错误
+    // -----------------------------------------------------------------
+    @Transactional(readOnly = true)
+    public CustomerResponse getCustomerById(Long customerId) {
+        // 业务规则：如果顾客不存在，抛出 404 异常
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
+
+        return convertToResponse(customer);
+    }
+
+    // -----------------------------------------------------------------
+    // 3. 获取顾客历史订单 (READ)
     // -----------------------------------------------------------------
     @Transactional(readOnly = true)
     public List<ReservationResponse> getCustomerReservations(Long customerId) {
-        // 业务规则：先确认顾客是否存在
+        // 业务规则：先确认顾客是否存在 (如果不存在会抛出 404)
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
 
@@ -69,7 +82,8 @@ public class CustomerService {
     private void validateUniqueEmail(String email) {
         Optional<Customer> existingCustomer = customerRepository.findByEmail(email);
         if (existingCustomer.isPresent()) {
-            throw new IllegalArgumentException("Email already registered: " + email);
+            // 修正：抛出 ResourceConflictException (返回 409 Conflict)
+            throw new ResourceConflictException("Email already registered: " + email);
         }
     }
 

@@ -3,6 +3,7 @@ package com.restaurant.reservation.service;
 import com.restaurant.reservation.dto.ReservationRequest;
 import com.restaurant.reservation.dto.ReservationResponse;
 import com.restaurant.reservation.entity.*;
+import com.restaurant.reservation.exception.ResourceConflictException; // ⭐️ 新增导入：修正单元测试断言
 import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.exception.ValidationException;
 import com.restaurant.reservation.repository.CustomerRepository;
@@ -147,7 +148,8 @@ class ReservationServiceTest {
                 anyLong(), any(LocalDate.class), any(LocalTime.class), any(ReservationStatus.class)))
                 .thenReturn(true);
 
-        assertThrows(ValidationException.class, () -> reservationService.createReservation(validRequest));
+        // ⭐️ 修正点：API 要求 409，Service 抛出 ResourceConflictException，单元测试同步修改
+        assertThrows(ResourceConflictException.class, () -> reservationService.createReservation(validRequest));
 
         verify(reservationRepository, never()).save(any(Reservation.class));
     }
@@ -218,7 +220,8 @@ class ReservationServiceTest {
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(completedReservation));
 
-        assertThrows(ValidationException.class, () -> reservationService.cancelReservation(reservationId));
+        // ⭐️ 修正点：API 要求 409，Service 抛出 ResourceConflictException，单元测试同步修改
+        assertThrows(ResourceConflictException.class, () -> reservationService.cancelReservation(reservationId));
 
         verify(reservationRepository, never()).save(any(Reservation.class));
     }

@@ -26,12 +26,17 @@ public class ReservationController {
     }
 
     // 2. 取消预订 (PUT/PATCH /api/reservations/{id}/cancel)
-    // 使用 PATCH/PUT 来更新资源状态
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
         ReservationResponse response = reservationService.cancelReservation(id);
         return ResponseEntity.ok(response); // 200 OK
     }
 
-    // 💡 提示：可以添加 GET /api/reservations/{id} 来查看单个预订详情
+    // ⭐️ 3. 新增：查询单个预订详情 (GET /api/reservations/{id})
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
+        ReservationResponse response = reservationService.getReservationById(id);
+        return ResponseEntity.ok(response); // 200 OK
+    }
+
 }
