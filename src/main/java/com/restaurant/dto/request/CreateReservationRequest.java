@@ -1,4 +1,3 @@
-// dto/request/CreateReservationRequest.java
 package com.restaurant.dto.request;
 
 import jakarta.validation.constraints.Future;
