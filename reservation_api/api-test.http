@@ -155,3 +155,99 @@ DELETE {{baseUrl}}/reservations/1
 ### 6.2 测试：取消已取消的预订 -> 应返回 409 Conflict
 # 再次尝试取消同一个预订
 DELETE {{baseUrl}}/reservations/1
+# ==========================================
+# Bonus 3: 评论系统测试流程
+# ==========================================
+
+### 1. 准备数据：创建餐厅
+POST {{baseUrl}}/restaurants
+Content-Type: {{contentType}}
+
+{
+    "name": "Review Test BBQ",
+    "address": "Foodie Road 66",
+    "phoneNumber": "987-654-3210",
+    "openTime": "10:00:00",
+    "closeTime": "22:00:00",
+    "tables": [ { "tableNumber": 1, "capacity": 4 } ]
+}
+
+### 2. 准备数据：注册客户
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Reviewer",
+    "lastName": "Guy",
+    "email": "reviewer@test.com",
+    "phoneNumber": "111-000-1111"
+}
+
+### 3. 创建预订 (状态默认为 PENDING)
+# 假设餐厅ID是2 (因为之前测试可能创建过ID 1)，客户ID是2
+# 如果是刚重启项目，ID 可能是 1
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-30T19:00:00",
+    "guestCount": 2
+}
+
+### 4. 测试错误场景：尝试评论 PENDING 状态的预订
+# 预期结果：409 Conflict (因为还没吃完饭，不能评价)
+POST {{baseUrl}}/reviews
+Content-Type: {{contentType}}
+
+{
+    "reservationId": 1,
+    "rating": 5,
+    "comment": "Great food!"
+}
+
+### 5. 关键步骤：将预订状态改为 COMPLETED
+# 调用我们刚才添加的接口
+PUT {{baseUrl}}/reservations/1/complete
+
+### 6. 测试成功场景：评论已完成的预订
+# 预期结果：201 Created
+POST {{baseUrl}}/reviews
+Content-Type: {{contentType}}
+
+{
+    "reservationId": 1,
+    "rating": 5,
+    "comment": "Amazing service and delicious steak!"
+}
+
+### 7. 测试：再次添加评论 (模拟第二个客户)
+# 为了测试平均分，我们需要第二个评论。
+# 7.1 创建新预订
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-31T19:00:00",
+    "guestCount": 2
+}
+
+# 7.2 完成预订 (假设ID为2)
+PUT {{baseUrl}}/reservations/2/complete
+
+# 7.3 给个差评 (3分)
+POST {{baseUrl}}/reviews
+Content-Type: {{contentType}}
+
+{
+    "reservationId": 2,
+    "rating": 3,
+    "comment": "It was okay, but too noisy."
+}
+
+### 8. 测试：获取餐厅平均评分
+# 预期结果：(5 + 3) / 2 = 4.0
+GET {{baseUrl}}/reviews/average/1

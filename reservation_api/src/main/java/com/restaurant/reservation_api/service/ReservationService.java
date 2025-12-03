@@ -112,5 +112,17 @@ public class ReservationService {
         }
         return reservationRepository.findByCustomer_Id(customerId);
     }
+    @Transactional
+    public void completeReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+        
+        // 简单的状态检查
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new BusinessException("Cannot complete a cancelled reservation.");
+        }
+        
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        reservationRepository.save(reservation);
+    }
     
 }

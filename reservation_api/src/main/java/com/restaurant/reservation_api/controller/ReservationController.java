@@ -37,4 +37,9 @@ public class ReservationController {
         reservationService.cancelReservation(id);
         return ResponseEntity.noContent().build();
     }
+    @PutMapping("/{id}/complete")
+    public ResponseEntity<Void> completeReservation(@PathVariable Long id) {
+        reservationService.completeReservation(id);
+        return ResponseEntity.ok().build();
+    }
 }
