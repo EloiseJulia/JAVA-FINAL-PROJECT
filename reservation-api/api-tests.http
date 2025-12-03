@@ -1,0 +1,159 @@
+### Environment and computed variables
+@host = http://localhost:8080
+@now = {{$datetime iso8601}}
+# 预订时间设置为今天营业时间内的未来时间（如当天14:00:00）
+@futureTime = {{$datetime 'YYYY-MM-DD'}}T14:00:00
+
+### Register customer
+// @name createCustomer
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "email": "alice@example.com"
+}
+
+### Register another customer
+// @name createCustomer2
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Bob",
+  "email": "bob@example.com"
+}
+
+### Create restaurant
+// @name createRestaurant
+POST {{host}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Ocean View",
+  "address": "123 Beach Rd",
+  "phone": "+123456789",
+  "openTime": "12:00:00",
+  "closeTime": "22:00:00"
+}
+
+### Check availability (date only)
+GET {{host}}/api/restaurants/1/availability?date={{$datetime 'YYYY-MM-DD'}}
+
+### Check availability (date + time within opening hours)
+GET {{host}}/api/restaurants/1/availability?date={{$datetime 'YYYY-MM-DD'}}&time=14:00:00
+
+### Add table to restaurant
+// @name addTable
+POST {{host}}/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 1,
+  "capacity": 4
+}
+
+### Add second table to restaurant
+POST {{host}}/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 2,
+  "capacity": 2
+}
+
+### Create reservation (ISO 8601 LocalDateTime)
+// @name createReservation
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "{{futureTime}}",
+  "guests": 2
+}
+
+### Try double booking (should 409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "{{futureTime}}",
+  "guests": 2
+}
+
+### Create reservation for second table (should succeed)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "reservationTime": "{{futureTime}}",
+  "guests": 2
+}
+
+### Exceed capacity (should 409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "reservationTime": "{{futureTime}}",
+  "guests": 3
+}
+
+### Cancel reservation
+POST {{host}}/api/reservations/1/cancel
+
+### Confirm reservation (should 200 if pending)
+POST {{host}}/api/reservations/1/confirm
+
+### Complete reservation (should 200 if confirmed)
+POST {{host}}/api/reservations/1/complete
+
+### Customer reservation history
+GET {{host}}/api/customers/1/reservations
+
+### Past reservation (should 409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2000-01-01T10:00:00",
+  "guests": 2
+}
+
+### Outside opening hours (should 409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "{{$datetime 'YYYY-MM-DD'}}T23:00:00",
+  "guests": 2
+}
+
+### Invalid payload (missing fields, should 400)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1
+}
+
+### Cancel completed reservation (setup: confirm then complete first) - should 409
+POST {{host}}/api/reservations/1/cancel
+
+### Repeat cancel (id 1 may already be CANCELLED) - should return same status (200)
+POST {{host}}/api/reservations/1/cancel
+
+### Get non-existing reservation (should 404)
+GET {{host}}/api/reservations/99999
