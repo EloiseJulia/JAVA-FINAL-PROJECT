@@ -1,0 +1,69 @@
+### 1. 创建顾客
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Alice Smith",
+  "email": "alice@example.com",
+  "phoneNumber": "+1234567890"
+}
+
+> {%
+    client.global.set("customerId", response.body.id);
+%}
+
+### 2. 查看所有餐厅
+GET http://localhost:8080/api/restaurants
+
+> {%
+    const res = response.body[0];
+    client.global.set("restaurantId", res.id);
+    client.global.set("tableName", res.tables[0].tableNumber);
+    client.global.set("tableId", res.tables[0].id);
+%}
+
+### 3. 查询某餐厅在指定时间的可用桌位（未来时间）
+GET http://localhost:8080/api/restaurants/{{restaurantId}}/availability?timeSlot=2025-12-10T19:00:00
+
+### 4. 成功创建预订（使用可用桌位）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 2
+}
+
+> {%
+    client.global.set("reservationId", response.body.id);
+%}
+
+### 5. 再次预订同一桌位 → 应失败（冲突）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-10T19:30:00",
+  "numberOfGuests": 2
+}
+
+### 6. 尝试预订过去时间 → 应失败
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2020-01-01T12:00:00",
+  "numberOfGuests": 2
+}
+
+### 7. 取消预订
+PATCH http://localhost:8080/api/reservations/{{reservationId}}/cancel
+
+### 8. 查询顾客预订历史
+GET http://localhost:8080/api/reservations/customer/{{customerId}}

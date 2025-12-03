@@ -14,7 +14,7 @@ import java.util.List;
 @Transactional
 public class ReservationService {
 
-    private static final int DEFAULT_SLOT_MINUTES = 120; // 默认预订时长：2小时
+    public static final int DEFAULT_SLOT_MINUTES = 120; // 默认预订时长：2小时
 
     private final ReservationRepository reservationRepository;
     private final CustomerRepository customerRepository;
