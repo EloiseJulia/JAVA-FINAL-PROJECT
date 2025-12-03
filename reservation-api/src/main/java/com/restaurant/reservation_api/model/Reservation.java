@@ -33,7 +33,7 @@ public class Reservation {
 
     @ManyToOne
     @JoinColumn(name = "table_id", nullable = false)
-    private Table table;
+    private DiningTable table;
 
     @ManyToOne
     @JoinColumn(name = "time_slot_id", nullable = false)
