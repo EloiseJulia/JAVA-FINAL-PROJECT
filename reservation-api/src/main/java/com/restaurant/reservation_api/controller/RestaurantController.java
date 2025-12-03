@@ -6,7 +6,9 @@ import com.restaurant.reservation_api.service.RestaurantService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -40,5 +42,14 @@ public class RestaurantController {
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         return ResponseEntity.ok(new RestaurantResponse(restaurant));
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<Map<String, Object>> checkAvailability(
+            @PathVariable Long id,
+            @RequestParam LocalDateTime dateTime) { // Spring Boot 3 通常能自动转换 ISO 格式时间
+        
+        Map<String, Object> availability = restaurantService.checkAvailability(id, dateTime);
+        return ResponseEntity.ok(availability);
     }
 }
