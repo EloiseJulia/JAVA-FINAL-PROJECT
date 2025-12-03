@@ -10,23 +10,55 @@ public class ReservationResponse {
     private LocalDateTime dateTime;
     private Integer guestCount;
     private ReservationStatus status;
-    private String customerName; // 只返回名字，不返回整个 Customer 对象
-    private Integer tableNumber; // 只返回桌号
+    private String customerName;
+    private Integer tableNumber;
 
+    // 构造函数
     public ReservationResponse(Reservation reservation) {
         this.id = reservation.getId();
         this.dateTime = reservation.getDateTime();
         this.guestCount = reservation.getGuestCount();
         this.status = reservation.getStatus();
-        this.customerName = reservation.getCustomer().getFirstName() + " " + reservation.getCustomer().getLastName();
-        this.tableNumber = reservation.getTable().getTableNumber();
+
+        // 修复：安全的空值处理 (Defensive Programming)
+        // 防止因为数据不完整导致的 NullPointerException
+        if (reservation.getCustomer() != null) {
+            this.customerName = reservation.getCustomer().getFirstName() + " " + 
+                              reservation.getCustomer().getLastName();
+        } else {
+            this.customerName = "Unknown Customer"; // 兜底方案
+        }
+
+        if (reservation.getTable() != null) {
+            this.tableNumber = reservation.getTable().getTableNumber();
+        } else {
+            this.tableNumber = 0; // 0 表示没有分配桌子或数据异常
+        }
     }
 
-    // Getters
-    public Long getId() { return id; }
-    public LocalDateTime getDateTime() { return dateTime; }
-    public Integer getGuestCount() { return guestCount; }
-    public ReservationStatus getStatus() { return status; }
-    public String getCustomerName() { return customerName; }
-    public Integer getTableNumber() { return tableNumber; }
+    // --- Getters ---
+
+    public Long getId() {
+        return id;
+    }
+
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    public Integer getGuestCount() {
+        return guestCount;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public Integer getTableNumber() {
+        return tableNumber;
+    }
 }
