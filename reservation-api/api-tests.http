@@ -92,6 +92,7 @@ PUT {{baseUrl}}/reservations/{{reservationId}}/cancel?customerId={{customerId}}
 ### 11. Try to Create Customer with Duplicate Email (409 Conflict)
 POST {{baseUrl}}/customers
 Content-Type: application/json
+
 {
     "firstName": "Jane",
     "lastName": "Smith",
