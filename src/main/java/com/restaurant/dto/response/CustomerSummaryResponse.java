@@ -1,6 +1,5 @@
 package com.restaurant.dto.response;
 
-// 解决了您遇到的 "id is not used" 警告
 public class CustomerSummaryResponse {
 
     private Long id;

@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
-import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "customer")
@@ -36,6 +35,49 @@ public class Customer {
     public Customer() {
     }
 
-    // Getters and Setters (Omitted for brevity, please add them)
-    // ...
+    // -----------------------------------------------------------------
+    // 解决方案：添加完整的 GETTERS 和 SETTERS (Setters 解决了您的错误)
+    // -----------------------------------------------------------------
+
+    // Getters
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public List<Reservation> getReservations() {
+        return reservations;
+    }
+
+    // Setters (解决 setName(String) is undefined 的错误)
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setName(String name) { // <-- 必须有这个方法
+        this.name = name;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public void setReservations(List<Reservation> reservations) {
+        this.reservations = reservations;
+    }
 }
