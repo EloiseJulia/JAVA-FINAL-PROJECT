@@ -16,11 +16,9 @@ public class ReservationResponse {
     
     private Integer guestCount;
     
-    // 客户信息
     private Long customerId;
     private String customerName;
     
-    // 桌子信息
     private Long tableId;
     private String tableNumber;
     private Integer tableCapacity;

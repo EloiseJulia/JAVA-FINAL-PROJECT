@@ -10,4 +10,8 @@ import com.restaurant.reservation_api.model.TableType;
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
 
     List<RestaurantTable> findByType(TableType type);
+    
+    List<RestaurantTable> findByRestaurantId(Long restaurantId);
+    
+    List<RestaurantTable> findByRestaurantIdAndTableType(Long restaurantId, TableType tableType);
 }

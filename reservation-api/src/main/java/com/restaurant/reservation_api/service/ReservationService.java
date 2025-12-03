@@ -77,6 +77,20 @@ public class ReservationService {
         return TableType.PRIVATE_ROOM;
     }
 
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = reservationRepo.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
+        return toResponse(reservation);
+    }
+    
+    public void cancelReservation(Long id) {
+        Reservation reservation = reservationRepo.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
+        
+        // 检查是否可以取消（这里简化处理，实际可能需要状态检查）
+        reservationRepo.delete(reservation);
+    }
+    
     // 将 Reservation 实体转换为 ReservationResponse DTO
     public ReservationResponse toResponse(Reservation reservation) {
         ReservationResponse response = new ReservationResponse();
