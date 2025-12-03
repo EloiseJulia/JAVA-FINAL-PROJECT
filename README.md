@@ -16,8 +16,21 @@ A Spring Boot REST API for managing restaurants, tables, customers, reservations
 
 ## How to Test
 - Unit/Service tests: `mvn test` (covers AuthService, RestaurantService, ReservationService, ReviewService, plus a controller slice).
-- HTTP flow tests: use `api-tests.http` (IDE HTTP client) or run equivalent curl/Postman calls; typical flow：register → login (capture token) → create customer → list restaurants/availability → create reservation → cancel/review.
+- HTTP flow tests: use `api-tests.http` (IDE HTTP client) or run equivalent curl/Postman calls; typical flow: register -> login (capture token) -> create customer -> list restaurants/availability -> create reservation -> cancel/review.
 - Sample test results: see `api-test-results.json` (generated from a full happy-path run).
+
+## Error Response Format
+All errors are wrapped by the global exception handler in a consistent JSON:
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Cannot book in the past",
+  "path": "/api/reservations",
+  "timestamp": "2025-12-03T15:07:46.9622937"
+}
+```
+Typical statuses: `400` (validation/business rule), `401/403` (auth/authz), `404` (not found), `409` (conflict, e.g., duplicate registration or double booking).
 
 ## API Endpoints
 
