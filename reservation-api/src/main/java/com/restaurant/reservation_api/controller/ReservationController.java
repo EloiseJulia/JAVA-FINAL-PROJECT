@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.controller;
 
-import com.restaurant.reservation_api.dto.request.ReservationRequest;
+import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.service.ReservationService;
@@ -21,7 +21,7 @@ public class ReservationController {
     }
 
     @PostMapping
-    public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request) {
+    public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody CreateReservationRequest request) {
         Reservation reservation = reservationService.createReservation(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ReservationResponse.fromEntity(reservation));
     }

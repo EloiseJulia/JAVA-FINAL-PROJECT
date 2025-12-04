@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.service.CustomerService;
@@ -18,8 +19,8 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody Customer customer) {
-        Customer created = customerService.registerCustomer(customer);
+    public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CreateCustomerRequest request) {
+        Customer created = customerService.registerCustomer(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(CustomerResponse.fromEntity(created));
     }
 

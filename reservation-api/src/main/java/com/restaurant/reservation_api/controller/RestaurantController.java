@@ -1,9 +1,9 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
 import com.restaurant.reservation_api.model.Restaurant;
-import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.service.RestaurantService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -25,8 +25,8 @@ public class RestaurantController {
     }
 
     @PostMapping
-    public ResponseEntity<RestaurantResponse> createRestaurant(@Valid @RequestBody Restaurant restaurant) {
-        Restaurant created = restaurantService.createRestaurant(restaurant);
+    public ResponseEntity<RestaurantResponse> createRestaurant(@Valid @RequestBody CreateRestaurantRequest request) {
+        Restaurant created = restaurantService.createRestaurant(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(RestaurantResponse.fromEntity(created));
     }
 
@@ -51,7 +51,7 @@ public class RestaurantController {
             @RequestParam LocalDate date,
             @RequestParam LocalTime time) {
 
-        List<RestaurantTable> availableTables = restaurantService.getAvailableTables(id, date, time);
+        var availableTables = restaurantService.getAvailableTables(id, date, time);
 
         List<RestaurantTableResponse> response = availableTables.stream()
                 .map(RestaurantTableResponse::fromEntity)
