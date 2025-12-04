@@ -147,10 +147,41 @@ reservation-api/
 
 ## Challenges & Solutions
 
-- **Time slot conflicts**: Solved by using 2-hour slots and querying overlapping reservations with JPQL in `ReservationRepository.findOverlappingReservations()`.
-- **Consistent error handling**: Implemented `BusinessException` hierarchy and `GlobalExceptionHandler` with clear JSON error responses and proper HTTP status codes.
-- **Clean code**: Applied short methods (≤25 lines), meaningful names, constants instead of magic numbers, and DTO pattern.
-- **JWT Authentication**: Implemented stateless authentication using JWT tokens with Spring Security filter chain.
+### 1. Time Slot Conflicts & Double-Booking Prevention
+**Problem**: At the beginning, I wasn't sure how to define what makes two reservations "conflict". Should I check exact time match? What if someone books 18:00 and another books 18:30 for the same table?
+
+**Solution**: I decided to use 2-hour time slots (like real restaurants do). A reservation at 18:00 occupies the table until 20:00. I wrote a JPQL query in `ReservationRepository.findOverlappingReservations()` that checks if any existing reservation's time falls within the new reservation's slot. This took me a while to get right, but now it works perfectly!
+
+### 2. JPA Entity Relationships & Bidirectional Mapping
+**Problem**: When I first set up the `Customer` ↔ `Reservation` relationship, I got confused about which side should own the relationship. I also encountered `LazyInitializationException` when trying to access reservations outside a transaction.
+
+**Solution**: I learned that the `@ManyToOne` side (Reservation) owns the relationship, and `@OneToMany` side (Customer) uses `mappedBy`. I also added `@Transactional(readOnly = true)` to read operations and used DTOs to avoid lazy loading issues.
+
+### 3. Validation at Multiple Levels
+**Problem**: I wasn't sure where to put validation logic - in the entity, DTO, or service layer? Sometimes the same validation appeared in multiple places.
+
+**Solution**: I used a layered approach:
+- **DTO level**: Bean Validation annotations (`@NotNull`, `@Email`, `@Min`) for input format
+- **Service level**: Business rule validation (capacity check, opening hours, double-booking)
+- **Entity level**: Setter validation as a last line of defense
+
+### 4. Exception Handling & HTTP Status Codes
+**Problem**: Initially, all my errors returned generic 500 Internal Server Error with ugly stack traces. I had to figure out how to return proper status codes like 404 and 409.
+
+**Solution**: I created a custom exception hierarchy (`BusinessException` → `ResourceNotFoundException`, `ConflictException`, `ValidationException`) and a `GlobalExceptionHandler` with `@RestControllerAdvice`. Now each exception type maps to the correct HTTP status code automatically.
+
+### 5. JWT Authentication Integration
+**Problem**: This was my first time implementing JWT. I struggled with understanding how the filter chain works and how to extract user information from tokens.
+
+**Solution**: I studied Spring Security documentation and created three components:
+- `JwtUtil`: Token generation and validation
+- `JwtAuthenticationFilter`: Intercepts requests and validates tokens
+- `SecurityConfig`: Configures which endpoints need authentication
+
+### 6. Unit Testing with Mockito
+**Problem**: I didn't know how to test service methods that depend on repositories without actually hitting the database.
+
+**Solution**: I learned to use `@Mock` to create fake repositories and `@InjectMocks` to inject them into the service. Using `when(...).thenReturn(...)` I could simulate any database response. This made my tests fast and reliable!
 
 ## Bonus Features Implemented
 
@@ -162,7 +193,12 @@ reservation-api/
 
 ---
 
+
 ## 📋 Grading Self-test Checklist (For Baptiste)
+
+
+### 🥐 I look forward to seeing you again next semester, sir!
+
 
 ### Core Features ✅
 
