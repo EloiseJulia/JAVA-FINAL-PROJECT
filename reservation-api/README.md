@@ -7,7 +7,7 @@
 
 ## Project Description
 
-A Spring Boot 3 REST API for managing restaurants, tables, customers, and reservations. It enforces core business rules: no double-booking, capacity limits, opening hours, and no past reservations.
+A Spring Boot 3 REST API for managing restaurants, tables, customers, and reservations. It enforces core business rules: no double-booking, capacity limits, opening hours, and no past reservations. The system also includes JWT authentication and a review system for completed reservations.
 
 ## How to Run
 
@@ -50,39 +50,50 @@ mvn spring-boot:run
 
 ### Reservations
 
-| Method | Endpoint                         | Description             |
-|--------|----------------------------------|-------------------------|
-| POST   | `/api/reservations`             | Create a reservation    |
-| GET    | `/api/reservations/{id}`        | Get reservation details |
-| POST   | `/api/reservations/{id}/cancel` | Cancel a reservation    |
+| Method | Endpoint                           | Description               |
+|--------|------------------------------------|--------------------------:|
+| POST   | `/api/reservations`                | Create a reservation      |
+| GET    | `/api/reservations/{id}`           | Get reservation details   |
+| POST   | `/api/reservations/{id}/cancel`    | Cancel a reservation      |
+| POST   | `/api/reservations/{id}/confirm`   | Confirm a reservation     |
+| POST   | `/api/reservations/{id}/complete`  | Complete a reservation    |
+
+### Authentication (JWT)
+
+| Method | Endpoint              | Description                |
+|--------|-----------------------|----------------------------|
+| POST   | `/api/auth/register`  | Register a new user        |
+| POST   | `/api/auth/login`     | Login and get JWT token    |
+
+### Reviews
+
+| Method | Endpoint                              | Description                           |
+|--------|---------------------------------------|---------------------------------------|
+| POST   | `/api/reservations/{id}/reviews`      | Create a review for a reservation     |
+| GET    | `/api/restaurants/{id}/reviews`       | Get all reviews for a restaurant      |
 
 ## Design Decisions
 
-- **Entities**: `Restaurant`, `Table`, `Customer`, `Reservation`, `ReservationStatus` enum.
+- **Entities**: `Restaurant`, `Table`, `Customer`, `Reservation`, `ReservationStatus` enum, `UserAccount`, `Role`, `Review`.
 - **Relationships**:
   - A restaurant has many tables; a table belongs to one restaurant.
   - A reservation is for one table and one customer.
   - A customer can have many reservations.
+  - A review belongs to one reservation and one restaurant.
 - **Business Rules Enforcement**:
   - Capacity check: reservation guest count must not exceed table capacity.
   - No past reservations: service validates reservation time is in the future.
   - Opening hours: reservation time must fall within restaurant opening hours and leave room for a 2-hour slot.
   - No double-booking: overlapping reservations on the same table and slot are rejected.
   - Cancellation: only non-cancelled and non-completed reservations can be cancelled.
+  - Reviews: only customers with COMPLETED reservations can leave reviews.
+- **Security**:
+  - JWT-based authentication for protected endpoints.
+  - Role-based access control (USER vs ADMIN).
 
 ## Challenges & Solutions
 
 - **Time slot conflicts**: solved by using 2-hour slots and querying overlapping reservations for the same table.
 - **Consistent error handling**: implemented `BusinessException` hierarchy and `GlobalExceptionHandler` with clear JSON error responses.
 - **Clean code**: applied short methods, meaningful names, and DTO pattern so controllers stay thin and services hold business logic.
-
-{
-  "cells": [],
-  "metadata": {
-    "language_info": {
-      "name": "python"
-    }
-  },
-  "nbformat": 4,
-  "nbformat_minor": 2
-}
+- **JWT Authentication**: implemented stateless authentication using JWT tokens with Spring Security.
