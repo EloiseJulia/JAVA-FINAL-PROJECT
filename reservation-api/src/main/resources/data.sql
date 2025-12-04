@@ -1,8 +1,13 @@
-INSERT INTO restaurant (name, address, phone, opening_time, closing_time)
-VALUES ('Le Paris Bistro', '123 Champs Elysees', '+33123456789', '11:30:00', '22:00:00');
+INSERT INTO RESTAURANT (NAME, ADDRESS, PHONE, OPENING_TIME, CLOSING_TIME)
+VALUES ('Le Petit Bistro', '123 Rue de Paris', '+33123456789', '11:30:00', '22:00:00');
 
-INSERT INTO table_entity (table_number, capacity, restaurant_id)
-VALUES (1, 4, 1), (2, 6, 1), (3, 2, 1), (4, 8, 1);
+INSERT INTO TABLE_ENTITY (TABLE_NUMBER, CAPACITY, RESTAURANT_ID)
+VALUES 
+(1, 4, 1),
+(2, 6, 1),
+(3, 2, 1),
+(4, 8, 1);
 
-INSERT INTO customer (name, email, phone)
-VALUES ('John Doe', 'john@example.com', '13800138000');
+
+INSERT INTO CUSTOMER (NAME, EMAIL, PHONE)
+VALUES ('lihua', 'zhangsan@example.com', '13800138000');

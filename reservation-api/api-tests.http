@@ -1,0 +1,121 @@
+### 1. 创建客户 - 成功
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "张三",
+  "email": "zhangsan@example.com",
+  "phone": "13800138000"
+}
+
+### 2. 查看所有餐厅 - 成功（应返回餐厅列表）
+GET http://localhost:8080/api/restaurants
+
+### 3. 创建预订 - 成功（第一次预订）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-25",
+  "startTime": "18:00",
+  "guestCount": 4
+}
+
+### 4. 重复预订同一时间同一桌子 → 409 Conflict（防重订验证）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-25",
+  "startTime": "18:00",
+  "guestCount": 4
+}
+
+### 5. 预订过去时间 → 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2024-01-01",
+  "startTime": "18:00",
+  "guestCount": 2
+}
+
+### 6. 人数超过桌子容量（桌子最大4人） → 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-26",
+  "startTime": "19:00",
+  "guestCount": 10
+}
+
+### 7. 预订时间在营业时间外（早于11:30） → 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-27",
+  "startTime": "10:00",
+  "guestCount": 2
+}
+
+### 8. 预订时间在营业时间外（晚于22:00-2h=20:00） → 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-27",
+  "startTime": "20:30",
+  "guestCount": 2
+}
+
+### 9. 查看客户预订记录 - 成功
+GET http://localhost:8080/api/customers/1/reservations
+
+### 10. 查看单个预订详情 - 成功（用上面创建成功的预订ID）
+GET http://localhost:8080/api/reservations/1
+
+### 11. 取消预订 - 成功（204 No Content）
+DELETE http://localhost:8080/api/reservations/1
+
+### 12. 再次取消已取消的预订 → 409 Conflict（状态流转验证）
+DELETE http://localhost:8080/api/reservations/1
+
+### 13. 创建第二个客户 - 成功
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "李四",
+  "email": "lisi@example.com",
+  "phone": "13900139000"
+}
+
+### 14. 李四预订另一张桌子 - 成功
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "tableId": 2,
+  "date": "2025-12-28",
+  "startTime": "19:00",
+  "guestCount": 6
+}
+
+### 15. 查看所有餐厅的桌子信息 - 成功
+GET http://localhost:8080/api/restaurants/1/tables
