@@ -5,11 +5,8 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.restaurant.model.RestaurantTable;
+import com.restaurant.model.restaurant.Restaurant;
 
-public interface RestaurantRepository extends JpaRepository<RestaurantTable, Long> {
-    List<RestaurantTable> findByCapacityGreaterThanEqual(int minCapacity);
-
-    Optional<RestaurantTable> findByTableNumber(int tableNumber);
-
+public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
+    Optional<Restaurant> findByName(String name);
 }
