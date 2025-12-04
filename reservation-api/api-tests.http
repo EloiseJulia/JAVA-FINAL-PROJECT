@@ -1,0 +1,203 @@
+### Restaurant Reservation API Tests
+
+### Variables
+@baseUrl = http://localhost:8080/api
+@contentType = application/json
+
+### 1. RESTAURANT TESTS
+
+### Get all restaurants
+GET {{baseUrl}}/restaurants
+Content-Type: {{contentType}}
+
+### Get restaurant by ID
+GET {{baseUrl}}/restaurants/1
+Content-Type: {{contentType}}
+
+### Check availability (success case)
+GET {{baseUrl}}/restaurants/1/availability?dateTime=2024-12-01T19:00:00&guests=4
+Content-Type: {{contentType}}
+
+### Check availability (outside opening hours)
+GET {{baseUrl}}/restaurants/1/availability?dateTime=2024-12-01T23:00:00&guests=4
+Content-Type: {{contentType}}
+
+### 2. CUSTOMER TESTS
+
+### Create new customer
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Wonderland",
+  "email": "alice@wonderland.com",
+  "phoneNumber": "+1-555-0123"
+}
+
+### Create duplicate customer (should fail)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Wonderland",
+  "email": "alice@wonderland.com",
+  "phoneNumber": "+1-555-0123"
+}
+
+### Get all customers
+GET {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+### Get customer by ID
+GET {{baseUrl}}/customers/1
+Content-Type: {{contentType}}
+
+### Get customer by email
+GET {{baseUrl}}/customers/email/john.doe@email.com
+Content-Type: {{contentType}}
+
+### 3. RESERVATION TESTS
+
+### Create reservation (success)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2024-12-01T19:00:00",
+  "numberOfGuests": 4,
+  "restaurantId": 1,
+  "customerId": 1,
+  "specialRequests": "Window seat please"
+}
+
+### Create reservation for past date (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2023-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 1
+}
+
+### Create reservation with too many guests (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2026-01-06T20:00:00",
+  "numberOfGuests": 10,
+  "restaurantId": 1,
+  "customerId": 1
+}
+
+### Create new reservation for cancellation test
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2025-12-03T19:00:00", 
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 1,
+  "specialRequests": "For cancellation test"
+}
+
+### Get customer's reservations to see new ID
+GET {{baseUrl}}/reservations/customer/1
+Content-Type: {{contentType}}
+
+### Cancel the NEW reservation 
+DELETE {{baseUrl}}/reservations/1?customerId=1
+Content-Type: {{contentType}}
+
+### Try to cancel already cancelled reservation (should fail again)
+DELETE {{baseUrl}}/reservations/1?customerId=1
+Content-Type: {{contentType}}
+
+
+### 4. BUSINESS RULE TESTS
+
+### Double-booking test
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2026-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### Test: Create conflicting reservation
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2026-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### Test: Create conflicting reservation
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2026-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### Test: Create conflicting reservation(have four tables so should do this four times)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2026-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### Try to book same table at same time (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "2026-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### 5. VALIDATION TESTS
+
+### Missing required fields (should fail)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "invalid-email"
+}
+
+### Invalid date format (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationTime": "invalid-date",
+  "numberOfGuests": 2,
+  "restaurantId": 1,
+  "customerId": 1
+}
+
+### Test completed
+
