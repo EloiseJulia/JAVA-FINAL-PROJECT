@@ -46,4 +46,13 @@ public class ReservationController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responseDtos);
     }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<ReservationResponse> updateStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        Reservation updated = reservationService.updateStatus(id, status);
+        return ResponseEntity.ok(ReservationResponse.fromEntity(updated));
+    }
+
 }

@@ -76,6 +76,17 @@ public class ReservationService {
         return reservationRepository.findByCustomerId(customerId);
     }
 
+    public Reservation updateStatus(Long id, String statusStr) {
+        Reservation reservation = getReservationById(id);
+        try {
+            ReservationStatus newStatus = ReservationStatus.valueOf(statusStr.toUpperCase());
+            reservation.setStatus(newStatus);
+            return reservationRepository.save(reservation);
+        } catch (IllegalArgumentException e) {
+            throw new com.restaurant.reservation_api.exception.BusinessException("Invalid status");
+        }
+    }
+
     private void validateReservation(ReservationRequest request, RestaurantTable table) {
         if (request.guestCount() > table.getCapacity()) {
             throw new ConflictException(MSG_CAPACITY_EXCEEDED);
