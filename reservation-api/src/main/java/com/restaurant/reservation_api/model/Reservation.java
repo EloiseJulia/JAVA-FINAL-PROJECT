@@ -65,9 +65,6 @@ public class Reservation {
     }
 
     public void setCustomer(Customer customer) {
-        if (customer == null) {
-            throw new IllegalArgumentException("Customer cannot be null");
-        }
         this.customer = customer;
     }
 
@@ -76,9 +73,6 @@ public class Reservation {
     }
 
     public void setTable(Table table) {
-        if (table == null) {
-            throw new IllegalArgumentException("Table cannot be null");
-        }
         this.table = table;
     }
 
