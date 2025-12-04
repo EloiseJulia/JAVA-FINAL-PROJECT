@@ -18,13 +18,14 @@ public class Customer {
 
     @NotBlank
     @Email
-    @Column(unique = true) // 邮箱通常是唯一的
+    @Column(unique = true) // Email is usually unique
     private String email;
 
     @NotBlank
     private String phone;
 
-    // 跟踪客户的预订历史 (Optional: 懒加载以提高性能)
+    // Track customer's reservation history (Optional: Lazy loading for better
+    // performance)
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Reservation> reservations;
 
