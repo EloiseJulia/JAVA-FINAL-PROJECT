@@ -1,23 +1,32 @@
 # Restaurant Reservation API
 
-## Author
-- Name: [Rayne Gao]
-- Student ID: [2023903116]
-
 ## Project Description
 A Spring Boot REST API for managing restaurants, tables, customers, reservations, and reviews. Supports JWT-based authentication, availability checking, and business-rule enforcement (capacity, no double-booking, opening hours, no past reservations, proper status transitions).
 
 ## How to Run
-1. Clone the repository and switch to your student-ID branch.
-2. Navigate to the project folder: `cd reservation`
-3. Run: `mvn -DskipTests spring-boot:run`
-4. API available at: `http://localhost:8090`
-5. H2 console: `http://localhost:8090/h2-console` (JDBC URL `jdbc:h2:mem:restaurantdb`, user/password empty)
+1) Clone and checkout your student-ID branch.
+2) Start the app (choose one):
+   - Spring Boot Dashboard (VS Code/IDE) app `reservation-0.0.1-SNAPSHOT` on port `8090`
+   - Maven: `cd reservation && mvn -DskipTests spring-boot:run`
+   - Jar: `cd reservation && java -jar target/reservation-0.0.1-SNAPSHOT.jar --server.port=8090`
+3) API base: `http://localhost:8090`
+4) H2 console: `http://localhost:8090/h2-console` (JDBC URL `jdbc:h2:mem:restaurantdb`, user/password empty)
 
 ## How to Test
-- Unit/Service tests: `mvn test` (covers AuthService, RestaurantService, ReservationService, ReviewService, plus a controller slice).
-- HTTP flow tests: use `api-tests.http` (IDE HTTP client) or run equivalent curl/Postman calls; typical flow: register -> login (capture token) -> create customer -> list restaurants/availability -> create reservation -> cancel/review.
-- Sample test results: see `api-test-results.json` (generated from a full happy-path run).
+- Automated tests: `cd reservation && mvn test`
+- HTTP flow (REST Client/Postman) via `reservation/api-tests.http`. Typical order:
+  1) Register (409 ok if exists)
+  2) Login (captures token)
+  3) Create customer
+  4) List restaurants & availability
+  5) Create reservation
+  6) Cancel or review
+- Auto-write token into `api-tests.http`:
+  ```powershell
+  cd reservation
+  .\scripts\save-token.ps1 -Username apiuser1 -Password Password123! -BaseUrl http://localhost:8090 -HttpFile api-tests.http
+  ```
+- Sample test results: `reservation/api-test-results.json`.
 
 ## Error Response Format
 All errors are wrapped by the global exception handler in a consistent JSON:
