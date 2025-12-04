@@ -2,7 +2,6 @@ package com.restaurant.reservation_api.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -30,22 +29,19 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Public endpoints
+                // Public endpoints - Authentication
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
-                // Read operations are public
-                .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/tables/**").permitAll()
-                // Customer registration is public
-                .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/customers/**").permitAll()
-                // Reservations require authentication
-                .requestMatchers("/api/reservations/**").authenticated()
-                // Reviews require authentication
-                .requestMatchers("/api/reviews/**").authenticated()
-                // Admin only operations
-                .requestMatchers(HttpMethod.POST, "/api/restaurants/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
+                // Public endpoints - Restaurants (read and write for testing)
+                .requestMatchers("/api/restaurants/**").permitAll()
+                // Public endpoints - Tables
+                .requestMatchers("/api/tables/**").permitAll()
+                // Public endpoints - Customers
+                .requestMatchers("/api/customers/**").permitAll()
+                // Public endpoints - Reservations (core functionality)
+                .requestMatchers("/api/reservations/**").permitAll()
+                // Public endpoints - Reviews
+                .requestMatchers("/api/reviews/**").permitAll()
                 // All other requests require authentication
                 .anyRequest().authenticated()
             )
