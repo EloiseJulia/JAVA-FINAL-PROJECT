@@ -3,16 +3,12 @@ package com.restaurant.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import com.restaurant.model.restaurant.Restaurant;
+
+import jakarta.persistence.*;
 
 @Entity
-@Table(name = "RestaurantTable")
+@Table(name = "restaurant_table")
 public class RestaurantTable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,13 +19,17 @@ public class RestaurantTable {
     @OneToMany(mappedBy = "restaurantTable", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reservation> reservations = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name = "restaurant_id")
+    private Restaurant restaurant;
+
     public RestaurantTable() {
     }
 
     public RestaurantTable(Long id, int tableNumber, int capacity) {
-        this.id = id;
         this.tableNumber = tableNumber;
         this.capacity = capacity;
+        this.restaurant = restaurant;
     }
 
     public Long getId() {
@@ -56,4 +56,19 @@ public class RestaurantTable {
         this.capacity = capacity;
     }
 
+    public Restaurant getRestaurant() {
+        return restaurant;
+    }
+
+    public void setRestaurant(Restaurant restaurant) {
+        this.restaurant = restaurant;
+    }
+
+    public List<Reservation> getReservations() {
+        return reservations;
+    }
+
+    public void setReservations(List<Reservation> reservations) {
+        this.reservations = reservations;
+    }
 }
