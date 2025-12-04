@@ -71,6 +71,9 @@ public class RestaurantService {
     public List<AvailabilitySlotResponse> getAvailability(Long restaurantId,
                                                           LocalDate date,
                                                           LocalTime startTime) {
+        if (date == null || startTime == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "date and time are required");
+        }
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurant not found"));
         validateWithinBusinessHours(restaurant, startTime);
@@ -89,8 +92,8 @@ public class RestaurantService {
         if (startTime.isBefore(restaurant.getOpenTime())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Before opening time");
         }
-        if (startTime.isAfter(restaurant.getCloseTime())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "After closing time");
+        if (!startTime.isBefore(restaurant.getCloseTime())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At or after closing time");
         }
     }
 

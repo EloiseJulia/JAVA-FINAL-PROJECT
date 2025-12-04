@@ -33,3 +33,22 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Default: ignore everything else, only allow select file types/paths
+*
+!.gitignore
+!src/
+!src/**
+!scripts/
+!scripts/**
+!**/*.md
+!**/*.ps1
+!**/*.java
+!README.md
+!pom.xml
+!mvnw
+!mvnw.cmd
+!.mvn/
+
+# Explicitly ignore JSON files (even inside allowed folders)
+*.json

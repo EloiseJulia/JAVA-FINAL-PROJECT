@@ -1,7 +1,7 @@
-@baseUrl = http://localhost:8090
-@token = 
+﻿@baseUrl = http://localhost:8090
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcGl1c2VyMSIsImlhdCI6MTc2NDgzNjQ3NiwiZXhwIjoxNzY0ODQwMDc2fQ.aD9lxuok3hDuAuCbhd4EjHpC9oFY0YiC7PAhSKxnRQw
 
-### Register (may return 409 if already exists)
+### Register (expect 200 or 409 if already exists)
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
@@ -11,7 +11,7 @@ Content-Type: application/json
   "password": "Password123!"
 }
 
-### Login and capture token
+### Login and capture token (expect 200)
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -21,10 +21,10 @@ Content-Type: application/json
 }
 > {% client.global.set("token", response.body.token); %}
 
-### Unauthorized access without token (should be 401/403)
+### Unauthorized access without token (expect 401/403)
 GET {{baseUrl}}/api/restaurants
 
-### Create customer
+### Create customer (expect 201)
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -45,19 +45,19 @@ Content-Type: application/json
   "password": "Password123!"
 }
 
-### List restaurants
+### List restaurants (expect 200)
 GET {{baseUrl}}/api/restaurants
 Authorization: Bearer {{token}}
 
-### Get restaurant detail
+### Get restaurant detail (expect 200)
 GET {{baseUrl}}/api/restaurants/1
 Authorization: Bearer {{token}}
 
-### Check availability for today at 13:00
+### Check availability for today at 13:00 (expect 200)
 GET {{baseUrl}}/api/restaurants/1/availability?date={{$datetime "YYYY-MM-DD"}}&time=13:00
 Authorization: Bearer {{token}}
 
-### Create reservation (table 2, today 13:00)
+### Create reservation (table 2, today 13:00) (expect 201)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -105,23 +105,23 @@ Authorization: Bearer {{token}}
   "customerId": 1,
   "restaurantTableId": 2,
   "reservationDate": "{{$datetime "YYYY-MM-DD"}}",
-  "startTime": "13:00",
+  "startTime": "18:00",
   "partySize": 2
 }
 
-### Get reservation by id (replace {id} if needed)
+### Get reservation by id (replace {id} if needed) (expect 200 if exists)
 GET {{baseUrl}}/api/reservations/1
 Authorization: Bearer {{token}}
 
-### Cancel reservation (replace {id} if needed)
-POST {{baseUrl}}/api/reservations/1/cancel
+### Cancel reservation (replace {id} if needed) (expect 200 if cancelable, 409 otherwise)
+POST {{baseUrl}}/api/reservations/2/cancel
 Authorization: Bearer {{token}}
 
-### List customer reservations
+### List customer reservations (expect 200)
 GET {{baseUrl}}/api/customers/1/reservations
 Authorization: Bearer {{token}}
 
-### Create review for completed reservation 1
+### Create review for completed reservation 1 (expect 201)
 POST {{baseUrl}}/api/reviews?customerId=1
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -132,10 +132,10 @@ Authorization: Bearer {{token}}
   "comment": "Great experience!"
 }
 
-### List reviews by restaurant
+### List reviews by restaurant (expect 200)
 GET {{baseUrl}}/api/reviews/restaurant/1
 Authorization: Bearer {{token}}
 
-### List reviews by customer
+### List reviews by customer (expect 200)
 GET {{baseUrl}}/api/reviews/customer/1
 Authorization: Bearer {{token}}
