@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/service/RestaurantService.java
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.AvailabilityDTO;
@@ -17,9 +16,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Service for restaurant management.
- */
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {

@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/service/CustomerService.java
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.CustomerDTO;
@@ -9,9 +8,6 @@ import com.restaurant.reservation_api.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/**
- * Service for customer management.
- */
 @Service
 @RequiredArgsConstructor
 public class CustomerService {

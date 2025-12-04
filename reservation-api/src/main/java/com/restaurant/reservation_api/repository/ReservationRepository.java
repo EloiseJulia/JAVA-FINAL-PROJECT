@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/repository/ReservationRepository.java
 package com.restaurant.reservation_api.repository;
 
 import com.restaurant.reservation_api.entity.Reservation;
@@ -8,9 +7,6 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Repository for Reservation entities.
- */
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     List<Reservation> findByCustomerId(Long customerId);
 

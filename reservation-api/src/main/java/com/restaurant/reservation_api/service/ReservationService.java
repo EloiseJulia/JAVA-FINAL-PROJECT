@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/service/ReservationService.java
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.ReservationDTO;
@@ -19,12 +18,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Service for reservation management.
- */
 @Service
 @RequiredArgsConstructor
 public class ReservationService {
+
     private static final int SLOT_DURATION_HOURS = 2;
 
     private final ReservationRepository reservationRepository;
@@ -33,18 +30,49 @@ public class ReservationService {
     private final RestaurantRepository restaurantRepository;
 
     @Transactional
-    public ReservationDTO createReservation(ReservationRequestDTO request) {
-        validateReservationRequest(request);
+    public ReservationDTO confirmReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ValidationException("Only pending reservation can be confirmed");
+        }
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        return mapToDTO(reservationRepository.save(reservation));
+    }
 
+    @Transactional
+    public ReservationDTO completeReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ValidationException("Only confirmed reservation can be completed");
+        }
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        return mapToDTO(reservationRepository.save(reservation));
+    }
+
+    public List<ReservationDTO> getCustomerReservationsByUsername(String username) {
+        Customer customer = customerRepository.findByEmail(username + "@example.com")
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+        return getCustomerReservations(customer.getId());
+    }
+
+    @Transactional
+    public ReservationDTO createReservation(ReservationRequestDTO request, User user) {
+        Customer customer = customerRepository.findByEmail(user.getUsername() + "@example.com")
+                .orElseGet(() -> {
+                    Customer c = new Customer();
+                    c.setName(user.getUsername());
+                    c.setEmail(user.getUsername() + "@example.com");
+                    c.setPhone("");
+                    return customerRepository.save(c);
+                });
+
+        validateReservationRequest(request);
         TableEntity table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
-
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
-
-        Customer customer = customerRepository.findByEmail(request.getCustomerEmail())
-                .orElseGet(() -> createNewCustomer(request));
-
         checkBusinessRules(table, restaurant, request.getReservationTime(), request.getGuests());
 
         Reservation reservation = new Reservation();
@@ -59,28 +87,27 @@ public class ReservationService {
     }
 
     public ReservationDTO getReservationById(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-        return mapToDTO(reservation);
+        return reservationRepository.findById(id)
+                                    .map(this::mapToDTO)
+                                    .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
     }
 
     @Transactional
     public void cancelReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-
+                                    .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new ValidationException("Reservation already cancelled");
         }
-
         reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
     }
 
     public List<ReservationDTO> getCustomerReservations(Long customerId) {
-        return reservationRepository.findByCustomerId(customerId).stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
+        return reservationRepository.findByCustomerId(customerId)
+                                    .stream()
+                                    .map(this::mapToDTO)
+                                    .collect(Collectors.toList());
     }
 
     public List<Reservation> findOverlappingReservations(Long tableId, LocalDateTime startTime, LocalDateTime endTime) {
@@ -93,28 +120,17 @@ public class ReservationService {
         }
     }
 
-    private Customer createNewCustomer(ReservationRequestDTO request) {
-        Customer customer = new Customer();
-        customer.setName(request.getCustomerName());
-        customer.setEmail(request.getCustomerEmail());
-        customer.setPhone(request.getCustomerPhone());
-        return customerRepository.save(customer);
-    }
-
     private void checkBusinessRules(TableEntity table, Restaurant restaurant, LocalDateTime time, int guests) {
         if (time.isBefore(LocalDateTime.now())) {
             throw new ValidationException("Cannot book in the past");
         }
-
         LocalDateTime slotEnd = time.plusHours(SLOT_DURATION_HOURS);
         if (!findOverlappingReservations(table.getId(), time, slotEnd).isEmpty()) {
             throw new ReservationConflictException("Table is already booked for this time slot");
         }
-
         if (guests > table.getCapacity()) {
             throw new ValidationException("Guests exceed table capacity");
         }
-
         if (time.toLocalTime().isBefore(restaurant.getOpeningTime()) || slotEnd.toLocalTime().isAfter(restaurant.getClosingTime())) {
             throw new ValidationException("Reservation outside opening hours");
         }
