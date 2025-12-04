@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/entity/Customer.java
 package com.restaurant.reservation_api.entity;
 
 import jakarta.persistence.*;
