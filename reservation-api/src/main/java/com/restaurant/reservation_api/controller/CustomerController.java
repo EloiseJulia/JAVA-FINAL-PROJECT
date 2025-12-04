@@ -10,7 +10,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,7 +22,7 @@ public class CustomerController {
     private final ReservationService reservationService;
 
     @PostMapping
-    public ResponseEntity<CustomerResponse> registerCustomer(@Validated @RequestBody CustomerRequest request) {
+    public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CustomerRequest request) {
         CustomerResponse response = customerService.registerCustomer(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
