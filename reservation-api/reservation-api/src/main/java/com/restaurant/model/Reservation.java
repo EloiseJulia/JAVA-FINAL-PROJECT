@@ -4,11 +4,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
@@ -22,11 +25,15 @@ public class Reservation {
     private LocalTime startTime;
     private LocalTime endTime;
     private Integer numberOfGuests;
+    @Enumerated(EnumType.STRING)
     private ReservationStatus status;
 
-    @OneToMany
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
     private Customer customer;
-    @OneToMany
+
+    @ManyToOne
+    @JoinColumn(name = "restaurant_table_id")
     private RestaurantTable restaurantTable;
 
     private LocalDateTime createdAt;
@@ -91,6 +98,22 @@ public class Reservation {
 
     public void setStatus(ReservationStatus status) {
         this.status = status;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public RestaurantTable getRestaurantTable() {
+        return restaurantTable;
+    }
+
+    public void setRestaurantTable(RestaurantTable restaurantTable) {
+        this.restaurantTable = restaurantTable;
     }
 
     public LocalDateTime getCreatedAt() {
