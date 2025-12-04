@@ -1,4 +1,4 @@
-### 👤 1. 创建客户（Happy Path）
+### 👤 1. Create Customer (Happy Path)
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -8,7 +8,7 @@ Content-Type: application/json
   "phone": "1234567890"
 }
 
-### 👤 2. 创建客户 - 邮箱格式错误（400 Bad Request）
+### 👤 2. Create Customer - Invalid Email Format (400 Bad Request)
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -18,15 +18,15 @@ Content-Type: application/json
   "phone": "0987654321"
 }
 
-### 🍽️ 3. 获取所有餐厅（Happy Path）
+### 🍽️ 3. Get All Restaurants (Happy Path)
 GET http://localhost:8080/api/restaurants
 
-### 🕒 4. 检查餐厅可用性（Happy Path）
-# 假设餐厅 ID=1 存在，且 2025-12-10 无预约
+### 🕒 4. Check Restaurant Availability (Happy Path)
+# Assumes restaurant ID=1 exists and has no bookings on 2025-12-10
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
 
-### 📅 5. 创建预约（Happy Path）
-# 假设 table ID=1 存在，容量=4
+### 📅 5. Create Reservation (Happy Path)
+# Assumes table ID=1 exists with capacity=4
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -37,7 +37,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### ⚠️ 6. 双重预订 - 同一餐桌同一时段（409 Conflict）
+### ⚠️ 6. Double Booking - Same Table, Same Time Slot (409 Conflict)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -47,7 +47,8 @@ Content-Type: application/json
   "reservationTime": "2025-12-10T19:30",
   "numberOfGuests": 2
 }
-### ✅ 6b. 创建另一个预约 - 不同时间段（Happy Path）
+
+### ✅ 6b. Create Another Reservation - Different Time Slot (Happy Path)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -58,8 +59,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-
-### ⚠️ 7. 超过餐桌容量（400 Bad Request）
+### ⚠️ 7. Exceed Table Capacity (400 Bad Request)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -70,8 +70,8 @@ Content-Type: application/json
   "numberOfGuests": 20
 }
 
-### ⚠️ 8. 预订营业时间外（400 Bad Request）
-# 假设餐厅营业时间 10:00-22:00
+### ⚠️ 8. Book Outside Opening Hours (400 Bad Request)
+# Assumes restaurant opens at 10:00 and closes at 22:00
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -82,7 +82,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### ⚠️ 9. 预订过去时间（400 Bad Request）
+### ⚠️ 9. Book in the Past (400 Bad Request)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -93,7 +93,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### ⚠️ 10. 无效客户 ID（404 Not Found）
+### ⚠️ 10. Invalid Customer ID (404 Not Found)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -104,23 +104,23 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### ✅ 11. 获取预约详情（Happy Path）
+### ✅ 11. Get Reservation Details (Happy Path)
 GET http://localhost:8080/api/reservations/1
 
-### ❌ 12. 获取不存在的预约（404 Not Found）
+### ❌ 12. Get Non-existent Reservation (404 Not Found)
 GET http://localhost:8080/api/reservations/999999
 
-### 🗑️ 13. 取消预约（Happy Path）
+### 🗑️ 13. Cancel Reservation (Happy Path)
 DELETE http://localhost:8080/api/reservations/1
 
-### ⚠️ 14. 取消预约
+### ⚠️ 14. Cancel Another Reservation (Happy Path)
 DELETE http://localhost:8080/api/reservations/2
 
-### ⚠️ 14b. 取消已取消的预约（409 Conflict）
+### ⚠️ 14b. Cancel Already Cancelled Reservation (409 Conflict)
 DELETE http://localhost:8080/api/reservations/1
 
-### 📜 15. 获取客户预约历史（Happy Path）
+### 📜 15. Get Customer's Reservation History (Happy Path)
 GET http://localhost:8080/api/reservations/customer/1
 
-### 🔍 16. 检查已预订日期的可用性
+### 🔍 16. Check Availability on a Booked Date (Should Exclude Booked Tables)
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
