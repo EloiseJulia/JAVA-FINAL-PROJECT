@@ -106,7 +106,7 @@ public class SimpleRepositoryTester implements CommandLineRunner {
             Restaurant restaurant = new Restaurant();
             restaurant.setName("Test Restaurant");
             restaurant.setAddress("123 Test Street");
-            restaurant.setPhoneNumber("+0987654321");
+            restaurant.setPhoneNumber("+987654321");
             restaurant.setDescription("A test restaurant");
 
             // Save restaurant first to get an ID
