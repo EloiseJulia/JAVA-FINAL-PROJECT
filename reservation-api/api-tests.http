@@ -1,0 +1,412 @@
+### Restaurant Reservation API - Test Cases
+### This file contains comprehensive API tests for all endpoints
+### Use with REST Client extension in VS Code or similar tools
+
+@baseUrl = http://localhost:8080/api
+
+### ================================================================
+### 1. CUSTOMER REGISTRATION TESTS
+### ================================================================
+
+### Test 1.1: Create a new customer (Happy Path)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phoneNumber": "+1-555-0101"
+}
+
+### Test 1.2: Create second customer for reservation testing
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "phoneNumber": "+1-555-0102"
+}
+
+### Test 1.3: Create customer with invalid email (Should fail - 400)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Invalid Customer",
+  "email": "not-an-email",
+  "phoneNumber": "+1-555-0103"
+}
+
+### Test 1.4: Create customer with duplicate email (Should fail - 400)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Duplicate Email",
+  "email": "john@example.com",
+  "phoneNumber": "+1-555-0104"
+}
+
+### Test 1.5: Create customer with missing required field (Should fail - 400)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "No Email Customer",
+  "phoneNumber": "+1-555-0105"
+}
+
+### Test 1.6: Get all customers
+GET {{baseUrl}}/customers
+
+### Test 1.7: Get specific customer by ID
+GET {{baseUrl}}/customers/1
+
+### Test 1.8: Get non-existent customer (Should fail - 404)
+GET {{baseUrl}}/customers/999
+
+### Test 1.9: Update customer information
+PUT {{baseUrl}}/customers/1
+Content-Type: application/json
+
+{
+  "name": "John Updated",
+  "email": "john.updated@example.com",
+  "phoneNumber": "+1-555-9999"
+}
+
+### ================================================================
+### 2. RESTAURANT MANAGEMENT TESTS
+### ================================================================
+
+### Test 2.1: Create a new restaurant (Happy Path)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Italian Bistro",
+  "address": "123 Main St, New York, NY 10001",
+  "phoneNumber": "+1-212-555-0123",
+  "openingTime": "11:00",
+  "closingTime": "23:00"
+}
+
+### Test 2.2: Create second restaurant for availability testing
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Sushi House",
+  "address": "456 Park Ave, New York, NY 10002",
+  "phoneNumber": "+1-212-555-0124",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### Test 2.3: Create restaurant with invalid time range (Should fail - 400)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Invalid Hours",
+  "address": "789 Broadway, New York, NY 10003",
+  "phoneNumber": "+1-212-555-0125",
+  "openingTime": "23:00",
+  "closingTime": "11:00"
+}
+
+### Test 2.4: Create restaurant with invalid phone format (Should fail - 400)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Bad Phone",
+  "address": "999 5th Ave, New York, NY 10004",
+  "phoneNumber": "invalid-phone",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### Test 2.5: Get all restaurants
+GET {{baseUrl}}/restaurants
+
+### Test 2.6: Get specific restaurant by ID
+GET {{baseUrl}}/restaurants/1
+
+### Test 2.7: Get non-existent restaurant (Should fail - 404)
+GET {{baseUrl}}/restaurants/999
+
+### Test 2.8: Update restaurant information
+PUT {{baseUrl}}/restaurants/1
+Content-Type: application/json
+
+{
+  "name": "Italian Bistro Premium",
+  "address": "123 Main St, New York, NY 10001",
+  "phoneNumber": "+1-212-555-0123",
+  "openingTime": "10:00",
+  "closingTime": "23:30"
+}
+
+### ================================================================
+### 3. TABLE MANAGEMENT TESTS
+### ================================================================
+
+### Test 3.1: Create table for restaurant (Happy Path)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Burger Bar",
+  "address": "321 2nd Ave, New York, NY 10005",
+  "phoneNumber": "+1-212-555-0126",
+  "openingTime": "11:00",
+  "closingTime": "23:00"
+}
+
+### Test 3.2: List all restaurants (to get IDs for next tests)
+GET {{baseUrl}}/restaurants
+
+### ================================================================
+### 4. RESERVATION TESTS - HAPPY PATH
+### ================================================================
+
+### Test 4.1: Create a valid reservation (Happy Path)
+### Reservation for 2025-12-10 at 19:00 (7:00 PM) for 4 guests
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 4,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 4.2: Create another reservation at different time, same table
+### Reservation for 2025-12-10 at 21:00 (9:00 PM) for 2 guests
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 2,
+  "customerId": 2,
+  "tableId": 1
+}
+
+### Test 4.3: Get all reservations
+GET {{baseUrl}}/reservations
+
+### Test 4.4: Get specific reservation by ID
+GET {{baseUrl}}/reservations/1
+
+### Test 4.5: Get customer's reservations
+GET {{baseUrl}}/reservations/customer/1
+
+### ================================================================
+### 5. RESERVATION TESTS - BUSINESS RULE VIOLATIONS
+### ================================================================
+
+### Test 5.1: Double-booking - Try to book same table at overlapping time (Should fail - 409)
+### Trying to book table 1 at 19:30 when it's already booked 19:00-21:00
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T19:30:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.2: Capacity exceeded - Too many guests (Should fail - 409)
+### Assuming table 1 has capacity of 6, trying to book 10 guests
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T17:00:00",
+  "numberOfGuests": 10,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.3: Past reservation - Try to book for past date/time (Should fail - 409)
+### Trying to book for a past date
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-11-01T19:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.4: Outside operating hours - Before opening (Should fail - 409)
+### Restaurant opens at 11:00, trying to book at 10:00
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T10:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.5: Outside operating hours - After closing (Should fail - 409)
+### Restaurant closes at 23:00, trying to book at 23:30
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T23:30:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.6: Invalid customer ID (Should fail - 404)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T17:00:00",
+  "numberOfGuests": 2,
+  "customerId": 999,
+  "tableId": 1
+}
+
+### Test 5.7: Invalid table ID (Should fail - 404)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T17:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 999
+}
+
+### Test 5.8: Missing required field - No guest count (Should fail - 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.9: Invalid guest count - Zero guests (Should fail - 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 0,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.10: Invalid guest count - Negative guests (Should fail - 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": -1,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ================================================================
+### 6. RESERVATION CANCELLATION TESTS
+### ================================================================
+
+### Test 6.1: Cancel valid reservation (Happy Path)
+PUT {{baseUrl}}/reservations/1/cancel
+Content-Type: application/json
+
+{}
+
+### Test 6.2: Try to cancel already cancelled reservation (Should fail - 409)
+PUT {{baseUrl}}/reservations/1/cancel
+Content-Type: application/json
+
+{}
+
+### Test 6.3: Get cancelled reservation to verify status
+GET {{baseUrl}}/reservations/1
+
+### ================================================================
+### 7. RESERVATION UPDATE TESTS
+### ================================================================
+
+### Test 7.1: Update reservation guest count (Happy Path)
+PUT {{baseUrl}}/reservations/2
+Content-Type: application/json
+
+{
+  "numberOfGuests": 6
+}
+
+### Test 7.2: Try to update reservation with invalid guest count (Should fail - 400)
+PUT {{baseUrl}}/reservations/2
+Content-Type: application/json
+
+{
+  "numberOfGuests": 100
+}
+
+### Test 7.3: Update non-existent reservation (Should fail - 404)
+PUT {{baseUrl}}/reservations/999
+Content-Type: application/json
+
+{
+  "numberOfGuests": 3
+}
+
+### ================================================================
+### 8. ERROR HANDLING & VALIDATION TESTS
+### ================================================================
+
+### Test 8.1: GET non-existent reservation (Should fail - 404)
+GET {{baseUrl}}/reservations/999
+
+### Test 8.2: DELETE customer (Happy Path)
+DELETE {{baseUrl}}/customers/1
+
+### Test 8.3: DELETE non-existent customer (Should fail - 404)
+DELETE {{baseUrl}}/customers/999
+
+### Test 8.4: DELETE restaurant (Happy Path)
+DELETE {{baseUrl}}/restaurants/2
+
+### Test 8.5: DELETE non-existent restaurant (Should fail - 404)
+DELETE {{baseUrl}}/restaurants/999
+
+### ================================================================
+### NOTES FOR TESTING
+### ================================================================
+### 
+### 1. Execute tests in order to ensure proper data flow
+### 2. Adjust table and customer IDs based on actual created records
+### 3. Modify reservation dates to use future dates near test execution time
+### 4. Expected results:
+###    - Happy path tests (4.1, 4.2, 4.3, etc.) should return 200/201
+###    - Business rule violations should return 409 (Conflict)
+###    - Validation errors should return 400 (Bad Request)
+###    - Not found errors should return 404 (Not Found)
+###    - Cancellation tests should return 200 with updated status
+###
+### 5. Common HTTP Status Codes in Tests:
+###    - 200/201: Success
+###    - 400: Validation or Business Logic Error
+###    - 404: Resource Not Found
+###    - 409: Conflict (Double-booking, Capacity exceeded, etc.)
+###
+### ================================================================
