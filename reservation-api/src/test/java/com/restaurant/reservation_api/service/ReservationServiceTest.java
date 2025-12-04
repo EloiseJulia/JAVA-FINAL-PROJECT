@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.dto.request.ReservationRequest;
+import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.*;
@@ -55,7 +55,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_Success() {
-        ReservationRequest request = new ReservationRequest(
+        CreateReservationRequest request = new CreateReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
 
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
@@ -78,7 +78,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CapacityExceeded_ThrowsConflict() {
-        ReservationRequest request = new ReservationRequest(
+        CreateReservationRequest request = new CreateReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -90,7 +90,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_TimeConflict_ThrowsConflict() {
-        ReservationRequest request = new ReservationRequest(
+        CreateReservationRequest request = new CreateReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -105,7 +105,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_OutsideOpeningHours_ThrowsConflict() {
-        ReservationRequest request = new ReservationRequest(
+        CreateReservationRequest request = new CreateReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 21, 0), 2);
 
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
@@ -118,7 +118,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CustomerNotFound_ThrowsNotFound() {
-        ReservationRequest request = new ReservationRequest(
+        CreateReservationRequest request = new CreateReservationRequest(
                 999L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(999L)).thenReturn(Optional.empty());
