@@ -5,7 +5,7 @@ import lombok.Data;
 @Data
 public class RestaurantTableResponse {
     private Long id;
-    private String tableNumber;
+    private Integer tableNumber;
     private Integer capacity;
-    private boolean isAvailable;
+    private boolean available;
 }

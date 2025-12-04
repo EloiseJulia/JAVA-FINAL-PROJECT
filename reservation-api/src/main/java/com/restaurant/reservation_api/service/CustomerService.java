@@ -23,8 +23,7 @@ public class CustomerService {
     }
 
     public CustomerResponse registerCustomer(CustomerRequest request) {
-        Optional<Customer> existingCustomer = customerRepository.findByEmail(request.getEmail());
-        if (existingCustomer.isPresent()) {
+        if (customerRepository.existsByEmail(request.getEmail())) {
             throw new ConflictException("Customer with this email already exists.");
         }
 
@@ -44,7 +43,8 @@ public class CustomerService {
         customer.setFirstName(request.getFirstName());
         customer.setLastName(request.getLastName());
         customer.setEmail(request.getEmail());
-        customer.setPhoneNumber(request.getPhone());
+
+        customer.setPhoneNumber(request.getPhoneNumber());
     }
 
     private CustomerResponse mapEntityToResponse(Customer customer) {
@@ -53,7 +53,8 @@ public class CustomerService {
         response.setFirstName(customer.getFirstName());
         response.setLastName(customer.getLastName());
         response.setEmail(customer.getEmail());
-        response.setPhone(customer.getPhoneNumber());
+
+        response.setPhoneNumber(customer.getPhoneNumber());
         return response;
     }
 }

@@ -9,6 +9,5 @@ import java.util.List;
 @Repository
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
 
-    // 魔法方法：Spring 会自动把名字解析成 SQL: SELECT * FROM tables WHERE restaurant_id = ?
     List<RestaurantTable> findByRestaurantId(Long restaurantId);
 }

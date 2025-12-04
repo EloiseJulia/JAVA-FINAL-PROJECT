@@ -6,10 +6,11 @@ import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.model.Customer;
-import com.restaurant.reservation_api.model.Restaurant;
-import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.ReservationStatus;
+import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,21 +32,30 @@ import static com.restaurant.reservation_api.model.ReservationStatus.PENDING;
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
-    private final CustomerService customerService;
     private final RestaurantTableRepository tableRepository;
+    private final CustomerRepository customerRepository;
+
+    // 常量：预订默认时长（2小时）
+    private static final int RESERVATION_DURATION_HOURS = 2;
 
     @Transactional
     public ReservationResponse createReservation(CreateReservationRequest request) {
-        Customer customer = customerService.getCustomerById(request.getCustomerId());
+        Customer customer = customerRepository.findById(request.getCustomerId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Customer not found with id: " + request.getCustomerId()));
+
         RestaurantTable table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found with id: " + request.getTableId()));
 
         Restaurant restaurant = table.getRestaurant();
+
         validateAllBusinessRules(request, table, restaurant);
+
         checkDoubleBooking(table, request.getDate(), request.getTime());
 
         Reservation reservation = mapRequestToEntity(request, customer, table);
         reservation.setStatus(CONFIRMED);
+
         Reservation savedReservation = reservationRepository.save(reservation);
 
         return mapEntityToResponse(savedReservation);
@@ -71,7 +81,9 @@ public class ReservationService {
 
     @Transactional(readOnly = true)
     public List<ReservationResponse> getCustomerReservationHistory(Long customerId) {
-        customerService.getCustomerById(customerId);
+        if (!customerRepository.existsById(customerId)) {
+            throw new ResourceNotFoundException("Customer not found with id: " + customerId);
+        }
         return reservationRepository.findByCustomerId(customerId).stream()
                 .map(this::mapEntityToResponse)
                 .collect(Collectors.toList());
@@ -103,29 +115,28 @@ public class ReservationService {
     }
 
     private void checkOpeningHours(LocalTime time, Restaurant restaurant) {
-        LocalTime requestedEndTime = time.plusHours(2);
+        LocalTime requestedEndTime = time.plusHours(RESERVATION_DURATION_HOURS);
         LocalTime closingTime = restaurant.getCloseTime();
+        LocalTime openingTime = restaurant.getOpenTime();
 
-        if (time.isBefore(restaurant.getOpenTime()) || requestedEndTime.isAfter(closingTime)) {
+        if (time.isBefore(openingTime) || requestedEndTime.isAfter(closingTime)) {
             throw new ValidationException(String.format(
                     "Reservation time (%s) is outside of restaurant operating hours (%s - %s).",
-                    time, restaurant.getOpenTime(), closingTime));
+                    time, openingTime, closingTime));
         }
     }
 
     private void checkDoubleBooking(RestaurantTable table, LocalDate date, LocalTime requestedStartTime) {
-        LocalTime requestedEndTime = requestedStartTime.plusHours(2);
+        LocalTime requestedEndTime = requestedStartTime.plusHours(RESERVATION_DURATION_HOURS);
 
-        List<Reservation> conflictingReservations = reservationRepository
-                .findByTableIdAndDateAndStatusNot(table.getId(), date, ReservationStatus.CANCELLED)
-                .stream()
-                .filter(reservation -> reservation.getStatus() == PENDING || reservation.getStatus() == CONFIRMED)
-                .collect(Collectors.toList());
+        List<Reservation> existingReservations = reservationRepository
+                .findByTableIdAndDateAndStatusNot(table.getId(), date, ReservationStatus.CANCELLED);
 
-        for (Reservation existingReservation : conflictingReservations) {
-            LocalTime existingEndTime = existingReservation.getTime().plusHours(2);
-            if (existingReservation.getTime().isBefore(requestedEndTime)
-                    && existingEndTime.isAfter(requestedStartTime)) {
+        for (Reservation existing : existingReservations) {
+            LocalTime existingStart = existing.getTime();
+            LocalTime existingEnd = existingStart.plusHours(RESERVATION_DURATION_HOURS);
+
+            if (requestedStartTime.isBefore(existingEnd) && requestedEndTime.isAfter(existingStart)) {
                 throw new ConflictException("The selected table is already booked for this time slot.");
             }
         }
@@ -153,12 +164,14 @@ public class ReservationService {
         ReservationResponse response = new ReservationResponse();
         response.setId(reservation.getId());
         response.setCustomerId(reservation.getCustomer().getId());
-        response.setTableId(reservation.getTable().getId());
         response.setRestaurantId(reservation.getTable().getRestaurant().getId());
+        response.setTableId(reservation.getTable().getId());
         response.setRestaurantName(reservation.getTable().getRestaurant().getName());
         response.setDate(reservation.getDate());
         response.setTime(reservation.getTime());
-        response.setPartySize(reservation.getNumGuests());
+
+        response.setNumGuests(reservation.getNumGuests());
+
         response.setStatus(reservation.getStatus());
         return response;
     }

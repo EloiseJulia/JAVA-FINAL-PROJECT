@@ -60,11 +60,14 @@ public class RestaurantService {
             LocalTime requestedStartTime, LocalTime requestedEndTime) {
         RestaurantTableResponse response = new RestaurantTableResponse();
         response.setId(table.getId());
-        response.setTableNumber(String.valueOf(table.getTableNumber()));
+
+        response.setTableNumber(table.getTableNumber());
+
         response.setCapacity(table.getCapacity());
 
         List<Reservation> tableReservations = reservationRepository
                 .findByTableIdAndDateAndStatusNot(table.getId(), date, ReservationStatus.CANCELLED);
+
         boolean isConflicting = isTableConflicting(tableReservations, requestedStartTime, requestedEndTime);
 
         response.setAvailable(!isConflicting);
@@ -74,9 +77,10 @@ public class RestaurantService {
     private boolean isTableConflicting(List<Reservation> tableReservations, LocalTime requestedStartTime,
             LocalTime requestedEndTime) {
         for (Reservation existingReservation : tableReservations) {
-            LocalTime existingEndTime = existingReservation.getTime().plusHours(2);
-            if (existingReservation.getTime().isBefore(requestedEndTime)
-                    && existingEndTime.isAfter(requestedStartTime)) {
+            LocalTime existingStart = existingReservation.getTime();
+            LocalTime existingEnd = existingStart.plusHours(2);
+
+            if (existingStart.isBefore(requestedEndTime) && existingEnd.isAfter(requestedStartTime)) {
                 return true;
             }
         }
@@ -88,9 +92,11 @@ public class RestaurantService {
         response.setId(restaurant.getId());
         response.setName(restaurant.getName());
         response.setAddress(restaurant.getAddress());
-        response.setPhone(restaurant.getPhoneNumber());
-        response.setOpeningTime(restaurant.getOpenTime());
-        response.setClosingTime(restaurant.getCloseTime());
+
+        response.setPhoneNumber(restaurant.getPhoneNumber());
+
+        response.setOpenTime(restaurant.getOpenTime());
+        response.setCloseTime(restaurant.getCloseTime());
 
         List<RestaurantTableResponse> tableResponses = restaurant.getTables().stream()
                 .map(this::mapTableToSimpleResponse)
@@ -103,9 +109,10 @@ public class RestaurantService {
     private RestaurantTableResponse mapTableToSimpleResponse(RestaurantTable table) {
         RestaurantTableResponse response = new RestaurantTableResponse();
         response.setId(table.getId());
-        response.setTableNumber(String.valueOf(table.getTableNumber()));
+        response.setTableNumber(table.getTableNumber());
         response.setCapacity(table.getCapacity());
-        response.setAvailable(true); // 餐厅详情接口只展示基本信息，默认标记为可用
+
+        response.setAvailable(true);
         return response;
     }
 }
