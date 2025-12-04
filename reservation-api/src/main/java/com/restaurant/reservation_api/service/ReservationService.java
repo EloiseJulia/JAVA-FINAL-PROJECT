@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.dto.request.ReservationRequest;
+import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.exception.*;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
@@ -19,8 +19,11 @@ public class ReservationService {
     private static final String MSG_RESERVATION_NOT_FOUND = "Reservation not found";
     private static final String MSG_CANNOT_CANCEL = "Cannot cancel this reservation";
     private static final String MSG_CAPACITY_EXCEEDED = "Table capacity exceeded";
-    private static final String MSG_TABLE_CONFLICT = "Table already booked for this time slot (Duration overlap)";
+    private static final String MSG_TABLE_CONFLICT = "Table already booked for this time slot";
     private static final String MSG_OUTSIDE_HOURS = "Reservation time (including dining duration) is outside opening hours";
+    private static final String MSG_PAST_TIME = "Reservation cannot be in the past";
+    private static final String MSG_INVALID_STATUS = "Invalid status";
+    private static final String MSG_INVALID_TRANSITION = "Invalid status transition";
 
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
@@ -32,7 +35,7 @@ public class ReservationService {
         this.customerRepository = c;
     }
 
-    public Reservation createReservation(ReservationRequest request) {
+    public Reservation createReservation(CreateReservationRequest request) {
         RestaurantTable table = tableRepository.findById(request.tableId())
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_TABLE_NOT_FOUND));
 
@@ -51,9 +54,32 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
+    public Reservation updateStatus(Long id, String statusStr) {
+        Reservation reservation = getReservationById(id);
+        ReservationStatus newStatus;
+        try {
+            newStatus = ReservationStatus.valueOf(statusStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(MSG_INVALID_STATUS);
+        }
+
+        ReservationStatus current = reservation.getStatus();
+        boolean allowed = switch (current) {
+            case PENDING -> newStatus == ReservationStatus.CONFIRMED || newStatus == ReservationStatus.CANCELLED;
+            case CONFIRMED -> newStatus == ReservationStatus.COMPLETED || newStatus == ReservationStatus.CANCELLED;
+            case CANCELLED, COMPLETED -> false; // 终止状态不可变
+        };
+
+        if (!allowed) {
+            throw new ConflictException(MSG_INVALID_TRANSITION + " from " + current + " to " + newStatus);
+        }
+
+        reservation.setStatus(newStatus);
+        return reservationRepository.save(reservation);
+    }
+
     public void cancelReservation(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESERVATION_NOT_FOUND));
+        Reservation reservation = getReservationById(id);
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
                 reservation.getStatus() == ReservationStatus.COMPLETED) {
@@ -76,18 +102,11 @@ public class ReservationService {
         return reservationRepository.findByCustomerId(customerId);
     }
 
-    public Reservation updateStatus(Long id, String statusStr) {
-        Reservation reservation = getReservationById(id);
-        try {
-            ReservationStatus newStatus = ReservationStatus.valueOf(statusStr.toUpperCase());
-            reservation.setStatus(newStatus);
-            return reservationRepository.save(reservation);
-        } catch (IllegalArgumentException e) {
-            throw new com.restaurant.reservation_api.exception.BusinessException("Invalid status");
+    private void validateReservation(CreateReservationRequest request, RestaurantTable table) {
+        if (request.dateTime().isBefore(LocalDateTime.now())) {
+            throw new ValidationException(MSG_PAST_TIME);
         }
-    }
 
-    private void validateReservation(ReservationRequest request, RestaurantTable table) {
         if (request.guestCount() > table.getCapacity()) {
             throw new ConflictException(MSG_CAPACITY_EXCEEDED);
         }
@@ -110,7 +129,6 @@ public class ReservationService {
 
     private void checkOpeningHours(Restaurant restaurant, LocalTime requestTime) {
         LocalTime diningEndTime = requestTime.plusHours(DINING_DURATION_HOURS);
-
         if (requestTime.isBefore(restaurant.getOpeningTime()) ||
                 diningEndTime.isAfter(restaurant.getClosingTime())) {
             throw new ConflictException(MSG_OUTSIDE_HOURS);
