@@ -12,26 +12,28 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 预订的桌位 (A reservation is for one table)
+    // A reservation is associated with one table (one-to-one mapping for
+    // reservation-table)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     private RestaurantTable table;
 
-    // 预订的客户 (A customer can have multiple reservations)
+    // A customer can have multiple reservations (one-to-many mapping for
+    // customer-reservations)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     @Column(nullable = false)
-    private LocalDateTime startTime; // 预订开始时间
+    private LocalDateTime startTime; // Reservation start time
 
     @Column(nullable = false)
-    private LocalDateTime endTime; // 预估结束时间，用于冲突检查
+    private LocalDateTime endTime; // Estimated end time, used for conflict checking
 
     @Column(nullable = false)
-    private int partySize; // 预订人数
+    private int partySize; // Number of guests for the reservation
 
-    // 预订状态 (使用 Enum)
+    // Reservation status (using Enum)
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ReservationStatus status = ReservationStatus.PENDING;
