@@ -3,8 +3,8 @@ POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "fullName": "Alice Johnson",
-  "email": "alice@example.com",
+  "fullName": "Jobs Johnson",
+  "email": "jobs@example.com",
   "phoneNumber": "+1234567890"
 }
 
