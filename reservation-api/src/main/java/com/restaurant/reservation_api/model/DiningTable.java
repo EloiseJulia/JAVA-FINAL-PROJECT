@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.model;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotBlank;
@@ -23,6 +24,7 @@ public class DiningTable {
     private Integer capacity;
 
     @ManyToOne(optional = false)
+    @JsonIgnore
     private Restaurant restaurant;
 
     public Long getId() {

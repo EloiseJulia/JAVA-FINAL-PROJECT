@@ -3,6 +3,9 @@ package com.restaurant.reservation_api.controller;
 import com.restaurant.reservation_api.model.DiningTable;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.service.RestaurantService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.MediaType;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +29,7 @@ public class RestaurantController {
      * 兼容 api-tests.http：通过 JSON 请求体创建餐厅
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Restaurant> create(@RequestBody CreateRestaurantRequest req) {
+    public ResponseEntity<Restaurant> create(@Valid @RequestBody CreateRestaurantRequest req) {
         LocalTime open;
         LocalTime close;
         try {
@@ -44,28 +47,35 @@ public class RestaurantController {
      * 兼容 api-tests.http：通过 JSON 请求体添加餐桌
      */
     @PostMapping(path = "/{id}/tables", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<DiningTable> addTable(@PathVariable Long id, @RequestBody AddTableRequest req) {
-        // 现有服务方法需要 name，api-tests 提供 tableNumber 与 capacity。
-        // 采用可读名称拼接，确保最小改动。
+    public ResponseEntity<DiningTable> addTable(@PathVariable Long id, @Valid @RequestBody AddTableRequest req) {
         String name = "Table " + req.getTableNumber();
-        return ResponseEntity.ok(restaurantService.addTable(id, name, req.getCapacity()));
+        return ResponseEntity.ok(restaurantService.addTable(id, req.getTableNumber(), name, req.getCapacity()));
     }
 
     @GetMapping("/{id}/availability")
     public ResponseEntity<List<DiningTable>> availability(@PathVariable Long id,
             @RequestParam(name = "date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            // 兼容参数名 time（api-tests.http）与原先的 start
-            @RequestParam(name = "time") @DateTimeFormat(pattern = "HH:mm") LocalTime time,
+            // 兼容参数名 time（api-tests.http）与原先的 start - 可选
+            @RequestParam(name = "time", required = false) String timeStr,
             @RequestParam(name = "slotHours", defaultValue = "2") int slotHours) {
+        LocalTime time = null;
+        if (timeStr != null && !timeStr.isBlank()) {
+            time = LocalTime.parse(timeStr);
+        } else {
+            time = LocalTime.MIDNIGHT;
+        }
         return ResponseEntity.ok(restaurantService.findAvailableTables(id, date, time, slotHours));
     }
 
     // 请求体 DTO
     public static class CreateRestaurantRequest {
+        @jakarta.validation.constraints.NotBlank
         private String name;
         private String address;
         private String phone;
+        @jakarta.validation.constraints.NotBlank
         private String openTime; // HH:mm:ss
+        @jakarta.validation.constraints.NotBlank
         private String closeTime; // HH:mm:ss
 
         public String getName() {
@@ -110,7 +120,9 @@ public class RestaurantController {
     }
 
     public static class AddTableRequest {
+        @jakarta.validation.constraints.Min(1)
         private int tableNumber;
+        @jakarta.validation.constraints.Min(1)
         private int capacity;
 
         public int getTableNumber() {

@@ -77,6 +77,13 @@ public class ReservationService {
     }
 
     public Reservation create(CreateReservationRequest req) {
+        if (req == null) {
+            throw new IllegalArgumentException("request cannot be null");
+        }
+        if (req.getTableId() == null || req.getCustomerId() == null || req.getReservationTime() == null
+                || req.getGuests() == null) {
+            throw new IllegalArgumentException("missing required fields");
+        }
         // Past time check first to satisfy tests that expect Conflict before repo
         // access
         if (req.getReservationTime().isBefore(LocalDateTime.now())) {

@@ -5,6 +5,9 @@ import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.service.CustomerService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +32,7 @@ public class CustomerController {
      * 接受 JSON 请求体，兼容 api-tests.http 中的注册请求
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Customer> register(@RequestBody RegisterCustomerRequest req) {
+    public ResponseEntity<Customer> register(@Valid @RequestBody RegisterCustomerRequest req) {
         return ResponseEntity.ok(customerService.register(req.getName(), req.getEmail(), req.getPhone()));
     }
 
@@ -41,7 +44,9 @@ public class CustomerController {
     }
 
     public static class RegisterCustomerRequest {
+        @jakarta.validation.constraints.NotBlank
         private String name;
+        @jakarta.validation.constraints.Email
         private String email;
         private String phone;
 

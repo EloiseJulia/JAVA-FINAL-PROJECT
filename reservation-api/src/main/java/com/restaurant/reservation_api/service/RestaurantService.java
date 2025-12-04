@@ -40,10 +40,11 @@ public class RestaurantService {
     }
 
     @Transactional
-    public DiningTable addTable(Long restaurantId, String name, int capacity) {
+    public DiningTable addTable(Long restaurantId, int tableNumber, String name, int capacity) {
         Restaurant r = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
         DiningTable t = new DiningTable();
+        t.setTableNumber(tableNumber);
         t.setName(name);
         t.setCapacity(capacity);
         t.setRestaurant(r);
