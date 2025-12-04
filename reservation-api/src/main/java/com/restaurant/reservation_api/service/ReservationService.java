@@ -33,49 +33,51 @@ public class ReservationService {
         this.customerService = customerService;
     }
 
-    public ReservationResponse create(CreateReservationRequest req) {
+    public ReservationResponse create(CreateReservationRequest reservationRequest) {
         LocalDateTime now = LocalDateTime.now();
-        if (req.getStartTime().isBefore(now))
+        if (reservationRequest.getStartTime().isBefore(now))
             throw new InvalidRequestException("Cannot book in the past");
 
-        TableEntity table = tableRepository.findById(req.getTableId())
+        TableEntity table = tableRepository.findById(reservationRequest.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
-        Restaurant restaurant = restaurantRepository.findById(req.getRestaurantId())
+        Restaurant restaurant = restaurantRepository.findById(reservationRequest.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
         if (!table.getRestaurant().getId().equals(restaurant.getId()))
             throw new InvalidRequestException("Table does not belong to restaurant");
-        if (req.getGuests() > table.getCapacity())
+        if (reservationRequest.getGuests() > table.getCapacity())
             throw new InvalidRequestException("Number of guests exceeds table capacity");
 
-        LocalTime startLocal = req.getStartTime().toLocalTime();
+        LocalTime startLocal = reservationRequest.getStartTime().toLocalTime();
         if (startLocal.isBefore(restaurant.getOpenTime()) || startLocal.isAfter(restaurant.getCloseTime()))
             throw new InvalidRequestException("Reservation outside opening hours");
 
-        LocalDateTime endTime = req.getStartTime().plus(SLOT_MINUTES, ChronoUnit.MINUTES);
-
-        List<Reservation> conflicts = reservationRepository.findConflicting(table.getId(), req.getStartTime(), endTime);
+        LocalDateTime endTime = reservationRequest.getStartTime().plus(SLOT_MINUTES, ChronoUnit.MINUTES);
+        List<Reservation> conflicts = reservationRepository.findConflicting(table.getId(),
+                reservationRequest.getStartTime(), endTime);
         if (!conflicts.isEmpty())
             throw new ConflictException("Selected table is already booked for this time slot");
 
-        Customer customer = customerService.findEntity(req.getCustomerId());
-        Reservation res = new Reservation(table, customer, req.getGuests(), req.getStartTime(), endTime);
+        Customer customer = customerService.findEntity(reservationRequest.getCustomerId());
+        Reservation res = new Reservation(table, customer, reservationRequest.getGuests(),
+                reservationRequest.getStartTime(), endTime);
         Reservation saved = reservationRepository.save(res);
         return map(saved);
     }
 
     public ReservationResponse findById(Long id) {
-        Reservation r = reservationRepository.findById(id)
+        Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-        return map(r);
+        return map(reservation);
     }
 
     public ReservationResponse cancel(Long id) {
-        Reservation r = reservationRepository.findById(id)
+        Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-        if (r.getStatus() != ReservationStatus.PENDING && r.getStatus() != ReservationStatus.CONFIRMED)
+        if (reservation.getStatus() != ReservationStatus.PENDING
+                && reservation.getStatus() != ReservationStatus.CONFIRMED)
             throw new ConflictException("Only PENDING or CONFIRMED reservations can be cancelled");
-        r.setStatus(ReservationStatus.CANCELLED);
-        return map(reservationRepository.save(r));
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        return map(reservationRepository.save(reservation));
     }
 
     public List<ReservationResponse> findByCustomer(Long customerId) {
@@ -83,8 +85,9 @@ public class ReservationService {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    private ReservationResponse map(Reservation r) {
-        return new ReservationResponse(r.getId(), r.getTable().getId(), r.getCustomer().getId(), r.getGuests(),
-                r.getStartTime(), r.getEndTime(), r.getStatus());
+    private ReservationResponse map(Reservation reservation) {
+        return new ReservationResponse(reservation.getId(), reservation.getTable().getId(),
+                reservation.getCustomer().getId(), reservation.getGuests(),
+                reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus());
     }
 }
