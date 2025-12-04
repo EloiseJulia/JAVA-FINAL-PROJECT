@@ -1,5 +1,5 @@
 package com.restaurant.reservation_api.entity;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +25,23 @@ public class Customer {
 
     @OneToMany(mappedBy = "customer")
     private List<Reservation> reservations = new ArrayList<>();
+
+    // ✅ 新增：密码 (存加密后的字符串)
+    // @JsonIgnore 很重要！防止返回用户信息时把密码泄露出去
+    @JsonIgnore
+    @Column(nullable = false)
+    private String password;
+
+    // ✅ 新增：角色 (ROLE_USER, ROLE_ADMIN)
+    @Column(nullable = false)
+    private String role;
+
+    // --- Getters and Setters for new fields ---
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 
     public Customer() {}
 

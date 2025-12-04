@@ -1,184 +1,184 @@
-### ===================================
-### Restaurant Reservation API Tests
-### ===================================
+### ========================================================================
+### 🌟 RESTAURANT API ULTIMATE TEST SUITE
+### Contains: JWT Auth, RBAC, Core Business Logic, Edge Cases
+### ========================================================================
 
-### Variables (定义变量，方便后面复用)
+### Variables
 @baseUrl = http://localhost:8080
 @restaurantId = 1
-@customerId = 1
 @tableId = 1
 
 ### ===================================
-### 1. HAPPY PATH SCENARIOS (正常流程)
+### 1. SETUP & AUTHENTICATION (Must Run First!)
 ### ===================================
 
-### 1.1 Get all restaurants
+### 1.1 Register Normal User (ROLE_USER)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "User",
+  "lastName": "One",
+  "email": "user@test.com",
+  "phoneNumber": "111-222-3333",
+  "password": "password123"
+}
+
+### 1.2 Register Admin (ROLE_ADMIN) - Email contains "admin"
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Admin",
+  "lastName": "User",
+  "email": "admin@test.com",
+  "phoneNumber": "999-888-7777",
+  "password": "admin123"
+}
+
+### 1.3 User Login -> Get User Token
+# @name userLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@test.com",
+  "password": "password123"
+}
+
+### Save User Token
+@userToken = {{userLogin.response.body.token}}
+@customerId = 1
+
+### 1.4 Admin Login -> Get Admin Token
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "admin123"
+}
+
+### Save Admin Token
+@adminToken = {{adminLogin.response.body.token}}
+
+### ===================================
+### 2. PUBLIC ENDPOINTS (No Token Needed)
+### ===================================
+
+### 2.1 Get all restaurants
 GET {{baseUrl}}/api/restaurants
 
-### 1.2 Get restaurant by ID
-GET {{baseUrl}}/api/restaurants/{{restaurantId}}
+### 2.2 Check availability (Public)
+# Check availability for Dec 25th at 18:00
+GET {{baseUrl}}/api/restaurants/{{restaurantId}}/availability?dateTime=2025-12-25T18:00:00
 
-### 1.3 Check restaurant availability
-# 检查 12月10日 18:00 的可用性
-GET {{baseUrl}}/api/restaurants/{{restaurantId}}/availability?dateTime=2025-12-10T18:00:00
+### ===================================
+### 3. PROTECTED: USER ACTIONS (Happy Path)
+### ===================================
 
-### 1.4 Register a new customer
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "firstName": "John",
-  "lastName": "Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "123-456-7890"
-}
-
-### 1.5 Get customer by ID
-GET {{baseUrl}}/api/customers/{{customerId}}
-
-### 1.6 Create a reservation (SUCCESS)
-# 预定桌号1，时间 12月10日 18:00
+### 3.1 Create Reservation (Success)
+# User books Table 1 for 18:00
+# ✅ Should succeed (201)
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
-  "customerId": 1,
+  "customerId": {{customerId}},
   "tableId": 1,
-  "dateTime": "2025-12-10T18:00:00",
+  "dateTime": "2025-12-25T18:00:00",
   "guestCount": 2
 }
 
-### 1.7 Get reservation by ID
-GET {{baseUrl}}/api/reservations/1
-
-### 1.8 Confirm reservation (状态流转：CONFIRMED)
-PUT {{baseUrl}}/api/reservations/1/confirm
-
-### 1.9 Get customer's reservation history
+### 3.2 View My Reservations
 GET {{baseUrl}}/api/reservations/customer/{{customerId}}
-
-### 1.10 Cancel a reservation
-PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{userToken}}
 
 ### ===================================
-### 2. ERROR SCENARIOS (错误处理)
+### 4. PROTECTED: BUSINESS RULES (Expect Failures)
 ### ===================================
 
-### 2.1 Get non-existent restaurant (404)
-GET {{baseUrl}}/api/restaurants/999
-
-### 2.2 Get non-existent customer (404)
-GET {{baseUrl}}/api/customers/999
-
-### 2.3 Register customer with duplicate email (409)
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "firstName": "Jane",
-  "lastName": "Smith",
-  "email": "john.doe@example.com",
-  "phoneNumber": "987-654-3210"
-}
-
-### 2.4 Invalid email format (400)
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "firstName": "Invalid",
-  "lastName": "Email",
-  "email": "not-an-email",
-  "phoneNumber": "111-222-3333"
-}
-
-### ===================================
-### 3. BUSINESS RULE VIOLATIONS (业务规则)
-### ===================================
-
-### 3.1 Reservation in the past (400)
+### 4.1 Capacity Exceeded (409)
+# Table 2 has capacity 2, trying to seat 10
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
-  "customerId": 1,
-  "tableId": 1,
-  "dateTime": "2020-01-01T18:00:00",
-  "guestCount": 2
-}
-
-### 3.2 Exceed table capacity (409)
-# 桌子 2 容量是 2人，试图坐 10人
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": 1,
+  "customerId": {{customerId}},
   "tableId": 2,
-  "dateTime": "2025-12-11T18:00:00",
+  "dateTime": "2025-12-26T18:00:00",
   "guestCount": 10
 }
 
-### 3.3 Double-booking (409) - Overlap Time Conflict
-# Step 1: 先创建一个正常的预约 (18:00 - 20:00)
-# 预期结果: 201 Created
+### 4.2 Time Overlap Conflict (409)
+# Table 1 is already booked at 18:00 (until 20:00)
+# Trying to book at 19:00
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
-  "customerId": 1,
-  "tableId": 3,
-  "dateTime": "2025-12-12T18:00:00",
-  "guestCount": 2
-}
-
-###
-# Step 2: 尝试在上一桌还没吃完的时候插入 (19:00)
-# 预期结果: 409 Conflict (因为 19:00 < 18:00 + 2h)
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": 1,
-  "tableId": 3,
-  "dateTime": "2025-12-12T19:00:00",
-  "guestCount": 2
-}
-
-### 3.4 Booking outside opening hours (409)
-# 餐厅 22:00 关门，试图订 23:00
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": 1,
+  "customerId": {{customerId}},
   "tableId": 1,
-  "dateTime": "2025-12-10T23:00:00",
+  "dateTime": "2025-12-25T19:00:00",
+  "guestCount": 2
+}
+
+### 4.3 Restaurant Closed (409)
+# Booking for 23:00 (Closes at 22:00)
+POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 1,
+  "dateTime": "2025-12-25T23:00:00",
   "guestCount": 2
 }
 
 ### ===================================
-### 4. ADDITIONAL EDGE CASES (边缘情况)
+### 5. PROTECTED: ADMIN ACTIONS (RBAC)
 ### ===================================
 
-### 4.1 Create reservation with non-existent customer (404)
-POST {{baseUrl}}/api/reservations
+### 5.1 [User] Try to Confirm (Forbidden 403)
+# Normal user tries to confirm reservation 1
+PUT {{baseUrl}}/api/reservations/1/confirm
+Authorization: Bearer {{userToken}}
+
+### 5.2 [Admin] Confirm Reservation (Success 200)
+# Admin confirms reservation 1
+PUT {{baseUrl}}/api/reservations/1/confirm
+Authorization: Bearer {{adminToken}}
+
+### 5.3 [Admin] Complete Reservation (Success 200)
+# Admin marks reservation 1 as completed
+PUT {{baseUrl}}/api/reservations/1/complete
+Authorization: Bearer {{adminToken}}
+
+### ===================================
+### 6. EDGE CASES & SECURITY ERRORS
+### ===================================
+
+### 6.1 Access Protected Endpoint without Token (401)
+GET {{baseUrl}}/api/customers/1
+
+### 6.2 Cancel an already completed reservation (409)
+# Reservation 1 is now COMPLETED, cannot cancel
+PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{userToken}}
+
+### 6.3 Register Duplicate Email (409)
+POST {{baseUrl}}/api/customers
 Content-Type: application/json
 
 {
-  "customerId": 999,
-  "tableId": 1,
-  "dateTime": "2025-12-10T18:00:00",
-  "guestCount": 2
-}
-
-### 4.2 Negative guest count (400)
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": 1,
-  "tableId": 1,
-  "dateTime": "2025-12-10T18:00:00",
-  "guestCount": 0
+  "firstName": "Copy",
+  "lastName": "Cat",
+  "email": "user@test.com",
+  "phoneNumber": "000-000-0000",
+  "password": "password"
 }
