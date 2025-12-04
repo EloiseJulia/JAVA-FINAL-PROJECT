@@ -133,11 +133,17 @@ All five mandatory business rules are enforced within the `ReservationService` l
 
 ---
 
-## 🏆 5. Bonus Feature: Unit Tests (Bonus 1)
+## 🏆 5. Bonus Features Implemented
 
-**(Implemented)** Comprehensive unit tests were developed for the `Service` layer using **JUnit 5** and **Mockito**.
+### 5.1 Unit Tests (Bonus 1)
 
-- **Coverage:** Tests cover success paths and all **business exception scenarios** (e.g., testing double-booking logic) by mocking the `Repository` layer and verifying service logic, as required.
+- **(Implemented)** Comprehensive unit tests were developed for the core Service layer using JUnit 5 and Mockito, covering all business rule success and failure scenarios.
+
+### 5.2 Review System (Bonus 3)
+
+- **(Implemented)** The system includes a dedicated Review module that adds significant complexity and value.
+- **Review Constraints**: Reviews can only be created for reservations that are in a COMPLETED status and have not been CANCELLED.
+- **Average Rating**: The service dynamically maintains and updates the averageRating and reviewCount for the associated Restaurant whenever a new review is submitted.
 
 ---
 
@@ -161,16 +167,18 @@ All five mandatory business rules are enforced within the `ReservationService` l
 
 ## 📝 8. API Endpoints
 
-All endpoints follow RESTful conventions. Base URL: `/api`.
+All endpoints follow RESTful conventions. Base URL: `/api`。
 
-| URL Path                                  | HTTP Method | Description                                | Status Code Notes          |
-| :---------------------------------------- | :---------- | :----------------------------------------- | :------------------------- |
-| `/restaurants`                            | `POST`      | Create a new restaurant.                   | 201 Created                |
-| `/restaurants/{id}/tables`                | `POST`      | Create a new table for a restaurant.       | 201 Created                |
-| `/restaurants/{id}/availability?date=...` | `GET`       | Check available time slots (Core Feature). | 200 OK                     |
-| `/reservations`                           | `POST`      | Create a new reservation.                  | 201 Created / 400 / 409    |
-| `/reservations/{id}/cancel`               | `PATCH`     | Cancel an existing reservation.            | 200 OK / 409 Conflict      |
-| `/customers`                              | `POST`      | Register a new customer.                   | 201 Created / 409 Conflict |
+| URL Path                                  | HTTP Method | Description                                        | Status Code Notes              |
+| :---------------------------------------- | :---------- | :------------------------------------------------- | :----------------------------- |
+| `/restaurants`                            | `POST`      | Create a new restaurant.                           | 201 Created / 400              |
+| `/restaurants/{id}/tables`                | `POST`      | Create a new table for a restaurant.               | 201 Created / 404              |
+| `/restaurants/{id}/availability?date=...` | `GET`       | Check available time slots (Core Feature).         | 200 OK                         |
+| `/customers`                              | `POST`      | Register a new customer (Email unique check).      | 201 Created / **409 Conflict** |
+| `/customers/{id}/reservations`            | `GET`       | Query customer's reservation history (Core Query). | 200 OK / 404                   |
+| `/reservations`                           | `POST`      | Create a new reservation.                          | 201 Created / **400 / 409**    |
+| `/reservations/{id}/cancel`               | `PATCH`     | Cancel an existing reservation.                    | 200 OK / **409 Conflict**      |
+| `/reservations/{id}/reviews`              | `POST`      | Review System (Bonus 3).                           | 201 Created / **400 / 409**    |
 
 ---
 
