@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.dto.request;
 
-import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
@@ -18,7 +18,7 @@ public class CreateReservationRequest {
     private Long tableId;
 
     @NotNull(message = "Date is required")
-    @Future(message = "Reservation date must be in the future")
+    @FutureOrPresent(message = "Reservation date must be in the future or today")
     private LocalDate date;
 
     @NotNull(message = "Time is required")
