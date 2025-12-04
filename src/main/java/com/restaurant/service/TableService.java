@@ -4,12 +4,11 @@ package com.restaurant.service;
 import com.restaurant.dto.TableDTO;
 import com.restaurant.entity.Restaurant;
 import com.restaurant.entity.Table;
-import com.restaurant.exception.BusinessRuleException;
+import com.restaurant.exception.BadRequestException;
+
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.TableRepository;
-
-import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +24,8 @@ public class TableService {
     @Autowired
     private RestaurantRepository restaurantRepository;
 
+    /*---------------------- Public Methods ----------------------*/
+
     public List<TableDTO> getAllTables() {
         return tableRepository.findAll().stream()
                 .map(this::convertToDTO)
@@ -32,46 +33,58 @@ public class TableService {
     }
 
     public TableDTO getTableById(Long id) {
-        Table table = tableRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id " + id));
+        Table table = getTableOrThrow(id);
         return convertToDTO(table);
     }
 
     public TableDTO createTable(TableDTO tableDTO) {
-        if (tableDTO.getRestaurantId() == null) {
-            throw new BusinessRuleException("restaurantId is required");
-        }
-        Restaurant restaurant = restaurantRepository.findById(tableDTO.getRestaurantId())
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id " + tableDTO.getRestaurantId()));
+        validateCreateInput(tableDTO);
+        Restaurant restaurant = getRestaurantOrThrow(tableDTO.getRestaurantId());
 
         Table table = convertToEntity(tableDTO);
         table.setRestaurant(restaurant);
+
         return convertToDTO(tableRepository.save(table));
     }
 
     public TableDTO updateTable(Long id, TableDTO tableDTO) {
-        Table table = tableRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id " + id));
-
-        if (tableDTO.getRestaurantId() != null) {
-            Restaurant restaurant = restaurantRepository.findById(tableDTO.getRestaurantId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id " + tableDTO.getRestaurantId()));
-            table.setRestaurant(restaurant);
-        }
-
-        table.setTableNumber(tableDTO.getTableNumber());
-        table.setCapacity(tableDTO.getCapacity());
-        table.setAvailable(tableDTO.isAvailable());
-
+        Table table = getTableOrThrow(id);
+        updateTableFields(table, tableDTO);
         return convertToDTO(tableRepository.save(table));
     }
 
     public void deleteTable(Long id) {
-        boolean exists = tableRepository.existsById(id);
-        if (!exists) {
+        if (!tableRepository.existsById(id)) {
             throw new ResourceNotFoundException("Table not found with id " + id);
         }
         tableRepository.deleteById(id);
+    }
+
+    /*---------------------- Private Helpers ----------------------*/
+
+    private Table getTableOrThrow(Long id) {
+        return tableRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id " + id));
+    }
+
+    private Restaurant getRestaurantOrThrow(Long id) {
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id " + id));
+    }
+
+    private void validateCreateInput(TableDTO dto) {
+        if (dto.getRestaurantId() == null) {
+            throw new BadRequestException("restaurantId is required");
+        }
+    }
+
+    private void updateTableFields(Table table, TableDTO dto) {
+        if (dto.getRestaurantId() != null) {
+            table.setRestaurant(getRestaurantOrThrow(dto.getRestaurantId()));
+        }
+        table.setTableNumber(dto.getTableNumber());
+        table.setCapacity(dto.getCapacity());
+        table.setAvailable(dto.isAvailable());
     }
 
     private TableDTO convertToDTO(Table table) {

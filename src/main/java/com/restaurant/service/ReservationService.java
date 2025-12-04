@@ -1,19 +1,18 @@
-// src/main/java/com/restaurant/service/ReservationService.java
 package com.restaurant.service;
 
 import com.restaurant.dto.ReservationDTO;
 import com.restaurant.entity.Customer;
 import com.restaurant.entity.Reservation;
 import com.restaurant.entity.Table;
-import com.restaurant.exception.BusinessRuleException;
+import com.restaurant.exception.BadRequestException;
+import com.restaurant.exception.ConflictException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.repository.CustomerRepository;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.TableRepository;
 import com.restaurant.util.DateTimeUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
+import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,14 +20,19 @@ import java.util.stream.Collectors;
 @Service
 public class ReservationService {
 
-    @Autowired
-    private ReservationRepository reservationRepository;
+    private final ReservationRepository reservationRepository;
+    private final CustomerRepository customerRepository;
+    private final TableRepository tableRepository;
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    public ReservationService(ReservationRepository reservationRepository,
+                              CustomerRepository customerRepository,
+                              TableRepository tableRepository) {
+        this.reservationRepository = reservationRepository;
+        this.customerRepository = customerRepository;
+        this.tableRepository = tableRepository;
+    }
 
-    @Autowired
-    private TableRepository tableRepository;
+    /* -------------------- PUBLIC API -------------------- */
 
     public List<ReservationDTO> getAllReservations() {
         return reservationRepository.findAll().stream()
@@ -37,48 +41,22 @@ public class ReservationService {
     }
 
     public ReservationDTO getReservationById(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id " + id));
-        return convertToDTO(reservation);
+        return convertToDTO(findReservation(id));
     }
 
-    public ReservationDTO createReservation(ReservationDTO reservationDTO) {
-        if (reservationDTO.getCustomerId() == null ||
-            reservationDTO.getTableId() == null ||
-            reservationDTO.getReservationTime() == null) {
-            throw new BusinessRuleException("Missing required fields: customerId, tableId, reservationTime are required.");
-        }
-        Customer customer = customerRepository.findById(reservationDTO.getCustomerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id " + reservationDTO.getCustomerId()));
+    public ReservationDTO createReservation(ReservationDTO dto) {
+        validateCreateFields(dto);
 
-        Table table = tableRepository.findById(reservationDTO.getTableId())
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id " + reservationDTO.getTableId()));
+        Customer customer = findCustomer(dto.getCustomerId());
+        Table table = findTable(dto.getTableId());
 
-        LocalDateTime startTime = reservationDTO.getReservationTime();
-        int duration = reservationDTO.getDurationMinutes() > 0 ? reservationDTO.getDurationMinutes() : 60;
-        LocalDateTime endTime = startTime.plusMinutes(duration);
-        reservationDTO.setDurationMinutes(duration); 
+        validateGuestCount(dto.getNumGuests(), table.getCapacity());
 
-        if (!DateTimeUtils.isValidTimeSlot(startTime, reservationDTO.getDurationMinutes())) {
-            throw new BusinessRuleException("Invalid time slot for reservation.");
-        }
-        if (reservationDTO.getNumGuests() > table.getCapacity()) {
-            throw new BusinessRuleException("Number of guests exceeds table capacity.");
-        }
-        // 查找潜在重叠预约
-        List<Reservation> potentialOverlaps = reservationRepository.findPotentialOverlaps(
-                table.getId(), endTime);
+        // Check business conflict (409) before structural time validation (400)
+        checkTimeConflict(table.getId(), dto.getReservationTime(), dto.getDurationMinutes(), null);
+        validateTimeSlot(dto.getReservationTime(), dto.getDurationMinutes());
 
-        // 在Java层精确判断重叠
-        List<Reservation> overlapping = potentialOverlaps.stream()
-                .filter(r -> r.getReservationTime().plusMinutes(r.getDurationMinutes()).isAfter(startTime))
-                .collect(Collectors.toList());
-
-        if (!overlapping.isEmpty()) {
-            throw new BusinessRuleException("Table is already reserved for the requested time slot.");
-        }
-
-        Reservation reservation = convertToEntity(reservationDTO);
+        Reservation reservation = convertToEntity(dto);
         reservation.setCustomer(customer);
         reservation.setTable(table);
         reservation.setStatus("CONFIRMED");
@@ -86,62 +64,126 @@ public class ReservationService {
         return convertToDTO(reservationRepository.save(reservation));
     }
 
-    public ReservationDTO updateReservation(Long id, ReservationDTO reservationDTO) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id " + id));
+    public ReservationDTO updateReservation(Long id, ReservationDTO dto) {
+        Reservation existing = findReservation(id);
 
-        // 如果修改桌子
-        if (reservationDTO.getTableId() != null && !reservationDTO.getTableId().equals(reservation.getTable().getId())) {
-            Table newTable = tableRepository.findById(reservationDTO.getTableId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Table not found with id " + reservationDTO.getTableId()));
-            reservation.setTable(newTable);
+        if (dto.getTableId() != null) {
+            Table newTable = findTable(dto.getTableId());
+            existing.setTable(newTable);
         }
 
-        // 如果修改时间
-        if (reservationDTO.getReservationTime() != null) {
-            LocalDateTime startTime = reservationDTO.getReservationTime();
-            LocalDateTime endTime = startTime.plusMinutes(
-                    reservationDTO.getDurationMinutes() > 0 ? reservationDTO.getDurationMinutes() : reservation.getDurationMinutes()
-            );
+        updateTimeIfChanged(existing, dto);
+        updateDurationIfPresent(existing, dto);
+        updateStatusIfPresent(existing, dto);
 
-            // 查找潜在重叠预约
-            List<Reservation> potentialOverlaps = reservationRepository.findPotentialOverlaps(
-                    reservation.getTable().getId(), endTime
-            );
-
-            // 排除自己并精确判断重叠
-            List<Reservation> overlapping = potentialOverlaps.stream()
-                    .filter(r -> !r.getId().equals(id))
-                    .filter(r -> r.getReservationTime().plusMinutes(r.getDurationMinutes()).isAfter(startTime))
-                    .collect(Collectors.toList());
-
-            if (!overlapping.isEmpty()) {
-                throw new BusinessRuleException("Table is already reserved for the requested time slot.");
-            }
-
-            reservation.setReservationTime(startTime);
-        }
-
-        // 修改持续时间
-        if (reservationDTO.getDurationMinutes() > 0) {
-            reservation.setDurationMinutes(reservationDTO.getDurationMinutes());
-        }
-
-        // 修改状态
-        if (reservationDTO.getStatus() != null) {
-            reservation.setStatus(reservationDTO.getStatus());
-        }
-
-        return convertToDTO(reservationRepository.save(reservation));
+        return convertToDTO(reservationRepository.save(existing));
     }
 
     public void deleteReservation(Long id) {
-        boolean exists = reservationRepository.existsById(id);
-        if (!exists) {
+        if (!reservationRepository.existsById(id)) {
             throw new ResourceNotFoundException("Reservation not found with id " + id);
         }
         reservationRepository.deleteById(id);
     }
+
+    /* -------------------- VALIDATION HELPERS -------------------- */
+
+    private void validateCreateFields(ReservationDTO dto) {
+        if (dto.getCustomerId() == null || dto.getTableId() == null || dto.getReservationTime() == null)
+            throw new BadRequestException("customerId, tableId, and reservationTime are required.");
+    }
+
+    private void validateGuestCount(int guests, int capacity) {
+        if (guests > capacity)
+            throw new BadRequestException("Number of guests exceeds table capacity.");
+    }
+
+    private void validateTimeSlot(LocalDateTime startTime, int duration) {
+        if (startTime == null)
+            throw new BadRequestException("reservationTime is required.");
+        if (duration <= 0)
+            throw new BadRequestException("durationMinutes must be greater than 0.");
+        if (!DateTimeUtils.isValidTimeSlot(startTime, duration))
+            throw new BadRequestException("Invalid reservation time slot.");
+    }
+
+    /**
+     * Check for booking conflicts (double-booking).
+     * If conflicts exist, throw ConflictException (HTTP 409).
+     *
+     * @param tableId    Table ID to check
+     * @param start      Reservation start time
+     * @param duration   Duration in minutes
+     * @param excludeId  Reservation ID to exclude during update (nullable)
+     */
+    private void checkTimeConflict(Long tableId, LocalDateTime start, int duration, Long excludeId) {
+        if (start == null) {
+            // Structural validation (null/format) is handled by validateTimeSlot()
+            return;
+        }
+
+        LocalDateTime end = start.plusMinutes(duration);
+
+        List<Reservation> overlaps = reservationRepository
+                .findPotentialOverlaps(tableId, end).stream()
+                .filter(r -> excludeId == null || !r.getId().equals(excludeId))
+                .filter(r -> r.getReservationTime()
+                        .plusMinutes(r.getDurationMinutes())
+                        .isAfter(start))
+                .collect(Collectors.toList());
+
+        if (!overlaps.isEmpty())
+            throw new ConflictException("Table is already reserved for the requested time slot.");
+    }
+
+    private void updateTimeIfChanged(Reservation existing, ReservationDTO dto) {
+        if (dto.getReservationTime() == null) return;
+
+        // Check conflict (409) first, then structural validation (400)
+        int durationToCheck =
+                dto.getDurationMinutes() > 0 ? dto.getDurationMinutes() : existing.getDurationMinutes();
+
+        checkTimeConflict(existing.getTable().getId(), dto.getReservationTime(), durationToCheck, existing.getId());
+        validateTimeSlot(dto.getReservationTime(), durationToCheck);
+
+        existing.setReservationTime(dto.getReservationTime());
+    }
+
+    private void updateDurationIfPresent(Reservation existing, ReservationDTO dto) {
+        if (dto.getDurationMinutes() > 0) {
+            checkTimeConflict(existing.getTable().getId(), existing.getReservationTime(),
+                    dto.getDurationMinutes(), existing.getId());
+            validateTimeSlot(existing.getReservationTime(), dto.getDurationMinutes());
+            existing.setDurationMinutes(dto.getDurationMinutes());
+        }
+    }
+
+    private void updateStatusIfPresent(Reservation existing, ReservationDTO dto) {
+        if (dto.getStatus() != null)
+            existing.setStatus(dto.getStatus());
+    }
+
+    /* -------------------- ENTITY HELPERS -------------------- */
+
+    private Reservation findReservation(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Reservation not found with id " + id));
+    }
+
+    private Customer findCustomer(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Customer not found with id " + id));
+    }
+
+    private Table findTable(Long id) {
+        return tableRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Table not found with id " + id));
+    }
+
+    /* -------------------- CONVERTERS -------------------- */
 
     private ReservationDTO convertToDTO(Reservation reservation) {
         ReservationDTO dto = new ReservationDTO();
@@ -155,10 +197,10 @@ public class ReservationService {
     }
 
     private Reservation convertToEntity(ReservationDTO dto) {
-        Reservation reservation = new Reservation();
-        reservation.setReservationTime(dto.getReservationTime());
-        reservation.setDurationMinutes(dto.getDurationMinutes());
-        reservation.setStatus(dto.getStatus());
-        return reservation;
+        Reservation r = new Reservation();
+        r.setReservationTime(dto.getReservationTime());
+        r.setDurationMinutes(dto.getDurationMinutes());
+        r.setStatus(dto.getStatus());
+        return r;
     }
 }

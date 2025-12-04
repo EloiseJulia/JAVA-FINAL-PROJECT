@@ -2,25 +2,25 @@
 # Restaurant API
 ################################################################
 
-### get all restaurant
+### 1. Get all restaurants (200 OK)
 GET http://localhost:8080/api/restaurants
 Accept: application/json
 
 ###
 
-### get specific restaurant(exist)
+### 2. Get a restaurant (exists → 200 OK)
 GET http://localhost:8080/api/restaurants/1
 Accept: application/json
 
 ###
 
-### get specific restaurant(not exist)
+### 3. Get a restaurant (not exists → 404 Not Found)
 GET http://localhost:8080/api/restaurants/9999
 Accept: application/json
 
 ###
 
-### create restaurant (useful)
+### 4. Create restaurant (valid → 201 Created)
 POST http://localhost:8080/api/restaurants
 Content-Type: application/json
 
@@ -32,17 +32,17 @@ Content-Type: application/json
 
 ###
 
-### create restaurant(lack of info,400)
+### 5. Create restaurant (missing required fields → 400 Bad Request)
 POST http://localhost:8080/api/restaurants
 Content-Type: application/json
 
 {
-  "address": "No Name St"
+  "address": "Missing Name Street"
 }
 
 ###
 
-### update restaurant(exist)
+### 6. Update restaurant (exists → 200 OK)
 PUT http://localhost:8080/api/restaurants/1
 Content-Type: application/json
 
@@ -54,61 +54,63 @@ Content-Type: application/json
 
 ###
 
-### update restaurant（not exist，404）
+### 7. Update restaurant (not found → 404 Not Found)
 PUT http://localhost:8080/api/restaurants/9999
 Content-Type: application/json
 
 {
   "name": "Nonexistent Restaurant",
-  "address": "Nowhere",
+  "address": "Nowhere City",
   "phone": "000-000-0000"
 }
 
 ###
 
-### delete restaurant (exist)
+### 8. Delete restaurant (exists → 200 OK)
 DELETE http://localhost:8080/api/restaurants/1
 
 ###
 
-### delete restaurant (not exist)
+### 9. Delete restaurant (not found → 404 Not Found)
 DELETE http://localhost:8080/api/restaurants/9999
 
+
+
 ################################################################
-# Customer API - 高级测试
+# Customer API
 ################################################################
 
-### get all cutomer
+### 1. Get all customers (200 OK)
 GET http://localhost:8080/api/customers
 Accept: application/json
 
 ###
 
-### get specific customer (exist)
+### 2. Get customer by ID (exists)
 GET http://localhost:8080/api/customers/1
 Accept: application/json
 
 ###
 
-### get specific customer (not exist)
+### 3. Get customer by ID (not exists → 404)
 GET http://localhost:8080/api/customers/9999
 Accept: application/json
 
 ###
 
-### create customer
+### 4. Create customer (valid → 201 Created)
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
   "name": "John Doe",
-  "email": "johndoe@example.com",
+  "email": "john@example.com",
   "phone": "123-456-7890"
 }
 
 ###
 
-### create customer (lack info)
+### 5. Create customer (invalid: missing name → 400 Bad Request)
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -118,7 +120,7 @@ Content-Type: application/json
 
 ###
 
-### update customer (exist)
+### 6. Update customer (exists → 200 OK)
 PUT http://localhost:8080/api/customers/1
 Content-Type: application/json
 
@@ -130,7 +132,7 @@ Content-Type: application/json
 
 ###
 
-### update customer (not exist)
+### 7. Update customer (not found → 404)
 PUT http://localhost:8080/api/customers/9999
 Content-Type: application/json
 
@@ -142,51 +144,135 @@ Content-Type: application/json
 
 ###
 
-### delete customer (exist)
+### 8. Delete customer (exists → 200 OK)
 DELETE http://localhost:8080/api/customers/2
 
 ###
 
-### delete customer (not exist)
+### 9. Delete customer (not found → 404)
 DELETE http://localhost:8080/api/customers/9999
 
+
+
 ################################################################
-# Reservation API 
+# Table API
 ################################################################
 
-### get all reservation
+### 1. Get all tables
+GET http://localhost:8080/api/tables
+Accept: application/json
+
+###
+
+### 2. Get table by ID (exists)
+GET http://localhost:8080/api/tables/1
+Accept: application/json
+
+###
+
+### 3. Get table by ID (not found → 404)
+GET http://localhost:8080/api/tables/9999
+Accept: application/json
+
+###
+
+### 4. Create table (valid → 201 Created)
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 5,
+  "capacity": 4
+}
+
+###
+
+### 5. Create table (missing required fields → 400 Bad Request)
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 2
+}
+
+###
+
+### 6. Update table (exists → 200 OK)
+PUT http://localhost:8080/api/tables/1
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 1,
+  "capacity": 6
+}
+
+###
+
+### 7. Update table (not found → 404)
+PUT http://localhost:8080/api/tables/9999
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 99,
+  "capacity": 2
+}
+
+###
+
+### 8. Delete table (exists)
+DELETE http://localhost:8080/api/tables/1
+
+###
+
+### 9. Delete table (not found → 404)
+DELETE http://localhost:8080/api/tables/9999
+
+
+
+################################################################
+# Reservation API — Success Scenarios
+################################################################
+
+### 1. Get all reservations
 GET http://localhost:8080/api/reservations
 Accept: application/json
 
 ###
 
-### get specific reservation (exist)
+### 2. Get reservation by ID (exists)
 GET http://localhost:8080/api/reservations/1
 Accept: application/json
 
 ###
 
-### get specific reservation（not exist，404）
+### 3. Get reservation by ID (not exist → 404)
 GET http://localhost:8080/api/reservations/9999
 Accept: application/json
 
 ###
 
-### create reservation (exist)
+### 4. Create reservation (valid → 201 Created)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "customerId": 1,
-  "restaurantId": 1,
   "tableId": 1,
-  "reservationTime": "2025-12-03T19:00:00",
-  "numGuests": 4
+  "reservationTime": "2025-12-10T19:00:00",
+  "numGuests": 4,
+  "durationMinutes": 60
 }
 
-###
+---
 
-### create reservation(lack info 400)
+################################################################
+# Reservation API — Error Scenarios
+################################################################
+
+### ❌ 1. Create reservation (missing fields → 400)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -196,54 +282,20 @@ Content-Type: application/json
 
 ###
 
-### update reservation(exist)
-PUT http://localhost:8080/api/reservations/1
-Content-Type: application/json
-
-{
-  "customerId": 1,
-  "restaurantId": 1,
-  "tableId": 2,
-  "reservationTime": "2025-12-03T20:00:00",
-  "numGuests": 5
-}
-
-###
-
-### Update reservation (not found, 404)
-PUT http://localhost:8080/api/reservations/9999
-Content-Type: application/json
-
-{
-  "customerId": 1,
-  "restaurantId": 1,
-  "tableId": 2,
-  "reservationTime": "2025-12-03T20:00:00",
-  "numGuests": 5
-}
-
-###
-
-### Delete reservation (exists)
-DELETE http://localhost:8080/api/reservations/1
-
-###
-
-### Delete reservation (not found, 404)
-DELETE http://localhost:8080/api/reservations/9999
-
-### Double booking attempt
+### ❌ 2. Double booking attempt → 409 Conflict
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "customerId": 1,
   "tableId": 1,
-  "reservationTime": "2025-12-03T19:00:00",
+  "reservationTime": "2025-12-10T19:00:00",
   "durationMinutes": 60
 }
 
-### Reserve in the past (should fail)
+###
+
+### ❌ 3. Reservation in the past → 400 Bad Request
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -254,85 +306,22 @@ Content-Type: application/json
   "durationMinutes": 60
 }
 
-
-################################################################
-# Table API - Advanced Tests
-################################################################
-
-### Get all tables
-GET http://localhost:8080/api/tables
-Accept: application/json
-
 ###
 
-### Get table by ID (exists)
-GET http://localhost:8080/api/tables/1
-Accept: application/json
-
-###
-
-### Get table by ID (not found, 404)
-GET http://localhost:8080/api/tables/9999
-Accept: application/json
-
-###
-
-### Create table (valid request)
-POST http://localhost:8080/api/tables
+### ❌ 4. Outside opening hours (e.g., 2 AM) → 400 Bad Request
+POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
-  "restaurantId": 1,
-  "tableNumber": 1,
-  "seats": 4
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T02:00:00",
+  "durationMinutes": 60
 }
 
 ###
 
-### Create table (missing required fields, 400)
-POST http://localhost:8080/api/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 1,
-  "capacity": 4
-}
-
-###
-
-### Update table (exists)
-PUT http://localhost:8080/api/tables/1
-Content-Type: application/json
-
-{
-  "restaurantId": 1,
-  "tableNumber": 1,
-  "seats": 6
-}
-
-###
-
-### Update table (not found, 404)
-PUT http://localhost:8080/api/tables/9999
-Content-Type: application/json
-
-{
-  "restaurantId": 1,
-  "tableNumber": 9,
-  "seats": 2
-}
-
-###
-
-### Delete table (exists)
-DELETE http://localhost:8080/api/tables/1
-
-###
-
-### Delete table (not found, 404)
-DELETE http://localhost:8080/api/tables/9999
-
-### Exceed table capacity
+### ❌ 5. Exceed table capacity → 400 Bad Request
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -340,7 +329,24 @@ Content-Type: application/json
   "customerId": 1,
   "tableId": 2,
   "reservationTime": "2025-12-09T14:00:00",
-  "numGuests": 10
+  "numGuests": 10,
+  "durationMinutes": 60
 }
 
- 
+###
+
+### ❌ 6. Update reservation (not found → 404)
+PUT http://localhost:8080/api/reservations/9999
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-11T19:00:00",
+  "numGuests": 4
+}
+
+###
+
+### ❌ 7. Delete reservation (not found → 404)
+DELETE http://localhost:8080/api/reservations/9999
