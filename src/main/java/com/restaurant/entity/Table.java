@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Entity
 @Data
-@jakarta.persistence.Table(name = "restaurant_table") // "table" is a reserved word
+@jakarta.persistence.Table(name = "restaurant_table") 
 public class Table {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

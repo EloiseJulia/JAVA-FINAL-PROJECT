@@ -10,10 +10,11 @@ import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-    /**
-     * 找到给定桌子在 endTime 之前开始的预约
-     * 然后在 Service 层进一步判断是否重叠
-     */
+/**
+ * Finds reservations for the given table that start before the specified endTime.
+ * Further overlap checks are performed in the service layer.
+ */
+
     @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId AND r.reservationTime < :endTime")
     List<Reservation> findPotentialOverlaps(@Param("tableId") Long tableId,
                                             @Param("endTime") LocalDateTime endTime);
