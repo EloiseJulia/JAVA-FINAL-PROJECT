@@ -33,3 +33,6 @@ Content-Type: application/json
 
 ### 
 GET http://localhost:8080/api/reservations/customers/1
+
+### 
+GET http://localhost:8080/api/customers/1
