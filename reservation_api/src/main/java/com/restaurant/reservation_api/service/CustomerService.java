@@ -4,6 +4,8 @@ import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.entity.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,16 +15,21 @@ import java.util.List;
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CustomerService(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+
+    public CustomerService(CustomerRepository repo, PasswordEncoder passwordEncoder) {
+    this.customerRepository = repo;
+    this.passwordEncoder = passwordEncoder;
     }
-
     @Transactional
     public Customer registerCustomer(Customer customer) {
         if (customerRepository.existsByEmail(customer.getEmail())) {
             throw new BusinessException("Email already registered: " + customer.getEmail());
         }
+        customer.setPassword(passwordEncoder.encode(customer.getPassword()));
+        // set defult character
+        customer.setRole("USER");
         return customerRepository.save(customer);
     }
 
