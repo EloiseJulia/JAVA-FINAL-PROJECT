@@ -32,19 +32,36 @@ The project structure strictly adheres to the principles of separation of concer
 ```
 
 src/main/java/com/reservation/system
-├── controller/         // Handles HTTP requests and DTO conversion ONLY
-├── service/            // Core Business Logic (5 business rules and transactions)
-├── repository/         // Data Persistence (JPA Repository interfaces)
-├── entity/             // JPA Entity Classes (Data Model)
-├── dto/                // Data Transfer Objects (Strict input/output encapsulation)
-│   ├── customer/
-│   ├── reservation/
-│   ├── restaurant/
-│   └── table/
-└── exception/          // Custom Exception Handling
-├── ResourceConflictException.java  // Maps to 409 Conflict
-├── ResourceNotFoundException.java  // Maps to 404 Not Found
-└── ValidationException.java        // Maps to 400 Bad Request
+├── controller/         // Handles HTTP requests and DTO conversion ONLY
+│   ├── CustomerController.java
+│   ├── RestaurantController.java
+│   └── ReservationController.java  // Also handles Review endpoints (Bonus 3)
+├── service/            // Core Business Logic (5 business rules, transactions)
+│   ├── CustomerService.java
+│   ├── RestaurantService.java
+│   ├── ReservationService.java     // Core logic, enforces all 5 rules
+│   └── ReviewService.java         // Handles Review creation and Rating calculation
+├── repository/         // Data Persistence (JPA Repository interfaces)
+│   ├── CustomerRepository.java
+│   ├── RestaurantRepository.java
+│   ├── TableRepository.java
+│   ├── ReservationRepository.java
+│   └── ReviewRepository.java      // Used for Bonus 3
+├── entity/             // JPA Entity Classes (Data Model)
+│   ├── Customer.java
+│   ├── Restaurant.java            // Contains averageRating field
+│   ├── Table.java
+│   ├── Reservation.java           // Contains status and link to Review
+│   └── Review.java
+├── dto/                // Data Transfer Objects (Strict input/output encapsulation)
+│   ├── reservation/               // e.g., ReservationRequest, ReservationResponse
+│   ├── restaurant/                // e.g., RestaurantRequest, RestaurantResponse
+│   └── review/                    // e.g., ReviewRequest (for Bonus 3)
+└── exception/          // Custom Exception Handling
+├── ApiGlobalExceptionHandler.java  // The @RestControllerAdvice component
+├── ResourceConflictException.java  // Maps to 409 Conflict
+├── ResourceNotFoundException.java  // Maps to 404 Not Found
+└── ValidationException.java        // Maps to 400 Bad Request
 
 ```
 

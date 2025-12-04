@@ -81,7 +81,6 @@ Content-Type: application/json
 
 ### 1.6 成功创建桌位 (Table 1) - Restaurant ID 1
 // 预期状态码: 201 Created
-// URL 中直接使用硬编码 ID 1
 POST {{base_url}}/restaurants/1/tables
 Content-Type: application/json
 
@@ -118,7 +117,6 @@ Content-Type: application/json
 }
 
 ### 2.3 成功查询顾客详情 (Happy Path)
-// URL 中直接使用硬编码 ID 1
 // 预期状态码: 200 OK
 GET {{base_url}}/customers/1 
 Accept: application/json
@@ -193,7 +191,7 @@ Content-Type: application/json
 }
 
 ### 3.8 失败创建预订 (Error Path: Past Reservation)
-// 预期状态码: 400 Bad Request
+// 预期状态码: 400 Bad Request (因为 @Future 检查)
 POST {{base_url}}/reservations
 Content-Type: application/json
 
@@ -229,6 +227,7 @@ GET {{base_url}}/restaurants/1/availability?date={{future_date}}
 GET {{base_url}}/customers/1/reservations
 
 ### 3.12 成功创建第二笔预订 (Reservation 2) - ID 2 (用于 Bonus 3)
+// 使用 {{past_date}} 配合临时注释 @Future 的方式运行
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -236,7 +235,7 @@ Content-Type: application/json
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{future_date}}",
+    "date": "{{past_date}}", 
     "time": "{{time_review_2}}",
     "guests": 3
 }
@@ -272,7 +271,7 @@ GET {{base_url}}/customers/999
 ### 6. 点评模块测试 (Review Module) - Bonus 3
 ### ==============================================
 
-// **前提条件：** Reservation 1 (ID 1) 已被取消。Reservation 2 (ID 2) 将用于点评。
+// **前提条件：** Reservation 1 (ID 1) 已被取消。Reservation 2 (ID 2) 用于点评。
 
 ### 6.1 失败创建点评 (Error Path: Cannot review cancelled)
 // 预订 ID 1 (已取消)
@@ -324,6 +323,7 @@ Content-Type: application/json
 }
 
 ### 6.6 成功创建第三笔预订 (Reservation 3) - ID 3
+// 使用 {{past_date}} 配合临时注释 @Future 的方式运行
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -331,7 +331,7 @@ Content-Type: application/json
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{future_date}}", 
+    "date": "{{past_date}}", 
     "time": "{{time_review_3}}",
     "guests": 2
 }
