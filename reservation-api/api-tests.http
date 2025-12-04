@@ -1,8 +1,58 @@
 ### Base URL
 @baseUrl = http://localhost:8080
 
+### ==========================================
+### AUTHENTICATION TESTS
+### ==========================================
+
 ###
-### 1. Happy path - create restaurant (with opening hours)
+### 1. Register a new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123",
+  "email": "testuser@example.com"
+}
+
+###
+### 2. Login with registered user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+###
+### 3. Error - Register with existing username (409 Conflict)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "newpassword",
+  "email": "another@example.com"
+}
+
+###
+### 4. Error - Login with wrong password (400 Bad Request)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "wrongpassword"
+}
+
+### ==========================================
+### RESTAURANT TESTS
+### ==========================================
+
+###
+### 5. Happy path - create restaurant (with opening hours)
 POST {{baseUrl}}/api/restaurants
 Content-Type: application/json
 
@@ -15,28 +65,49 @@ Content-Type: application/json
 }
 
 ###
-### 2. Happy path - create tables for restaurant 1
+### 6. Get all restaurants
+GET {{baseUrl}}/api/restaurants
+
+###
+### 7. Get restaurant by ID
+GET {{baseUrl}}/api/restaurants/1
+
+### ==========================================
+### TABLE TESTS
+### ==========================================
+
+###
+### 8. Happy path - create table 1 for restaurant 1
 POST {{baseUrl}}/api/restaurants/1/tables
 Content-Type: application/json
 
 {
-  "restaurantId": 999,
+  "restaurantId": 1,
   "tableNumber": 1,
   "capacity": 4
 }
 
 ###
+### 9. Happy path - create table 2 for restaurant 1
 POST {{baseUrl}}/api/restaurants/1/tables
 Content-Type: application/json
 
 {
-  "restaurantId": 999,
+  "restaurantId": 1,
   "tableNumber": 2,
   "capacity": 6
 }
 
 ###
-### 3. Happy path - register customer
+### 10. Get tables for restaurant 1
+GET {{baseUrl}}/api/restaurants/1/tables
+
+### ==========================================
+### CUSTOMER TESTS
+### ==========================================
+
+###
+### 11. Happy path - register customer
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
 
@@ -47,8 +118,26 @@ Content-Type: application/json
 }
 
 ###
-### 4. Happy path - create reservation (today + 1 day, 18:00, table 1)
-### Adjust the dateTime before running if needed
+### 12. Get customer profile
+GET {{baseUrl}}/api/customers/1
+
+###
+### 13. Error - validation error (missing required fields)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "phone": ""
+}
+
+### ==========================================
+### RESERVATION TESTS
+### ==========================================
+
+###
+### 14. Happy path - create reservation (future date, 18:00, table 1)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -60,20 +149,39 @@ Content-Type: application/json
 }
 
 ###
-### 5. Happy path - view restaurant availability for that day
+### 15. Happy path - view restaurant availability for that day
 GET {{baseUrl}}/api/restaurants/1/availability?date=2030-01-01
 
 ###
-### 6. Happy path - view reservation details
+### 16. Happy path - view reservation details
 GET {{baseUrl}}/api/reservations/1
 
 ###
-### 7. Happy path - cancel reservation
-POST {{baseUrl}}/api/reservations/1/cancel
+### 17. Happy path - confirm reservation
+POST {{baseUrl}}/api/reservations/1/confirm
 
 ###
-### 8. Error - double-booking same table and time (409 Conflict)
-### First create a valid reservation
+### 18. Happy path - complete reservation (for review testing)
+POST {{baseUrl}}/api/reservations/1/complete
+
+###
+### 19. Happy path - cancel reservation (create new one first)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDateTime": "2030-01-05T18:00:00",
+  "numberOfGuests": 2
+}
+
+###
+### 20. Cancel the reservation
+POST {{baseUrl}}/api/reservations/2/cancel
+
+###
+### 21. Error - double-booking same table and time (409 Conflict)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -97,7 +205,7 @@ Content-Type: application/json
 }
 
 ###
-### 9. Error - booking in the past (400 Bad Request)
+### 22. Error - booking in the past (400 Bad Request)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -109,7 +217,7 @@ Content-Type: application/json
 }
 
 ###
-### 10. Error - booking outside opening hours (400 Bad Request)
+### 23. Error - booking outside opening hours (400 Bad Request)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -121,7 +229,7 @@ Content-Type: application/json
 }
 
 ###
-### 11. Error - exceeding table capacity (400 Bad Request)
+### 24. Error - exceeding table capacity (400 Bad Request)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -133,14 +241,83 @@ Content-Type: application/json
 }
 
 ###
-### 12. Error - validation error (missing required fields)
-POST {{baseUrl}}/api/customers
+### 25. Get customer reservations
+GET {{baseUrl}}/api/customers/1/reservations
+
+### ==========================================
+### REVIEW TESTS (Bonus Feature)
+### ==========================================
+
+###
+### 26. Happy path - create review for completed reservation
+### Note: Reservation 1 must be COMPLETED first (run test 18)
+POST {{baseUrl}}/api/reservations/1/reviews
 Content-Type: application/json
 
 {
-  "name": "",
-  "email": "not-an-email",
-  "phone": ""
+  "rating": 5,
+  "comment": "Excellent food and great service! Highly recommended."
 }
 
+###
+### 27. Get restaurant reviews
+GET {{baseUrl}}/api/restaurants/1/reviews
 
+###
+### 28. Error - review non-completed reservation (400 Bad Request)
+### First create a new reservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDateTime": "2030-02-01T18:00:00",
+  "numberOfGuests": 2
+}
+
+###
+### Then try to review it (should fail - not completed)
+POST {{baseUrl}}/api/reservations/5/reviews
+Content-Type: application/json
+
+{
+  "rating": 4,
+  "comment": "This should fail"
+}
+
+###
+### 29. Error - duplicate review for same reservation (409 Conflict)
+POST {{baseUrl}}/api/reservations/1/reviews
+Content-Type: application/json
+
+{
+  "rating": 3,
+  "comment": "Trying to review again"
+}
+
+###
+### 30. Error - invalid rating (400 Bad Request)
+POST {{baseUrl}}/api/reservations/1/reviews
+Content-Type: application/json
+
+{
+  "rating": 10,
+  "comment": "Invalid rating"
+}
+
+### ==========================================
+### NOT FOUND TESTS
+### ==========================================
+
+###
+### 31. Restaurant not found (404)
+GET {{baseUrl}}/api/restaurants/999
+
+###
+### 32. Reservation not found (404)
+GET {{baseUrl}}/api/reservations/999
+
+###
+### 33. Customer not found (404)
+GET {{baseUrl}}/api/customers/999
