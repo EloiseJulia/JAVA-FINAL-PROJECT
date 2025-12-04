@@ -9,9 +9,13 @@
    
 
 4. Plan your API endpoints
+5.README完善
+
+
 <!-- 12.3 20:12 
 1.complete对应代码
 2.bouns 3 对应结构代码
 3.3对应测试代码 -->完成
+12.4
+完成bonus2，并修改对应的api-test(未测试)
 
-5.README完善

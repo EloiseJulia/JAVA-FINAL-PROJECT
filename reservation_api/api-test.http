@@ -1,12 +1,13 @@
 @baseUrl = http://localhost:8080/api
 @contentType = application/json
+@authHeader = Authorization: Basic alice@example.com password123
 
 # ==========================================
-# 1. 初始化数据 (Setup Data)
+# Phase 1: 初始化数据 (Setup)
 # ==========================================
 
-### 1.1 创建餐厅 (Happy Path)
-# 创建一个只有一个桌子的餐厅，方便测试冲突逻辑
+### 1.1 创建餐厅 (无需认证)
+# 预期结果: 201 Created (生成 Restaurant ID: 1)
 POST {{baseUrl}}/restaurants
 Content-Type: {{contentType}}
 
@@ -17,11 +18,14 @@ Content-Type: {{contentType}}
     "openTime": "10:00:00",
     "closeTime": "22:00:00",
     "tables": [
-        { "tableNumber": 1, "capacity": 4 }
+        { "tableNumber": 1, "capacity": 4 },
+        { "tableNumber": 2, "capacity": 2 }
     ]
 }
 
-### 1.2 注册客户 (Happy Path)
+### 1.2 注册客户 (无需认证)
+# 预期结果: 201 Created (生成 Customer ID: 1)
+# 注意：一定要带 password 字段!
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -29,52 +33,32 @@ Content-Type: {{contentType}}
     "firstName": "Alice",
     "lastName": "Wonderland",
     "email": "alice@example.com",
-    "phoneNumber": "111-222-3333"
+    "phoneNumber": "111-222-3333",
+    "password": "password123"
 }
 
 # ==========================================
-# 2. 查询基础信息 (Basic Queries)
+# Phase 2: 核心功能测试 (Authenticated Core)
 # ==========================================
 
-### 2.1 获取所有餐厅
+### 2.1 获取所有餐厅 (无需认证)
 GET {{baseUrl}}/restaurants
-
-### 2.2 获取单个餐厅详情
+### 2.1.1 获取单个餐厅详情 (View Restaurant Details)
+# 要求: View restaurant details (including tables)
 GET {{baseUrl}}/restaurants/1
 
-### 2.3 获取客户详情
+
+### 2.2 获取客户详情 (需认证)
 GET {{baseUrl}}/customers/1
-
-# ==========================================
-# 3. 预订流程 - 成功场景 (Happy Paths)
-# ==========================================
-
-### 3.1 创建成功预订
-# 预订 12月25日 18:00，2人
-POST {{baseUrl}}/reservations
-Content-Type: {{contentType}}
-
-{
-    "customerId": 1,
-    "restaurantId": 1,
-    "reservationTime": "2025-12-25T18:00:00",
-    "guestCount": 2
-}
-
-### 3.2 查看预订详情
-GET {{baseUrl}}/reservations/1
-
-### 3.3 查看客户的历史预订
+{{authHeader}}
+### 2.2.1 获取客户历史预订 (View Customer History)
+# 要求: View customer's reservation history
 GET {{baseUrl}}/customers/1/reservations
-
-# ==========================================
-# 4. 业务规则验证 - 错误场景 (Error Scenarios)
-# ==========================================
-
-### 4.1 测试：重复预订 (Double Booking) -> 应返回 409 Conflict
-# 尝试在同一时间(12月25日 18:00)预订同一家餐厅
-# 因为餐厅只有一张桌子，且已被 3.1 预订，这里应该失败
+{{authHeader}}
+### 2.3 创建成功预订 (需认证)
+# 预期结果: 201 Created (生成 Reservation ID: 1)
 POST {{baseUrl}}/reservations
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
@@ -84,9 +68,34 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 4.2 测试：超出容量 (Capacity Exceeded) -> 应返回 409 Conflict
-# 尝试预订 10 人，但桌子最大容量是 4
+### 2.4 查看预订详情 (需认证)
+GET {{baseUrl}}/reservations/1
+{{authHeader}}
+
+
+# ==========================================
+# Phase 3: 错误场景测试 (Error Scenarios)
+# ==========================================
+
+### 3.1 测试：重复预订 (Double Booking)
+# 预期结果: 409 Conflict
+# 尝试在同一时间预订同一家餐厅 (餐厅只有一张4人桌，已被占用)
 POST {{baseUrl}}/reservations
+{{authHeader}}
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25T18:00:00",
+    "guestCount": 2
+}
+
+### 3.2 测试：超出容量 (Capacity Exceeded)
+# 预期结果: 409 Conflict
+# 尝试预订 10 人 (最大桌子只有 4 人)
+POST {{baseUrl}}/reservations
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
@@ -96,9 +105,11 @@ Content-Type: {{contentType}}
     "guestCount": 10
 }
 
-### 4.3 测试：营业时间外 (Outside Opening Hours) -> 应返回 409 Conflict
-# 餐厅 10:00 - 22:00 营业，尝试在 08:00 预订
+### 3.3 测试：营业时间外 (Outside Opening Hours)
+# 预期结果: 409 Conflict
+# 餐厅 10:00 开门，尝试预订 08:00
 POST {{baseUrl}}/reservations
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
@@ -108,9 +119,10 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 4.4 测试：过去的时间 (Past Date) -> 应返回 400 Bad Request
-# 尝试预订 2020 年
+### 3.4 测试：过去的时间 (Past Date)
+# 预期结果: 400 Bad Request
 POST {{baseUrl}}/reservations
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
@@ -120,100 +132,42 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-# ==========================================
-# 5. 输入验证错误 (Validation Errors)
-# ==========================================
-
-### 5.1 测试：无效的邮箱格式 -> 应返回 400 Bad Request
-POST {{baseUrl}}/customers
-Content-Type: {{contentType}}
-
-{
-    "firstName": "Bad",
-    "lastName": "Email",
-    "email": "not-an-email",
-    "phoneNumber": "123"
-}
-
-### 5.2 测试：缺少必填字段 -> 应返回 400 Bad Request
+### 3.5 测试：缺少必填字段 (Validation)
+# 预期结果: 400 Bad Request
 POST {{baseUrl}}/reservations
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
     "restaurantId": 1,
     "guestCount": 2
-    // 缺少 customerId 和 reservationTime
 }
 
 # ==========================================
-# 6. 取消流程 (Cancellation)
+# Phase 4: Bonus 3 评论系统 (Review System)
 # ==========================================
 
-### 6.1 取消预订 (Happy Path) -> 应返回 204 No Content
-DELETE {{baseUrl}}/reservations/1
-
-### 6.2 测试：取消已取消的预订 -> 应返回 409 Conflict
-# 再次尝试取消同一个预订
-DELETE {{baseUrl}}/reservations/1
-# ==========================================
-# Bonus 3: 评论系统测试流程
-# ==========================================
-
-### 1. 准备数据：创建餐厅
-POST {{baseUrl}}/restaurants
-Content-Type: {{contentType}}
-
-{
-    "name": "Review Test BBQ",
-    "address": "Foodie Road 66",
-    "phoneNumber": "987-654-3210",
-    "openTime": "10:00:00",
-    "closeTime": "22:00:00",
-    "tables": [ { "tableNumber": 1, "capacity": 4 } ]
-}
-
-### 2. 准备数据：注册客户
-POST {{baseUrl}}/customers
-Content-Type: {{contentType}}
-
-{
-    "firstName": "Reviewer",
-    "lastName": "Guy",
-    "email": "reviewer@test.com",
-    "phoneNumber": "111-000-1111"
-}
-
-### 3. 创建预订 (状态默认为 PENDING)
-# 假设餐厅ID是2 (因为之前测试可能创建过ID 1)，客户ID是2
-# 如果是刚重启项目，ID 可能是 1
-POST {{baseUrl}}/reservations
-Content-Type: {{contentType}}
-
-{
-    "customerId": 1,
-    "restaurantId": 1,
-    "reservationTime": "2025-12-30T19:00:00",
-    "guestCount": 2
-}
-
-### 4. 测试错误场景：尝试评论 PENDING 状态的预订
-# 预期结果：409 Conflict (因为还没吃完饭，不能评价)
+### 4.1 错误测试：尝试评论未完成的预订
+# 预期结果: 409 Conflict (ID 1 目前是 PENDING)
 POST {{baseUrl}}/reviews
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
     "reservationId": 1,
     "rating": 5,
-    "comment": "Great food!"
+    "comment": "Too early to say!"
 }
 
-### 5. 关键步骤：将预订状态改为 COMPLETED
-# 调用我们刚才添加的接口
+### 4.2 关键步骤：将预订标记为 COMPLETED
+# 预期结果: 200 OK
 PUT {{baseUrl}}/reservations/1/complete
+{{authHeader}}
 
-### 6. 测试成功场景：评论已完成的预订
-# 预期结果：201 Created
+### 4.3 成功测试：评论已完成的预订
+# 预期结果: 201 Created
 POST {{baseUrl}}/reviews
+{{authHeader}}
 Content-Type: {{contentType}}
 
 {
@@ -222,32 +176,67 @@ Content-Type: {{contentType}}
     "comment": "Amazing service and delicious steak!"
 }
 
-### 7. 测试：再次添加评论 (模拟第二个客户)
-# 为了测试平均分，我们需要第二个评论。
-# 7.1 创建新预订
+### 4.4 验证：获取餐厅平均评分
+# 预期结果: 200 OK (Rating: 5.0)
+GET {{baseUrl}}/reviews/average/1
+
+# ==========================================
+# Phase 5: 取消流程测试 (Cancellation)
+# ==========================================
+# 为了测试取消，我们需要先创建一个新的预订 (ID 2)，
+# 因为 ID 1 已经被标记为 COMPLETED，无法取消。
+
+### 5.1 创建一个新的临时预订
+# 预期结果: 201 Created (生成 Reservation ID: 2)
+POST {{baseUrl}}/reservations
+{{authHeader}}
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-31T20:00:00",
+    "guestCount": 2
+}
+
+### 5.2 取消预订 (Happy Path)
+# 预期结果: 204 No Content
+DELETE {{baseUrl}}/reservations/2
+{{authHeader}}
+
+### 5.3 错误测试：取消已取消的预订
+# 预期结果: 409 Conflict
+DELETE {{baseUrl}}/reservations/2
+{{authHeader}}
+
+# ==========================================
+# Phase 6: Bonus 2 安全性测试 (Security Check)
+# ==========================================
+# 专门测试未授权访问的情况
+
+### 6.1 测试保护：未登录尝试创建预订
+# 预期结果: 401 Unauthorized
+# (注意：这里故意不加 Authorization 头)
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
 {
     "customerId": 1,
     "restaurantId": 1,
-    "reservationTime": "2025-12-31T19:00:00",
+    "reservationTime": "2025-12-31T21:00:00",
     "guestCount": 2
 }
 
-# 7.2 完成预订 (假设ID为2)
-PUT {{baseUrl}}/reservations/2/complete
-
-# 7.3 给个差评 (3分)
-POST {{baseUrl}}/reviews
+### 6.2 测试失败：使用错误的密码
+# 预期结果: 401 Unauthorized
+# (Authorization: Basic ...)
+POST {{baseUrl}}/reservations
+Authorization: Basic alice@example.com wrongpassword
 Content-Type: {{contentType}}
 
 {
-    "reservationId": 2,
-    "rating": 3,
-    "comment": "It was okay, but too noisy."
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-31T21:00:00",
+    "guestCount": 2
 }
-
-### 8. 测试：获取餐厅平均评分
-# 预期结果：(5 + 3) / 2 = 4.0
-GET {{baseUrl}}/reviews/average/1

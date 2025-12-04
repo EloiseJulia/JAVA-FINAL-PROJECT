@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod; // 👈 记得导入这个
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -15,20 +16,24 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable()) // 开发阶段禁用 CSRF
+            .csrf(csrf -> csrf.disable()) // 禁用 CSRF 以方便 POST 请求测试
             .authorizeHttpRequests(auth -> auth
-                // 允许所有人访问注册、登录、查看餐厅
-                .requestMatchers("/api/customers/register", "/api/auth/**", "/api/restaurants/**").permitAll()
-                // Swagger 文档放行
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/h2-console/**").permitAll()
-                // 其他接口需要认证
+                // ✅ 关键修复：明确放行 POST /api/customers (注册接口)
+                .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
+                
+                // 放行餐厅相关接口 (查看餐厅、查看详情)
+                .requestMatchers("/api/restaurants/**").permitAll()
+                
+                // 放行 H2 Console 和 Swagger 文档
+                .requestMatchers("/h2-console/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                
+                // 🚫 其他所有接口 (如创建预订、取消、评论) 都必须登录
                 .anyRequest().authenticated()
             )
-            // 使用 HTTP Basic 认证 (最简单的认证方式，Postman 中在 Auth 标签页选 Basic Auth 即可)
-            .httpBasic(basic -> {}); 
-            
-            // 如果要支持 H2 Console
-            http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
+            .httpBasic(basic -> {}); // 启用 Basic Auth
+
+        // 允许 H2 Console 在 Frame 中显示
+        http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
 
         return http.build();
     }
