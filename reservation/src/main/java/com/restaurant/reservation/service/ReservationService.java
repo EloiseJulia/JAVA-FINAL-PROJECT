@@ -75,6 +75,13 @@ public class ReservationService {
         return ReservationMapper.toResponse(reservationRepository.save(reservation));
     }
 
+    public ReservationResponse confirmReservation(Long id) {
+        Reservation reservation = findReservation(id);
+        updateStatusOrFail(reservation, ReservationStatus.CONFIRMED, List.of(ReservationStatus.PENDING),
+            "Only pending reservations can be confirmed");
+        return ReservationMapper.toResponse(reservationRepository.save(reservation));
+    }
+
     private void validateBusinessHours(RestaurantTable table, LocalTime startTime) {
         if (table.getRestaurant() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Table missing restaurant");

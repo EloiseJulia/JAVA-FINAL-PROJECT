@@ -1,5 +1,5 @@
 ﻿@baseUrl = http://localhost:8090
-@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcGl1c2VyMSIsImlhdCI6MTc2NDgzNjQ3NiwiZXhwIjoxNzY0ODQwMDc2fQ.aD9lxuok3hDuAuCbhd4EjHpC9oFY0YiC7PAhSKxnRQw
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcGl1c2VyMSIsImlhdCI6MTc2NDg1NzY4NiwiZXhwIjoxNzY0ODYxMjg2fQ.I52OMDpo7Tut6BUiAEm64fjf3mrBmekcl_Zx0tcCeJM
 
 ### Register (expect 200 or 409 if already exists)
 POST {{baseUrl}}/api/auth/register
@@ -111,6 +111,10 @@ Authorization: Bearer {{token}}
 
 ### Get reservation by id (replace {id} if needed) (expect 200 if exists)
 GET {{baseUrl}}/api/reservations/1
+Authorization: Bearer {{token}}
+
+### Confirm reservation (replace {id} if needed) (expect 200 if pending, 409 otherwise)
+POST {{baseUrl}}/api/reservations/1/confirm
 Authorization: Bearer {{token}}
 
 ### Cancel reservation (replace {id} if needed) (expect 200 if cancelable, 409 otherwise)
