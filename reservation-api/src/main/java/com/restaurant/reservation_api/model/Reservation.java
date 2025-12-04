@@ -37,6 +37,16 @@ public class Reservation {
     public Reservation() {
     }
 
+    public Reservation(LocalDate reservationDate, LocalTime starTime, Integer guestCount, ReservationStatus status,
+            Customer customer, RestaurantTable table) {
+        this.reservationDate = reservationDate;
+        this.startTime = starTime;
+        this.guestCount = guestCount;
+        this.status = status;
+        this.customer = customer;
+        this.table = table;
+    }
+
     public Long getId() {
         return id;
     }

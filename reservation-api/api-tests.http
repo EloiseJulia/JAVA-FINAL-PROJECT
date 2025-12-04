@@ -1,0 +1,84 @@
+@baseUrl = http://localhost:8080
+
+### 1.1 Get All Restaurants
+GET {{baseUrl}}/restaurants
+
+### 1.2 Get Restaurant Details (with tables)
+GET {{baseUrl}}/restaurants/1
+
+### 1.3 Register New Customer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "test.user@example.com",
+  "phoneNumber": "13900000000"
+}
+
+### 2.1 Create Reservation (Success)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDate": "2025-12-25",
+  "startTime": "18:00:00",
+  "guestCount": 4
+}
+
+### 2.2 Double Booking Test (Conflict Expected)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDate": "2025-12-25",
+  "startTime": "18:00:00",
+  "guestCount": 4
+}
+
+### 2.3 Exceed Capacity Test (Conflict Expected)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDate": "2025-12-26",
+  "startTime": "18:00:00",
+  "guestCount": 10
+}
+
+### 2.4 Outside Opening Hours Test (Bad Request Expected)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDate": "2025-12-26",
+  "startTime": "09:00:00",
+  "guestCount": 2
+}
+
+### 2.5 Past Date Test (Bad Request Expected)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 3,
+  "restaurantId": 1,
+  "reservationDate": "2020-01-01",
+  "startTime": "18:00:00",
+  "guestCount": 2
+}
+
+### 3.1 Get Customer Reservation History
+GET {{baseUrl}}/reservations/customer/1
+
+### 3.2 Cancel Reservation (Replace ID with actual one)
+DELETE {{baseUrl}}/reservations/1

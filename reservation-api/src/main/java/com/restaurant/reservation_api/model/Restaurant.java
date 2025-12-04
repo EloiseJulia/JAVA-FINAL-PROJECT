@@ -34,6 +34,14 @@ public class Restaurant {
     public Restaurant() {
     }
 
+    public Restaurant(String name, String address, String phoneNumber, LocalTime openingTime, LocalTime closingTime) {
+        this.name = name;
+        this.address = address;
+        this.phoneNumber = phoneNumber;
+        this.openingTime = openingTime;
+        this.closingTime = closingTime;
+    }
+
     public Long getId() {
         return id;
     }

@@ -23,6 +23,12 @@ public class RestaurantTable {
     public RestaurantTable() {
     }
 
+    public RestaurantTable(String tableNumber, Integer capacity, Restaurant restaurant) {
+        this.tableNumber = tableNumber;
+        this.capacity = capacity;
+        this.restaurant = restaurant;
+    }
+
     public Long getId() {
         return id;
     }
