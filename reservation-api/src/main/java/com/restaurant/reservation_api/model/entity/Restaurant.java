@@ -1,8 +1,6 @@
 package com.restaurant.reservation_api.model.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,22 +13,21 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Restaurant name is required")
+    @Column(nullable = false)
     private String name;
 
-    @NotBlank(message = "Address is required")
+    @Column(nullable = false)
     private String address;
 
-    @NotBlank(message = "Phone number is required")
+    @Column(nullable = false)
     private String phoneNumber;
 
-    @NotNull(message = "Opening time is required")
+    @Column(nullable = false)
     private LocalTime openingTime;
 
-    @NotNull(message = "Closing time is required")
+    @Column(nullable = false)
     private LocalTime closingTime;
 
-    // Relationship: One Restaurant -> Many DiningTables
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DiningTable> tables = new ArrayList<>();
 
@@ -45,7 +42,6 @@ public class Restaurant {
         this.closingTime = closingTime;
     }
 
-    // Helper Method
     public void addDiningTable(DiningTable table) {
         tables.add(table);
         table.setRestaurant(this);

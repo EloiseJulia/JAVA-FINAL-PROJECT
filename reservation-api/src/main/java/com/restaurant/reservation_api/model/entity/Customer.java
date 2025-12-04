@@ -1,8 +1,6 @@
 package com.restaurant.reservation_api.model.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,21 +12,20 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Name is required")
+    // 移除了 @NotBlank，只保留 nullable = false (数据库层面的非空)
+    @Column(nullable = false)
     private String name;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
+    // 移除了 @Email 和 @NotBlank，只保留 unique = true 和 nullable = false
     @Column(unique = true, nullable = false)
     private String email;
 
-    @NotBlank(message = "Phone number is required")
+    @Column(nullable = false)
     private String phoneNumber;
 
     @OneToMany(mappedBy = "customer")
     private List<Reservation> reservations = new ArrayList<>();
 
-    // JPA required no-args constructor
     public Customer() {
     }
 

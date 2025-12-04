@@ -1,8 +1,6 @@
 package com.restaurant.reservation_api.model.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "dining_tables")
@@ -12,11 +10,9 @@ public class DiningTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Table number is required")
     @Column(nullable = false)
     private Integer tableNumber;
 
-    @Min(value = 1, message = "Capacity must be at least 1")
     @Column(nullable = false)
     private Integer capacity;
 
@@ -24,11 +20,9 @@ public class DiningTable {
     @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
 
-    // JPA required no-args constructor
     public DiningTable() {
     }
 
-    // Business constructor
     public DiningTable(Integer tableNumber, Integer capacity, Restaurant restaurant) {
         this.tableNumber = tableNumber;
         this.capacity = capacity;

@@ -2,8 +2,6 @@ package com.restaurant.reservation_api.model.entity;
 
 import com.restaurant.reservation_api.model.enums.ReservationStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -15,17 +13,17 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Date is required")
+    @Column(nullable = false)
     private LocalDate reservationDate;
 
-    @NotNull(message = "Time is required")
+    @Column(nullable = false)
     private LocalTime reservationTime;
 
-    @Min(value = 1, message = "Party size must be at least 1")
+    @Column(nullable = false)
     private Integer partySize;
 
     @Enumerated(EnumType.STRING)
-    @NotNull
+    @Column(nullable = false)
     private ReservationStatus status = ReservationStatus.PENDING;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -34,13 +32,11 @@ public class Reservation {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "dining_table_id", nullable = false)
-    private DiningTable table; 
+    private DiningTable table;
 
-    // JPA required no-args constructor
     public Reservation() {
     }
 
-    // Business constructor (Automatically sets status to PENDING)
     public Reservation(LocalDate reservationDate, LocalTime reservationTime, Integer partySize, Customer customer,
             DiningTable table) {
         this.reservationDate = reservationDate;
