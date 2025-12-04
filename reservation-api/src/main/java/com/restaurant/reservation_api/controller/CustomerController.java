@@ -1,10 +1,10 @@
-// CustomerController.java（最终版）
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.service.CustomerService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +24,7 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CreateCustomerRequest request) {
+    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CreateCustomerRequest request) {
         CustomerResponse created = customerService.createCustomer(request);
         return ResponseEntity.created(URI.create("/api/customers/" + created.id())).body(created);
     }
