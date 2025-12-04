@@ -1,0 +1,87 @@
+
+@host = http://localhost:8080
+@date = 2025-12-04
+
+### Notes
+# Update `@date` above if you want to test a different day. Use a present/future date
+# to avoid business-rule "Cannot book past time" errors.
+
+### Create customer
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Alice Example",
+  "email": "alice@example.com",
+  "phone": "123456789"
+}
+
+### List restaurants
+GET {{host}}/api/restaurants
+
+### Get restaurant detail (replace {id} if needed)
+GET {{host}}/api/restaurants/1
+
+### Get availability for date (replace restaurant id)
+GET {{host}}/api/restaurants/1/availability?date={{date}}&partySize=2
+
+### Create reservation (happy path)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "diningTableId": 1,
+  "restaurantId": 1,
+  "date": "{{date}}",
+  "startTime": "18:00:00",
+  "partySize": 2
+}
+
+### Create reservation double booking (expect 409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "diningTableId": 1,
+  "restaurantId": 1,
+  "date": "{{date}}",
+  "startTime": "18:00:00",
+  "partySize": 2
+}
+
+### Create reservation past date (expect 400 or 409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "diningTableId": 1,
+  "restaurantId": 1,
+  "date": "2000-01-01",
+  "startTime": "12:00:00",
+  "partySize": 2
+}
+
+### Create reservation exceeding capacity (expect 400/409)
+POST {{host}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "diningTableId": 1,
+  "restaurantId": 1,
+  "date": "{{date}}",
+  "startTime": "20:00:00",
+  "partySize": 99
+}
+
+### Get reservation (replace id)
+GET {{host}}/api/reservations/1
+
+### Cancel reservation (replace id)
+POST {{host}}/api/reservations/1/cancel
+
+### Get customer reservations
+GET {{host}}/api/customers/1/reservations
