@@ -20,12 +20,13 @@ public class Restaurant {
     private String address;
 
     @Column(nullable = false)
-    private LocalTime openingTime; // 营业开始时间 (用于检查业务规则 3: Opening hours)
+    private LocalTime openingTime; // Restaurant opening time (used for Business Rule 3: Opening hours validation)
 
     @Column(nullable = false)
-    private LocalTime closingTime; // 营业结束时间
+    private LocalTime closingTime; // Restaurant closing time
 
-    // 餐厅拥有的桌位 (A restaurant has multiple tables)
+    // A restaurant has multiple tables (one-to-many relationship with
+    // RestaurantTable)
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<RestaurantTable> tables;
 
