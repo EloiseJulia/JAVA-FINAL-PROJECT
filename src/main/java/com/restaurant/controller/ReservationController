@@ -31,7 +31,7 @@ public class ReservationController {
     public record CreateReservationRequest(
             Long customerId,
             Long tableId,
-            String dateTime, 
+            String dateTime,
             int numberOfGuests
     ) {}
 }
