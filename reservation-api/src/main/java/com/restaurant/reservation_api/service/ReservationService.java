@@ -12,10 +12,19 @@ import java.util.List;
 
 @Service
 public class ReservationService {
+
+    private static final int DINING_DURATION_HOURS = 2;
+    private static final String MSG_TABLE_NOT_FOUND = "Table not found";
+    private static final String MSG_CUSTOMER_NOT_FOUND = "Customer not found";
+    private static final String MSG_RESERVATION_NOT_FOUND = "Reservation not found";
+    private static final String MSG_CANNOT_CANCEL = "Cannot cancel this reservation";
+    private static final String MSG_CAPACITY_EXCEEDED = "Table capacity exceeded";
+    private static final String MSG_TABLE_CONFLICT = "Table already booked for this time slot (Duration overlap)";
+    private static final String MSG_OUTSIDE_HOURS = "Reservation time (including dining duration) is outside opening hours";
+
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
     private final CustomerRepository customerRepository;
-    private static final int DINING_DURATION_HOURS = 2;
 
     public ReservationService(ReservationRepository r, RestaurantTableRepository t, CustomerRepository c) {
         this.reservationRepository = r;
@@ -25,10 +34,10 @@ public class ReservationService {
 
     public Reservation createReservation(ReservationRequest request) {
         RestaurantTable table = tableRepository.findById(request.tableId())
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_TABLE_NOT_FOUND));
 
         Customer customer = customerRepository.findById(request.customerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND));
 
         validateReservation(request, table);
 
@@ -44,11 +53,11 @@ public class ReservationService {
 
     public void cancelReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESERVATION_NOT_FOUND));
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
                 reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Cannot cancel this reservation");
+            throw new ConflictException(MSG_CANNOT_CANCEL);
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);
@@ -57,19 +66,19 @@ public class ReservationService {
 
     public Reservation getReservationById(Long id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESERVATION_NOT_FOUND));
     }
 
     public List<Reservation> getReservationsByCustomer(Long customerId) {
         if (!customerRepository.existsById(customerId)) {
-            throw new ResourceNotFoundException("Customer not found");
+            throw new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND);
         }
         return reservationRepository.findByCustomerId(customerId);
     }
 
     private void validateReservation(ReservationRequest request, RestaurantTable table) {
         if (request.guestCount() > table.getCapacity()) {
-            throw new ConflictException("Table capacity exceeded");
+            throw new ConflictException(MSG_CAPACITY_EXCEEDED);
         }
 
         checkOpeningHours(table.getRestaurant(), request.dateTime().toLocalTime());
@@ -84,15 +93,16 @@ public class ReservationService {
                 endWindow);
 
         if (hasConflict) {
-            throw new ConflictException("Table already booked for this time slot (Duration overlap)");
+            throw new ConflictException(MSG_TABLE_CONFLICT);
         }
     }
 
     private void checkOpeningHours(Restaurant restaurant, LocalTime requestTime) {
+        LocalTime diningEndTime = requestTime.plusHours(DINING_DURATION_HOURS);
+
         if (requestTime.isBefore(restaurant.getOpeningTime()) ||
-                requestTime.isAfter(restaurant.getClosingTime())) {
-            throw new ConflictException("Reservation time is outside opening hours");
+                diningEndTime.isAfter(restaurant.getClosingTime())) {
+            throw new ConflictException(MSG_OUTSIDE_HOURS);
         }
     }
-
 }

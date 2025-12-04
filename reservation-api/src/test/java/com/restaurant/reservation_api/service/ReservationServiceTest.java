@@ -39,7 +39,6 @@ class ReservationServiceTest {
 
     @BeforeEach
     void setUp() {
-
         restaurant = new Restaurant();
         restaurant.setId(1L);
         restaurant.setOpeningTime(LocalTime.of(10, 0));
@@ -56,7 +55,6 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_Success() {
-
         ReservationRequest request = new ReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
 
@@ -80,10 +78,8 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CapacityExceeded_ThrowsConflict() {
-
         ReservationRequest request = new ReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
-
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
 
@@ -96,7 +92,6 @@ class ReservationServiceTest {
     void createReservation_TimeConflict_ThrowsConflict() {
         ReservationRequest request = new ReservationRequest(
                 1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
-
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
 
@@ -110,9 +105,8 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_OutsideOpeningHours_ThrowsConflict() {
-
         ReservationRequest request = new ReservationRequest(
-                1L, 1L, LocalDateTime.of(2026, 1, 1, 8, 0), 2);
+                1L, 1L, LocalDateTime.of(2026, 1, 1, 21, 0), 2);
 
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -126,12 +120,38 @@ class ReservationServiceTest {
     void createReservation_CustomerNotFound_ThrowsNotFound() {
         ReservationRequest request = new ReservationRequest(
                 999L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
-
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> {
             reservationService.createReservation(request);
+        });
+    }
+
+    @Test
+    void cancelReservation_Success() {
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+
+        when(reservationRepository.findById(100L)).thenReturn(Optional.of(reservation));
+
+        reservationService.cancelReservation(100L);
+
+        assertEquals(ReservationStatus.CANCELLED, reservation.getStatus());
+        verify(reservationRepository).save(reservation);
+    }
+
+    @Test
+    void cancelReservation_AlreadyCompleted_ThrowsConflict() {
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setStatus(ReservationStatus.COMPLETED);
+
+        when(reservationRepository.findById(100L)).thenReturn(Optional.of(reservation));
+
+        assertThrows(ConflictException.class, () -> {
+            reservationService.cancelReservation(100L);
         });
     }
 }
