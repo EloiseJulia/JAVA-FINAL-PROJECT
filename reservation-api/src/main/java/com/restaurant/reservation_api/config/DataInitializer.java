@@ -4,19 +4,27 @@ import java.time.LocalTime;
 import java.util.Arrays;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
 
     private final RestaurantRepository restaurantRepository;
+    private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataInitializer(RestaurantRepository restaurantRepository) {
+    public DataInitializer(RestaurantRepository restaurantRepository, CustomerRepository customerRepository,
+            PasswordEncoder passwordEncoder) {
         this.restaurantRepository = restaurantRepository;
+        this.customerRepository = customerRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -39,6 +47,17 @@ public class DataInitializer implements CommandLineRunner {
             restaurantRepository.save(restaurant);
 
             System.out.println("✅ Data initialized: Created restaurant 'Pasta Palace' with 3 tables.");
+        }
+
+        if (customerRepository.findByEmail("admin@restaurant.com").isEmpty()) {
+            Customer admin = new Customer();
+            admin.setUserName("Super Admin");
+            admin.setEmail("admin@restaurant.com");
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            admin.setRole("ROLE_ADMIN");
+
+            customerRepository.save(admin);
+            System.out.println("✅ Data initialized: Admin user created (admin@restaurant.com / admin123).");
         }
     }
 }
