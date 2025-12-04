@@ -240,3 +240,53 @@ Content-Type: {{contentType}}
     "reservationTime": "2025-12-31T21:00:00",
     "guestCount": 2
 }
+
+
+# ==========================================
+# Phase 7: Bonus 4 智能餐厅测试 
+# ==========================================
+### 1. 创建测试专用餐厅 (Smart Restaurant)
+# 只有两张桌子：
+# Table A (ID 1): 4人桌 (中)
+# Table B (ID 2): 2人桌 (小)
+# Table C (ID 3): 6人桌 (大)
+POST {{baseUrl}}/restaurants
+Content-Type: {{contentType}}
+
+{
+    "name": "Smart Logic Test Place",
+    "address": "404 Algorithm St",
+    "phoneNumber": "999999999",
+    "openTime": "12:00:00",
+    "closeTime": "22:00:00",
+    "tables": [
+        { "tableNumber": 1, "capacity": 4 }, 
+        { "tableNumber": 3, "capacity": 2 }, 
+        { "tableNumber": 2, "capacity": 6 }
+    ]
+}
+
+### 2. 注册个用户 (如果重启了数据库)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Tester",
+    "lastName": "One",
+    "email": "tester@test.com",
+    "phoneNumber": "123",
+    "password": "password123"
+}
+### 3. 测试自动分配 (Best Fit)
+# 场景：预订 2 人。
+# 预期结果：应该分配 capacity=2 的桌子，保留 6人桌给大客户。
+POST {{baseUrl}}/reservations
+Authorization: Basic tester@test.com password123
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25T18:00:00",
+    "guestCount": 2
+}
