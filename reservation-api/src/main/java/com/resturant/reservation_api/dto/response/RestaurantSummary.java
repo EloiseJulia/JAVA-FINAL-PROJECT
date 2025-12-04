@@ -1,0 +1,66 @@
+package com.resturant.reservation_api.dto.response;
+
+// 餐厅摘要响应 (用于列表展示)
+public class RestaurantSummary {
+    
+    private Long id;
+    private String name;
+    private String address;
+    private int capacity;
+    private int availableTableCount;
+    
+    // Constructors
+    
+    public RestaurantSummary() {
+    }
+    
+    public RestaurantSummary(Long id, String name, String address, int capacity, int availableTableCount) {
+        this.id = id;
+        this.name = name;
+        this.address = address;
+        this.capacity = capacity;
+        this.availableTableCount = availableTableCount;
+    }
+    
+    // Getters and Setters
+    
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getName() {
+        return name;
+    }
+    
+    public void setName(String name) {
+        this.name = name;
+    }
+    
+    public String getAddress() {
+        return address;
+    }
+    
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    
+    public int getCapacity() {
+        return capacity;
+    }
+    
+    public void setCapacity(int capacity) {
+        this.capacity = capacity;
+    }
+    
+    public int getAvailableTableCount() {
+        return availableTableCount;
+    }
+    
+    public void setAvailableTableCount(int availableTableCount) {
+        this.availableTableCount = availableTableCount;
+    }
+}
