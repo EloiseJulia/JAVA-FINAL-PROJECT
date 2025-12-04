@@ -17,6 +17,7 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Reservation {
+    // domain entity
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import com.restaurant.reservation_api.domain.Restaurant;
 
 @Repository
+//  restaurant data access
 public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
 
 }

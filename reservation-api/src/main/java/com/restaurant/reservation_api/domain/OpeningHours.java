@@ -7,6 +7,7 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class OpeningHours {
+    //  opening hours entity
 
     private DayOfWeek weekDay;
     private LocalTime openTime;

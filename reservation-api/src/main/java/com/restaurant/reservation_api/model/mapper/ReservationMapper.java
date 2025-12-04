@@ -4,6 +4,7 @@ import com.restaurant.reservation_api.domain.Reservation;
 import com.restaurant.reservation_api.model.dto.ReservationView;
 
 public class ReservationMapper {
+    //  map reservation -> view
 
     public static ReservationView toView(Reservation r) {
         return new ReservationView(

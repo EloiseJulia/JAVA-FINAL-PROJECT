@@ -8,4 +8,5 @@ public record CreateCustomerRequest(
         @NotBlank @Email String email,
         String phone
 ) {
+        //  create customer DTO
 }

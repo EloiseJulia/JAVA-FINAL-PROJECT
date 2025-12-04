@@ -17,6 +17,7 @@ import jakarta.persistence.OneToMany;
 
 @Entity
 public class Restaurant {
+    //  domain entity
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

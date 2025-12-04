@@ -6,6 +6,7 @@ import java.time.LocalTime;
 
 import com.restaurant.reservation_api.domain.ReservationStatus;
 
+        // reservation DTO
 public record ReservationView(
         Long id,
         Long customerId,

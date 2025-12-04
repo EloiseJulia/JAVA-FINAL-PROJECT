@@ -10,6 +10,7 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class DiningTable {
+    //  table entity
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

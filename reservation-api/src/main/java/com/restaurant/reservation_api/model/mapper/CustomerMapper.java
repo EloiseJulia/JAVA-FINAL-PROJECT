@@ -5,6 +5,7 @@ import com.restaurant.reservation_api.model.dto.CreateCustomerRequest;
 import com.restaurant.reservation_api.model.dto.CustomerView;
 
 public class CustomerMapper {
+    //  map customer <-> dto
 
     public static Customer toEntity(CreateCustomerRequest req) {
         Customer c = new Customer();

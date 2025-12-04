@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 
 @Entity
 public class Customer {
+    //  customer entity
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

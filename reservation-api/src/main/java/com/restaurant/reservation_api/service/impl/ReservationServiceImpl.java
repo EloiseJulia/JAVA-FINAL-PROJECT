@@ -10,7 +10,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.restaurant.reservation_api.domain.DiningTable;
 import com.restaurant.reservation_api.domain.OpeningHours;
 import com.restaurant.reservation_api.domain.Reservation;
 import com.restaurant.reservation_api.domain.ReservationStatus;
@@ -26,6 +25,7 @@ import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.service.ReservationService;
 
 @Service
+//  reservation service impl
 public class ReservationServiceImpl implements ReservationService {
 
     private final ReservationRepository reservationRepository;
@@ -47,20 +47,37 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     @Transactional
+    /**
+     * Create a reservation while enforcing business rules.
+     *
+     * Steps and checks performed:
+     * 1. Verify referenced customer, table and restaurant exist.
+     * 2. Ensure party size does not exceed the chosen table capacity.
+     * 3. Compute reservation end time using a fixed slot length and reject past times.
+     * 4. Verify the requested time is within restaurant opening hours for that day.
+     * 5. Check for overlapping reservations on the chosen table and fail if any exist.
+     * 6. Persist the reservation with status PENDING.
+     *
+     * This method throws ResourceNotFoundException for missing entities and
+     * BusinessRuleViolationException for domain rule violations (returned as 409).
+     */
     public ReservationView create(CreateReservationRequest req) {
+        // verify customer exists
         var customer = customerRepository.findById(req.customerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
-
+        // verify table exists
         var table = diningTableRepository.findById(req.diningTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Dining table not found"));
-
+        // verify restaurant exists
         var restaurant = restaurantRepository.findById(req.restaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
+        // capacity check
         if (req.partySize() > table.getCapacity()) {
             throw new BusinessRuleViolationException("Party size exceeds table capacity");
         }
 
+        // compute times
         LocalDate date = req.date();
         LocalTime start = req.startTime();
         LocalTime end = start.plus(DEFAULT_SLOT_MINUTES, ChronoUnit.MINUTES);
@@ -81,11 +98,13 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         // overlap check
+        // find any reservations overlapping this table/time
         var overlaps = reservationRepository.findOverlappingReservations(table.getId(), date, start, end);
         if (!overlaps.isEmpty()) {
             throw new BusinessRuleViolationException("Table already booked for the selected time slot");
         }
 
+        // build reservation entity
         Reservation r = new Reservation();
         r.setCustomer(customer);
         r.setDiningTable(table);
@@ -111,12 +130,25 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     @Transactional
+    /**
+     * Cancel an existing reservation.
+     *
+     * Only reservations in PENDING or CONFIRMED state are cancellable. The method
+     * loads the reservation, verifies the allowed state and updates the status to
+     * CANCELLED, recording the update timestamp.
+     *
+     * Throws ResourceNotFoundException if the reservation does not exist and
+     * BusinessRuleViolationException when cancellation is not allowed by business rules.
+     */
     public void cancel(Long id) {
+        // load reservation
         Reservation r = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        // ensure cancellable
         if (r.getStatus() != ReservationStatus.PENDING && r.getStatus() != ReservationStatus.CONFIRMED) {
             throw new BusinessRuleViolationException("Only PENDING or CONFIRMED reservations can be cancelled");
         }
+        // mark cancelled
         r.setStatus(ReservationStatus.CANCELLED);
         r.setUpdatedAt(Instant.now());
         reservationRepository.save(r);

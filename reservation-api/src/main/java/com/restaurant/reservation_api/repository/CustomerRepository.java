@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.restaurant.reservation_api.domain.Customer;
 
 @Repository
+//  customer data access
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
     Optional<Customer> findByEmail(String email);
 }

@@ -1,9 +1,10 @@
 package com.restaurant.reservation_api.model.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalTime;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
 public record CreateReservationRequest(
         @NotNull Long customerId,
@@ -13,4 +14,5 @@ public record CreateReservationRequest(
         @NotNull LocalTime startTime,
         @Min(1) int partySize
 ) {
+        //  create reservation DTO
 }

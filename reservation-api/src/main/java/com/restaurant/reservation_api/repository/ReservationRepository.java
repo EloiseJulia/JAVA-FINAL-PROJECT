@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import com.restaurant.reservation_api.domain.Reservation;
 
 @Repository
+//  reservation data access
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     List<Reservation> findByDiningTableIdAndDate(Long tableId, LocalDate date);
@@ -21,4 +22,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                                  @Param("date") LocalDate date,
                                                  @Param("startTime") LocalTime startTime,
                                                  @Param("endTime") LocalTime endTime);
+    List<Reservation> findByCustomerId(Long customerId);
+
 }

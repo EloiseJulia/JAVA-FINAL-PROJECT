@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.restaurant.reservation_api.domain.DiningTable;
 
 @Repository
+//  table data access
 public interface DiningTableRepository extends JpaRepository<DiningTable, Long> {
     List<DiningTable> findByRestaurantId(Long restaurantId);
 }
