@@ -1,6 +1,7 @@
 # Restaurant Reservation API
 
 ## Author
+- **Student NAME:** Leo
 - **Student ID:** 2023905932
 
 ## Project Description
