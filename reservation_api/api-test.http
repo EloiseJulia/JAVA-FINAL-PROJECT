@@ -179,7 +179,7 @@ Content-Type: {{contentType}}
 ### 4.4 验证：获取餐厅平均评分
 # 预期结果: 200 OK (Rating: 5.0)
 GET {{baseUrl}}/reviews/average/1
-
+{{authHeader}}
 # ==========================================
 # Phase 5: 取消流程测试 (Cancellation)
 # ==========================================
