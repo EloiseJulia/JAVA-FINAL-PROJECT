@@ -1,0 +1,110 @@
+package com.restaurant.reservation_api.service;
+
+import com.restaurant.reservation_api.dto.response.RestaurantResponse;
+import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.model.Reservation;
+import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.model.ReservationStatus;
+import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class RestaurantService {
+
+    private final RestaurantRepository restaurantRepository;
+    private final ReservationRepository reservationRepository;
+
+    public Restaurant getRestaurantById(Long id) {
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<RestaurantResponse> getAllRestaurants() {
+        return restaurantRepository.findAll().stream()
+                .map(this::mapEntityToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public RestaurantResponse getRestaurantDetails(Long id) {
+        Restaurant restaurant = getRestaurantById(id);
+        return mapEntityToResponse(restaurant);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RestaurantTableResponse> getAvailableTables(Long restaurantId, LocalDate date, LocalTime time) {
+        Restaurant restaurant = getRestaurantById(restaurantId);
+
+        LocalTime requestedEndTime = time.plusHours(2);
+
+        return restaurant.getTables().stream()
+                .map(table -> mapTableToResponse(table, date, time, requestedEndTime))
+                .sorted(Comparator.comparing(RestaurantTableResponse::getCapacity))
+                .collect(Collectors.toList());
+    }
+
+    private RestaurantTableResponse mapTableToResponse(RestaurantTable table, LocalDate date,
+            LocalTime requestedStartTime, LocalTime requestedEndTime) {
+        RestaurantTableResponse response = new RestaurantTableResponse();
+        response.setId(table.getId());
+        response.setTableNumber(String.valueOf(table.getTableNumber()));
+        response.setCapacity(table.getCapacity());
+
+        List<Reservation> tableReservations = reservationRepository
+                .findByTableIdAndDateAndStatusNot(table.getId(), date, ReservationStatus.CANCELLED);
+        boolean isConflicting = isTableConflicting(tableReservations, requestedStartTime, requestedEndTime);
+
+        response.setAvailable(!isConflicting);
+        return response;
+    }
+
+    private boolean isTableConflicting(List<Reservation> tableReservations, LocalTime requestedStartTime,
+            LocalTime requestedEndTime) {
+        for (Reservation existingReservation : tableReservations) {
+            LocalTime existingEndTime = existingReservation.getTime().plusHours(2);
+            if (existingReservation.getTime().isBefore(requestedEndTime)
+                    && existingEndTime.isAfter(requestedStartTime)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private RestaurantResponse mapEntityToResponse(Restaurant restaurant) {
+        RestaurantResponse response = new RestaurantResponse();
+        response.setId(restaurant.getId());
+        response.setName(restaurant.getName());
+        response.setAddress(restaurant.getAddress());
+        response.setPhone(restaurant.getPhoneNumber());
+        response.setOpeningTime(restaurant.getOpenTime());
+        response.setClosingTime(restaurant.getCloseTime());
+
+        List<RestaurantTableResponse> tableResponses = restaurant.getTables().stream()
+                .map(this::mapTableToSimpleResponse)
+                .collect(Collectors.toList());
+        response.setTables(tableResponses);
+
+        return response;
+    }
+
+    private RestaurantTableResponse mapTableToSimpleResponse(RestaurantTable table) {
+        RestaurantTableResponse response = new RestaurantTableResponse();
+        response.setId(table.getId());
+        response.setTableNumber(String.valueOf(table.getTableNumber()));
+        response.setCapacity(table.getCapacity());
+        return response;
+    }
+}
