@@ -3,6 +3,7 @@ package com.restaurant.reservation_api.service;
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
+import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
@@ -28,6 +29,16 @@ public class CustomerService {
     // 接收 DTO，返回 DTO（完全匹配 Controller！）
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
         // Bean Validation 已在 Controller 层处理，这里只需要处理业务逻辑
+
+        // 检查邮箱是否已存在
+        if (customerRepository.existsByEmail(request.email())) {
+            throw new ConflictException("Email already exists: " + request.email());
+        }
+
+        // 检查电话是否已存在（可选）
+        if (customerRepository.existsByPhone(request.phone())) {
+            throw new ConflictException("Phone number already exists: " + request.phone());
+        }
 
         Customer customer = new Customer();
         customer.setName(request.name());
@@ -56,10 +67,13 @@ public class CustomerService {
 
     public List<ReservationResponse> getReservationsByCustomer(Long customerId) {
         Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
 
         return customer.getReservations().stream().map(r -> {
             var table = r.getTable();
+            if (table == null) {
+                throw new IllegalStateException("Reservation " + r.getId() + " has no table assigned");
+            }
             return new ReservationResponse(
                     r.getId(),
                     r.getDate(),

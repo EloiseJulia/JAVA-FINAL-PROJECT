@@ -10,7 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -54,13 +56,20 @@ public class ReservationService {
     }
 
     private RestaurantTable getTableById(Long tableId) {
-        return tableRepository.findById(tableId)
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
+        RestaurantTable table = tableRepository.findById(tableId)
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id: " + tableId));
+
+        // 确保餐厅关系已加载
+        if (table.getRestaurant() == null) {
+            throw new IllegalStateException("Table " + tableId + " has no restaurant assigned");
+        }
+
+        return table;
     }
 
     private Customer getCustomerById(Long customerId) {
         return customerRepository.findById(customerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
     }
 
     private void validateBusinessRules(CreateReservationRequest req, RestaurantTable table, Customer customer,
@@ -75,18 +84,20 @@ public class ReservationService {
         LocalTime endTime = req.startTime().plusHours(RESERVATION_DURATION_HOURS);
 
         if (req.startTime().isBefore(open) || endTime.isAfter(close)) {
-            throw new ConflictException("Outside restaurant opening hours");
+            throw new ConflictException("Reservation must be within restaurant opening hours (" +
+                    open + " - " + close + ")");
         }
 
         if (req.guestCount() > table.getCapacity()) {
-            throw new ConflictException("Guest count exceeds table capacity");
+            throw new ConflictException("Guest count (" + req.guestCount() +
+                    ") exceeds table capacity (" + table.getCapacity() + ")");
         }
 
         boolean hasConflict = reservationRepository.existsByTableAndDateAndTimeOverlap(
                 table, req.date(), req.startTime(), endTime);
 
         if (hasConflict) {
-            throw new ConflictException("This table is already booked");
+            throw new ConflictException("This table is already booked for the selected time slot");
         }
     }
 
@@ -123,8 +134,18 @@ public class ReservationService {
 
     public ReservationResponse getReservationById(Long id) {
         Reservation reservation = getReservationEntityById(id);
+
+        // 获取关联实体
         RestaurantTable table = reservation.getTable();
         Customer customer = reservation.getCustomer();
+
+        // 验证关联实体是否存在
+        if (table == null) {
+            throw new ResourceNotFoundException("Table not found for reservation: " + id);
+        }
+        if (customer == null) {
+            throw new ResourceNotFoundException("Customer not found for reservation: " + id);
+        }
 
         return new ReservationResponse(
                 reservation.getId(),
@@ -143,7 +164,7 @@ public class ReservationService {
 
     private Reservation getReservationEntityById(Long id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
     }
 
     public void cancelReservation(Long id) {
@@ -151,12 +172,18 @@ public class ReservationService {
 
         validateReservationCancellation(reservation);
         reservation.setStatus(ReservationStatus.CANCELLED);
+
+        // 保存更改
+        reservationRepository.save(reservation);
     }
 
     private void validateReservationCancellation(Reservation reservation) {
-        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
-                reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Cannot cancel a reservation that is already " + reservation.getStatus());
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Reservation is already cancelled");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Cannot cancel a completed reservation");
         }
     }
 
@@ -176,19 +203,30 @@ public class ReservationService {
         }
 
         return reservations.stream()
-                .map(r -> new ReservationResponse(
-                        r.getId(),
-                        r.getDate(),
-                        r.getStartTime(),
-                        r.getEndTime(),
-                        r.getGuestCount(),
-                        r.getStatus(),
-                        r.getTable().getId(),
-                        r.getTable().getTableNumber(),
-                        r.getTable().getCapacity(),
-                        r.getCustomer().getId(),
-                        r.getCustomer().getName(),
-                        r.getCustomer().getPhone()))
+                .map(r -> {
+                    RestaurantTable table = r.getTable();
+                    Customer customer = r.getCustomer();
+
+                    if (table == null || customer == null) {
+                        // 跳过无效的预订记录
+                        return null;
+                    }
+
+                    return new ReservationResponse(
+                            r.getId(),
+                            r.getDate(),
+                            r.getStartTime(),
+                            r.getEndTime(),
+                            r.getGuestCount(),
+                            r.getStatus(),
+                            table.getId(),
+                            table.getTableNumber(),
+                            table.getCapacity(),
+                            customer.getId(),
+                            customer.getName(),
+                            customer.getPhone());
+                })
+                .filter(r -> r != null)
                 .collect(Collectors.toList());
     }
 
@@ -205,8 +243,14 @@ public class ReservationService {
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = getReservationEntityById(id);
 
+        // 允许从PENDING状态确认，或者已经是CONFIRMED状态则直接返回
+        if (reservation.getStatus() == ReservationStatus.CONFIRMED) {
+            return getReservationById(id);
+        }
+
         if (reservation.getStatus() != ReservationStatus.PENDING) {
-            throw new ConflictException("Only PENDING reservations can be confirmed");
+            throw new ConflictException("Only PENDING reservations can be confirmed. Current status: " +
+                    reservation.getStatus());
         }
 
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -220,7 +264,8 @@ public class ReservationService {
         Reservation reservation = getReservationEntityById(id);
 
         if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
-            throw new ConflictException("Only CONFIRMED reservations can be completed");
+            throw new ConflictException("Only CONFIRMED reservations can be completed. Current status: " +
+                    reservation.getStatus());
         }
 
         reservation.setStatus(ReservationStatus.COMPLETED);
