@@ -68,7 +68,7 @@ public class ReservationService {
         return reservationRepository.findByCustomerIdAndStatusNot(customerId, Reservation.Status.CANCELLED);
     }
 
-    // --- 辅助方法（保持主方法简洁）---
+    // --- auxiliary method ---
 
     private void validateFutureTime(LocalDateTime time) {
         if (time.isBefore(LocalDateTime.now())) {
@@ -88,7 +88,7 @@ public class ReservationService {
         LocalTime close = restaurant.getClosingTime();
 
         if (open == null || close == null) {
-            return; // 如果未设置营业时间，跳过验证（或可抛异常）
+            return; // If no business hours are set, skip the verification.
         }
 
         if (time.isBefore(open) || time.isAfter(close.minusMinutes(DEFAULT_SLOT_MINUTES))) {

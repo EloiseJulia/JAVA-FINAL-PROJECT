@@ -35,3 +35,15 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Maven
+target/
+*.jar
+
+# IDE
+.idea/
+.DS_Store
+
+
+# Logs
+*.log

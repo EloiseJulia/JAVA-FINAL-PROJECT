@@ -48,10 +48,9 @@ public class RestaurantService {
 
         LocalDateTime endTime = reservationTime.plusMinutes(DEFAULT_SLOT_MINUTES);
 
-        // 获取该餐厅所有桌位
+        // get all tables in the restaurants
         List<Table> allTables = tableRepository.findByRestaurantId(restaurantId);
 
-        // 找出已被占用的桌位 ID
         List<Reservation> occupied = reservationRepository.findReservationsByRestaurantAndTimeSlot(
                 restaurantId, reservationTime, endTime
         );
@@ -59,13 +58,12 @@ public class RestaurantService {
                 .map(r -> r.getTable().getId())
                 .collect(Collectors.toSet());
 
-        // 过滤出未被占用的桌位
         return allTables.stream()
                 .filter(table -> !occupiedTableIds.contains(table.getId()))
                 .toList();
     }
 
-    // 复用 ReservationService 中的验证逻辑（可考虑提取为工具类）
+    //Reuse method in ReservationService
     private void validateFutureTime(LocalDateTime time) {
         if (time.isBefore(LocalDateTime.now())) {
             throw new BusinessException("Time slot cannot be in the past");
