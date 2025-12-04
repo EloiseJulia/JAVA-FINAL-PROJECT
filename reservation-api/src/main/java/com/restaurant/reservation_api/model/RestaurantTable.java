@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "table_entity") // 数据库真实表名
+@Table(name = "restaurant_table") // 数据库真实表名
 public class RestaurantTable {
 
     @Id

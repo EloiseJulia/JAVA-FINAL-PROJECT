@@ -21,6 +21,8 @@ public class ReservationService {
     private final RestaurantTableRepository tableRepository;
     private final CustomerRepository customerRepository;
 
+    private static final int RESERVATION_DURATION_HOURS = 2;
+
     @Autowired
     public ReservationService(
             ReservationRepository reservationRepository,
@@ -31,11 +33,27 @@ public class ReservationService {
         this.customerRepository = customerRepository;
     }
 
-    // =============== 下面代码完全不变，保持最优雅的校验和业务逻辑 ===============
-
     public ReservationResponse createReservation(CreateReservationRequest req) {
+        // 验证基本输入
+        validateRequest(req);
 
-        // Elegant manual validation
+        // 获取相关实体
+        RestaurantTable table = getTableById(req.tableId());
+        Customer customer = getCustomerById(req.customerId());
+        Restaurant restaurant = table.getRestaurant();
+
+        // 验证业务规则
+        validateBusinessRules(req, table, customer, restaurant);
+
+        // 构建并保存预订
+        Reservation reservation = buildReservation(req, table, customer);
+        Reservation saved = reservationRepository.save(reservation);
+
+        // 转换为响应DTO
+        return convertToResponse(saved, table, customer);
+    }
+
+    private void validateRequest(CreateReservationRequest req) {
         ValidationUtil.requireNonNull(req.customerId(), "Customer ID");
         ValidationUtil.requireNonNull(req.tableId(), "Table ID");
         ValidationUtil.requireNonNull(req.date(), "Reservation date");
@@ -46,15 +64,20 @@ public class ReservationService {
         ValidationUtil.requirePositive(req.tableId(), "Table ID");
         ValidationUtil.requirePositive(req.guestCount(), "Guest count");
         ValidationUtil.requireFutureOrPresent(req.date());
+    }
 
-        RestaurantTable table = tableRepository.findById(req.tableId())
+    private RestaurantTable getTableById(Long tableId) {
+        return tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
+    }
 
-        Customer customer = customerRepository.findById(req.customerId())
+    private Customer getCustomerById(Long customerId) {
+        return customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+    }
 
-        Restaurant restaurant = table.getRestaurant();
-
+    private void validateBusinessRules(CreateReservationRequest req, RestaurantTable table, Customer customer,
+            Restaurant restaurant) {
         LocalDateTime bookingDateTime = LocalDateTime.of(req.date(), req.startTime());
         if (bookingDateTime.isBefore(LocalDateTime.now())) {
             throw new ConflictException("Cannot make a reservation in the past");
@@ -62,7 +85,7 @@ public class ReservationService {
 
         LocalTime open = restaurant.getOpeningTime();
         LocalTime close = restaurant.getClosingTime();
-        LocalTime endTime = req.startTime().plusHours(2);
+        LocalTime endTime = req.startTime().plusHours(RESERVATION_DURATION_HOURS);
 
         if (req.startTime().isBefore(open) || endTime.isAfter(close)) {
             throw new ConflictException("Outside restaurant opening hours");
@@ -78,6 +101,10 @@ public class ReservationService {
         if (hasConflict) {
             throw new ConflictException("This table is already booked");
         }
+    }
+
+    private Reservation buildReservation(CreateReservationRequest req, RestaurantTable table, Customer customer) {
+        LocalTime endTime = req.startTime().plusHours(RESERVATION_DURATION_HOURS);
 
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
@@ -88,8 +115,10 @@ public class ReservationService {
         reservation.setGuestCount(req.guestCount());
         reservation.setStatus(ReservationStatus.CONFIRMED);
 
-        Reservation saved = reservationRepository.save(reservation);
+        return reservation;
+    }
 
+    private ReservationResponse convertToResponse(Reservation saved, RestaurantTable table, Customer customer) {
         return new ReservationResponse(
                 saved.getId(),
                 saved.getDate(),
@@ -106,35 +135,41 @@ public class ReservationService {
     }
 
     public ReservationResponse getReservationById(Long id) {
-        Reservation r = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
-
-        RestaurantTable t = r.getTable();
-        Customer c = r.getCustomer();
+        Reservation reservation = getReservationEntityById(id);
+        RestaurantTable table = reservation.getTable();
+        Customer customer = reservation.getCustomer();
 
         return new ReservationResponse(
-                r.getId(),
-                r.getDate(),
-                r.getStartTime(),
-                r.getEndTime(),
-                r.getGuestCount(),
-                r.getStatus(),
-                t.getId(),
-                t.getTableNumber(),
-                t.getCapacity(),
-                c.getId(),
-                c.getName(),
-                c.getPhone());
+                reservation.getId(),
+                reservation.getDate(),
+                reservation.getStartTime(),
+                reservation.getEndTime(),
+                reservation.getGuestCount(),
+                reservation.getStatus(),
+                table.getId(),
+                table.getTableNumber(),
+                table.getCapacity(),
+                customer.getId(),
+                customer.getName(),
+                customer.getPhone());
+    }
+
+    private Reservation getReservationEntityById(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
     }
 
     public void cancelReservation(Long id) {
-        Reservation r = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        Reservation reservation = getReservationEntityById(id);
 
-        if (r.getStatus() == ReservationStatus.CANCELLED || r.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Cannot cancel a reservation that is already " + r.getStatus());
+        validateReservationCancellation(reservation);
+        reservation.setStatus(ReservationStatus.CANCELLED);
+    }
+
+    private void validateReservationCancellation(Reservation reservation) {
+        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
+                reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Cannot cancel a reservation that is already " + reservation.getStatus());
         }
-
-        r.setStatus(ReservationStatus.CANCELLED);
     }
 }
