@@ -1,55 +1,29 @@
 package com.restaurant.reservation_api.dto.request;
 
 import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import java.time.LocalDateTime;
 
 public class CreateReservationRequest {
-    @NotNull(message = "Restaurant ID is required")
+    @NotNull
     private Long restaurantId;
-
-    @NotNull(message = "Customer ID is required")
-    private Long customerId;
-
-    @NotNull(message = "Table ID is required")
+    @NotNull
     private Long tableId;
+    @NotNull
+    private Long customerId;
+    @Min(1)
+    private int guests;
+    @NotNull
+    @Future
+    private LocalDateTime startTime;
 
-    @NotNull(message = "Reservation time is required")
-    @Future(message = "Reservation time must be in the future")
-    private LocalDateTime reservationTime;
-
-    @NotNull(message = "Guest count is required")
-    @Positive(message = "Guest count must be at least 1")
-    private Integer guestCount;
-
-    public CreateReservationRequest() {
-    }
-
-    public CreateReservationRequest(Long restaurantId, Long customerId, Long tableId,
-            LocalDateTime reservationTime, Integer guestCount) {
-        this.restaurantId = restaurantId;
-        this.customerId = customerId;
-        this.tableId = tableId;
-        this.reservationTime = reservationTime;
-        this.guestCount = guestCount;
-    }
-
-    // Getter and Setter
     public Long getRestaurantId() {
         return restaurantId;
     }
 
     public void setRestaurantId(Long restaurantId) {
         this.restaurantId = restaurantId;
-    }
-
-    public Long getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(Long customerId) {
-        this.customerId = customerId;
     }
 
     public Long getTableId() {
@@ -60,19 +34,27 @@ public class CreateReservationRequest {
         this.tableId = tableId;
     }
 
-    public LocalDateTime getReservationTime() {
-        return reservationTime;
+    public Long getCustomerId() {
+        return customerId;
     }
 
-    public void setReservationTime(LocalDateTime reservationTime) {
-        this.reservationTime = reservationTime;
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
     }
 
-    public Integer getGuestCount() {
-        return guestCount;
+    public int getGuests() {
+        return guests;
     }
 
-    public void setGuestCount(Integer guestCount) {
-        this.guestCount = guestCount;
+    public void setGuests(int guests) {
+        this.guests = guests;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(LocalDateTime startTime) {
+        this.startTime = startTime;
     }
 }
