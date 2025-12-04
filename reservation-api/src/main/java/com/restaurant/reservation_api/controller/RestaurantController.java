@@ -1,13 +1,15 @@
-// RestaurantController.java（最终版）
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.TableResponse;
 import com.restaurant.reservation_api.service.RestaurantService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -34,5 +36,15 @@ public class RestaurantController {
     @GetMapping("/{id}/tables")
     public ResponseEntity<List<TableResponse>> getTablesByRestaurant(@PathVariable Long id) {
         return ResponseEntity.ok(restaurantService.getTablesByRestaurant(id));
+    }
+
+    // 新增嵌套资源端点：获取指定日期的可用时间段
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<List<LocalTime>> getAvailableTimeSlots(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        List<LocalTime> availableSlots = restaurantService.getAvailableTimeSlots(id, date);
+        return ResponseEntity.ok(availableSlots);
     }
 }

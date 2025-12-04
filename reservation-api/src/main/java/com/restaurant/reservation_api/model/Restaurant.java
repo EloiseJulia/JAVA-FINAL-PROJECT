@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
+@Table(name = "restaurant", uniqueConstraints = {
+        @UniqueConstraint(columnNames = "name"),
+        @UniqueConstraint(columnNames = "phone")
+})
 public class Restaurant {
 
     @Id
@@ -29,7 +33,6 @@ public class Restaurant {
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RestaurantTable> tables = new ArrayList<>();
 
-    // Default constructor
     public Restaurant() {
     }
 
@@ -78,7 +81,7 @@ public class Restaurant {
         return closingTime;
     }
 
-    void setClosingTime(LocalTime closingTime) {
+    public void setClosingTime(LocalTime closingTime) {
         this.closingTime = closingTime;
     }
 

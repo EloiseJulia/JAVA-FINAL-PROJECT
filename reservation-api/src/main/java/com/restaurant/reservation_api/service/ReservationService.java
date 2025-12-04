@@ -6,12 +6,13 @@ import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
-import com.restaurant.reservation_api.util.ValidationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -34,8 +35,7 @@ public class ReservationService {
     }
 
     public ReservationResponse createReservation(CreateReservationRequest req) {
-        // 验证基本输入
-        validateRequest(req);
+        // Bean Validation 已在 Controller 层处理，这里只处理业务验证
 
         // 获取相关实体
         RestaurantTable table = getTableById(req.tableId());
@@ -51,19 +51,6 @@ public class ReservationService {
 
         // 转换为响应DTO
         return convertToResponse(saved, table, customer);
-    }
-
-    private void validateRequest(CreateReservationRequest req) {
-        ValidationUtil.requireNonNull(req.customerId(), "Customer ID");
-        ValidationUtil.requireNonNull(req.tableId(), "Table ID");
-        ValidationUtil.requireNonNull(req.date(), "Reservation date");
-        ValidationUtil.requireNonNull(req.startTime(), "Start time");
-        ValidationUtil.requireNonNull(req.guestCount(), "Guest count");
-
-        ValidationUtil.requirePositive(req.customerId(), "Customer ID");
-        ValidationUtil.requirePositive(req.tableId(), "Table ID");
-        ValidationUtil.requirePositive(req.guestCount(), "Guest count");
-        ValidationUtil.requireFutureOrPresent(req.date());
     }
 
     private RestaurantTable getTableById(Long tableId) {
@@ -171,5 +158,46 @@ public class ReservationService {
                 reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException("Cannot cancel a reservation that is already " + reservation.getStatus());
         }
+    }
+
+    // 新增：根据条件查询预订
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> getReservationsByCriteria(ReservationStatus status, LocalDate date) {
+        List<Reservation> reservations;
+
+        if (status != null && date != null) {
+            reservations = reservationRepository.findByStatusAndDate(status, date);
+        } else if (status != null) {
+            reservations = reservationRepository.findByStatus(status);
+        } else if (date != null) {
+            reservations = reservationRepository.findByDate(date);
+        } else {
+            reservations = reservationRepository.findAll();
+        }
+
+        return reservations.stream()
+                .map(r -> new ReservationResponse(
+                        r.getId(),
+                        r.getDate(),
+                        r.getStartTime(),
+                        r.getEndTime(),
+                        r.getGuestCount(),
+                        r.getStatus(),
+                        r.getTable().getId(),
+                        r.getTable().getTableNumber(),
+                        r.getTable().getCapacity(),
+                        r.getCustomer().getId(),
+                        r.getCustomer().getName(),
+                        r.getCustomer().getPhone()))
+                .collect(Collectors.toList());
+    }
+
+    // 新增：获取当前活跃的预订（非取消状态）
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> getActiveReservations() {
+        List<ReservationResponse> allReservations = getReservationsByCriteria(null, null);
+        return allReservations.stream()
+                .filter(r -> r.status() != ReservationStatus.CANCELLED)
+                .collect(Collectors.toList());
     }
 }

@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/reservation_api/service/CustomerService.java
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
@@ -8,7 +7,6 @@ import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.repository.CustomerRepository;
-import com.restaurant.reservation_api.util.ValidationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,9 +27,7 @@ public class CustomerService {
 
     // 接收 DTO，返回 DTO（完全匹配 Controller！）
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
-        ValidationUtil.requireNonNull(request.name(), "Name");
-        ValidationUtil.requireNonNull(request.email(), "Email");
-        ValidationUtil.requireNonNull(request.phone(), "Phone");
+        // Bean Validation 已在 Controller 层处理，这里只需要处理业务逻辑
 
         Customer customer = new Customer();
         customer.setName(request.name());
