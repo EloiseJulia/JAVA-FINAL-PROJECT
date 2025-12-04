@@ -105,6 +105,7 @@ public class RestaurantService {
         response.setId(table.getId());
         response.setTableNumber(String.valueOf(table.getTableNumber()));
         response.setCapacity(table.getCapacity());
+        response.setAvailable(true); // 餐厅详情接口只展示基本信息，默认标记为可用
         return response;
     }
 }
