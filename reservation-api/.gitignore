@@ -29,5 +29,16 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
+### H2 Database files ###
+*.db
+*.h2.db
+*.mv.db
+restaurantdb.*
+.mv.db
+
+#### Log files ###
+*.log
+logs/
+
 ### VS Code ###
 .vscode/
