@@ -9,6 +9,17 @@
 
 A Spring Boot 3 REST API for managing restaurants, tables, customers, and reservations. It enforces core business rules: no double-booking, capacity limits, opening hours, and no past reservations. The system also includes JWT authentication and a review system for completed reservations.
 
+## Technology Stack
+
+- **Java 21** - Programming language
+- **Spring Boot 3.x** - Application framework
+- **Spring Data JPA** - Data persistence
+- **Spring Security** - Authentication and authorization
+- **H2 Database** - In-memory database for development
+- **JWT (JSON Web Tokens)** - Stateless authentication
+- **Bean Validation** - Input validation
+- **Maven** - Build and dependency management
+
 ## How to Run
 
 1. Install Java 21 and Maven.
@@ -19,7 +30,27 @@ mvn spring-boot:run
 ```
 
 3. The API will be available at `http://localhost:8080`.
-4. You can use `api-tests.http` to exercise the endpoints.
+4. H2 Console available at `http://localhost:8080/h2-console`.
+5. You can use `api-tests.http` to exercise the endpoints.
+
+## Project Structure
+
+```
+reservation-api/
+├── src/main/java/com/restaurant/reservation_api/
+│   ├── config/           # Security and JWT configuration
+│   ├── controller/       # REST API controllers
+│   ├── dto/
+│   │   ├── request/      # Request DTOs
+│   │   └── response/     # Response DTOs
+│   ├── exception/        # Custom exceptions and handler
+│   ├── model/            # JPA entities
+│   ├── repository/       # Data access layer
+│   └── service/          # Business logic layer
+├── src/test/java/        # Unit tests
+├── api-tests.http        # HTTP test file
+└── pom.xml               # Maven configuration
+```
 
 ## API Endpoints
 
@@ -34,11 +65,11 @@ mvn spring-boot:run
 
 ### Tables
 
-| Method | Endpoint                                 | Description                        |
-|--------|------------------------------------------|------------------------------------|
-| POST   | `/api/restaurants/{restaurantId}/tables` | Create table under restaurant      |
-| GET    | `/api/restaurants/{restaurantId}/tables` | List tables of a restaurant        |
-| GET    | `/api/tables/{id}`                       | Get single table                   |
+| Method | Endpoint                                 | Description                   |
+|--------|------------------------------------------|-------------------------------|
+| POST   | `/api/restaurants/{restaurantId}/tables` | Create table under restaurant |
+| GET    | `/api/restaurants/{restaurantId}/tables` | List tables of a restaurant   |
+| GET    | `/api/tables/{id}`                       | Get single table              |
 
 ### Customers
 
@@ -50,27 +81,28 @@ mvn spring-boot:run
 
 ### Reservations
 
-| Method | Endpoint                           | Description               |
-|--------|------------------------------------|--------------------------:|
-| POST   | `/api/reservations`                | Create a reservation      |
-| GET    | `/api/reservations/{id}`           | Get reservation details   |
-| POST   | `/api/reservations/{id}/cancel`    | Cancel a reservation      |
-| POST   | `/api/reservations/{id}/confirm`   | Confirm a reservation     |
-| POST   | `/api/reservations/{id}/complete`  | Complete a reservation    |
+| Method | Endpoint                          | Description             |
+|--------|-----------------------------------|-------------------------|
+| POST   | `/api/reservations`               | Create a reservation    |
+| GET    | `/api/reservations/{id}`          | Get reservation details |
+| POST   | `/api/reservations/{id}/cancel`   | Cancel a reservation    |
+| POST   | `/api/reservations/{id}/confirm`  | Confirm a reservation   |
+| POST   | `/api/reservations/{id}/complete` | Complete a reservation  |
 
 ### Authentication (JWT)
 
-| Method | Endpoint              | Description                |
-|--------|-----------------------|----------------------------|
-| POST   | `/api/auth/register`  | Register a new user        |
-| POST   | `/api/auth/login`     | Login and get JWT token    |
+| Method | Endpoint             | Description             |
+|--------|----------------------|-------------------------|
+| POST   | `/api/auth/register` | Register a new user     |
+| POST   | `/api/auth/login`    | Login and get JWT token |
 
 ### Reviews
 
-| Method | Endpoint                              | Description                           |
-|--------|---------------------------------------|---------------------------------------|
-| POST   | `/api/reservations/{id}/reviews`      | Create a review for a reservation     |
-| GET    | `/api/restaurants/{id}/reviews`       | Get all reviews for a restaurant      |
+| Method | Endpoint                         | Description                       |
+|--------|----------------------------------|-----------------------------------|
+| POST   | `/api/reservations/{id}/reviews` | Create a review for a reservation |
+| GET    | `/api/restaurants/{id}/reviews`  | Get all reviews for a restaurant  |
+| GET    | `/api/reviews/{id}`              | Get review by ID                  |
 
 ## Design Decisions
 
@@ -91,9 +123,34 @@ mvn spring-boot:run
   - JWT-based authentication for protected endpoints.
   - Role-based access control (USER vs ADMIN).
 
+## Reservation Status Flow
+
+```
+        ┌─────────────┐
+        │   PENDING   │
+        └──────┬──────┘
+               │
+       ┌───────┴───────┐
+       ▼               ▼
+┌─────────────┐  ┌─────────────┐
+│  CONFIRMED  │  │  CANCELLED  │
+└──────┬──────┘  └─────────────┘
+       │
+       ▼
+┌─────────────┐
+│  COMPLETED  │
+└─────────────┘
+```
+
 ## Challenges & Solutions
 
 - **Time slot conflicts**: solved by using 2-hour slots and querying overlapping reservations for the same table.
 - **Consistent error handling**: implemented `BusinessException` hierarchy and `GlobalExceptionHandler` with clear JSON error responses.
 - **Clean code**: applied short methods, meaningful names, and DTO pattern so controllers stay thin and services hold business logic.
 - **JWT Authentication**: implemented stateless authentication using JWT tokens with Spring Security.
+
+## Bonus Features Implemented
+
+1. **Unit Tests (JUnit 5)** - Service layer tests with Mockito for ReservationService.
+2. **JWT Authentication** - User registration, login, and protected endpoints.
+3. **Review System** - Customers can leave reviews (1-5 stars + comment) for completed reservations.
