@@ -200,4 +200,32 @@ public class ReservationService {
                 .filter(r -> r.status() != ReservationStatus.CANCELLED)
                 .collect(Collectors.toList());
     }
+
+    // 加分项：确认预订（状态流转）
+    public ReservationResponse confirmReservation(Long id) {
+        Reservation reservation = getReservationEntityById(id);
+
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ConflictException("Only PENDING reservations can be confirmed");
+        }
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservationRepository.save(reservation);
+
+        return getReservationById(id);
+    }
+
+    // 加分项：完成预订（状态流转）
+    public ReservationResponse completeReservation(Long id) {
+        Reservation reservation = getReservationEntityById(id);
+
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only CONFIRMED reservations can be completed");
+        }
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        reservationRepository.save(reservation);
+
+        return getReservationById(id);
+    }
 }

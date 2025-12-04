@@ -58,4 +58,16 @@ public class ReservationController {
         List<ReservationResponse> activeReservations = reservationService.getActiveReservations();
         return ResponseEntity.ok(activeReservations);
     }
+
+    // 加分项：确认预订端点
+    @PutMapping("/{id}/confirm")
+    public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.confirmReservation(id));
+    }
+
+    // 加分项：完成预订端点
+    @PutMapping("/{id}/complete")
+    public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.completeReservation(id));
+    }
 }
