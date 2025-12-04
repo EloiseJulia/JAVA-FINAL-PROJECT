@@ -1,7 +1,7 @@
 package com.restaurant.reservationapi.controller;
 
 import com.restaurant.reservationapi.dto.request.CreateRestaurantRequest;
-import com.restaurant.reservationapi.dto.request.CreateTableRequest; // 新增
+import com.restaurant.reservationapi.dto.request.CreateTableRequest; // Newly added
 import com.restaurant.reservationapi.dto.response.*;
 import com.restaurant.reservationapi.service.RestaurantService;
 import org.springframework.http.HttpStatus;
@@ -26,7 +26,7 @@ public class RestaurantController {
         return new ResponseEntity<>(restaurantService.createRestaurant(request), HttpStatus.CREATED);
     }
 
-    // --- 新增：创建桌位端点 (修复 S2 404 的关键) ---
+    // --- Newly added: Create Table Endpoint (Key fix for S2 404 error) ---
     @PostMapping("/{restaurantId}/tables")
     public ResponseEntity<TableSummaryResponse> createTable(
             @PathVariable Long restaurantId,
