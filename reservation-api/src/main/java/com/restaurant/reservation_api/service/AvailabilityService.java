@@ -127,31 +127,53 @@ public class AvailabilityService {
     public boolean checkTableAvailability(Table table, LocalDateTime reservationDateTime, int durationHours) {
         LocalDateTime startTime = reservationDateTime;
         LocalDateTime endTime = reservationDateTime.plusHours(durationHours);
-        // Query potentially conflicting reservations: start time between (endTime - durationHours) and endTime
-        // This captures all potentially overlapping reservations
-        LocalDateTime startTimeMinusDuration = startTime.minusHours(durationHours);
+        
+        List<Reservation> possibleConflicts = queryPossibleConflicts(table.getId(), startTime, endTime, durationHours);
+        
+        return !hasAnyConflict(possibleConflicts, startTime, endTime, durationHours);
+    }
 
-        List<Reservation> possibleConflicts = reservationRepository.findConflictingReservations(
-                table.getId(),
+    /**
+     * Queries for potentially conflicting reservations.
+     * Queries reservations with start times in [startTime - duration, endTime) to capture all possible overlaps.
+     */
+    private List<Reservation> queryPossibleConflicts(Long tableId, LocalDateTime startTime, 
+                                                     LocalDateTime endTime, int durationHours) {
+        LocalDateTime startTimeMinusDuration = startTime.minusHours(durationHours);
+        
+        return reservationRepository.findConflictingReservations(
+                tableId,
                 List.of(ReservationStatus.PENDING, ReservationStatus.CONFIRMED),
                 startTime,
                 endTime,
                 startTimeMinusDuration
         );
+    }
 
-        // Verify if time slots actually overlap
-        // Time slot A(startA, endA) and time slot B(startB, endB) overlap if and only if: startA < endB AND startB < endA
+    /**
+     * Checks if any reservation in the list conflicts with the given time slot.
+     * Two time slots overlap if and only if: startA < endB AND startB < endA
+     */
+    private boolean hasAnyConflict(List<Reservation> possibleConflicts, LocalDateTime startTime, 
+                                   LocalDateTime endTime, int durationHours) {
         for (Reservation reservation : possibleConflicts) {
-            LocalDateTime existingStart = reservation.getReservationDateTime();
-            LocalDateTime existingEnd = existingStart.plusHours(durationHours);
-            
-            // Check overlap: existingStart < endTime AND startTime < existingEnd
-            if (existingStart.isBefore(endTime) && startTime.isBefore(existingEnd)) {
-                return false; // Conflict found
+            if (hasConflictWithReservation(reservation, startTime, endTime, durationHours)) {
+                return true;
             }
         }
+        return false;
+    }
 
-        return true; // No conflict
+    /**
+     * Checks if a single reservation conflicts with the given time slot.
+     * Time slot A(startA, endA) and time slot B(startB, endB) overlap if: startA < endB AND startB < endA
+     */
+    private boolean hasConflictWithReservation(Reservation reservation, LocalDateTime startTime, 
+                                              LocalDateTime endTime, int durationHours) {
+        LocalDateTime existingStart = reservation.getReservationDateTime();
+        LocalDateTime existingEnd = existingStart.plusHours(durationHours);
+        
+        return existingStart.isBefore(endTime) && startTime.isBefore(existingEnd);
     }
 }
 
