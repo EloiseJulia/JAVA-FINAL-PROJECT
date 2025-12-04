@@ -45,3 +45,6 @@ dist/
 # Application properties (optional - can be committed if they contain default values)
 # application.properties
 # application.yml
+
+# Nested repository
+java-final-project/
