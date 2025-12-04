@@ -72,6 +72,22 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
+    public ReservationResponse confirmReservation(Long id) {
+        Reservation reservation = findReservationById(id);
+        validateConfirmation(reservation);
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        Reservation saved = reservationRepository.save(reservation);
+        return mapToResponse(saved);
+    }
+
+    public ReservationResponse completeReservation(Long id) {
+        Reservation reservation = findReservationById(id);
+        validateCompletion(reservation);
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        Reservation saved = reservationRepository.save(reservation);
+        return mapToResponse(saved);
+    }
+
     @Transactional(readOnly = true)
     public List<ReservationResponse> getReservationsByCustomerId(Long customerId) {
         findCustomerById(customerId);
@@ -149,6 +165,21 @@ public class ReservationService {
         }
         if (reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException("Cannot cancel a completed reservation");
+        }
+    }
+
+    private void validateConfirmation(Reservation reservation) {
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ConflictException("Only pending reservations can be confirmed");
+        }
+    }
+
+    private void validateCompletion(Reservation reservation) {
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Cannot complete a cancelled reservation");
+        }
+        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new ConflictException("Reservation is already completed");
         }
     }
 
