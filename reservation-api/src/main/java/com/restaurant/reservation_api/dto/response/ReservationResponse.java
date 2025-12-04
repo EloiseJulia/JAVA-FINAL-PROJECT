@@ -15,6 +15,7 @@ public class ReservationResponse {
     private String restaurantName;
     private LocalDate date;
     private LocalTime time;
-    private Integer partySize;
+    private Integer numGuests;
+
     private ReservationStatus status;
 }

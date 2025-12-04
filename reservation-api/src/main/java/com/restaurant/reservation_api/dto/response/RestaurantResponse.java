@@ -10,8 +10,12 @@ public class RestaurantResponse {
     private Long id;
     private String name;
     private String address;
-    private String phone;
-    private LocalTime openingTime;
-    private LocalTime closingTime;
+
+    private String phoneNumber;
+
+    private LocalTime openTime;
+
+    private LocalTime closeTime;
+
     private List<RestaurantTableResponse> tables;
 }
