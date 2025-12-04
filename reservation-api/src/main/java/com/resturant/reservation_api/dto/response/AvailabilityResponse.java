@@ -26,6 +26,13 @@ public class AvailabilityResponse {
         this.availableSlots = new ArrayList<>();
     }
     
+    public AvailabilityResponse(Long restaurantId, String restaurantName, LocalDate date, List<TimeSlotInfo> availableSlots) {
+        this.restaurantId = restaurantId;
+        this.restaurantName = restaurantName;
+        this.date = date;
+        this.availableSlots = availableSlots != null ? new ArrayList<>(availableSlots) : new ArrayList<>();
+    }
+    
     // Getters and Setters
     
     public Long getRestaurantId() {
