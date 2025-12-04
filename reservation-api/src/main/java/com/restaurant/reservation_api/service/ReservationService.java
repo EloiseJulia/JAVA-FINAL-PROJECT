@@ -111,7 +111,7 @@ public class ReservationService {
         reservation.setStartTime(req.startTime());
         reservation.setEndTime(endTime);
         reservation.setGuestCount(req.guestCount());
-        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservation.setStatus(ReservationStatus.PENDING); // 初始状态改为PENDING
 
         return reservation;
     }
@@ -243,11 +243,7 @@ public class ReservationService {
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = getReservationEntityById(id);
 
-        // 允许从PENDING状态确认，或者已经是CONFIRMED状态则直接返回
-        if (reservation.getStatus() == ReservationStatus.CONFIRMED) {
-            return getReservationById(id);
-        }
-
+        // 允许从PENDING状态确认
         if (reservation.getStatus() != ReservationStatus.PENDING) {
             throw new ConflictException("Only PENDING reservations can be confirmed. Current status: " +
                     reservation.getStatus());

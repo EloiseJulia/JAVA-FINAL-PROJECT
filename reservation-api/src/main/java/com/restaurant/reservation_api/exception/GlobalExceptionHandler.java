@@ -2,9 +2,15 @@ package com.restaurant.reservation_api.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+
 import jakarta.persistence.PersistenceException;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -36,7 +42,7 @@ public class GlobalExceptionHandler {
         // 404 – Resource not found
         @ExceptionHandler(ResourceNotFoundException.class)
         public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
                 ErrorResponse body = new ErrorResponse(
                                 LocalDateTime.now(),
                                 HttpStatus.NOT_FOUND.value(),
@@ -49,7 +55,7 @@ public class GlobalExceptionHandler {
         // 409 – Business rule violation
         @ExceptionHandler(ConflictException.class)
         public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
                 ErrorResponse body = new ErrorResponse(
                                 LocalDateTime.now(),
                                 HttpStatus.CONFLICT.value(),
@@ -62,7 +68,7 @@ public class GlobalExceptionHandler {
         // 400 – Validation errors (e.g. @Valid failures) - IMPROVED
         @ExceptionHandler(MethodArgumentNotValidException.class)
         public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
 
                 List<String> errors = ex.getBindingResult().getFieldErrors().stream()
                                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
@@ -81,10 +87,102 @@ public class GlobalExceptionHandler {
                 return ResponseEntity.badRequest().body(body);
         }
 
+        // 处理JSON解析错误（如日期格式错误） - 新增
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(
+                        HttpMessageNotReadableException ex,
+                        HttpServletRequest request) {
+
+                String message = "Invalid request body format";
+
+                // 提供更具体的错误信息
+                Throwable cause = ex.getMostSpecificCause();
+                if (cause != null) {
+                        String causeMessage = cause.getMessage();
+                        if (causeMessage != null) {
+                                if (causeMessage.contains("LocalDate") && causeMessage.contains("invalid-date")) {
+                                        message = "Invalid date format. Please use yyyy-MM-dd format (e.g., 2025-12-25).";
+                                } else if (causeMessage.contains("LocalTime")) {
+                                        message = "Invalid time format. Please use HH:mm format (e.g., 18:00).";
+                                } else if (causeMessage.contains("Cannot deserialize")) {
+                                        message = "Invalid JSON format: " + cause.getMessage();
+                                }
+                        }
+                }
+
+                ErrorResponse body = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.BAD_REQUEST.value(),
+                                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                                message,
+                                request.getRequestURI());
+                return ResponseEntity.badRequest().body(body);
+        }
+
+        // 处理不支持的媒体类型 - 新增
+        @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+        public ResponseEntity<ErrorResponse> handleHttpMediaTypeNotSupported(
+                        HttpMediaTypeNotSupportedException ex,
+                        HttpServletRequest request) {
+
+                String message = String.format(
+                                "Content-Type '%s' is not supported. Please use 'application/json'.",
+                                ex.getContentType());
+
+                ErrorResponse body = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
+                                HttpStatus.UNSUPPORTED_MEDIA_TYPE.getReasonPhrase(),
+                                message,
+                                request.getRequestURI());
+                return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(body);
+        }
+
+        // 处理不支持的HTTP方法 - 新增
+        @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+        public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupported(
+                        HttpRequestMethodNotSupportedException ex,
+                        HttpServletRequest request) {
+
+                String message = String.format(
+                                "Request method '%s' is not supported for this endpoint. Supported methods: %s",
+                                ex.getMethod(),
+                                ex.getSupportedHttpMethods());
+
+                ErrorResponse body = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                                HttpStatus.METHOD_NOT_ALLOWED.getReasonPhrase(),
+                                message,
+                                request.getRequestURI());
+                return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(body);
+        }
+
+        // 处理参数类型不匹配 - 新增
+        @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+        public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatch(
+                        MethodArgumentTypeMismatchException ex,
+                        HttpServletRequest request) {
+
+                String message = String.format(
+                                "Invalid value '%s' for parameter '%s'. Expected type: %s",
+                                ex.getValue(),
+                                ex.getName(),
+                                ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "unknown");
+
+                ErrorResponse body = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.BAD_REQUEST.value(),
+                                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                                message,
+                                request.getRequestURI());
+                return ResponseEntity.badRequest().body(body);
+        }
+
         // 处理数据完整性违反异常（如唯一约束）
         @ExceptionHandler(DataIntegrityViolationException.class)
         public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
 
                 String causeMessage = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage()
                                 : ex.getMessage();
@@ -108,7 +206,7 @@ public class GlobalExceptionHandler {
         // 处理持久化异常
         @ExceptionHandler(PersistenceException.class)
         public ResponseEntity<ErrorResponse> handlePersistence(PersistenceException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
 
                 ErrorResponse body = new ErrorResponse(
                                 LocalDateTime.now(),
@@ -122,7 +220,7 @@ public class GlobalExceptionHandler {
         // 处理非法状态异常
         @ExceptionHandler(IllegalStateException.class)
         public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
 
                 ErrorResponse body = new ErrorResponse(
                                 LocalDateTime.now(),
@@ -136,7 +234,7 @@ public class GlobalExceptionHandler {
         // 处理类型不匹配异常（如字符串转数字失败）
         @ExceptionHandler(NumberFormatException.class)
         public ResponseEntity<ErrorResponse> handleNumberFormat(NumberFormatException ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
 
                 ErrorResponse body = new ErrorResponse(
                                 LocalDateTime.now(),
@@ -150,7 +248,7 @@ public class GlobalExceptionHandler {
         // Fallback for any other unexpected error → 500
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ErrorResponse> handleAll(Exception ex,
-                        jakarta.servlet.http.HttpServletRequest request) {
+                        HttpServletRequest request) {
 
                 // 记录异常日志（实际项目中应该使用Logger）
                 ex.printStackTrace();

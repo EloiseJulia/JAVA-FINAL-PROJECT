@@ -14,7 +14,7 @@ Content-Type: application/json
 
 {
   "name": "John Smith",
-  "email": "john.smith@example.com",
+  "email": "john.smith.unique@example.com",
   "phone": "13800138000"
 }
 
@@ -24,7 +24,7 @@ Content-Type: application/json
 
 {
   "name": "J",
-  "email": "john.smith@example.com",
+  "email": "john.smith.unique2@example.com",
   "phone": "13800138000"
 }
 
@@ -172,7 +172,7 @@ Content-Type: application/json
 
 {
   "name": "Jane Doe",
-  "email": "jane.doe@example.com",
+  "email": "jane.doe.unique@example.com",
   "phone": "13900139000"
 }
 

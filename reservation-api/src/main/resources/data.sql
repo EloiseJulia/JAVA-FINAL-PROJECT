@@ -16,6 +16,6 @@ VALUES
 (3, 2, 1),
 (4, 8, 1);
 
--- 插入初始客户（使用唯一的邮箱和电话）
+-- 插入初始客户（使用与测试完全不同的邮箱，确保不会冲突）
 INSERT INTO customer (name, email, phone)
-VALUES ('John Smith', 'john.smith@example.com', '13800138000');
+VALUES ('Initial Test Customer', 'initial.test.customer@example.com', '10000000000');
