@@ -1,5 +1,6 @@
 package com.restaurant.dto;
 
+import com.restaurant.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -9,6 +10,9 @@ public record RegisterRequest(
         String email,
 
         @NotBlank(message = "Password is required")
-        String password
+        String password,
+
+        // Optional: allow registering admin accounts explicitly
+        Role role
 ) {
 }

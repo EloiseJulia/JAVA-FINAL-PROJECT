@@ -1,3 +1,4 @@
 /.DS_Store
 /reservation-api/.DS_Store
 /reservation-api/target/
+/reservation-api/.m2repo/

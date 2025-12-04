@@ -22,6 +22,8 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.restaurant.service.BusinessRules.DINING_DURATION_HOURS;
+
 @Service
 public class ReservationService {
 
@@ -29,8 +31,6 @@ public class ReservationService {
     private final RestaurantRepository restaurantRepository;
     private final CustomerRepository customerRepository;
     private final RestaurantTableRepository tableRepository;
-
-    private static final int DINING_DURATION_HOURS = 2;
 
     public ReservationService(ReservationRepository reservationRepository,
                               RestaurantRepository restaurantRepository,
@@ -123,8 +123,9 @@ public class ReservationService {
         if (requestDate.isEqual(LocalDate.now()) && requestTime.isBefore(LocalTime.now())) {
             throw new BadRequestException("Cannot book a time in the past");
         }
-        if (requestTime.isBefore(restaurant.getOpenTime()) ||
-            requestTime.plusHours(DINING_DURATION_HOURS).isAfter(restaurant.getCloseTime())) {
+        LocalTime endTime = requestTime.plusHours(DINING_DURATION_HOURS);
+        boolean wrapsToNextDay = endTime.isBefore(requestTime);
+        if (requestTime.isBefore(restaurant.getOpenTime()) || wrapsToNextDay || endTime.isAfter(restaurant.getCloseTime())) {
             throw new ConflictException("Reservation time is outside of opening hours");
         }
     }

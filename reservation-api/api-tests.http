@@ -1,50 +1,51 @@
 @baseUrl = http://localhost:8080
 @reservationDate = 2030-01-01
 @reservationTime = 18:00:00
+@cancelDate = 2030-01-02
 
-### Create a restaurant with one table
-POST {{baseUrl}}/api/restaurants
+### 1) Login as ADMIN (seeded)
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "name": "Sunrise Diner",
-  "address": "123 Main Street",
+  "email": "admin@test.com",
+  "password": "password"
+}
+
+### 2) Login as USER (seeded)
+# @name userLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@test.com",
+  "password": "password"
+}
+
+### 3) Optional: Create another restaurant (requires ADMIN)
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "name": "Script Friendly Diner",
+  "address": "456 Auto Drive",
   "phoneNumber": "123-456-7890",
   "openTime": "10:00:00",
   "closeTime": "22:00:00",
   "tables": [
-    { "tableNumber": 1, "capacity": 4 }
+    { "tableNumber": 10, "capacity": 4 }
   ]
 }
 
-### Check availability for the date
+### 4) Check availability for seeded restaurant (id=1)
 GET {{baseUrl}}/api/restaurants/1/availability?date={{reservationDate}}
 
-### Register Customer A
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "firstName": "Alice",
-  "lastName": "Smith",
-  "email": "alice@example.com",
-  "phoneNumber": "111-222-3333"
-}
-
-### Register Customer B
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "firstName": "Bob",
-  "lastName": "Jones",
-  "email": "bob@example.com",
-  "phoneNumber": "444-555-6666"
-}
-
-### Happy path: Customer A books table 1
+### 5) Happy path: Create reservation on seeded restaurant/table (customer id=1 is seeded user@test.com)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
 
 {
   "restaurantId": 1,
@@ -54,27 +55,61 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### Update reservation status to COMPLETED
+### 6) Update reservation status to COMPLETED
 PUT {{baseUrl}}/api/reservations/1/status?status=COMPLETED
+Authorization: Bearer {{userLogin.response.body.token}}
 
-### Fetch Customer A reservation history
+### 7) Create a review for the completed reservation (ownership enforced)
+POST {{baseUrl}}/api/reviews
+Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
+
+{
+  "reservationId": 1,
+  "rating": 5,
+  "comment": "Great dinner!"
+}
+
+### 8) Fetch reviews with average rating (public GET)
+GET {{baseUrl}}/api/restaurants/1/reviews
+
+### 9) Fetch reservation history for seeded customer (user@test.com)
 GET {{baseUrl}}/api/reservations/customer/1
+Authorization: Bearer {{userLogin.response.body.token}}
 
-### Error: double-booking same table/time (should return 409)
+### 10) Cancel another reservation (create + cancel)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
 
 {
   "restaurantId": 1,
-  "customerId": 2,
+  "customerId": 1,
+  "date": "{{cancelDate}}",
+  "time": "18:00:00",
+  "guestCount": 2
+}
+
+DELETE {{baseUrl}}/api/reservations/2
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### 11) Error: double-booking same table/time (should 409)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
   "date": "{{reservationDate}}",
   "time": "{{reservationTime}}",
   "guestCount": 2
 }
 
-### Error: booking in the past (should return 400)
+### 12) Error: booking in the past (should 400)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
 
 {
   "restaurantId": 1,
@@ -84,9 +119,10 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### Error: exceeding capacity (should return 409 - no table fits)
+### 13) Error: exceeding capacity (should 409 - no table fits)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
 
 {
   "restaurantId": 1,
@@ -94,4 +130,53 @@ Content-Type: application/json
   "date": "{{reservationDate}}",
   "time": "{{reservationTime}}",
   "guestCount": 10
+}
+
+### 14) Error: outside opening hours (should 409)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "date": "{{reservationDate}}",
+  "time": "23:00:00",
+  "guestCount": 2
+}
+
+### 15) Error: validation failure (missing date, should 400)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "time": "18:00:00",
+  "guestCount": 2
+}
+
+### 16) Error: invalid email on register (should 400)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "short"
+}
+
+### 17) Suggestion endpoint (public GET)
+GET {{baseUrl}}/api/restaurants/1/suggestions?date={{reservationDate}}&guests=2&time=19:30:00
+
+### 18) Auth check: protected endpoint without token should fail (expect 401/403)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "date": "{{reservationDate}}",
+  "time": "18:00:00",
+  "guestCount": 2
 }

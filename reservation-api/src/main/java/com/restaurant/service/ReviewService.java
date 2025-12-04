@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.dto.ReviewListResponse;
 import com.restaurant.dto.ReviewRequest;
 import com.restaurant.dto.ReviewResponse;
 import com.restaurant.entity.Reservation;
@@ -11,6 +12,8 @@ import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.ReviewRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,7 @@ public class ReviewService {
     public ReviewResponse createReview(ReviewRequest request) {
         Reservation reservation = reservationRepository.findById(request.reservationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        ensureReservationOwner(reservation);
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
             throw new ConflictException("Only completed reservations can be reviewed");
         }
@@ -54,13 +58,32 @@ public class ReviewService {
         return mapToResponse(saved);
     }
 
-    public List<ReviewResponse> getReviewsForRestaurant(Long restaurantId) {
+    public ReviewListResponse getReviewsForRestaurant(Long restaurantId) {
         if (!restaurantRepository.existsById(restaurantId)) {
             throw new ResourceNotFoundException("Restaurant not found with id: " + restaurantId);
         }
-        return reviewRepository.findByRestaurantId(restaurantId).stream()
+        List<ReviewResponse> responses = reviewRepository.findByRestaurantId(restaurantId).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+
+        double average = responses.isEmpty() ? 0.0 : responses.stream()
+                .mapToInt(ReviewResponse::rating)
+                .average()
+                .orElse(0.0);
+
+        return new ReviewListResponse(restaurantId, average, responses);
+    }
+
+    private void ensureReservationOwner(Reservation reservation) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getName() == null) {
+            throw new ConflictException("Missing authentication context for review");
+        }
+        String userEmail = authentication.getName();
+        String customerEmail = reservation.getCustomer().getEmail();
+        if (!userEmail.equalsIgnoreCase(customerEmail)) {
+            throw new ConflictException("Only the reservation customer can submit a review");
+        }
     }
 
     private ReviewResponse mapToResponse(Review review) {

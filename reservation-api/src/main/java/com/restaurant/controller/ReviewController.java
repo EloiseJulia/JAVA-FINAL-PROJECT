@@ -1,5 +1,6 @@
 package com.restaurant.controller;
 
+import com.restaurant.dto.ReviewListResponse;
 import com.restaurant.dto.ReviewRequest;
 import com.restaurant.dto.ReviewResponse;
 import com.restaurant.service.ReviewService;
@@ -12,8 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -32,7 +31,7 @@ public class ReviewController {
     }
 
     @GetMapping("/restaurants/{id}/reviews")
-    public List<ReviewResponse> getReviews(@PathVariable Long id) {
+    public ReviewListResponse getReviews(@PathVariable Long id) {
         return reviewService.getReviewsForRestaurant(id);
     }
 }

@@ -1,7 +1,6 @@
 package com.restaurant.service;
 
 import com.restaurant.dto.AvailabilityResponse;
-import com.restaurant.dto.AvailabilityResponse;
 import com.restaurant.dto.RestaurantCreateRequest;
 import com.restaurant.dto.RestaurantResponse;
 import com.restaurant.dto.RestaurantTableRequest;
@@ -23,13 +22,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.restaurant.service.BusinessRules.DINING_DURATION_HOURS;
+import static com.restaurant.service.BusinessRules.SUGGESTION_LIMIT;
+
 @Service
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
-    private static final int DINING_DURATION_HOURS = 2;
-
     public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository) {
         this.restaurantRepository = restaurantRepository;
         this.reservationRepository = reservationRepository;
@@ -93,7 +93,7 @@ public class RestaurantService {
                     })
                     .toList();
 
-        List<LocalTime> top = ordered.size() > 5 ? ordered.subList(0, 5) : ordered;
+        List<LocalTime> top = ordered.size() > SUGGESTION_LIMIT ? ordered.subList(0, SUGGESTION_LIMIT) : ordered;
         return new SuggestionResponse(restaurantId, top);
     }
 

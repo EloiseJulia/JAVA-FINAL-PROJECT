@@ -39,7 +39,8 @@ public class AuthService {
         UserAccount user = new UserAccount();
         user.setEmail(request.email());
         user.setPassword(passwordEncoder.encode(request.password()));
-        user.setRole(Role.USER);
+        Role requestedRole = request.role() == null ? Role.USER : request.role();
+        user.setRole(requestedRole);
         userAccountRepository.save(user);
 
         var userDetails = User.builder()
