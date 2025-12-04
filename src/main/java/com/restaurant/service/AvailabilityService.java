@@ -47,7 +47,7 @@ public class AvailabilityService {
 
         for (LocalDateTime slot = start; slot.plusHours(2).isBefore(end.plusMinutes(1)); slot = slot.plusHours(2)) {
 
-            final LocalDateTime currentSlot = slot; // 解决 lambda 引用问题
+            final LocalDateTime currentSlot = slot;
             boolean anyTableAvailable = tableRepository.findByRestaurantId(restaurantId).stream()
                     .anyMatch(table -> isTableAvailable(table.getId(), currentSlot, 120));
             if (anyTableAvailable) {
