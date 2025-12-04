@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.service.CustomerService;
 import jakarta.validation.Valid;
@@ -17,12 +18,14 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<Customer> registerCustomer(@Valid @RequestBody Customer customer) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(customerService.registerCustomer(customer));
+    public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody Customer customer) {
+        Customer created = customerService.registerCustomer(customer);
+        return ResponseEntity.status(HttpStatus.CREATED).body(CustomerResponse.fromEntity(created));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
-        return ResponseEntity.ok(customerService.getCustomerById(id));
+    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
+        Customer customer = customerService.getCustomerById(id);
+        return ResponseEntity.ok(CustomerResponse.fromEntity(customer));
     }
 }

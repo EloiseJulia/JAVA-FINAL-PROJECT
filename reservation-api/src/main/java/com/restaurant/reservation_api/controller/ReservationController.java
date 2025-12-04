@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.ReservationRequest;
+import com.restaurant.reservation_api.dto.ReservationResponse;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.service.ReservationService;
 import jakarta.validation.Valid;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -19,8 +21,9 @@ public class ReservationController {
     }
 
     @PostMapping
-    public ResponseEntity<Reservation> createReservation(@Valid @RequestBody ReservationRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(reservationService.createReservation(request));
+    public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request) {
+        Reservation reservation = reservationService.createReservation(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ReservationResponse.fromEntity(reservation));
     }
 
     @DeleteMapping("/{id}")
@@ -30,12 +33,17 @@ public class ReservationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Reservation> getReservationById(@PathVariable Long id) {
-        return ResponseEntity.ok(reservationService.getReservationById(id));
+    public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
+        Reservation reservation = reservationService.getReservationById(id);
+        return ResponseEntity.ok(ReservationResponse.fromEntity(reservation));
     }
 
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<Reservation>> getCustomerReservations(@PathVariable Long customerId) {
-        return ResponseEntity.ok(reservationService.getReservationsByCustomer(customerId));
+    public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long customerId) {
+        List<Reservation> reservations = reservationService.getReservationsByCustomer(customerId);
+        List<ReservationResponse> responseDtos = reservations.stream()
+                .map(ReservationResponse::fromEntity)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responseDtos);
     }
 }

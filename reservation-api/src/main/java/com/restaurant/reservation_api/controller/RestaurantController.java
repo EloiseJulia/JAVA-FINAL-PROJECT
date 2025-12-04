@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.service.RestaurantService;
 import jakarta.validation.Valid;
@@ -7,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/restaurants")
@@ -18,17 +20,23 @@ public class RestaurantController {
     }
 
     @PostMapping
-    public ResponseEntity<Restaurant> createRestaurant(@Valid @RequestBody Restaurant restaurant) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(restaurantService.createRestaurant(restaurant));
+    public ResponseEntity<RestaurantResponse> createRestaurant(@Valid @RequestBody Restaurant restaurant) {
+        Restaurant created = restaurantService.createRestaurant(restaurant);
+        return ResponseEntity.status(HttpStatus.CREATED).body(RestaurantResponse.fromEntity(created));
     }
 
     @GetMapping
-    public ResponseEntity<List<Restaurant>> getAllRestaurants() {
-        return ResponseEntity.ok(restaurantService.getAllRestaurants());
+    public ResponseEntity<List<RestaurantResponse>> getAllRestaurants() {
+        List<Restaurant> restaurants = restaurantService.getAllRestaurants();
+        List<RestaurantResponse> responseDtos = restaurants.stream()
+                .map(RestaurantResponse::fromEntity)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responseDtos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Restaurant> getRestaurantById(@PathVariable Long id) {
-        return ResponseEntity.ok(restaurantService.getRestaurantById(id));
+    public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
+        Restaurant restaurant = restaurantService.getRestaurantById(id);
+        return ResponseEntity.ok(RestaurantResponse.fromEntity(restaurant));
     }
 }
