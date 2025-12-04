@@ -1,0 +1,138 @@
+@baseUrl = http://localhost:8080
+@customerEmail = alice{{$timestamp}}@example.com
+@startTime = 2030-01-01T12:00:00
+@endTime = 2030-01-01T13:00:00
+@overlapStart = 2030-01-01T12:30:00
+@overlapEnd = 2030-01-01T13:30:00
+@lateStart = 2030-01-01T22:30:00
+@lateEnd = 2030-01-01T23:00:00
+@pastStart = 2020-01-01T10:00:00
+@pastEnd = 2020-01-01T11:00:00
+
+### Reset stored variables (run once at top if needed)
+# @name resetVariables
+GET {{baseUrl}}/api/restaurants
+
+> {%
+  client.global.clearAll();
+%}
+
+### Create customer (201)
+# @name createCustomer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "email": "{{customerEmail}}",
+  "phone": "123-456-7890"
+}
+
+### Duplicate email should conflict (409)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Clone",
+  "email": "alice@example.com",
+  "phone": "000-000-0000"
+}
+
+### Create restaurant with tables (201)
+# @name createRestaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Sunset Diner",
+  "address": "123 Ocean Ave",
+  "phone": "555-1111",
+  "openingTime": "10:00:00",
+  "closingTime": "22:00:00",
+  "tables": [
+    { "name": "T1", "capacity": 4 },
+    { "name": "T2", "capacity": 2 }
+  ]
+}
+
+### List restaurants (200)
+GET {{baseUrl}}/api/restaurants
+
+### Restaurant detail (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.id}}
+
+### Availability within hours, same day (200, returns available tables)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.id}}/availability?startTime={{startTime}}&endTime={{endTime}}&partySize=2
+
+### Create reservation (201)
+# @name createReservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{createRestaurant.response.body.tables[0].id}},
+  "customerId": {{createCustomer.response.body.id}},
+  "startTime": "{{startTime}}",
+  "endTime": "{{endTime}}",
+  "partySize": 2
+}
+
+### Overlapping reservation should conflict (409)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{createRestaurant.response.body.tables[0].id}},
+  "customerId": {{createCustomer.response.body.id}},
+  "startTime": "{{overlapStart}}",
+  "endTime": "{{overlapEnd}}",
+  "partySize": 2
+}
+
+### Exceed capacity should conflict (409)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{createRestaurant.response.body.tables[0].id}},
+  "customerId": {{createCustomer.response.body.id}},
+  "startTime": "{{startTime}}",
+  "endTime": "{{endTime}}",
+  "partySize": 10
+}
+
+### Outside opening hours should fail (400)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{createRestaurant.response.body.tables[0].id}},
+  "customerId": {{createCustomer.response.body.id}},
+  "startTime": "{{lateStart}}",
+  "endTime": "{{lateEnd}}",
+  "partySize": 2
+}
+
+### Past reservation should fail (400)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{createRestaurant.response.body.tables[0].id}},
+  "customerId": {{createCustomer.response.body.id}},
+  "startTime": "{{pastStart}}",
+  "endTime": "{{pastEnd}}",
+  "partySize": 2
+}
+
+### Reservation detail (200)
+GET {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}
+
+### Cancel reservation (200)
+POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/cancel
+
+### Cancel again should conflict (409)
+POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/cancel
+
+### Customer reservation history (200)
+GET {{baseUrl}}/api/customers/{{createCustomer.response.body.id}}/reservations
