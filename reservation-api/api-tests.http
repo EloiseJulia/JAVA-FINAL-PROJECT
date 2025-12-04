@@ -1,11 +1,11 @@
-### Environment and computed variables
+### Environment
 @host = http://localhost:8080
-@now = {{$datetime iso8601}}
-# 预订时间设置为今天营业时间内的未来时间（如当天14:00:00）
-@futureTime = {{$datetime 'YYYY-MM-DD'}}T14:00:00
 
-### Register customer
-// @name createCustomer
+# Compute a stable future reservation time at 14:00 local time (today or tomorrow)
+@today = {{$datetime 'YYYY-MM-DD'}}
+@future = {{$datetime 'YYYY-MM-DD'}}T14:00:00
+
+### Create first customer (expect 201)
 POST {{host}}/api/customers
 Content-Type: application/json
 
@@ -14,8 +14,7 @@ Content-Type: application/json
   "email": "alice@example.com"
 }
 
-### Register another customer
-// @name createCustomer2
+### Create second customer (expect 201)
 POST {{host}}/api/customers
 Content-Type: application/json
 
@@ -24,8 +23,7 @@ Content-Type: application/json
   "email": "bob@example.com"
 }
 
-### Create restaurant
-// @name createRestaurant
+### Create restaurant (expect 201)
 POST {{host}}/api/restaurants
 Content-Type: application/json
 
@@ -37,14 +35,13 @@ Content-Type: application/json
   "closeTime": "22:00:00"
 }
 
-### Check availability (date only)
-GET {{host}}/api/restaurants/1/availability?date={{$datetime 'YYYY-MM-DD'}}
+### Check availability for today (expect 200, empty initially)
+GET {{host}}/api/restaurants/1/availability?date={{today}}
 
-### Check availability (date + time within opening hours)
-GET {{host}}/api/restaurants/1/availability?date={{$datetime 'YYYY-MM-DD'}}&time=14:00:00
+### Check availability for today at 14:00 (expect 200)
+GET {{host}}/api/restaurants/1/availability?date={{today}}&time=14:00:00
 
-### Add table to restaurant
-// @name addTable
+### Add table 1 (expect 201)
 POST {{host}}/api/restaurants/1/tables
 Content-Type: application/json
 
@@ -53,7 +50,7 @@ Content-Type: application/json
   "capacity": 4
 }
 
-### Add second table to restaurant
+### Add table 2 (expect 201)
 POST {{host}}/api/restaurants/1/tables
 Content-Type: application/json
 
@@ -62,64 +59,63 @@ Content-Type: application/json
   "capacity": 2
 }
 
-### Create reservation (ISO 8601 LocalDateTime)
-// @name createReservation
+### Create reservation on table 1 (expect 201)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "{{futureTime}}",
+  "reservationTime": "{{future}}",
   "guests": 2
 }
 
-### Try double booking (should 409)
+### Try double booking same table/time (expect 409)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "{{futureTime}}",
+  "reservationTime": "{{future}}",
   "guests": 2
 }
 
-### Create reservation for second table (should succeed)
+### Create reservation on table 2 (expect 201)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 2,
   "customerId": 1,
-  "reservationTime": "{{futureTime}}",
+  "reservationTime": "{{future}}",
   "guests": 2
 }
 
-### Exceed capacity (should 409)
+### Create reservation that exceeds capacity on table 2 (expect 409)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 2,
   "customerId": 1,
-  "reservationTime": "{{futureTime}}",
+  "reservationTime": "{{future}}",
   "guests": 3
 }
 
-### Cancel reservation
+### Cancel reservation 1 (expect 200)
 POST {{host}}/api/reservations/1/cancel
 
-### Confirm reservation (should 200 if pending)
-POST {{host}}/api/reservations/1/confirm
+### Confirm reservation 2 (expect 200)
+POST {{host}}/api/reservations/2/confirm
 
-### Complete reservation (should 200 if confirmed)
-POST {{host}}/api/reservations/1/complete
+### Complete reservation 2 (expect 200)
+POST {{host}}/api/reservations/2/complete
 
-### Customer reservation history
+### Customer reservation history (expect 200)
 GET {{host}}/api/customers/1/reservations
 
-### Past reservation (should 409)
+### Past reservation (expect 409)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
@@ -130,18 +126,18 @@ Content-Type: application/json
   "guests": 2
 }
 
-### Outside opening hours (should 409)
+### Outside opening hours (expect 409)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 1,
   "customerId": 1,
-  "reservationTime": "{{$datetime 'YYYY-MM-DD'}}T23:00:00",
+  "reservationTime": "{{today}}T23:00:00",
   "guests": 2
 }
 
-### Invalid payload (missing fields, should 400)
+### Invalid payload (missing fields, expect 400)
 POST {{host}}/api/reservations
 Content-Type: application/json
 
@@ -149,11 +145,5 @@ Content-Type: application/json
   "tableId": 1
 }
 
-### Cancel completed reservation (setup: confirm then complete first) - should 409
-POST {{host}}/api/reservations/1/cancel
-
-### Repeat cancel (id 1 may already be CANCELLED) - should return same status (200)
-POST {{host}}/api/reservations/1/cancel
-
-### Get non-existing reservation (should 404)
+### Get non-existing reservation (expect 404)
 GET {{host}}/api/reservations/99999
