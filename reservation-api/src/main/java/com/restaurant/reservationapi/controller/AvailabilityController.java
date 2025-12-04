@@ -16,8 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/availability")
 public class AvailabilityController {
 
+    private final AvailabilityService availabilityService;
+
     @Autowired
-    private AvailabilityService availabilityService;
+    public AvailabilityController(AvailabilityService availabilityService) {
+        this.availabilityService = availabilityService;
+    }
 
     @PostMapping
     public ResponseEntity<AvailabilityResponse> checkAvailability(@Valid @RequestBody AvailabilityRequest request) {
