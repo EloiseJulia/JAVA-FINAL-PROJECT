@@ -17,6 +17,7 @@ import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.service.ReservationService;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 
 @RestController
@@ -30,14 +31,14 @@ public class ReservationController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ReservationResponse>> getMyReservations(Principal principal) {
+    public ResponseEntity<List<ReservationResponse>> getMyReservations(@Parameter(hidden = true) Principal principal) {
         return ResponseEntity.ok(reservationService.getMyReservations(principal.getName()));
     }
 
     @PostMapping
     public ResponseEntity<ReservationResponse> createReservation(
             @RequestBody @Valid CreateReservationRequest request,
-            Principal principal) {
+            @Parameter(hidden = true) Principal principal) {
         String email = principal.getName();
 
         ReservationResponse response = reservationService.createReservation(request, email);
@@ -45,7 +46,8 @@ public class ReservationController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> cancelReservation(@PathVariable Long id, Principal principal) {
+    public ResponseEntity<Void> cancelReservation(@PathVariable Long id,
+            @Parameter(hidden = true) Principal principal) {
         reservationService.cancelReservation(id, principal.getName());
         return ResponseEntity.noContent().build();
     }

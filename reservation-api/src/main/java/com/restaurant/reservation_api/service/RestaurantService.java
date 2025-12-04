@@ -1,9 +1,12 @@
 package com.restaurant.reservation_api.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
@@ -18,16 +21,27 @@ public class RestaurantService {
         this.restaurantRepository = restaurantRepository;
     }
 
-    public List<Restaurant> getAllRestaurants() {
-        return restaurantRepository.findAll();
+    public List<RestaurantResponse> getAllRestaurants() {
+        return restaurantRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
-    public Restaurant getRestaurantById(Long id) {
-        return restaurantRepository.findById(id)
+    public RestaurantResponse getRestaurantById(Long id) {
+        Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
+        return mapToResponse(restaurant);
     }
 
-    public List<Restaurant> searchRestaurants(String query) {
-        return restaurantRepository.findByNameContainingIgnoreCase(query);
+    private RestaurantResponse mapToResponse(Restaurant restaurant) {
+        return new RestaurantResponse(
+                restaurant.getId(),
+                restaurant.getName(),
+                restaurant.getAddress(),
+                restaurant.getPhoneNumber(),
+                restaurant.getDescription(),
+                restaurant.getOpeningTime(),
+                restaurant.getClosingTime());
     }
 }
