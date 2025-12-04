@@ -13,18 +13,19 @@ public class RestaurantTable {
     private Long id;
 
     @Column(nullable = false)
-    private String tableName; // 例如 "Table 5"
+    private String tableName; // e.g. "Table 5"
 
     @Column(nullable = false)
     @Min(value = 1)
-    private int capacity; // 桌位容量 (用于检查业务规则 2: Capacity check)
+    private int capacity; // Table capacity (used for Business Rule 2: Capacity check)
 
-    // 桌位所属餐厅 (A table belongs to one restaurant)
+    // A table is associated with one restaurant (many-to-one relationship)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
 
-    // 跟踪预订 (Optional: 懒加载)
+    // Track reservations for the table (Optional: Lazy loading for performance
+    // optimization)
     @OneToMany(mappedBy = "table", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Reservation> reservations;
 
