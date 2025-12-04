@@ -287,12 +287,12 @@ Content-Type: application/json
 }
 
 ### Test 5.4: Outside operating hours - Before opening (Should fail - 409)
-### Restaurant opens at 11:00, trying to book at 10:00
+### Restaurant opens at 10:00 (updated in Test 2.8), trying to book at 09:00
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 
 {
-  "reservationDateTime": "2025-12-10T10:00:00",
+  "reservationDateTime": "2025-12-10T09:00:00",
   "numberOfGuests": 2,
   "customerId": 1,
   "tableId": 1
@@ -392,7 +392,10 @@ PUT {{baseUrl}}/reservations/2
 Content-Type: application/json
 
 {
-  "numberOfGuests": 6
+  "reservationDateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 3,
+  "customerId": 2,
+  "tableId": 1
 }
 
 ### Test 7.2: Try to update reservation with invalid guest count (Should fail - 400)
@@ -408,7 +411,10 @@ PUT {{baseUrl}}/reservations/999
 Content-Type: application/json
 
 {
-  "numberOfGuests": 3
+  "reservationDateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 3,
+  "customerId": 2,
+  "tableId": 1
 }
 
 ### ================================================================

@@ -202,8 +202,21 @@ public class ReservationService {
     private void validateReservationWithinOperatingHours(LocalDateTime reservationDateTime, Restaurant restaurant) {
         LocalDateTime reservationEnd = reservationDateTime.plusHours(RESERVATION_DURATION_HOURS);
 
+        // Check if reservation ends on the next day (assuming no overnight operations)
+        if (!reservationDateTime.toLocalDate().equals(reservationEnd.toLocalDate())) {
+            throw new ConflictException("Reservation time must be within restaurant operating hours: " +
+                    restaurant.getOpeningTime() + " to " + restaurant.getClosingTime());
+        }
+
+        // Check if start time is before opening or start time is after/at closing time
         if (reservationDateTime.toLocalTime().isBefore(restaurant.getOpeningTime()) ||
-                reservationEnd.toLocalTime().isAfter(restaurant.getClosingTime())) {
+                !reservationDateTime.toLocalTime().isBefore(restaurant.getClosingTime())) {
+            throw new ConflictException("Reservation time must be within restaurant operating hours: " +
+                    restaurant.getOpeningTime() + " to " + restaurant.getClosingTime());
+        }
+
+        // Check if end time is after closing time
+        if (reservationEnd.toLocalTime().isAfter(restaurant.getClosingTime())) {
             throw new ConflictException("Reservation time must be within restaurant operating hours: " +
                     restaurant.getOpeningTime() + " to " + restaurant.getClosingTime());
         }
