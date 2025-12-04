@@ -1,7 +1,11 @@
 package com.restaurant.dto.table;
 
+/**
+ * DTO for returning table information.
+ */
 public class TableResponseDTO {
     private Long id;
+    private String tableNumber;
     private int capacity;
     private Long restaurantId;
 
@@ -11,6 +15,14 @@ public class TableResponseDTO {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getTableNumber() {
+        return tableNumber;
+    }
+
+    public void setTableNumber(String tableNumber) {
+        this.tableNumber = tableNumber;
     }
 
     public int getCapacity() {
