@@ -26,8 +26,11 @@ public class Restaurant {
     @Column(nullable = false)
     private String phone;
 
-    // Default opening hours 11:30 – 22:00
+    // 添加 @Column 注解指定列名
+    @Column(name = "opening_time")
     private LocalTime openingTime = LocalTime.of(11, 30);
+
+    @Column(name = "closing_time")
     private LocalTime closingTime = LocalTime.of(22, 0);
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -10,4 +10,3 @@ VALUES
 
 INSERT INTO customer (name, email, phone)
 VALUES ('John Smith', 'john.smith@example.com', '13800138000');
-[file content end]
