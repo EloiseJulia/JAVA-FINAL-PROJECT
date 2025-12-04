@@ -11,8 +11,12 @@ import com.restaurant.reservation_api.model.Reservation;
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-    List<Reservation> findByRestaurantIdAndReservedDateAndStatus(
-            Long restaurantId, LocalDate reservedDate, String status);
+    List<Reservation> findByRestaurantIdAndReservedDateAndStatus(Long restaurantId, LocalDate reservedDate,
+            String status);
+
+    List<Reservation> findByTableIdAndReservedDateAndStatus(Long tableId, LocalDate reservedDate, String status);
 
     List<Reservation> findByCustomerId(Long customerId);
+
+    List<Reservation> findByTableId(Long tableId);
 }

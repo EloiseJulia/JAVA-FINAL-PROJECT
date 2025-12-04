@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.model;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +29,14 @@ public class Restaurant {
     @Pattern(regexp = "^\\+?[0-9\\- ]{7,20}$", message = "Phone format error, must be composed of numbers and less than 20 characters")
     private String phone;
 
+    @Column(nullable = false)
+    @NotNull(message = "Opening time is required")
+    private LocalTime openingTime; // 08:00
+
+    @Column(nullable = false)
+    @NotNull(message = "Closing time is required")
+    private LocalTime closingTime; // 22:00
+
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DiningTable> tables;
 
@@ -35,10 +44,12 @@ public class Restaurant {
 
     }
 
-    public Restaurant(String name, String address, String phone) {
+    public Restaurant(String name, String address, String phone, LocalTime openingTime, LocalTime closingTime) {
         this.name = name;
         this.address = address;
         this.phone = phone;
+        this.openingTime = openingTime;
+        this.closingTime = closingTime;
         tables = new ArrayList<>();
     }
 
@@ -69,6 +80,22 @@ public class Restaurant {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public LocalTime getOpeningTime() {
+        return openingTime;
+    }
+
+    public void setOpeningTime(LocalTime openingTime) {
+        this.openingTime = openingTime;
+    }
+
+    public LocalTime getClosingTime() {
+        return closingTime;
+    }
+
+    public void setClosingTime(LocalTime closingTime) {
+        this.closingTime = closingTime;
     }
 
     public String getAddress() {

@@ -1,6 +1,8 @@
 package com.restaurant.reservation_api.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,41 +17,37 @@ import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.DiningTableRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
-import com.restaurant.reservation_api.repository.RestaurantRepository;
 
 import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class ReservationService {
-        private final RestaurantRepository restaurantRepository;
         private final ReservationRepository reservationRepository;
         private final DiningTableRepository diningTableRepository;
         private final CustomerRepository customerRepository;
 
-        public ReservationService(RestaurantRepository restaurantRepository,
-                        ReservationRepository reservationRepository,
+        public ReservationService(ReservationRepository reservationRepository,
                         DiningTableRepository diningTableRepository,
                         CustomerRepository customerRepository) {
-                this.restaurantRepository = restaurantRepository;
                 this.reservationRepository = reservationRepository;
                 this.diningTableRepository = diningTableRepository;
                 this.customerRepository = customerRepository;
         }
 
         public ReservationResponse addReservation(AddReservationRequest req) {
-                Restaurant restaurant = restaurantRepository.findById(req.getRestaurant_id())
+                DiningTable diningTable = diningTableRepository
+                                .findByRestaurantIdAndId(req.getRestaurant_id(), req.getTable_id())
                                 .orElseThrow(() -> new EntityNotFoundException(
-                                                "Restaurant not found with id: " + req.getRestaurant_id()));
-
-                DiningTable diningTable = diningTableRepository.findById(req.getTable_id())
-                                .orElseThrow(() -> new EntityNotFoundException(
-                                                "Table not found with id: " + req.getTable_id()));
+                                                "Table " + req.getTable_id() + " not found in restaurant "
+                                                                + req.getRestaurant_id()));
 
                 Customer customer = customerRepository.findById(req.getCustomer_id())
                                 .orElseThrow(() -> new EntityNotFoundException(
-                                                "Customer not found with id: " + req.getTable_id()));
+                                                "Customer not found with id: " + req.getCustomer_id()));
 
-                Reservation r = buildReservation(restaurant, diningTable, customer, req);
+                validateReservationRules(diningTable, req);
+
+                Reservation r = buildReservation(diningTable.getRestaurant(), diningTable, customer, req);
                 Reservation savedR = reservationRepository.save(r);
                 return convertToResponse(savedR);
         }
@@ -81,6 +79,53 @@ public class ReservationService {
                 Reservation reservation = reservationRepository.findById(id)
                                 .orElseThrow(() -> new EntityNotFoundException("Reservation not found with id: " + id));
                 return convertToResponse(reservation);
+        }
+
+        private void validateReservationRules(DiningTable table, AddReservationRequest req) {
+                // Check capacity conflict
+                if (req.getNumberOfGuests() > table.getCapacity()) {
+                        throw new EntityNotFoundException("Table capacity exceeded: max %d but requested %d"
+                                        .formatted(table.getCapacity(), req.getNumberOfGuests()));
+                }
+                // Check business hours conflict
+                validateBusinessHours(table.getRestaurant(), req.getReservedTime(), req.getDurationMinutes());
+                // Check time slot conflict
+                checkNoOverlap(table.getId(), req.getReservedDate(), req.getReservedTime(), req.getDurationMinutes());
+        }
+
+        private void validateBusinessHours(Restaurant restaurant,
+                        LocalTime startTime,
+                        int durationMinutes) {
+                LocalTime endTime = startTime.plusMinutes(durationMinutes);
+                LocalTime open = restaurant.getOpeningTime();
+                LocalTime close = restaurant.getClosingTime();
+
+                if (startTime.isBefore(open) || endTime.isAfter(close)) {
+                        throw new EntityNotFoundException(
+                                        String.format("Reservation must be within business hours %s - %s (chosen: %s - %s)",
+                                                        open, close, startTime, endTime));
+                }
+        }
+
+        private void checkNoOverlap(Long tableId,
+                        LocalDate date,
+                        LocalTime startTime,
+                        int durationMinutes) {
+                LocalDateTime newStart = date.atTime(startTime);
+                LocalDateTime newEnd = newStart.plusMinutes(durationMinutes);
+
+                boolean occupied = reservationRepository
+                                .findByTableIdAndReservedDateAndStatus(tableId, date, "CONFIRMED")
+                                .stream()
+                                .anyMatch(r -> {
+                                        LocalDateTime existStart = r.getReservedDate().atTime(r.getReservedTime());
+                                        LocalDateTime existEnd = existStart.plusMinutes(r.getDurationMinutes());
+                                        return newStart.isBefore(existEnd) && newEnd.isAfter(existStart);
+                                });
+
+                if (occupied) {
+                        throw new EntityNotFoundException("The selected time slot is already occupied");
+                }
         }
 
         private Reservation buildReservation(Restaurant restaurant, DiningTable diningTable, Customer customer,
