@@ -1,0 +1,188 @@
+package com.restaurant.reservation_api.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
+import com.restaurant.reservation_api.dto.response.ReservationResponse;
+import com.restaurant.reservation_api.enums.ReservationStatus;
+import com.restaurant.reservation_api.exception.ConflictException;
+import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.model.Reservation;
+import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.repository.CustomerRepository;
+import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantRepository;
+import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+
+@ExtendWith(MockitoExtension.class)
+class ReservationServiceTest {
+
+    @Mock
+    private ReservationRepository reservationRepository;
+    @Mock
+    private RestaurantRepository restaurantRepository;
+    @Mock
+    private CustomerRepository customerRepository;
+    @Mock
+    private RestaurantTableRepository restaurantTableRepository;
+
+    @InjectMocks
+    private ReservationService reservationService;
+
+    private Customer mockCustomer;
+    private Restaurant mockRestaurant;
+    private RestaurantTable mockTable;
+    private CreateReservationRequest mockRequest;
+
+    @BeforeEach
+    void setUp() {
+        mockRestaurant = new Restaurant();
+        mockRestaurant.setId(1L);
+        mockRestaurant.setName("Test Restaurant");
+
+        mockCustomer = new Customer();
+        mockCustomer.setId(1L);
+        mockCustomer.setEmail("test@test.com");
+
+        mockTable = new RestaurantTable("A1", 4, mockRestaurant);
+        mockTable.setId(10L);
+
+        mockRequest = new CreateReservationRequest(1L, LocalDateTime.now().plusDays(1), 2);
+    }
+
+    @Test
+    void createReservation_Success() {
+        // Given
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(mockRestaurant));
+        when(customerRepository.findByEmail("test@test.com")).thenReturn(Optional.of(mockCustomer));
+
+        when(restaurantTableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(1L, 2))
+                .thenReturn(List.of(mockTable));
+
+        when(reservationRepository.findByTableIdAndReservationTimeBetweenAndStatusNot(
+                eq(10L), any(), any(), eq(ReservationStatus.CANCELLED)))
+                .thenReturn(Collections.emptyList());
+
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> {
+            Reservation r = invocation.getArgument(0);
+            r.setId(999L);
+            return r;
+        });
+
+        // When
+        ReservationResponse response = reservationService.createReservation(mockRequest, "test@test.com");
+
+        // Then
+        assertNotNull(response);
+        assertEquals(999L, response.getId());
+        assertEquals("A1", response.getTableName());
+        assertEquals(ReservationStatus.PENDING, response.getStatus());
+
+        verify(reservationRepository, times(1)).save(any(Reservation.class));
+    }
+
+    @Test
+    void createReservation_NoCapacity_ThrowsException() {
+        // Given
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(mockRestaurant));
+        when(customerRepository.findByEmail("test@test.com")).thenReturn(Optional.of(mockCustomer));
+        when(restaurantTableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(1L, 2))
+                .thenReturn(Collections.emptyList());
+
+        // When & Then
+        ConflictException exception = assertThrows(ConflictException.class, () -> {
+            reservationService.createReservation(mockRequest, "test@test.com");
+        });
+
+        assertEquals("No tables found with sufficient capacity", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void createReservation_AllTablesBooked_ThrowsException() {
+        // Given
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(mockRestaurant));
+        when(customerRepository.findByEmail("test@test.com")).thenReturn(Optional.of(mockCustomer));
+        when(restaurantTableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(1L, 2))
+                .thenReturn(List.of(mockTable));
+
+        Reservation existingConflict = new Reservation();
+        existingConflict.setReservationTime(mockRequest.getReservationTime());
+
+        when(reservationRepository.findByTableIdAndReservationTimeBetweenAndStatusNot(
+                eq(10L), any(), any(), eq(ReservationStatus.CANCELLED)))
+                .thenReturn(List.of(existingConflict));
+
+        // When & Then
+        ConflictException exception = assertThrows(ConflictException.class, () -> {
+            reservationService.createReservation(mockRequest, "test@test.com");
+        });
+
+        assertEquals("All tables are booked for this time slot", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelReservation_Success() {
+        // Given
+        Long reservationId = 100L;
+        String userEmail = "test@test.com";
+
+        Reservation existingReservation = new Reservation();
+        existingReservation.setId(reservationId);
+        existingReservation.setStatus(ReservationStatus.PENDING);
+
+        Customer owner = new Customer();
+        owner.setEmail(userEmail);
+        existingReservation.setCustomer(owner);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
+
+        // When
+        reservationService.cancelReservation(reservationId, userEmail);
+
+        // Then
+        assertEquals(ReservationStatus.CANCELLED, existingReservation.getStatus());
+        verify(reservationRepository, times(1)).save(existingReservation);
+    }
+
+    @Test
+    void cancelReservation_NotOwner_ThrowsException() {
+        // Given
+        Long reservationId = 100L;
+        String userEmail = "hacker@test.com";
+
+        Reservation existingReservation = new Reservation();
+        existingReservation.setId(reservationId);
+
+        Customer owner = new Customer();
+        owner.setEmail("owner@test.com");
+        existingReservation.setCustomer(owner);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
+
+        // When & Then
+        ConflictException exception = assertThrows(ConflictException.class, () -> {
+            reservationService.cancelReservation(reservationId, userEmail);
+        });
+
+        assertEquals("You can only cancel your own reservations", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+}
