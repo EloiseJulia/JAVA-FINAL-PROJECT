@@ -1,12 +1,17 @@
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
+import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
 import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.service.RestaurantService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,5 +43,20 @@ public class RestaurantController {
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         return ResponseEntity.ok(RestaurantResponse.fromEntity(restaurant));
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<List<RestaurantTableResponse>> checkAvailability(
+            @PathVariable Long id,
+            @RequestParam LocalDate date,
+            @RequestParam LocalTime time) {
+
+        List<RestaurantTable> availableTables = restaurantService.getAvailableTables(id, date, time);
+
+        List<RestaurantTableResponse> response = availableTables.stream()
+                .map(RestaurantTableResponse::fromEntity)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(response);
     }
 }
