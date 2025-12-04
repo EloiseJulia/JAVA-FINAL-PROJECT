@@ -1,7 +1,6 @@
 package com.restaurant.service;
 
 import com.restaurant.model.Restaurant;
-import com.restaurant.model.Table;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.TableRepository;
@@ -28,12 +27,10 @@ public class AvailabilityService {
 
     public boolean isTableAvailable(Long tableId, LocalDateTime startTime, int durationMinutes) {
         LocalDateTime endTime = startTime.plusMinutes(durationMinutes);
-
         List<com.restaurant.model.Reservation> conflicts = reservationRepository.findByTableIdAndDateTimeBetween(
                 tableId,
                 startTime.minusMinutes(durationMinutes),
                 endTime.plusMinutes(durationMinutes));
-
         return conflicts.isEmpty();
     }
 
@@ -45,17 +42,18 @@ public class AvailabilityService {
         LocalTime close = restaurant.getClosingTime();
 
         List<LocalDateTime> slots = new ArrayList<>();
-        LocalDateTime slot = LocalDateTime.of(date, open);
+        LocalDateTime start = LocalDateTime.of(date, open);
+        LocalDateTime end = LocalDateTime.of(date, close);
 
-        while (slot.plusHours(2).isBefore(LocalDateTime.of(date, close).plusMinutes(1))) {
+        for (LocalDateTime slot = start; slot.plusHours(2).isBefore(end.plusMinutes(1)); slot = slot.plusHours(2)) {
+
+            final LocalDateTime currentSlot = slot; // 解决 lambda 引用问题
             boolean anyTableAvailable = tableRepository.findByRestaurantId(restaurantId).stream()
-                    .anyMatch(table -> isTableAvailable(table.getId(), slot, 120));
+                    .anyMatch(table -> isTableAvailable(table.getId(), currentSlot, 120));
             if (anyTableAvailable) {
                 slots.add(slot);
             }
-            slot = slot.plusHours(2);
         }
-
         return slots;
     }
 }

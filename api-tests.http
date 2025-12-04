@@ -1,4 +1,4 @@
-### 1. 创建顾客（先要有顾客才能预约）
+### 1. 创建顾客
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -29,7 +29,7 @@ Content-Type: application/json
   "capacity": 4
 }
 
-### 4. 创建预约（成功）
+### 4. 创建预约
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -40,7 +40,7 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 5. 重复预约（应该失败）
+### 5. 重复预约
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -51,7 +51,7 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 6. 预约人数超过桌子容量（应该失败）
+### 6. 预约人数超过桌子容量
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -62,7 +62,7 @@ Content-Type: application/json
   "numberOfGuests": 10
 }
 
-### 7. 预约过去时间（应该失败）
+### 7. 预约过去时间
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
