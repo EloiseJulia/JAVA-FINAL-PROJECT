@@ -15,20 +15,28 @@ public class Restaurant {
     private Long id;
 
     @NotBlank(message = "Restaurant name is required")
+    // 添加 @Column 注解，确保数据库字段名和不可空约束
+    @Column(name = "restaurant_name", nullable = false)
     private String name;
 
+    @NotBlank(message = "Address is required")
+    // 添加 @Column 注解
+    @Column(name = "address", nullable = false)
     private String address;
 
-    // Business rule check: Operating hours
     @NotNull(message = "Opening time is required")
     private LocalTime openingTime;
 
     @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
 
-    // Relationship: One Restaurant has many Tables
+    // 关键修复点：关联的泛型类型必须是 RestaurantTable，而不是 Table
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RestaurantTable> tables;
+
+    // JPA 要求的默认构造函数
+    public Restaurant() {
+    }
 
     // Getters and Setters
     public Long getId() {
