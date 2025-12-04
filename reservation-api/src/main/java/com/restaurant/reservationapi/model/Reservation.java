@@ -11,6 +11,10 @@ import java.time.LocalDateTime;
 @Table(name = "reservations")
 public class Reservation {
 
+    // 常量定义
+    public static final int RESERVATION_DURATION_HOURS = 2;
+    public static final int MIN_GUESTS = 1;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,7 +29,7 @@ public class Reservation {
     @Column(nullable = false)
     private LocalDateTime endTime;
 
-    @Min(value = 1, message = "用餐人数必须至少为1")
+    @Min(value = MIN_GUESTS, message = "用餐人数必须至少为" + MIN_GUESTS)
     @Column(nullable = false)
     private Integer numberOfGuests;
 
@@ -47,7 +51,7 @@ public class Reservation {
     public Reservation(LocalDateTime reservationTime, Integer numberOfGuests,
                        Customer customer, DiningTable table) {
         this.reservationTime = reservationTime;
-        this.endTime = reservationTime.plusHours(2); // 自动计算结束时间
+        this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS); // 使用常量
         this.numberOfGuests = numberOfGuests;
         this.customer = customer;
         this.table = table;
@@ -60,7 +64,7 @@ public class Reservation {
     public LocalDateTime getReservationTime() { return reservationTime; }
     public void setReservationTime(LocalDateTime reservationTime) {
         this.reservationTime = reservationTime;
-        this.endTime = reservationTime.plusHours(2); // 自动设置结束时间
+        this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS); // 使用常量
     }
 
     public LocalDateTime getEndTime() { return endTime; }

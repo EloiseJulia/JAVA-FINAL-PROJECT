@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotNull;
 @Table(name = "dining_tables")
 public class DiningTable {
 
+    public static final int MIN_TABLE_CAPACITY = 1;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -16,7 +18,7 @@ public class DiningTable {
     @Column(nullable = false, unique = true)
     private Integer tableNumber;
 
-    @Min(value = 1, message = "餐桌容量必须至少为1")
+    @Min(value = MIN_TABLE_CAPACITY, message = "餐桌容量必须至少为" + MIN_TABLE_CAPACITY)
     @Column(nullable = false)
     private Integer capacity;
 

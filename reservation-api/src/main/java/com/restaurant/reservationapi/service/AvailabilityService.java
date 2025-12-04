@@ -27,8 +27,10 @@ import java.util.stream.Collectors;
 @Service
 public class AvailabilityService {
 
+    // 常量定义
     private static final int SLOT_DURATION_HOURS = 2;
-    private static final int TIME_SLOT_INTERVAL_MINUTES = 30; // 恢复30分钟间隔
+    private static final int TIME_SLOT_INTERVAL_MINUTES = 30;
+    private static final int MINUTES_IN_HALF_HOUR = 30;
 
     @Autowired
     private TableRepository tableRepository;
@@ -103,7 +105,7 @@ public class AvailabilityService {
 
     private LocalDateTime roundToNearest30Minutes(LocalDateTime time) {
         int minute = time.getMinute();
-        int roundedMinute = (minute / 30) * 30;
+        int roundedMinute = (minute / MINUTES_IN_HALF_HOUR) * MINUTES_IN_HALF_HOUR;
         return time.withMinute(roundedMinute).withSecond(0).withNano(0);
     }
 
