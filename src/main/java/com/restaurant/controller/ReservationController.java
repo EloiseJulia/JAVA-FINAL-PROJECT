@@ -24,14 +24,13 @@ public class ReservationController {
                 request.customerId(),
                 request.tableId(),
                 LocalDateTime.parse(request.dateTime()),
-                request.numberOfGuests()
-        );
+                request.numberOfGuests());
     }
 
     public record CreateReservationRequest(
             Long customerId,
             Long tableId,
             String dateTime,
-            int numberOfGuests
-    ) {}
+            int numberOfGuests) {
+    }
 }
