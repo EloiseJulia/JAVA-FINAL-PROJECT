@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Custom/Local Files  ###
+todolist.md
+export_code.py
+expected_output.md
+all_code_for_review.txt
