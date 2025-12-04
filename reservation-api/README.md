@@ -1,144 +1,281 @@
-# Reservation API
+﻿# Restaurant Reservation API
 
-Simple Restaurant Reservation REST API for the assignment.
+## Author
 
-Run
+- Name: Jack Zhang
+- Student ID: 2023900904
 
-```powershell
-cd "c:\Users\26313\java-final-project\reservation-api"
-.\mvnw.cmd spring-boot:run
-```
+## Project Description
 
-Endpoints (prefix `/api`)
-- `GET /restaurants` - list restaurants
-- `GET /restaurants/{id}` - restaurant detail with tables
-- `GET /restaurants/{id}/availability?date=YYYY-MM-DD&partySize=2` - availability slots
-- `POST /customers` - create customer
-- `GET /customers/{id}` - get customer
-- `GET /customers/{id}/reservations` - customer reservations
-- `POST /reservations` - create reservation
-- `GET /reservations/{id}` - get reservation
-- `POST /reservations/{id}/cancel` - cancel reservation (only PENDING/CONFIRMED)
-
-# Reservation API
-
-Lightweight REST API for restaurant reservations built with Spring Boot, JPA and H2 (in-memory) for development.
-
-Prerequisites
-
-- Java 21
-- Maven (the project includes the Maven Wrapper)
-
-Run (Windows PowerShell)
-
-```powershell
-cd "c:\Users\26313\java-final-project\reservation-api"
-.\mvnw.cmd spring-boot:run
-```
-
-Server: http://localhost:8080
-
-H2 Console
-
-- URL: `http://localhost:8080/h2-console`
-- JDBC URL (default): `jdbc:h2:mem:restaurantdb`
-
-Primary endpoints (prefix `/api`)
-
-- `GET /api/restaurants` — list restaurants
-- `GET /api/restaurants/{id}` — restaurant details with tables
-- `GET /api/restaurants/{id}/availability?date=YYYY-MM-DD&partySize=2` — availability slots for the given date
-- `POST /api/customers` — create customer (JSON body)
-- `GET /api/customers/{id}` — get customer
-- `GET /api/customers/{id}/reservations` — list customer's reservations
-- `POST /api/reservations` — create reservation (JSON body)
-# Reservation API
-
-Lightweight Restaurant Reservation REST API built with Spring Boot, Spring Data JPA and H2 (in-memory) for development — created for the assignment.
+A comprehensive RESTful API for managing restaurant reservations. The system allows customers to browse restaurants, check table availability in real-time, create reservations, and manage their bookings. The API enforces business rules including capacity constraints, opening hours validation, and prevents double-booking of tables.
 
 ## Prerequisites
 
-- Java 21
-- Maven (project includes Maven Wrapper)
+- Java 21 or higher
+- Maven 3.6+
+- Git (optional)
 
-## Run (Windows PowerShell)
+## How to Run
 
-Start from project root:
+### Method 1: Using Maven Wrapper (Recommended)
 
-```powershell
-cd "c:\Users\26313\java-final-project\reservation-api"
-.\n+\mvnw.cmd spring-boot:run
+1. Open PowerShell and navigate to the project folder:
+   ```powershell
+   cd c:\Users\26313\java-final-project\reservation-api
+   ```
+
+2. Build and run the application:
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+3. The API will start at: http://localhost:8080
+
+### Method 2: Using Installed Maven
+
+1. Navigate to project folder:
+   ```powershell
+   cd c:\Users\26313\java-final-project\reservation-api
+   ```
+
+2. Clean and build:
+   ```powershell
+   mvn clean install
+   ```
+
+3. Run the application:
+   ```powershell
+   mvn spring-boot:run
+   ```
+
+### Verify Installation
+
+Once the application starts, you should see:
+- Console message: `[DataInitializer] inserted demo restaurant and tables`
+- Access H2 Console at: http://localhost:8080/h2-console
+  - JDBC URL: `jdbc:h2:mem:restaurantdb`
+  - Username: `sa`
+  - Password: (leave empty)
+
+## API Endpoints
+
+### Restaurants
+
+| Method | Endpoint                         | Description                              | Parameters                        |
+| ------ | -------------------------------- | ---------------------------------------- | --------------------------------- |
+| GET    | /api/restaurants                 | Get all restaurants                      | -                                 |
+| GET    | /api/restaurants/{id}            | Get restaurant by ID                     | `id`: Restaurant ID               |
+| GET    | /api/restaurants/{id}/availability | Check table availability for a date/time | `date` (YYYY-MM-DD), `partySize` (optional) |
+
+**Example Request:**
+```http
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10&partySize=2
 ```
 
-Or run the packaged JAR after building:
+### Customers
 
-```powershell
-cd "c:\Users\26313\java-final-project\reservation-api"
-.\mvnw.cmd -DskipTests package
-java -jar target\reservation-api-0.0.1-SNAPSHOT.jar
+| Method | Endpoint                          | Description                           | Request Body                          |
+| ------ | --------------------------------- | ------------------------------------- | ------------------------------------- |
+| POST   | /api/customers                    | Create a new customer                 | `{ "fullName": "...", "email": "...", "phone": "..." }` |
+| GET    | /api/customers/{id}               | Get customer by ID                    | -                                     |
+| GET    | /api/customers/{id}/reservations  | Get all reservations for a customer   | -                                     |
+
+**Example Request:**
+```http
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "phone": "+1-555-1234"
+}
 ```
 
-Server address: `http://localhost:8080`
+### Reservations
 
-H2 Console (dev only): `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:restaurantdb`)
+| Method | Endpoint                    | Description                | Request Body                                |
+| ------ | --------------------------- | -------------------------- | ------------------------------------------- |
+| POST   | /api/reservations           | Create a new reservation   | `{ "customerId": 1, "restaurantId": 1, "diningTableId": 1, "date": "2025-12-10", "startTime": "18:00", "partySize": 2 }` |
+| GET    | /api/reservations/{id}      | Get reservation by ID      | -                                           |
+| POST   | /api/reservations/{id}/cancel | Cancel a reservation      | -                                           |
 
-## Important: Request correlation & error debugging
+**Example Request:**
+```http
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
 
-The application adds an `X-Request-Id` response header for every request and includes the same `requestId` in error response bodies. If you encounter an unexpected HTTP 500, copy the `X-Request-Id` header (or the `requestId` field from the JSON error body) and provide it when asking for help — that ID lets us locate the exact server-side stack trace in the logs.
-
-## API Endpoints (prefix `/api`)
-
-- `GET  /api/restaurants` — list restaurants
-- `GET  /api/restaurants/{id}` — restaurant detail (includes tables)
-- `GET  /api/restaurants/{id}/availability?date=YYYY-MM-DD&partySize=N` — availability slots for the date
-- `POST /api/customers` — create customer (JSON body)
-- `GET  /api/customers/{id}` — get customer
-- `GET  /api/customers/{id}/reservations` — list customer's reservations
-- `POST /api/reservations` — create reservation (JSON body)
-- `GET  /api/reservations/{id}` — get reservation
-- `POST /api/reservations/{id}/cancel` — cancel reservation (only `PENDING`/`CONFIRMED` allowed)
-
-All endpoints accept and return JSON. Validation errors return `400 Bad Request` with a descriptive body; business rule violations return `409 Conflict` and explain the reason.
-
-## Business Rules
-
-- Prevent double booking for the same table and overlapping time slots.
-- Party size must not exceed table capacity.
-- Reservation time must fall within restaurant opening hours.
-- Cannot book past date/time.
-- Only `PENDING` or `CONFIRMED` reservations can be cancelled.
-
-## Integration testing (quick)
-
-- A VS Code friendly test file is included: `api-tests.http`. Edit the `@date` variable at the top of that file to a present/future date before running the requests. Use the REST Client extension or run `curl` commands as shown below.
-
-Example `curl` commands (PowerShell):
-
-```powershell
-# create customer
-curl -X POST http://localhost:8080/api/customers -H "Content-Type: application/json" -d '{"fullName":"Alice Example","email":"alice@example.com","phone":"123456789"}' -i
-
-# check availability
-curl "http://localhost:8080/api/restaurants/1/availability?date=2025-12-04&partySize=2" -i
-
-# create reservation
-curl -X POST http://localhost:8080/api/reservations -H "Content-Type: application/json" -d '{"customerId":1,"diningTableId":1,"restaurantId":1,"date":"2025-12-04","startTime":"18:00:00","partySize":2}' -i
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "diningTableId": 1,
+  "date": "2025-12-10",
+  "startTime": "18:00:00",
+  "partySize": 2
+}
 ```
 
-## Developer notes
+## Design Decisions
 
-- DTOs: `src/main/java/com/restaurant/reservation_api/model/dto`
-- Mappers: `src/main/java/com/restaurant/reservation_api/model/mapper`
-- Services: `src/main/java/com/restaurant/reservation_api/service`
-- Repositories: `src/main/java/com/restaurant/reservation_api/repository`
+### Entity Structure
 
-The project follows Controller → Service → Repository layering and does not expose JPA entities directly in API responses.
+**Restaurant-Table-Reservation Hierarchy:**
+- **Restaurant**: Contains multiple tables and opening hours. Each restaurant has a one-to-many relationship with DiningTable and OpeningHours.
+- **DiningTable**: Represents physical tables with a capacity constraint. Each table belongs to one restaurant.
+- **Reservation**: Links a customer to a specific table at a restaurant for a time slot.
+- **Customer**: Stores customer information and can have multiple reservations.
 
-## If you see HTTP 500
+This structure separates concerns: restaurants manage their resources (tables, hours), while reservations coordinate between customers and available resources.
 
-1. Copy the `X-Request-Id` response header (or the `requestId` in the error JSON).
-2. Share that ID with me and I will search the server logs for the matching stack trace and propose a focused fix.
+### Availability Checking Algorithm
 
----
+The availability check works as follows:
 
-Author: Jack Zhang (Student ID: 2023900904)
+1. **Filter by Day**: Retrieve opening hours matching the requested date's day of week.
+2. **Generate Time Slots**: Create 2-hour reservation slots starting from opening time, sliding by 1-hour intervals for granularity.
+3. **Check Overlaps**: For each slot and each table:
+   - Query database for any reservations that overlap the time window `[startTime, endTime)`
+   - Mark table as available only if no overlapping reservations exist
+4. **Filter by Party Size**: Exclude tables with capacity less than the requested party size.
+5. **Return Results**: Return list of time slots with available table counts and IDs.
+
+This approach ensures:
+- No double-booking (overlap detection)
+- Capacity constraints are respected
+- Only business hours are shown
+- Fine-grained availability (1-hour sliding windows)
+
+### Reservation Status Flow
+
+The system implements a simplified status flow:
+
+```
+PENDING → CONFIRMED → COMPLETED
+    ↓         ↓
+  CANCELLED  CANCELLED
+```
+
+- **PENDING**: Initial state when reservation is created
+- **CONFIRMED**: Restaurant confirms the reservation (not implemented in basic version)
+- **CANCELLED**: Customer or restaurant cancels
+- **COMPLETED**: Reservation time has passed (not auto-updated in basic version)
+
+Business rules:
+- Only PENDING and CONFIRMED reservations can be cancelled
+- Past-time bookings are rejected at creation
+- 2-hour default slot duration
+
+### Transaction Management
+
+All write operations use `@Transactional` to ensure data consistency:
+- Reservation creation validates multiple constraints atomically
+- Cancellation updates status and timestamp together
+- Prevents race conditions in double-booking scenarios
+
+## Challenges & Solutions
+
+### Challenge 1: Preventing Double-Booking
+
+**Problem**: Multiple concurrent requests could book the same table for overlapping times.
+
+**Solution**: 
+- Implemented `findOverlappingReservations()` repository method with precise time range query
+- Used `@Transactional` on service methods to ensure atomic read-check-write operations
+- Database-level constraints could be added for additional safety
+
+### Challenge 2: Time Slot Granularity vs. Flexibility
+
+**Problem**: Fixed 2-hour slots might be too rigid, but allowing arbitrary times could complicate availability checking.
+
+**Solution**:
+- Backend enforces 2-hour reservation duration for consistency
+- Availability endpoint uses 1-hour sliding windows, giving users multiple start time options
+- This balances operational simplicity with customer flexibility
+
+### Challenge 3: Opening Hours Validation
+
+**Problem**: Need to validate reservations against restaurant's variable opening hours per day of week.
+
+**Solution**:
+- Modeled `OpeningHours` as separate entity with day-of-week field
+- Service layer filters by weekday and validates `startTime` and `endTime` against opening hours
+- Supports different hours for different days (e.g., shorter Sunday hours)
+
+### Challenge 4: Data Initialization for Testing
+
+**Problem**: Need consistent test data without manual database setup.
+
+**Solution**:
+- Created `DataInitializer` component implementing `ApplicationRunner`
+- Seeds demo restaurant with tables and opening hours on startup
+- Only runs if database is empty (idempotent)
+- Makes API immediately testable after fresh start
+
+### Challenge 5: Clean Error Handling
+
+**Problem**: Need to distinguish between different failure scenarios (not found, business rule violation).
+
+**Solution**:
+- Created custom exceptions: `ResourceNotFoundException` (404) and `BusinessRuleViolationException` (409)
+- Implemented `GlobalExceptionHandler` with `@ControllerAdvice` to map exceptions to appropriate HTTP status codes
+- Returns consistent error response format across all endpoints
+
+## Testing
+
+You can test the API using the included `api-tests.http` file with the REST Client extension in VS Code, or use tools like Postman or curl.
+
+**Quick Test Sequence:**
+
+1. Create a customer:
+   ```http
+   POST http://localhost:8080/api/customers
+   Content-Type: application/json
+
+   {
+     "name": "Test User",
+     "email": "test@example.com",
+     "phone": "+1-555-9999"
+   }
+   ```
+
+2. Check availability (use a future date):
+   ```http
+   GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10&partySize=2
+   ```
+
+3. Create a reservation (use table ID from availability response):
+   ```http
+   POST http://localhost:8080/api/reservations
+   Content-Type: application/json
+
+   {
+     "customerId": 1,
+     "restaurantId": 1,
+     "diningTableId": 1,
+     "date": "2025-12-10",
+     "startTime": "18:00:00",
+     "partySize": 2
+   }
+   ```
+
+4. View reservation:
+   ```http
+   GET http://localhost:8080/api/reservations/1
+   ```
+
+## Technology Stack
+
+- **Spring Boot 3.5.9-SNAPSHOT**: Framework for building the REST API
+- **Spring Data JPA**: Data access layer with Hibernate ORM
+- **H2 Database**: In-memory database for development and testing
+- **Spring Validation**: Request validation with Jakarta Bean Validation
+- **Java 21**: Programming language with modern features
+
+## Database Schema
+
+The application uses an H2 in-memory database with the following main tables:
+- `restaurant`: Restaurant details
+- `dining_table`: Tables belonging to restaurants
+- `opening_hours`: Restaurant opening hours by day of week
+- `customer`: Customer information
+- `reservation`: Booking records linking customers to tables

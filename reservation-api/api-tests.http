@@ -1,10 +1,12 @@
 
 @host = http://localhost:8080
-@date = 2025-12-04
+@date = 2025-12-15
 
 ### Notes
-# Update `@date` above if you want to test a different day. Use a present/future date
+# Update `@date` above if you want to test a different day. Use a FUTURE date
 # to avoid business-rule "Cannot book past time" errors.
+# Demo restaurant has 2 tables: T1 (capacity 2) and T2 (capacity 4)
+# Opening hours: 10:00-22:00 daily
 
 ### Create customer
 POST {{host}}/api/customers
@@ -38,7 +40,8 @@ Content-Type: application/json
   "partySize": 2
 }
 
-### Create reservation double booking (expect 409)
+### Create reservation double booking (expect 409 Conflict)
+# Same table, date, and time as previous - should fail with "Table already booked"
 POST {{host}}/api/reservations
 Content-Type: application/json
 
@@ -51,7 +54,8 @@ Content-Type: application/json
   "partySize": 2
 }
 
-### Create reservation past date (expect 400 or 409)
+### Create reservation past date (expect 409 Conflict)
+# Booking in the past should fail with "Cannot book past time"
 POST {{host}}/api/reservations
 Content-Type: application/json
 
@@ -64,7 +68,8 @@ Content-Type: application/json
   "partySize": 2
 }
 
-### Create reservation exceeding capacity (expect 400/409)
+### Create reservation exceeding capacity (expect 409 Conflict)
+# Table 1 has capacity 2, so party size 3 should fail
 POST {{host}}/api/reservations
 Content-Type: application/json
 
@@ -74,7 +79,7 @@ Content-Type: application/json
   "restaurantId": 1,
   "date": "{{date}}",
   "startTime": "20:00:00",
-  "partySize": 99
+  "partySize": 3
 }
 
 ### Get reservation (replace id)
