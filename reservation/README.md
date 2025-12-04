@@ -30,38 +30,69 @@ This project implements a professional, RESTful backend API for a Restaurant Res
 The project structure strictly adheres to the principles of separation of concerns, which enhances maintainability and testability.
 
 ```
-
-src/main/java/com/reservation/system
-├── controller/         // Handles HTTP requests and DTO conversion ONLY
-│   ├── CustomerController.java
-│   ├── RestaurantController.java
-│   └── ReservationController.java  // Also handles Review endpoints (Bonus 3)
-├── service/            // Core Business Logic (5 business rules, transactions)
-│   ├── CustomerService.java
-│   ├── RestaurantService.java
-│   ├── ReservationService.java     // Core logic, enforces all 5 rules
-│   └── ReviewService.java         // Handles Review creation and Rating calculation
-├── repository/         // Data Persistence (JPA Repository interfaces)
-│   ├── CustomerRepository.java
-│   ├── RestaurantRepository.java
-│   ├── TableRepository.java
-│   ├── ReservationRepository.java
-│   └── ReviewRepository.java      // Used for Bonus 3
-├── entity/             // JPA Entity Classes (Data Model)
-│   ├── Customer.java
-│   ├── Restaurant.java            // Contains averageRating field
-│   ├── Table.java
-│   ├── Reservation.java           // Contains status and link to Review
-│   └── Review.java
-├── dto/                // Data Transfer Objects (Strict input/output encapsulation)
-│   ├── reservation/               // e.g., ReservationRequest, ReservationResponse
-│   ├── restaurant/                // e.g., RestaurantRequest, RestaurantResponse
-│   └── review/                    // e.g., ReviewRequest (for Bonus 3)
-└── exception/          // Custom Exception Handling
-├── ApiGlobalExceptionHandler.java  // The @RestControllerAdvice component
-├── ResourceConflictException.java  // Maps to 409 Conflict
-├── ResourceNotFoundException.java  // Maps to 404 Not Found
-└── ValidationException.java        // Maps to 400 Bad Request
+reservation
+├── src/
+│   ├── main/
+│   │   ├── java/com/restaurant/reservation/
+│   │   │   ├── controller/
+│   │   │   │   ├── CustomerController.java
+│   │   │   │   ├── GlobalExceptionHandler.java
+│   │   │   │   ├── ReservationController.java
+│   │   │   │   ├── RestaurantController.java
+│   │   │   │   └── ReviewController.java
+│   │   │   ├── dto/
+│   │   │   │   ├── review/
+│   │   │   │   │   ├── ReviewRequestDTO.java
+│   │   │   │   │   └── ReviewResponseDTO.java
+│   │   │   │   ├── AvailabilityResponse.java
+│   │   │   │   ├── CustomerRequest.java
+│   │   │   │   ├── CustomerResponse.java
+│   │   │   │   ├── ReservationRequest.java
+│   │   │   │   ├── ReservationResponse.java
+│   │   │   │   ├── RestaurantRequest.java
+│   │   │   │   ├── RestaurantResponse.java
+│   │   │   │   ├── TableRequest.java
+│   │   │   │   ├── TableResponse.java
+│   │   │   │   └── TimeSlotAvailability.java
+│   │   │   ├── entity/
+│   │   │   │   ├── Reservation.java
+│   │   │   │   ├── ReservationStatus.java
+│   │   │   │   ├── Restaurant.java
+│   │   │   │   ├── Review.java
+│   │   │   │   └── Table.java
+│   │   │   ├── exception/
+│   │   │   │   ├── ResourceConflictException.java
+│   │   │   │   ├── ResourceNotFoundException.java
+│   │   │   │   └── ValidationException.java
+│   │   │   ├── repository/
+│   │   │   │   ├── CustomerRepository.java
+│   │   │   │   ├── ReservationRepository.java
+│   │   │   │   ├── RestaurantRepository.java
+│   │   │   │   ├── ReviewRepository.java
+│   │   │   │   └── TableRepository.java
+│   │   │   ├── service/
+│   │   │   │   ├── CustomerService.java
+│   │   │   │   ├── ReservationService.java
+│   │   │   │   ├── RestaurantService.java
+│   │   │   │   └── ReviewService.java
+│   │   │   └── ReservationApplication.java
+│   │   └── resources/
+│   │       ├── static/
+│   │       ├── templates/
+│   │       └── application.properties
+│   └── test/
+│       └── java/com/restaurant/reservation/
+│           └── service/
+│               ├── ReservationServiceTest.java
+│               └── ReservationApiApplicationTests.java
+│
+├── .gitattributes
+├── .gitignore
+├── api-tests.http
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
 
 ```
 
