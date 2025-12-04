@@ -15,9 +15,10 @@ public class CustomerService {
         this.customerRepository = customerRepository;
     }
 
-    public CustomerResponse create(CreateCustomerRequest req) {
-        Customer c = new Customer(req.getName(), req.getEmail(), req.getPhone());
-        Customer saved = customerRepository.save(c);
+    public CustomerResponse create(CreateCustomerRequest customerRequest) {
+        Customer customer = new Customer(customerRequest.getName(), customerRequest.getEmail(),
+                customerRequest.getPhone());
+        Customer saved = customerRepository.save(customer);
         return new CustomerResponse(saved.getId(), saved.getName(), saved.getEmail(), saved.getPhone());
     }
 
