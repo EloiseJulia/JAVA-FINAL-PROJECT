@@ -1,3 +1,4 @@
+// 文件路径：src/main/java/com/restaurant/reservation_api/dto/response/TableResponse.java
 package com.restaurant.reservation_api.dto.response;
 
 /**
@@ -5,9 +6,7 @@ package com.restaurant.reservation_api.dto.response;
  * Sent when listing tables (either standalone or inside RestaurantResponse).
  */
 public record TableResponse(
-        Long id,
-        int tableNumber,
-        int capacity,
-        Long restaurantId,
-        String restaurantName) {
+                Long id,
+                int tableNumber,
+                int capacity) {
 }
