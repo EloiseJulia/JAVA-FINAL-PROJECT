@@ -3,6 +3,7 @@ package com.restaurant.dto.response;
 import java.time.*;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.restaurant.model.Reservation;
 
 public class ReservationResponse {
     private Long id;
@@ -18,7 +19,6 @@ public class ReservationResponse {
     private Integer numberOfGuests;
     private String status;
 
-    // 这里先用string代替，后面可以专门写一个类给他 （CustomerInfo）
     private String customerInfo;
     private String tableInfo;
     private String restaurantInfo;
@@ -29,9 +29,29 @@ public class ReservationResponse {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
 
-    // 这里也可以拓展
     private String specialRequests;
     private String cancellationReson;
+
+    public ReservationResponse() {
+    }
+
+    public ReservationResponse(Reservation reservation) {
+        if (reservation != null) {
+            this.id = reservation.getId();
+            this.reservationDate = reservation.getReservationDate();
+            this.starTime = reservation.getStartTime();
+            this.endTime = reservation.getEndTime();
+            this.numberOfGuests = reservation.getNumberOfGuests();
+            this.status = reservation.getStatus() != null ? reservation.getStatus().toString() : null;
+            this.createdAt = reservation.getCreatedAt();
+            if (reservation.getCustomer() != null) {
+                this.customerInfo = reservation.getCustomer().getName();
+            }
+            if (reservation.getRestaurantTable() != null) {
+                this.tableInfo = "Table " + reservation.getRestaurantTable().getTableNumber();
+            }
+        }
+    }
 
     public Long getId() {
         return id;
