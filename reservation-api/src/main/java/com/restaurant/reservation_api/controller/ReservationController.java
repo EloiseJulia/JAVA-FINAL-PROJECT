@@ -1,7 +1,7 @@
 package com.restaurant.reservation_api.controller;
 
-import com.restaurant.reservation_api.dto.ReservationRequest;
-import com.restaurant.reservation_api.dto.ReservationResponse;
+import com.restaurant.reservation_api.dto.request.ReservationRequest;
+import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.service.ReservationService;
 import jakarta.validation.Valid;

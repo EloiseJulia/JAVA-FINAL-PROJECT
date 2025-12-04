@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.dto.ReservationRequest;
+import com.restaurant.reservation_api.dto.request.ReservationRequest;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.*;
@@ -14,8 +14,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -64,8 +62,8 @@ class ReservationServiceTest {
 
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(reservationRepository.findByTableIdAndReservationTimeAndStatusNot(any(), any(), any()))
-                .thenReturn(Collections.emptyList());
+        when(reservationRepository.existsConflictingReservation(any(), any(), any(), any()))
+                .thenReturn(false);
 
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> {
             Reservation r = invocation.getArgument(0);
@@ -102,8 +100,8 @@ class ReservationServiceTest {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
 
-        when(reservationRepository.findByTableIdAndReservationTimeAndStatusNot(any(), any(), any()))
-                .thenReturn(List.of(new Reservation()));
+        when(reservationRepository.existsConflictingReservation(any(), any(), any(), any()))
+                .thenReturn(true);
 
         assertThrows(ConflictException.class, () -> {
             reservationService.createReservation(request);

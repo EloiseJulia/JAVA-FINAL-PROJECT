@@ -1,11 +1,12 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.dto.ReservationRequest;
+import com.restaurant.reservation_api.dto.request.ReservationRequest;
 import com.restaurant.reservation_api.exception.*;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -14,6 +15,7 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
     private final CustomerRepository customerRepository;
+    private static final int DINING_DURATION_HOURS = 2;
 
     public ReservationService(ReservationRepository r, RestaurantTableRepository t, CustomerRepository c) {
         this.reservationRepository = r;
@@ -72,8 +74,17 @@ public class ReservationService {
 
         checkOpeningHours(table.getRestaurant(), request.dateTime().toLocalTime());
 
-        if (!isTimeSlotAvailable(table, request)) {
-            throw new ConflictException("Table already booked for this time");
+        LocalDateTime startWindow = request.dateTime().minusHours(DINING_DURATION_HOURS);
+        LocalDateTime endWindow = request.dateTime().plusHours(DINING_DURATION_HOURS);
+
+        boolean hasConflict = reservationRepository.existsConflictingReservation(
+                table.getId(),
+                ReservationStatus.CANCELLED,
+                startWindow,
+                endWindow);
+
+        if (hasConflict) {
+            throw new ConflictException("Table already booked for this time slot (Duration overlap)");
         }
     }
 
@@ -84,11 +95,4 @@ public class ReservationService {
         }
     }
 
-    private boolean isTimeSlotAvailable(RestaurantTable table, ReservationRequest request) {
-        List<Reservation> conflicts = reservationRepository.findByTableIdAndReservationTimeAndStatusNot(
-                table.getId(),
-                request.dateTime(),
-                ReservationStatus.CANCELLED);
-        return conflicts.isEmpty();
-    }
 }
