@@ -39,7 +39,16 @@ public class Restaurant {
     @NotNull(message = "Closing time is required")
     private LocalTime closeTime;
 
-    // 级联保存：保存餐厅时，自动保存它名下的桌子
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RestaurantTable> tables = new ArrayList<>();
+
+    public void addTable(RestaurantTable table) {
+        tables.add(table);
+        table.setRestaurant(this);
+    }
+
+    public void removeTable(RestaurantTable table) {
+        tables.remove(table);
+        table.setRestaurant(null);
+    }
 }
