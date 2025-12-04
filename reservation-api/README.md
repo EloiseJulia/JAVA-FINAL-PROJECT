@@ -1,6 +1,6 @@
 # Restaurant Reservation System 🍽️
 
-A comprehensive Restaurant Reservation API built with Spring Boot 3.x and Java 21, following Clean Code principles and best practices.
+A comprehensive Restaurant Reservation API built with Spring Boot 3.x and Java 21, following Clean Code principles and best practices..
 
 ## Author
 
