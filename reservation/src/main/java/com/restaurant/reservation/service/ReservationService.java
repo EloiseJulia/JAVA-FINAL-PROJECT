@@ -58,31 +58,21 @@ public class ReservationService {
     }
 
     public ReservationResponse getReservation(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
-        return ReservationMapper.toResponse(reservation);
+        return ReservationMapper.toResponse(findReservation(id));
     }
 
     public ReservationResponse cancelReservation(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
-        if (!(reservation.getStatus() == ReservationStatus.PENDING || reservation.getStatus() == ReservationStatus.CONFIRMED)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation cannot be cancelled");
-        }
-        reservation.setStatus(ReservationStatus.CANCELLED);
-        Reservation saved = reservationRepository.save(reservation);
-        return ReservationMapper.toResponse(saved);
+        Reservation reservation = findReservation(id);
+        updateStatusOrFail(reservation, ReservationStatus.CANCELLED, List.of(ReservationStatus.PENDING, ReservationStatus.CONFIRMED),
+            "Reservation cannot be cancelled");
+        return ReservationMapper.toResponse(reservationRepository.save(reservation));
     }
 
     public ReservationResponse completeReservation(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
-        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only confirmed reservations can be completed");
-        }
-        reservation.setStatus(ReservationStatus.COMPLETED);
-        Reservation saved = reservationRepository.save(reservation);
-        return ReservationMapper.toResponse(saved);
+        Reservation reservation = findReservation(id);
+        updateStatusOrFail(reservation, ReservationStatus.COMPLETED, List.of(ReservationStatus.CONFIRMED),
+            "Only confirmed reservations can be completed");
+        return ReservationMapper.toResponse(reservationRepository.save(reservation));
     }
 
     private void validateBusinessHours(RestaurantTable table, LocalTime startTime) {
@@ -124,5 +114,20 @@ public class ReservationService {
 
     private boolean isOverlapping(LocalTime aStart, LocalTime aEnd, LocalTime bStart, LocalTime bEnd) {
         return !(bEnd.isBefore(aStart) || bEnd.equals(aStart) || aEnd.isBefore(bStart) || aEnd.equals(bStart));
+    }
+
+    private Reservation findReservation(Long id) {
+        return reservationRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
+    }
+
+    private void updateStatusOrFail(Reservation reservation,
+                                    ReservationStatus target,
+                                    List<ReservationStatus> allowedCurrent,
+                                    String conflictMessage) {
+        if (!allowedCurrent.contains(reservation.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, conflictMessage);
+        }
+        reservation.setStatus(target);
     }
 }
