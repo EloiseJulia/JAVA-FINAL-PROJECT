@@ -24,18 +24,8 @@ public class ReservationService {
         this.availabilityService = availabilityService;
     }
 
-    /**
-     * 创建预约
-     * 
-     * @param customerId     顾客ID
-     * @param tableId        桌子ID
-     * @param dateTime       预约时间
-     * @param numberOfGuests 用餐人数
-     * @return 创建的预约
-     */
     public Reservation createReservation(Long customerId, Long tableId,
             LocalDateTime dateTime, int numberOfGuests) {
-
         if (dateTime.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Cannot book in the past");
         }
@@ -61,5 +51,20 @@ public class ReservationService {
         reservation.setStatus(Reservation.ReservationStatus.PENDING);
 
         return reservationRepository.save(reservation);
+    }
+
+    public Reservation findById(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Reservation not found"));
+    }
+
+    public void cancel(Long id) {
+        Reservation reservation = findById(id);
+        if (reservation.getStatus() == Reservation.ReservationStatus.CANCELLED ||
+                reservation.getStatus() == Reservation.ReservationStatus.COMPLETED) {
+            throw new IllegalStateException("Cannot cancel a reservation that is already " + reservation.getStatus());
+        }
+        reservation.setStatus(Reservation.ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
     }
 }

@@ -27,6 +27,17 @@ public class ReservationController {
                 request.numberOfGuests());
     }
 
+    @GetMapping("/{id}")
+    public Reservation get(@PathVariable Long id) {
+        return reservationService.findById(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@PathVariable Long id) {
+        reservationService.cancel(id);
+    }
+
     public record CreateReservationRequest(
             Long customerId,
             Long tableId,
