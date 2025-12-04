@@ -1,0 +1,74 @@
+### 1. 创建顾客（先要有顾客才能预约）
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "email": "alice@example.com",
+  "phone": "1234567890"
+}
+
+### 2. 创建餐厅
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Pizza House",
+  "address": "123 Main St",
+  "phone": "0987654321",
+  "openingTime": "10:00",
+  "closingTime": "22:00"
+}
+
+### 3. 给餐厅添加桌子
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "A1",
+  "capacity": 4
+}
+
+### 4. 创建预约（成功）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 4
+}
+
+### 5. 重复预约（应该失败）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 4
+}
+
+### 6. 预约人数超过桌子容量（应该失败）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 10
+}
+
+### 7. 预约过去时间（应该失败）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "dateTime": "2020-01-01T12:00:00",
+  "numberOfGuests": 2
+}
