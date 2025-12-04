@@ -65,7 +65,7 @@ Content-Type: {{contentType}}
     "customerId": 1,
     "restaurantId": 1,
     "reservationTime": "2025-12-25T18:00:00",
-    "guestCount": 2
+    "guestCount": 4
 }
 
 ### 2.4 查看预订详情 (需认证)
@@ -88,7 +88,7 @@ Content-Type: {{contentType}}
     "customerId": 1,
     "restaurantId": 1,
     "reservationTime": "2025-12-25T18:00:00",
-    "guestCount": 2
+    "guestCount": 4
 }
 
 ### 3.2 测试：超出容量 (Capacity Exceeded)

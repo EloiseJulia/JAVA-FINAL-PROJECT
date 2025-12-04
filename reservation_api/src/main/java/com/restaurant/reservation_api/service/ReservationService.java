@@ -31,7 +31,7 @@ public class ReservationService {
         this.tableRepository = tableRepository;
     }
 
-    @Transactional
+@Transactional
     public Reservation createReservation(ReservationRequestDTO request) {
         // 1. 验证客户是否存在
         Customer customer = customerRepository.findById(request.getCustomerId())
@@ -49,7 +49,7 @@ public class ReservationService {
         }
 
         // 4. 自动分配桌子 (Business Rule: Capacity check & No double-booking)
-        // 查找该餐厅内所有容量足够桌子，按容量从小到大排序
+        // 即使数据库返回的不是有序列表，下面的逻辑也能保证找到最优解
         List<RestaurantTable> candidates = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
                 restaurant.getId(), request.getGuestCount());
 
@@ -63,14 +63,24 @@ public class ReservationService {
         LocalDateTime startTime = request.getReservationTime();
         LocalDateTime endTime = startTime.plusHours(2);
 
-        // 遍历候选桌子，检查是否有时间冲突
+        // --- 【修改开始】使用传统写法进行 Best Fit 查找 ---
         for (RestaurantTable table : candidates) {
+            
+            // 4.1 首先检查时间是否冲突
             List<Reservation> conflicts = reservationRepository.findConflictingReservations(table.getId(), startTime, endTime);
+            
+            // 如果没有冲突（该桌子在时间上是可用的）
             if (conflicts.isEmpty()) {
-                selectedTable = table;
-                break; // 找到第一个可用桌子
+                
+                // 4.2 核心逻辑：择优录取
+                // 情况 A: 还没有选定任何桌子 (selectedTable == null) -> 当前这张暂时是最好的
+                // 情况 B: 当前这张桌子的容量 < 之前选定桌子的容量 -> 当前这张更节省资源，替换掉之前的
+                if (selectedTable == null || table.getCapacity() < selectedTable.getCapacity()) {
+                    selectedTable = table;
+                }
             }
         }
+        // --- 【修改结束】 ---
 
         if (selectedTable == null) {
             throw new BusinessException("No tables available for the selected time slot.");
@@ -86,7 +96,6 @@ public class ReservationService {
 
         return reservationRepository.save(reservation);
     }
-
     public Reservation getReservationById(Long id) {
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
