@@ -95,4 +95,12 @@ public class Restaurant {
         this.closingTime = closingTime;
     }
 
+    public List<RestaurantTable> getRestaurantTables() {
+        return restaurantTables;
+    }
+
+    public void setRestaurantTables(List<RestaurantTable> restaurantTables) {
+        this.restaurantTables = restaurantTables;
+    }
+
 }
