@@ -151,28 +151,28 @@ DELETE http://localhost:8080/api/customers/2
 DELETE http://localhost:8080/api/customers/9999
 
 ################################################################
-# Reservation API - 高级测试
+# Reservation API 
 ################################################################
 
-### 获取所有预订
+### get all reservation
 GET http://localhost:8080/api/reservations
 Accept: application/json
 
 ###
 
-### 获取指定预订（存在）
+### get specific reservation (exist)
 GET http://localhost:8080/api/reservations/1
 Accept: application/json
 
 ###
 
-### 获取指定预订（不存在，404）
+### get specific reservation（not exist，404）
 GET http://localhost:8080/api/reservations/9999
 Accept: application/json
 
 ###
 
-### 创建预订（有效）
+### create reservation (exist)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -186,7 +186,7 @@ Content-Type: application/json
 
 ###
 
-### 创建预订（缺少字段，400）
+### create reservation(lack info 400)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -196,7 +196,7 @@ Content-Type: application/json
 
 ###
 
-### 更新预订（存在）
+### update reservation(exist)
 PUT http://localhost:8080/api/reservations/1
 Content-Type: application/json
 
@@ -210,7 +210,7 @@ Content-Type: application/json
 
 ###
 
-### 更新预订（不存在，404）
+### Update reservation (not found, 404)
 PUT http://localhost:8080/api/reservations/9999
 Content-Type: application/json
 
@@ -224,15 +224,15 @@ Content-Type: application/json
 
 ###
 
-### 删除预订（存在）
+### Delete reservation (exists)
 DELETE http://localhost:8080/api/reservations/1
 
 ###
 
-### 删除预订（不存在，404）
+### Delete reservation (not found, 404)
 DELETE http://localhost:8080/api/reservations/9999
 
-### double book
+### Double booking attempt
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -242,7 +242,8 @@ Content-Type: application/json
   "reservationTime": "2025-12-03T19:00:00",
   "durationMinutes": 60
 }
-### reserve past time 
+
+### Reserve in the past (should fail)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -255,28 +256,28 @@ Content-Type: application/json
 
 
 ################################################################
-# Table API - 高级测试
+# Table API - Advanced Tests
 ################################################################
 
-### 获取所有桌位
+### Get all tables
 GET http://localhost:8080/api/tables
 Accept: application/json
 
 ###
 
-### 获取指定桌位（存在）
+### Get table by ID (exists)
 GET http://localhost:8080/api/tables/1
 Accept: application/json
 
 ###
 
-### 获取指定桌位（不存在，404）
+### Get table by ID (not found, 404)
 GET http://localhost:8080/api/tables/9999
 Accept: application/json
 
 ###
 
-### 创建桌位（有效）
+### Create table (valid request)
 POST http://localhost:8080/api/tables
 Content-Type: application/json
 
@@ -288,7 +289,7 @@ Content-Type: application/json
 
 ###
 
-### 创建桌位（缺少字段，400）
+### Create table (missing required fields, 400)
 POST http://localhost:8080/api/tables
 Content-Type: application/json
 
@@ -296,9 +297,10 @@ Content-Type: application/json
   "tableNumber": 1,
   "capacity": 4
 }
+
 ###
 
-### 更新桌位（存在）
+### Update table (exists)
 PUT http://localhost:8080/api/tables/1
 Content-Type: application/json
 
@@ -310,7 +312,7 @@ Content-Type: application/json
 
 ###
 
-### 更新桌位（不存在，404）
+### Update table (not found, 404)
 PUT http://localhost:8080/api/tables/9999
 Content-Type: application/json
 
@@ -322,15 +324,15 @@ Content-Type: application/json
 
 ###
 
-### 删除桌位（存在）
+### Delete table (exists)
 DELETE http://localhost:8080/api/tables/1
 
 ###
 
-### 删除桌位（不存在，404）
+### Delete table (not found, 404)
 DELETE http://localhost:8080/api/tables/9999
 
-### exceed capacity
+### Exceed table capacity
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
