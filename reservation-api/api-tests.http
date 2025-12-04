@@ -1,0 +1,206 @@
+### 1 Basic checks
+### 1.1 Get all restaurants (unprotected)
+GET http://localhost:8080/restaurants
+
+### 1.2 Get restaurant by ID
+GET http://localhost:8080/restaurants/1
+
+### 1.3 Check availability (now with time slot suggestions if implemented in Bonus 4)
+GET http://localhost:8080/restaurants/1/availability?date=2025-12-10
+
+### 2 Bonus 2: JWT
+### 2.1 Register user
+POST http://localhost:8080/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password"
+}
+
+### 2.2 Login to get JWT token (Copy the Bearer and paste in the following steps)
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password"
+}
+
+### 3 Reservation (Multiple situation)
+### 3.1 Register customer (unprotected or as USER)
+POST http://localhost:8080/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "123456789"
+}
+
+### 3.2 Create reservation (protected, use Bearer token from login; Bonus 4: optional tableId for auto assignment)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-15T19:00:00",
+  "guests": 4,
+  "customerName": "John Doe",
+  "customerEmail": "john@example.com",
+  "customerPhone": "123456789"
+}
+
+### 3.3 Error: Double booking
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-15T19:00:00",
+  "guests": 4,
+  "customerName": "Jane Doe",
+  "customerEmail": "jane@example.com",
+  "customerPhone": "987654321"
+}
+
+### 3.4 Error: Past time
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2023-01-01T19:00:00",
+  "guests": 4,
+  "customerName": "John Doe",
+  "customerEmail": "john@example.com"
+}
+
+### 3.5 Error: Exceed capacity
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-15T19:00:00",
+  "guests": 5,
+  "customerName": "John Doe",
+  "customerEmail": "john@example.com"
+}
+
+### 3.6 Error: Outside hours
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-15T17:00:00",
+  "guests": 4,
+  "customerName": "John Doe",
+  "customerEmail": "john@example.com"
+}
+
+### 3.7 View reservation
+GET http://localhost:8080/reservations/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+### 3.8 Cancel reservation
+DELETE http://localhost:8080/reservations/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+### 3.9 View customer reservations
+GET http://localhost:8080/customers/1/reservations
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+### 4 Bonus 4 Review)
+### 4.1 Review without completed reservation (should fail)
+POST http://localhost:8080/reviews
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "rating": 3,
+  "comment": "Test fail"
+}
+
+### 4.2 Reservation a new order id:2 (Bonus 3: protected, only after completed reservation)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-20T19:00:00",
+  "guests": 2,
+  "customerName": "John Doe",
+  "customerEmail": "john@example.com"
+}
+
+### 4.3. Confiremd the order id:2 (PENDING → CONFIRMED)
+PATCH http://localhost:8080/reservations/2/confirm
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+### 4.4 Compelted the order id:2 (CONFIRMED → Completed)
+@patchId = {{$random.int 1_999}}
+PATCH http://localhost:8080/reservations/2/complete
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+GET http://localhost:8080/reservations/2
+Authorization: Bearer eyJ...
+
+### 4.5 First review（201）
+POST http://localhost:8080/reviews
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "rating": 5,
+  "comment": "Great service!"
+}
+
+### 4.6 Second review
+POST http://localhost:8080/reviews
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+
+{
+  "restaurantId": 1,
+  "rating": 3,
+  "comment": "Second review"
+}
+
+### 5 UI 
+### 5.1 Access Swagger UI (Bonus 4: documentation)
+GET http://localhost:8080/swagger-ui.html
+
+### 6 h2 database 
+### 6.1 h2 database
+GET http://localhost:8080/h2-console
+
+### 7 Invalid input
+### 7.1 Invalid input
+POST http://localhost:8080/reservations
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODEwMjE0LCJleHAiOjE3NjQ4OTY2MTR9.EVjJ3HNzC1ynAmgywm4zPqjlE1N3eS9QhnucFYeEsPc
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-15T19:00:00",
+  "guests": -1,
+  "customerName": "",
+  "customerEmail": "invalid"
+}
