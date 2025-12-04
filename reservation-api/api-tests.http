@@ -298,12 +298,39 @@ Content-Type: application/json
 
 ###
 ### 30. Error - invalid rating (400 Bad Request)
-POST {{baseUrl}}/api/reservations/1/reviews
+### First create and complete a new reservation for testing invalid rating
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationDateTime": "2030-03-01T18:00:00",
+  "numberOfGuests": 2
+}
+
+###
+### Complete the reservation (adjust ID as needed)
+POST {{baseUrl}}/api/reservations/6/complete
+
+###
+### Try to review with invalid rating (should fail with 400)
+POST {{baseUrl}}/api/reservations/6/reviews
 Content-Type: application/json
 
 {
   "rating": 10,
-  "comment": "Invalid rating"
+  "comment": "Invalid rating - exceeds maximum of 5"
+}
+
+###
+### 31. Error - invalid rating below minimum (400 Bad Request)
+POST {{baseUrl}}/api/reservations/6/reviews
+Content-Type: application/json
+
+{
+  "rating": 0,
+  "comment": "Invalid rating - below minimum of 1"
 }
 
 ### ==========================================
@@ -311,13 +338,13 @@ Content-Type: application/json
 ### ==========================================
 
 ###
-### 31. Restaurant not found (404)
+### 32. Restaurant not found (404)
 GET {{baseUrl}}/api/restaurants/999
 
 ###
-### 32. Reservation not found (404)
+### 33. Reservation not found (404)
 GET {{baseUrl}}/api/reservations/999
 
 ###
-### 33. Customer not found (404)
+### 34. Customer not found (404)
 GET {{baseUrl}}/api/customers/999
