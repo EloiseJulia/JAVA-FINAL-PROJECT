@@ -8,6 +8,7 @@ import com.restaurant.reservationapi.model.Restaurant;
 import com.restaurant.reservationapi.model.DiningTable;
 import com.restaurant.reservationapi.repository.RestaurantRepository;
 import com.restaurant.reservationapi.repository.TableRepository;
+import com.restaurant.reservationapi.util.DtoConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,41 +24,39 @@ public class RestaurantService {
     @Autowired
     private TableRepository tableRepository;
 
+    @Autowired
+    private DtoConverter dtoConverter;
+
     public List<RestaurantResponse> getAllRestaurants() {
         return restaurantRepository.findAll().stream()
-                .map(this::convertToResponse)
+                .map(dtoConverter::toRestaurantResponse)
                 .collect(Collectors.toList());
     }
 
     public RestaurantResponse getRestaurantById(Long id) {
-        Restaurant restaurant = restaurantRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在，ID: " + id));
-        return convertToResponse(restaurant);
+        Restaurant restaurant = findRestaurantById(id);
+        return dtoConverter.toRestaurantResponse(restaurant);
     }
 
     public List<TableResponse> getRestaurantTables(Long restaurantId) {
+        validateRestaurantExists(restaurantId);
+        return getTablesByRestaurantId(restaurantId);
+    }
+
+    private Restaurant findRestaurantById(Long id) {
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在，ID: " + id));
+    }
+
+    private void validateRestaurantExists(Long restaurantId) {
         if (!restaurantRepository.existsById(restaurantId)) {
             throw new ResourceNotFoundException("餐厅不存在，ID: " + restaurantId);
         }
-
-        return tableRepository.findByRestaurantId(restaurantId).stream()
-                .map(table -> new TableResponse(
-                        table.getId(),
-                        table.getTableNumber(),
-                        table.getCapacity(),
-                        restaurantId  // 直接使用传入的restaurantId
-                ))
-                .collect(Collectors.toList());
     }
 
-    private RestaurantResponse convertToResponse(Restaurant restaurant) {
-        return new RestaurantResponse(
-                restaurant.getId(),
-                restaurant.getName(),
-                restaurant.getAddress(),
-                restaurant.getPhoneNumber(),
-                restaurant.getOpeningTime(),
-                restaurant.getClosingTime()
-        );
+    private List<TableResponse> getTablesByRestaurantId(Long restaurantId) {
+        return tableRepository.findByRestaurantId(restaurantId).stream()
+                .map(dtoConverter::toTableResponse)
+                .collect(Collectors.toList());
     }
 }

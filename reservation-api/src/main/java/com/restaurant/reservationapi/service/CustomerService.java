@@ -7,11 +7,13 @@ import com.restaurant.reservationapi.exception.ConflictException;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Customer;
 import com.restaurant.reservationapi.repository.CustomerRepository;
+import com.restaurant.reservationapi.util.DtoConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -20,35 +22,43 @@ public class CustomerService {
     @Autowired
     private CustomerRepository customerRepository;
 
+    @Autowired
+    private DtoConverter dtoConverter;
+
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
-        // 检查邮箱是否已存在
-        if (customerRepository.existsByEmail(request.getEmail())) {
-            throw new ConflictException("邮箱已被注册: " + request.getEmail());
-        }
-
-        Customer customer = new Customer();
-        customer.setName(request.getName());
-        customer.setEmail(request.getEmail());
-        customer.setPhoneNumber(request.getPhoneNumber());
-
+        validateEmailUniqueness(request.getEmail());
+        Customer customer = createCustomerFromRequest(request);
         Customer savedCustomer = customerRepository.save(customer);
-        return convertToResponse(savedCustomer);
+        return dtoConverter.toCustomerResponse(savedCustomer);
     }
 
     public CustomerResponse getCustomerById(Long id) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("顾客不存在，ID: " + id));
-        return convertToResponse(customer);
+        Customer customer = findCustomerById(id);
+        return dtoConverter.toCustomerResponse(customer);
     }
 
     public List<CustomerResponse> getAllCustomers() {
         return customerRepository.findAllOrderByName().stream()
-                .map(this::convertToResponse)
-                .toList();
+                .map(dtoConverter::toCustomerResponse)
+                .collect(Collectors.toList());
     }
 
-    private CustomerResponse convertToResponse(Customer customer) {
-        return new CustomerResponse(customer.getId(), customer.getName(),
-                customer.getEmail(), customer.getPhoneNumber());
+    private void validateEmailUniqueness(String email) {
+        if (customerRepository.existsByEmail(email)) {
+            throw new ConflictException("邮箱已被注册: " + email);
+        }
+    }
+
+    private Customer createCustomerFromRequest(CreateCustomerRequest request) {
+        Customer customer = new Customer();
+        customer.setName(request.getName());
+        customer.setEmail(request.getEmail());
+        customer.setPhoneNumber(request.getPhoneNumber());
+        return customer;
+    }
+
+    private Customer findCustomerById(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("顾客不存在，ID: " + id));
     }
 }

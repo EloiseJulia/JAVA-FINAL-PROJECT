@@ -3,9 +3,6 @@ package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.request.CreateReservationRequest;
 import com.restaurant.reservationapi.dto.response.ReservationResponse;
-import com.restaurant.reservationapi.dto.response.RestaurantResponse;
-import com.restaurant.reservationapi.dto.response.CustomerResponse;
-import com.restaurant.reservationapi.dto.response.TableResponse;
 import com.restaurant.reservationapi.exception.ConflictException;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.exception.ValidationException;
@@ -13,6 +10,7 @@ import com.restaurant.reservationapi.model.*;
 import com.restaurant.reservationapi.repository.CustomerRepository;
 import com.restaurant.reservationapi.repository.ReservationRepository;
 import com.restaurant.reservationapi.repository.TableRepository;
+import com.restaurant.reservationapi.util.DtoConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -37,28 +36,60 @@ public class ReservationService {
     @Autowired
     private TableRepository tableRepository;
 
+    @Autowired
+    private DtoConverter dtoConverter;
+
     public ReservationResponse createReservation(CreateReservationRequest request) {
         validateReservationRequest(request);
 
-        Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new ResourceNotFoundException("顾客不存在，ID: " + request.getCustomerId()));
-
-        DiningTable table = tableRepository.findById(request.getTableId())
-                .orElseThrow(() -> new ResourceNotFoundException("餐桌不存在，ID: " + request.getTableId()));
-
+        Customer customer = findCustomerById(request.getCustomerId());
+        DiningTable table = findTableById(request.getTableId());
         validateBusinessRules(request, table);
 
-        // 创建预订并设置结束时间
-        Reservation reservation = new Reservation(
-                request.getReservationTime(),
-                request.getNumberOfGuests(),
-                customer,
-                table
-        );
-        reservation.setStatus(ReservationStatus.PENDING);
-
+        Reservation reservation = createReservationFromRequest(request, customer, table);
         Reservation savedReservation = reservationRepository.save(reservation);
-        return convertToResponse(savedReservation);
+
+        return dtoConverter.toReservationResponse(savedReservation);
+    }
+
+    public ReservationResponse cancelReservation(Long reservationId) {
+        Reservation reservation = findReservationById(reservationId);
+        validateCancellation(reservation);
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        Reservation updatedReservation = reservationRepository.save(reservation);
+
+        return dtoConverter.toReservationResponse(updatedReservation);
+    }
+
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = findReservationById(id);
+        return dtoConverter.toReservationResponse(reservation);
+    }
+
+    public List<ReservationResponse> getAllReservations() {
+        return reservationRepository.findAllOrderByReservationTimeDesc().stream()
+                .map(dtoConverter::toReservationResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<ReservationResponse> getTableReservations(Long tableId) {
+        validateTableExists(tableId);
+        return reservationRepository.findByTableIdOrderByReservationTimeDesc(tableId).stream()
+                .map(dtoConverter::toReservationResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<ReservationResponse> getCustomerReservations(Long customerId) {
+        validateCustomerExists(customerId);
+        return reservationRepository.findByCustomerId(customerId).stream()
+                .map(dtoConverter::toReservationResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<Reservation> findConflictingReservations(Long tableId, LocalDateTime startTime,
+                                                         LocalDateTime endTime, List<ReservationStatus> statuses) {
+        return reservationRepository.findConflictingReservations(tableId, startTime, endTime, statuses);
     }
 
     private void validateReservationRequest(CreateReservationRequest request) {
@@ -67,13 +98,29 @@ public class ReservationService {
         }
     }
 
+    private Customer findCustomerById(Long customerId) {
+        return customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("顾客不存在，ID: " + customerId));
+    }
+
+    private DiningTable findTableById(Long tableId) {
+        return tableRepository.findById(tableId)
+                .orElseThrow(() -> new ResourceNotFoundException("餐桌不存在，ID: " + tableId));
+    }
+
     private void validateBusinessRules(CreateReservationRequest request, DiningTable table) {
-        // 检查容量
+        validateCapacity(request, table);
+        validateOpeningHours(request, table);
+        validateTimeConflict(request, table);
+    }
+
+    private void validateCapacity(CreateReservationRequest request, DiningTable table) {
         if (request.getNumberOfGuests() > table.getCapacity()) {
             throw new ConflictException("用餐人数超过餐桌容量。餐桌容量: " + table.getCapacity());
         }
+    }
 
-        // 检查营业时间
+    private void validateOpeningHours(CreateReservationRequest request, DiningTable table) {
         Restaurant restaurant = table.getRestaurant();
         LocalTime reservationTime = request.getReservationTime().toLocalTime();
         LocalTime reservationEndTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
@@ -83,12 +130,13 @@ public class ReservationService {
             throw new ConflictException("预订时间不在餐厅营业时间内。营业时间: " +
                     restaurant.getOpeningTime() + " - " + restaurant.getClosingTime());
         }
+    }
 
-        // 检查时间冲突
+    private void validateTimeConflict(CreateReservationRequest request, DiningTable table) {
         LocalDateTime startTime = request.getReservationTime();
         LocalDateTime endTime = startTime.plusHours(RESERVATION_DURATION_HOURS);
 
-        List<Reservation> conflicts = reservationRepository.findConflictingReservations(
+        List<Reservation> conflicts = findConflictingReservations(
                 table.getId(), startTime, endTime,
                 Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED));
 
@@ -97,100 +145,41 @@ public class ReservationService {
         }
     }
 
-    public ReservationResponse cancelReservation(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ResourceNotFoundException("预订不存在，ID: " + reservationId));
+    private Reservation createReservationFromRequest(CreateReservationRequest request,
+                                                     Customer customer, DiningTable table) {
+        Reservation reservation = new Reservation(
+                request.getReservationTime(),
+                request.getNumberOfGuests(),
+                customer,
+                table
+        );
+        reservation.setStatus(ReservationStatus.PENDING);
+        return reservation;
+    }
 
+    private Reservation findReservationById(Long reservationId) {
+        return reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("预订不存在，ID: " + reservationId));
+    }
+
+    private void validateCancellation(Reservation reservation) {
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new ConflictException("预订已取消");
         }
-
         if (reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException("已完成的预订不能取消");
         }
-
-        reservation.setStatus(ReservationStatus.CANCELLED);
-        Reservation updatedReservation = reservationRepository.save(reservation);
-        return convertToResponse(updatedReservation);
     }
 
-    public ReservationResponse getReservationById(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("预订不存在，ID: " + id));
-        return convertToResponse(reservation);
-    }
-
-    public List<ReservationResponse> getAllReservations() {
-        return reservationRepository.findAllOrderByReservationTimeDesc().stream()
-                .map(this::convertToResponse)
-                .toList();
-    }
-
-    public List<ReservationResponse> getTableReservations(Long tableId) {
+    private void validateTableExists(Long tableId) {
         if (!tableRepository.existsById(tableId)) {
             throw new ResourceNotFoundException("餐桌不存在，ID: " + tableId);
         }
-
-        return reservationRepository.findByTableIdOrderByReservationTimeDesc(tableId).stream()
-                .map(this::convertToResponse)
-                .toList();
     }
 
-    public List<ReservationResponse> getCustomerReservations(Long customerId) {
+    private void validateCustomerExists(Long customerId) {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("顾客不存在，ID: " + customerId);
         }
-
-        return reservationRepository.findByCustomerId(customerId).stream()
-                .map(this::convertToResponse)
-                .toList();
-    }
-
-    private ReservationResponse convertToResponse(Reservation reservation) {
-        // 创建CustomerResponse
-        Customer customer = reservation.getCustomer();
-        CustomerResponse customerResponse = new CustomerResponse(
-                customer.getId(),
-                customer.getName(),
-                customer.getEmail(),
-                customer.getPhoneNumber()
-        );
-
-        // 创建RestaurantResponse
-        Restaurant restaurant = reservation.getTable().getRestaurant();
-        RestaurantResponse restaurantResponse = new RestaurantResponse(
-                restaurant.getId(),
-                restaurant.getName(),
-                restaurant.getAddress(),
-                restaurant.getPhoneNumber(),
-                restaurant.getOpeningTime(),
-                restaurant.getClosingTime()
-        );
-
-        // 创建TableResponse（只包含餐厅ID）
-        DiningTable table = reservation.getTable();
-        TableResponse tableResponse = new TableResponse(
-                table.getId(),
-                table.getTableNumber(),
-                table.getCapacity(),
-                restaurant.getId()
-        );
-
-        // 创建完整的ReservationResponse（包含结束时间）
-        return new ReservationResponse(
-                reservation.getId(),
-                reservation.getReservationTime(),
-                reservation.getEndTime(), // 新增结束时间
-                reservation.getNumberOfGuests(),
-                reservation.getStatus(),
-                customerResponse,
-                tableResponse,
-                restaurantResponse
-        );
-    }
-
-    public List<Reservation> findConflictingReservations(Long tableId, LocalDateTime startTime,
-                                                         LocalDateTime endTime, List<ReservationStatus> statuses) {
-        return reservationRepository.findConflictingReservations(tableId, startTime, endTime, statuses);
     }
 }
