@@ -1,37 +1,61 @@
 package com.restaurant.service;
 
-import com.restaurant.model.Reservation;
+import com.restaurant.model.Restaurant;
+import com.restaurant.model.Table;
 import com.restaurant.repository.ReservationRepository;
+import com.restaurant.repository.RestaurantRepository;
+import com.restaurant.repository.TableRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.time.*;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class AvailabilityService {
 
     private final ReservationRepository reservationRepository;
+    private final TableRepository tableRepository;
+    private final RestaurantRepository restaurantRepository;
 
-    public AvailabilityService(ReservationRepository reservationRepository) {
+    public AvailabilityService(ReservationRepository reservationRepository,
+            TableRepository tableRepository,
+            RestaurantRepository restaurantRepository) {
         this.reservationRepository = reservationRepository;
+        this.tableRepository = tableRepository;
+        this.restaurantRepository = restaurantRepository;
     }
 
-    /**
-     * 检查某张桌子在指定时间是否可用
-     * 
-     * @param tableId         桌子ID
-     * @param startTime       开始时间
-     * @param durationMinutes 持续时间（分钟）
-     * @return true = 可用，false = 已被预约
-     */
     public boolean isTableAvailable(Long tableId, LocalDateTime startTime, int durationMinutes) {
         LocalDateTime endTime = startTime.plusMinutes(durationMinutes);
 
-        List<Reservation> conflicts = reservationRepository.findByTableIdAndDateTimeBetween(
+        List<com.restaurant.model.Reservation> conflicts = reservationRepository.findByTableIdAndDateTimeBetween(
                 tableId,
                 startTime.minusMinutes(durationMinutes),
                 endTime.plusMinutes(durationMinutes));
 
         return conflicts.isEmpty();
+    }
+
+    public List<LocalDateTime> getAvailableSlots(Long restaurantId, LocalDate date) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+
+        LocalTime open = restaurant.getOpeningTime();
+        LocalTime close = restaurant.getClosingTime();
+
+        List<LocalDateTime> slots = new ArrayList<>();
+        LocalDateTime slot = LocalDateTime.of(date, open);
+
+        while (slot.plusHours(2).isBefore(LocalDateTime.of(date, close).plusMinutes(1))) {
+            boolean anyTableAvailable = tableRepository.findByRestaurantId(restaurantId).stream()
+                    .anyMatch(table -> isTableAvailable(table.getId(), slot, 120));
+            if (anyTableAvailable) {
+                slots.add(slot);
+            }
+            slot = slot.plusHours(2);
+        }
+
+        return slots;
     }
 }
