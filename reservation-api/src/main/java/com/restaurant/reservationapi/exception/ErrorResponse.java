@@ -30,11 +30,6 @@ public class ErrorResponse {
         this.errors = errors;
     }
 
-    public ErrorResponse(int status, String message, String path) {
-        this(status, message);
-        this.path = path;
-    }
-
     // Getter和Setter
     public int getStatus() { return status; }
     public void setStatus(int status) { this.status = status; }
