@@ -59,7 +59,7 @@ public class RestaurantService {
     public List<RestaurantTableResponse> getRestaurantTables(Long restaurantId) {
         Restaurant restaurant = findRestaurantById(restaurantId);
         return restaurant.getTables().stream()
-                .map(this::convertTableToResponse)
+                .map(RestaurantTableResponse::from)
                 .collect(Collectors.toList());
     }
 
@@ -73,7 +73,7 @@ public class RestaurantService {
         table.setRestaurant(restaurant);
     
         RestaurantTable savedTable = tableRepository.save(table);
-        return convertTableToResponse(savedTable);
+        return RestaurantTableResponse.from(savedTable);
     }
     
     public Restaurant findRestaurantById(Long id) {
@@ -91,19 +91,12 @@ public class RestaurantService {
         response.setClosingTime(restaurant.getClosingTime());
         
         List<RestaurantTableResponse> tableResponses = restaurant.getTables().stream()
-                .map(this::convertTableToResponse)
+                .map(RestaurantTableResponse::from)
                 .collect(Collectors.toList());
         response.setTables(tableResponses);
         
         return response;
     }
     
-    private RestaurantTableResponse convertTableToResponse(RestaurantTable table) {
-        RestaurantTableResponse response = new RestaurantTableResponse();
-        response.setId(table.getId());
-        response.setTableNumber(table.getTableNumber());
-        response.setCapacity(table.getCapacity());
-        response.setRestaurantId(table.getRestaurant().getId());
-        return response;
-    }
+    
 }

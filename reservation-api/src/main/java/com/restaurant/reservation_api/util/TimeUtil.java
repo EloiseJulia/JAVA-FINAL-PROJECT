@@ -57,4 +57,11 @@ public final class TimeUtil {
         LocalDateTime reservationDateTime = LocalDateTime.of(date, time);
         return reservationDateTime.isBefore(LocalDateTime.now());
     }
+
+    public static boolean isTimeSlotOverlapping(
+    LocalTime time1, LocalTime time2, int durationMinutes) {
+    LocalTime end1 = time1.plusMinutes(durationMinutes);
+    LocalTime end2 = time2.plusMinutes(durationMinutes);
+    return !time1.isAfter(end2) && !time2.isAfter(end1);
+    }
 }

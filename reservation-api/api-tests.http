@@ -46,7 +46,7 @@ Content-Type: application/json
 
 {
   "date": "2026-12-02",
-  "time": "18:00",
+  "time": "18:01",
   "numberOfGuests": 4
 }
 

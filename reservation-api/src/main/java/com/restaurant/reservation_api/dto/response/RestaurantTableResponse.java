@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.dto.response;
 
+import com.restaurant.reservation_api.model.RestaurantTable;
 
 public class RestaurantTableResponse {
     
@@ -8,7 +9,7 @@ public class RestaurantTableResponse {
     private Integer capacity;
     private Long restaurantId;
     
-    // Getter 和 Setter 方法
+   
     public Long getId() {
         return id;
     }
@@ -39,5 +40,19 @@ public class RestaurantTableResponse {
     
     public void setRestaurantId(Long restaurantId) {
         this.restaurantId = restaurantId;
+    }
+
+    public static RestaurantTableResponse from(RestaurantTable table) {
+        if (table == null) {
+            return null;
+        }
+        RestaurantTableResponse response = new RestaurantTableResponse();
+        response.setId(table.getId());
+        response.setTableNumber(table.getTableNumber());
+        response.setCapacity(table.getCapacity());
+        if (table.getRestaurant() != null) {
+            response.setRestaurantId(table.getRestaurant().getId());
+        }
+        return response;
     }
 }

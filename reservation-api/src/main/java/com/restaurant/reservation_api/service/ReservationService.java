@@ -113,7 +113,7 @@ public class ReservationService {
         
         if (!availableTables.isEmpty()) {
             List<RestaurantTableResponse> tableResponses = availableTables.stream()
-                    .map(this::convertTableToResponse)
+                    .map(RestaurantTableResponse::from)
                     .collect(Collectors.toList());
             response.setAvailableTables(tableResponses);
             response.setMessage("Tables available for " + numberOfGuests + " guests");
@@ -176,20 +176,25 @@ public class ReservationService {
         }
     }
     
-    private void validateNoDoubleBooking(RestaurantTable table, 
-                                         LocalDate date, 
-                                         LocalTime time) {
+    
+        private void validateNoDoubleBooking(RestaurantTable table, LocalDate date, LocalTime time) {
         List<Reservation> existingReservations = reservationRepository
-            .findByTableAndReservationDateAndReservationTime(table, date, time);
-        
-        boolean hasActiveReservation = existingReservations.stream()
-            .anyMatch(reservation -> activeStatuses.contains(reservation.getStatus()));
-        
-        if (hasActiveReservation) {
+            .findByTableAndReservationDate(table, date);
+
+        boolean hasOverlap = existingReservations.stream()
+            .filter(res -> activeStatuses.contains(res.getStatus()))
+            .anyMatch(res -> 
+                TimeUtil.isTimeSlotOverlapping(
+                    time, 
+                    res.getReservationTime(), 
+                    Constants.TIME_SLOT_DURATION_MINUTES
+                )
+            );
+
+        if (hasOverlap) {
             throw new ConflictException(Constants.ERROR_DOUBLE_BOOKING);
         }
     }
-    
     private List<RestaurantTable> findAvailableTables(Long restaurantId,
                                                       LocalDate date,
                                                       LocalTime time,
@@ -268,12 +273,6 @@ public class ReservationService {
         return response;
     }
     
-    private RestaurantTableResponse convertTableToResponse(RestaurantTable table) {
-        RestaurantTableResponse response = new RestaurantTableResponse();
-        response.setId(table.getId());
-        response.setTableNumber(table.getTableNumber());
-        response.setCapacity(table.getCapacity());
-        response.setRestaurantId(table.getRestaurant().getId());
-        return response;
-    }
+    
+    
 }
