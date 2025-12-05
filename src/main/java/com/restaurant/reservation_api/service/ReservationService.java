@@ -3,9 +3,11 @@ package com.restaurant.reservation_api.service;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.exception.ValidationException;
-import com.restaurant.reservation_api.model.Customer;
-import com.restaurant.reservation_api.model.Reservation;
-import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.entity.Customer;
+import com.restaurant.reservation_api.entity.Reservation;
+import com.restaurant.reservation_api.entity.DiningTable;
+import com.restaurant.reservation_api.entity.Restaurant;
+import com.restaurant.reservation_api.enums.ReservationStatus;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
@@ -34,32 +36,30 @@ public class ReservationService {
         this.tableRepository = tableRepository;
     }
     
-    public Reservation createReservation(Long customerId, Long tableId, 
+    public Reservation createReservation(Long customerId, Integer tableId, 
                                         LocalDateTime reservationTime, 
-                                        Integer duration, 
-                                        Integer numberOfGuests,
-                                        String specialRequests) {
+                                        Byte peopleQuantity) {
         // Validate inputs
-        validateReservationInputs(reservationTime, duration, numberOfGuests);
+        validateReservationInputs(reservationTime, peopleQuantity);
         
         // Get customer and table
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
         
-        RestaurantTable table = tableRepository.findById(tableId)
+        DiningTable table = tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Table", tableId));
         
         // Validate table capacity
-        if (numberOfGuests > table.getCapacity()) {
-            throw new ValidationException("Number of guests (" + numberOfGuests + 
-                                         ") exceeds table capacity (" + table.getCapacity() + ")");
+        if (peopleQuantity > table.getTableCapacity()) {
+            throw new ValidationException("Number of guests (" + peopleQuantity + 
+                                         ") exceeds table capacity (" + table.getTableCapacity() + ")");
         }
         
         // Validate restaurant operating hours
-        validateOperatingHours(table.getRestaurant(), reservationTime, duration);
+        validateOperatingHours(table.getRestaurant(), reservationTime);
         
         // Check for conflicts
-        LocalDateTime endTime = reservationTime.plusMinutes(duration);
+        LocalDateTime endTime = reservationTime.plusHours(2); // Assuming 2-hour reservation duration
         List<Reservation> conflicts = reservationRepository.findConflictingReservations(table, reservationTime, endTime);
         
         if (!conflicts.isEmpty()) {
@@ -67,10 +67,12 @@ public class ReservationService {
         }
         
         // Create reservation
-        Reservation reservation = new Reservation(reservationTime, duration, numberOfGuests, customer, table);
-        if (specialRequests != null && !specialRequests.trim().isEmpty()) {
-            reservation.setSpecialRequests(specialRequests.trim());
-        }
+        Reservation reservation = new Reservation();
+        reservation.setReservationTime(reservationTime);
+        reservation.setPeopleQuantity(peopleQuantity);
+        reservation.setCustomer(customer);
+        reservation.setDiningTable(table);
+        reservation.setReservationStatus(ReservationStatus.PENDING);
         
         return reservationRepository.save(reservation);
     }
@@ -87,18 +89,18 @@ public class ReservationService {
     public List<Reservation> getReservationsByCustomer(Long customerId) {
         customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
-        return reservationRepository.findByCustomerId(customerId);
+        return reservationRepository.findByCustomerCustomerId(customerId);
     }
     
-    public List<Reservation> getReservationsByRestaurant(Long restaurantId) {
-        return reservationRepository.findByTableRestaurantId(restaurantId);
+    public List<Reservation> getReservationsByRestaurant(Integer restaurantId) {
+        return reservationRepository.findByDiningTableRestaurantRestaurantId(restaurantId);
     }
     
     public Reservation confirmReservation(Long reservationId) {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
         
-        reservation.confirm();
+        reservation.setReservationStatus(ReservationStatus.CONFIRMED);
         return reservationRepository.save(reservation);
     }
     
@@ -106,7 +108,7 @@ public class ReservationService {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
         
-        reservation.cancel();
+        reservation.setReservationStatus(ReservationStatus.CANCELLED);
         return reservationRepository.save(reservation);
     }
     
@@ -114,7 +116,7 @@ public class ReservationService {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
         
-        reservation.complete();
+        reservation.setReservationStatus(ReservationStatus.COMPLETED);
         return reservationRepository.save(reservation);
     }
     
@@ -122,21 +124,22 @@ public class ReservationService {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
         
-        if (reservation.isActive()) {
+        if (reservation.getReservationStatus() == ReservationStatus.PENDING || 
+            reservation.getReservationStatus() == ReservationStatus.CONFIRMED) {
             throw new ConflictException("Cannot delete active reservation. Please cancel it first.");
         }
         
         reservationRepository.delete(reservation);
     }
     
-    public List<Reservation> checkTableAvailability(Long tableId, LocalDateTime startTime, LocalDateTime endTime) {
-        RestaurantTable table = tableRepository.findById(tableId)
+    public List<Reservation> checkTableAvailability(Integer tableId, LocalDateTime startTime, LocalDateTime endTime) {
+        DiningTable table = tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Table", tableId));
         
         return reservationRepository.findConflictingReservations(table, startTime, endTime);
     }
     
-    public boolean isTableAvailable(Long tableId, LocalDateTime startTime, LocalDateTime endTime) {
+    public boolean isTableAvailable(Integer tableId, LocalDateTime startTime, LocalDateTime endTime) {
         List<Reservation> conflicts = checkTableAvailability(tableId, startTime, endTime);
         return conflicts.isEmpty();
     }
@@ -145,16 +148,12 @@ public class ReservationService {
         return reservationRepository.findOverdueReservations(LocalDateTime.now());
     }
     
-    private void validateReservationInputs(LocalDateTime reservationTime, Integer duration, Integer numberOfGuests) {
+    private void validateReservationInputs(LocalDateTime reservationTime, Byte peopleQuantity) {
         if (reservationTime == null) {
             throw new ValidationException("Reservation time is required");
         }
         
-        if (duration == null || duration < 30) {
-            throw new ValidationException("Duration must be at least 30 minutes");
-        }
-        
-        if (numberOfGuests == null || numberOfGuests < 1) {
+        if (peopleQuantity == null || peopleQuantity < 1) {
             throw new ValidationException("Number of guests must be at least 1");
         }
         
@@ -164,21 +163,12 @@ public class ReservationService {
         }
     }
     
-    private void validateOperatingHours(com.restaurant.reservation_api.model.Restaurant restaurant, 
-                                      LocalDateTime reservationTime, Integer duration) {
-        LocalDateTime endTime = reservationTime.plusMinutes(duration);
-        
+    private void validateOperatingHours(Restaurant restaurant, LocalDateTime reservationTime) {
         // Check if reservation starts during operating hours
-        if (reservationTime.toLocalTime().isBefore(restaurant.getOpeningTime()) ||
-            reservationTime.toLocalTime().isAfter(restaurant.getClosingTime())) {
+        if (reservationTime.toLocalTime().isBefore(restaurant.getOpenTime()) ||
+            reservationTime.toLocalTime().isAfter(restaurant.getCloseTime())) {
             throw new ValidationException("Reservation time must be within restaurant operating hours: " +
-                                         restaurant.getOpeningTime() + " - " + restaurant.getClosingTime());
-        }
-        
-        // Check if reservation ends during operating hours
-        if (endTime.toLocalTime().isAfter(restaurant.getClosingTime())) {
-            throw new ValidationException("Reservation end time exceeds restaurant closing time: " +
-                                         restaurant.getClosingTime());
+                                         restaurant.getOpenTime() + " - " + restaurant.getCloseTime());
         }
     }
 }

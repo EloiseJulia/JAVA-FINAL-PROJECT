@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.entity.DiningTable;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,23 +23,23 @@ public class AvailabilityService {
         this.reservationService = reservationService;
     }
     
-    public List<RestaurantTable> findAvailableTables(Long restaurantId, 
-                                                    LocalDateTime startTime, 
-                                                    LocalDateTime endTime,
-                                                    Integer numberOfGuests) {
+    public List<DiningTable> findAvailableTables(Integer restaurantId, 
+                                                LocalDateTime startTime, 
+                                                LocalDateTime endTime,
+                                                Byte numberOfGuests) {
         // Get all tables for the restaurant that meet capacity requirements
-        List<RestaurantTable> suitableTables = tableRepository
+        List<DiningTable> suitableTables = tableRepository
                 .findByRestaurantIdAndCapacityGreaterThanEqual(restaurantId, numberOfGuests);
         
         // Filter tables that are available during the requested time
         return suitableTables.stream()
-                .filter(table -> reservationService.isTableAvailable(table.getId(), startTime, endTime))
+                .filter(table -> reservationService.isTableAvailable(table.getTableId(), startTime, endTime))
                 .collect(Collectors.toList());
     }
     
-    public List<LocalDateTime> getAvailableTimeSlots(Long restaurantId, 
+    public List<LocalDateTime> getAvailableTimeSlots(Integer restaurantId, 
                                                     LocalDateTime date, 
-                                                    Integer numberOfGuests,
+                                                    Byte numberOfGuests,
                                                     Integer duration) {
         // Get restaurant opening and closing times for the specific date
         // This would require getting the restaurant and its operating hours
@@ -55,26 +55,26 @@ public class AvailabilityService {
         return timeSlots.stream()
                 .filter(slot -> {
                     LocalDateTime slotEnd = slot.plusMinutes(duration);
-                    List<RestaurantTable> availableTables = findAvailableTables(
+                    List<DiningTable> availableTables = findAvailableTables(
                         restaurantId, slot, slotEnd, numberOfGuests);
                     return !availableTables.isEmpty();
                 })
                 .collect(Collectors.toList());
     }
     
-    public boolean isRestaurantAvailable(Long restaurantId, 
+    public boolean isRestaurantAvailable(Integer restaurantId, 
                                         LocalDateTime startTime, 
                                         LocalDateTime endTime,
-                                        Integer numberOfGuests) {
-        List<RestaurantTable> availableTables = findAvailableTables(restaurantId, startTime, endTime, numberOfGuests);
+                                        Byte numberOfGuests) {
+        List<DiningTable> availableTables = findAvailableTables(restaurantId, startTime, endTime, numberOfGuests);
         return !availableTables.isEmpty();
     }
     
-    public RestaurantTable suggestBestTable(Long restaurantId,
-                                           LocalDateTime startTime,
-                                           LocalDateTime endTime,
-                                           Integer numberOfGuests) {
-        List<RestaurantTable> availableTables = findAvailableTables(restaurantId, startTime, endTime, numberOfGuests);
+    public DiningTable suggestBestTable(Integer restaurantId,
+                                       LocalDateTime startTime,
+                                       LocalDateTime endTime,
+                                       Byte numberOfGuests) {
+        List<DiningTable> availableTables = findAvailableTables(restaurantId, startTime, endTime, numberOfGuests);
         
         if (availableTables.isEmpty()) {
             return null;
@@ -83,8 +83,8 @@ public class AvailabilityService {
         // Simple heuristic: choose the table with capacity closest to the number of guests
         return availableTables.stream()
                 .min((t1, t2) -> {
-                    int diff1 = Math.abs(t1.getCapacity() - numberOfGuests);
-                    int diff2 = Math.abs(t2.getCapacity() - numberOfGuests);
+                    int diff1 = Math.abs(t1.getTableCapacity() - numberOfGuests);
+                    int diff2 = Math.abs(t2.getTableCapacity() - numberOfGuests);
                     return Integer.compare(diff1, diff2);
                 })
                 .orElse(availableTables.get(0));

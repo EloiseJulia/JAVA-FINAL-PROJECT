@@ -4,7 +4,7 @@ import com.restaurant.reservation_api.dto.CreateRestaurantRequest;
 import com.restaurant.reservation_api.dto.RestaurantResponse;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
-import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.entity.Restaurant;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,21 +25,21 @@ public class RestaurantService {
     }
     
     public RestaurantResponse createRestaurant(CreateRestaurantRequest request) {
-        // Check if restaurant with same name and city already exists
-        if (restaurantRepository.existsByNameAndCity(request.getName(), request.getCity())) {
-            throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists in " + request.getCity());
+        // Check if restaurant with same name and address already exists
+        if (restaurantRepository.existsByRestaurantNameAndRestaurantAddress(request.getName(), request.getAddress())) {
+            throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists at " + request.getAddress());
         }
         
         // Validate opening and closing times
         validateRestaurantHours(request.getOpeningTime(), request.getClosingTime());
         
-        Restaurant restaurant = new Restaurant(
-            request.getName(),
-            request.getAddress(),
-            request.getCity(),
-            request.getOpeningTime(),
-            request.getClosingTime()
-        );
+        Restaurant restaurant = new Restaurant();
+        restaurant.setRestaurantName(request.getName());
+        restaurant.setRestaurantAddress(request.getAddress());
+        restaurant.setRestaurantPhone(request.getPhone());
+        restaurant.setOpenTime(request.getOpeningTime());
+        restaurant.setCloseTime(request.getClosingTime());
+        restaurant.setIsCrossDay(request.getOpeningTime().isAfter(request.getClosingTime()));
         
         Restaurant savedRestaurant = restaurantRepository.save(restaurant);
         return mapToResponse(savedRestaurant);
@@ -52,40 +52,41 @@ public class RestaurantService {
                 .collect(Collectors.toList());
     }
     
-    public RestaurantResponse getRestaurantById(Long id) {
+    public RestaurantResponse getRestaurantById(Integer id) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
         return mapToResponse(restaurant);
     }
     
-    public RestaurantResponse updateRestaurant(Long id, CreateRestaurantRequest request) {
+    public RestaurantResponse updateRestaurant(Integer id, CreateRestaurantRequest request) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
         
         // Check for conflicts with other restaurants (excluding current one)
-        if (restaurantRepository.existsByNameAndCity(request.getName(), request.getCity()) &&
-            !restaurant.getName().equals(request.getName())) {
-            throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists in " + request.getCity());
+        if (restaurantRepository.existsByRestaurantNameAndRestaurantAddress(request.getName(), request.getAddress()) &&
+            !restaurant.getRestaurantName().equals(request.getName())) {
+            throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists at " + request.getAddress());
         }
         
         validateRestaurantHours(request.getOpeningTime(), request.getClosingTime());
         
-        restaurant.setName(request.getName());
-        restaurant.setAddress(request.getAddress());
-        restaurant.setCity(request.getCity());
-        restaurant.setOpeningTime(request.getOpeningTime());
-        restaurant.setClosingTime(request.getClosingTime());
+        restaurant.setRestaurantName(request.getName());
+        restaurant.setRestaurantAddress(request.getAddress());
+        restaurant.setRestaurantPhone(request.getPhone());
+        restaurant.setOpenTime(request.getOpeningTime());
+        restaurant.setCloseTime(request.getClosingTime());
+        restaurant.setIsCrossDay(request.getOpeningTime().isAfter(request.getClosingTime()));
         
         Restaurant updatedRestaurant = restaurantRepository.save(restaurant);
         return mapToResponse(updatedRestaurant);
     }
     
-    public void deleteRestaurant(Long id) {
+    public void deleteRestaurant(Integer id) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
         
-        // Check if restaurant has active reservations
-        if (!restaurant.getTables().isEmpty()) {
+        // Check if restaurant has tables
+        if (!restaurant.getDiningTables().isEmpty()) {
             throw new ConflictException("Cannot delete restaurant with existing tables");
         }
         
@@ -93,14 +94,14 @@ public class RestaurantService {
     }
     
     public List<RestaurantResponse> searchRestaurants(String keyword) {
-        return restaurantRepository.searchByNameOrCity(keyword)
+        return restaurantRepository.searchByNameOrAddress(keyword)
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
     
-    public List<RestaurantResponse> getRestaurantsByCity(String city) {
-        return restaurantRepository.findByCity(city)
+    public List<RestaurantResponse> getRestaurantsByAddress(String address) {
+        return restaurantRepository.findByRestaurantAddressContaining(address)
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -118,13 +119,13 @@ public class RestaurantService {
     
     private RestaurantResponse mapToResponse(Restaurant restaurant) {
         return new RestaurantResponse(
-            restaurant.getId(),
-            restaurant.getName(),
-            restaurant.getAddress(),
-            restaurant.getCity(),
-            restaurant.getOpeningTime(),
-            restaurant.getClosingTime(),
-            restaurant.getTables().size()
+            restaurant.getRestaurantId(),
+            restaurant.getRestaurantName(),
+            restaurant.getRestaurantAddress(),
+            restaurant.getRestaurantPhone(),
+            restaurant.getOpenTime(),
+            restaurant.getCloseTime(),
+            restaurant.getDiningTables().size()
         );
     }
 }

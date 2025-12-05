@@ -3,7 +3,7 @@ package com.restaurant.reservation_api.service;
 import com.restaurant.reservation_api.dto.CreateCustomerRequest;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
-import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.entity.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,12 +27,11 @@ public class CustomerService {
         // Check if customer with same email or phone number already exists
         validateCustomerUniqueness(request.getEmail(), request.getPhoneNumber());
         
-        Customer customer = new Customer(
-            request.getFirstName(),
-            request.getLastName(),
-            request.getEmail(),
-            request.getPhoneNumber()
-        );
+        // Map DTO fields to entity fields
+        Customer customer = new Customer();
+        customer.setCustomerName(request.getFirstName() + " " + request.getLastName());
+        customer.setCustomerEmail(request.getEmail());
+        customer.setCustomerMobile(request.getPhoneNumber());
         
         return customerRepository.save(customer);
     }
@@ -47,7 +46,7 @@ public class CustomerService {
     }
     
     public Customer getCustomerByEmail(String email) {
-        return customerRepository.findByEmail(email)
+        return customerRepository.findByCustomerEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "email", email));
     }
     
@@ -58,10 +57,10 @@ public class CustomerService {
         // Check for uniqueness conflicts (excluding current customer)
         validateCustomerUniquenessForUpdate(request.getEmail(), request.getPhoneNumber(), id);
         
-        customer.setFirstName(request.getFirstName());
-        customer.setLastName(request.getLastName());
-        customer.setEmail(request.getEmail());
-        customer.setPhoneNumber(request.getPhoneNumber());
+        // Map DTO fields to entity fields
+        customer.setCustomerName(request.getFirstName() + " " + request.getLastName());
+        customer.setCustomerEmail(request.getEmail());
+        customer.setCustomerMobile(request.getPhoneNumber());
         
         return customerRepository.save(customer);
     }
@@ -73,7 +72,8 @@ public class CustomerService {
         // Check if customer has active reservations
         if (!customer.getReservations().isEmpty()) {
             boolean hasActiveReservations = customer.getReservations().stream()
-                    .anyMatch(reservation -> reservation.isActive());
+                    .anyMatch(reservation -> reservation.getReservationStatus().toString().equals("PENDING") || 
+                                           reservation.getReservationStatus().toString().equals("CONFIRMED"));
             
             if (hasActiveReservations) {
                 throw new ConflictException("Cannot delete customer with active reservations");
@@ -97,23 +97,23 @@ public class CustomerService {
     }
     
     private void validateCustomerUniqueness(String email, String phoneNumber) {
-        if (customerRepository.existsByEmail(email)) {
+        if (customerRepository.existsByCustomerEmail(email)) {
             throw new ConflictException("Customer with email '" + email + "' already exists");
         }
         
-        if (customerRepository.existsByPhoneNumber(phoneNumber)) {
+        if (customerRepository.existsByCustomerMobile(phoneNumber)) {
             throw new ConflictException("Customer with phone number '" + phoneNumber + "' already exists");
         }
     }
     
     private void validateCustomerUniquenessForUpdate(String email, String phoneNumber, Long currentCustomerId) {
-        Optional<Customer> existingByEmail = customerRepository.findByEmail(email);
-        if (existingByEmail.isPresent() && !existingByEmail.get().getId().equals(currentCustomerId)) {
+        Optional<Customer> existingByEmail = customerRepository.findByCustomerEmail(email);
+        if (existingByEmail.isPresent() && !existingByEmail.get().getCustomerId().equals(currentCustomerId)) {
             throw new ConflictException("Customer with email '" + email + "' already exists");
         }
         
-        Optional<Customer> existingByPhone = customerRepository.findByPhoneNumber(phoneNumber);
-        if (existingByPhone.isPresent() && !existingByPhone.get().getId().equals(currentCustomerId)) {
+        Optional<Customer> existingByPhone = customerRepository.findByCustomerMobile(phoneNumber);
+        if (existingByPhone.isPresent() && !existingByPhone.get().getCustomerId().equals(currentCustomerId)) {
             throw new ConflictException("Customer with phone number '" + phoneNumber + "' already exists");
         }
     }

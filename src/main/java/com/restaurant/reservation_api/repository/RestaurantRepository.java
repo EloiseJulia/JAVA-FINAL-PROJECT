@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.repository;
 
-import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.entity.Restaurant;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
+public interface RestaurantRepository extends JpaRepository<Restaurant, Integer> {
     
-    Optional<Restaurant> findByName(String name);
+    Optional<Restaurant> findByRestaurantName(String restaurantName);
     
-    List<Restaurant> findByCity(String city);
+    List<Restaurant> findByRestaurantAddressContaining(String address);
     
-    @Query("SELECT r FROM Restaurant r WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(r.city) LIKE LOWER(CONCAT('%', :keyword, '%'))")
-    List<Restaurant> searchByNameOrCity(@Param("keyword") String keyword);
+    @Query("SELECT r FROM Restaurant r WHERE LOWER(r.restaurantName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(r.restaurantAddress) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    List<Restaurant> searchByNameOrAddress(@Param("keyword") String keyword);
     
-    boolean existsByNameAndCity(String name, String city);
+    boolean existsByRestaurantNameAndRestaurantAddress(String restaurantName, String restaurantAddress);
 }
