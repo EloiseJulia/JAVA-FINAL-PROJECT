@@ -42,13 +42,9 @@ public class ReservationService {
     }
 
     public ReservationResponse createReservation(CreateReservationRequest request) {
-        Customer customer = customerRepository.findById(request.getCustomerId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
-        RestaurantTable table = restaurantTableRepository.findById(request.getRestaurantTableId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Table not found"));
-        if (request.getPartySize() > table.getCapacity()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Party size exceeds table capacity");
-        }
+        Customer customer = loadCustomer(request.getCustomerId());
+        RestaurantTable table = loadTable(request.getRestaurantTableId());
+        validateCapacity(request, table);
         validateBusinessHours(table, request.getStartTime());
         validateNotInPast(request.getReservationDate(), request.getStartTime());
         ensureNoConflict(table.getId(), request.getReservationDate(), request.getStartTime());
@@ -101,6 +97,22 @@ public class ReservationService {
         updateStatusOrFail(reservation, ReservationStatus.CONFIRMED, List.of(ReservationStatus.PENDING),
             "Only pending reservations can be confirmed");
         return ReservationMapper.toResponse(reservationRepository.save(reservation));
+    }
+
+    private Customer loadCustomer(Long customerId) {
+        return customerRepository.findById(customerId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
+    }
+
+    private RestaurantTable loadTable(Long tableId) {
+        return restaurantTableRepository.findById(tableId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Table not found"));
+    }
+
+    private void validateCapacity(CreateReservationRequest request, RestaurantTable table) {
+        if (request.getPartySize() > table.getCapacity()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Party size exceeds table capacity");
+        }
     }
 
     private void validateBusinessHours(RestaurantTable table, LocalTime startTime) {
