@@ -62,7 +62,6 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_Success() {
-
         CreateReservationRequest request = new CreateReservationRequest(
                 CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
 
@@ -81,13 +80,13 @@ class ReservationServiceTest {
         Reservation result = reservationService.createReservation(request);
 
         assertNotNull(result);
-        assertEquals(ReservationStatus.CONFIRMED, result.getStatus());
+
+        assertEquals(ReservationStatus.PENDING, result.getStatus());
         verify(reservationRepository).save(any(Reservation.class));
     }
 
     @Test
     void createReservation_CapacityExceeded_ThrowsConflict() {
-
         CreateReservationRequest request = new CreateReservationRequest(
                 CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
 
@@ -97,13 +96,11 @@ class ReservationServiceTest {
         assertThrows(ConflictException.class, () -> {
             reservationService.createReservation(request);
         });
-
         verify(reservationRepository, never()).findPotentialConflictsForTable(any(), any(), any(), any());
     }
 
     @Test
     void createReservation_TimeConflict_ThrowsConflict() {
-
         CreateReservationRequest request = new CreateReservationRequest(
                 CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
 
@@ -126,7 +123,6 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_OutsideOpeningHours_ThrowsConflict() {
-
         CreateReservationRequest request = new CreateReservationRequest(
                 CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 21, 0), 2);
 
@@ -140,7 +136,6 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CustomerNotFound_ThrowsNotFound() {
-
         CreateReservationRequest request = new CreateReservationRequest(
                 999L, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
 
@@ -154,7 +149,6 @@ class ReservationServiceTest {
 
     @Test
     void cancelReservation_Success() {
-
         Reservation reservation = new Reservation();
         reservation.setId(100L);
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -169,7 +163,6 @@ class ReservationServiceTest {
 
     @Test
     void cancelReservation_AlreadyCompleted_ThrowsConflict() {
-
         Reservation reservation = new Reservation();
         reservation.setId(100L);
         reservation.setStatus(ReservationStatus.COMPLETED);

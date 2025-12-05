@@ -11,10 +11,11 @@ public class RestaurantTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
+    @NotNull(message = "Table number is required")
     private Integer tableNumber;
 
-    @Min(1)
+    @NotNull(message = "Capacity is required")
+    @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacity;
 
     @ManyToOne
@@ -53,5 +54,4 @@ public class RestaurantTable {
     public void setRestaurant(Restaurant restaurant) {
         this.restaurant = restaurant;
     }
-
 }

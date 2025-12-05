@@ -51,7 +51,8 @@ public class ReservationService {
         reservation.setTable(table);
         reservation.setReservationTime(request.dateTime());
         reservation.setGuestCount(request.guestCount());
-        reservation.setStatus(ReservationStatus.CONFIRMED);
+
+        reservation.setStatus(ReservationStatus.PENDING);
 
         return reservationRepository.save(reservation);
     }
@@ -118,7 +119,6 @@ public class ReservationService {
 
         LocalDateTime newStart = request.dateTime();
         LocalDateTime newEnd = newStart.plusHours(DINING_DURATION_HOURS);
-
         LocalDateTime searchStart = newStart.minusHours(DINING_DURATION_HOURS);
         LocalDateTime searchEnd = newEnd.plusHours(DINING_DURATION_HOURS);
 
@@ -133,7 +133,6 @@ public class ReservationService {
             LocalDateTime existingEnd = existingStart.plusHours(DINING_DURATION_HOURS);
 
             boolean overlap = existingStart.isBefore(newEnd) && existingEnd.isAfter(newStart);
-
             if (overlap) {
                 throw new ConflictException(MSG_TABLE_CONFLICT);
             }
