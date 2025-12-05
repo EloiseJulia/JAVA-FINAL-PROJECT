@@ -1,0 +1,225 @@
+### Restaurant Reservation System API Testing
+### Base URL
+@baseUrl = http://localhost:8080
+
+### Variable Definitions (Need Manual Setting)
+@user_token = <Copy token from user login response>
+@admin_token = <Copy token from admin login response>
+### Example @user_token = eyJhbGciOiJI...
+
+### ========================================
+### 1. Login Requests (Run these first to get tokens)
+### ========================================
+
+### 1.1 User Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password"
+}
+
+### 1.2 Admin Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### ========================================
+### 2. Restaurant Query Tests (No Authentication Required)
+### ========================================
+
+### 2.1 Get All Restaurants
+GET {{baseUrl}}/api/restaurants
+
+### 2.2 Filter Restaurants by City - Paris
+GET {{baseUrl}}/api/restaurants?city=Paris
+
+### 2.3 Filter Restaurants by City - Tokyo
+GET {{baseUrl}}/api/restaurants?city=Tokyo
+
+### 2.4 Get Details of the First Restaurant
+GET {{baseUrl}}/api/restaurants/1
+
+### ========================================
+### 3. Get Restaurant Table Information
+### ========================================
+
+### 3.1 Get All Tables for the First Restaurant
+GET {{baseUrl}}/api/restaurants/1/tables
+
+### ========================================
+### 4. Availability Check Tests
+### ========================================
+
+### 4.1 Check Restaurant Availability
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-15&startTime=19:00&endTime=21:00&guests=4
+
+### ========================================
+### 5. User Registration Tests
+### ========================================
+
+### 5.1 Register New User
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "newuser",
+  "password": "password123",
+  "fullName": "New User",
+  "email": "newuser@example.com",
+  "phone": "+1 555 123 4567"
+}
+
+### ========================================
+### 6. Reservation Management Tests (Requires User Authentication)
+### ========================================
+
+### 6.1 Create a New Test Reservation (PENDING status)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{user_token}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-20",
+  "startTime": "18:00",
+  "endTime": "20:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Test reservation for confirmation"
+}
+
+### 6.2 Get All Reservations for the Current User
+GET {{baseUrl}}/api/reservations/my-reservations
+Authorization: Bearer {{user_token}}
+
+### 6.3 Get Details of a Specific Reservation
+GET {{baseUrl}}/api/reservations/1
+Authorization: Bearer {{user_token}}
+
+### 6.4 Create Another New Reservation for Completion Test
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{user_token}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationDate": "2025-12-21",
+  "startTime": "19:00",
+  "endTime": "21:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Test reservation for completion"
+}
+
+### 6.5 Cancel a Reservation
+PUT {{baseUrl}}/api/reservations/2/cancel
+Authorization: Bearer {{user_token}}
+
+### ========================================
+### 7. Admin Function Tests (Requires Admin Authentication)
+### ========================================
+
+### 7.1 Create a New Restaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
+
+{
+  "name": "Italian Bistro",
+  "address": "789 Via Roma",
+  "city": "Rome",
+  "phone": "+39 06 1234 5678",
+  "email": "info@italianbistro.it",
+  "openingTime": "11:00",
+  "closingTime": "23:00",
+  "priceRange": 3,
+  "description": "Authentic Italian cuisine"
+}
+
+### 7.2 Get All Reservations for a Restaurant
+GET {{baseUrl}}/api/reservations/restaurant/1
+Authorization: Bearer {{admin_token}}
+
+### 7.3 Confirm a PENDING Reservation
+PUT {{baseUrl}}/api/reservations/3/confirm
+Authorization: Bearer {{admin_token}}
+
+### 7.4 Complete a CONFIRMED Reservation
+PUT {{baseUrl}}/api/reservations/3/complete
+Authorization: Bearer {{admin_token}}
+
+### ========================================
+### 8. Error Scenario Tests
+### ========================================
+
+### 8.1 Invalid Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "wronguser",
+  "password": "wrongpassword"
+}
+
+### 8.2 Invalid Registration Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "short",
+  "fullName": "T",
+  "email": "invalid-email",
+  "phone": "123"
+}
+
+### 8.3 Attempt to Access Protected Endpoint Without Token
+GET {{baseUrl}}/api/reservations/my-reservations
+
+### 8.4 Attempt to Create a Reservation with a Past Date
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{user_token}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2020-01-01",
+  "startTime": "19:00",
+  "endTime": "21:00",
+  "numberOfGuests": 2
+}
+
+### 8.5 Attempt to Create a Conflicting Time Reservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{user_token}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-15",
+  "startTime": "18:30",
+  "endTime": "20:30",
+  "numberOfGuests": 2
+}
+
+### 8.6 Attempt to Create a Reservation Exceeding Capacity
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{user_token}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-16",
+  "startTime": "19:00",
+  "endTime": "21:00",
+  "numberOfGuests": 10
+}
