@@ -182,3 +182,79 @@ Content-Type: application/json
   "phoneNumber": "000-000-0000",
   "password": "password"
 }
+
+### ===================================
+### 7. BONUS: REVIEW SYSTEM
+### ===================================
+
+### 7.1 Create a new reservation for review testing
+POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 3,
+  "dateTime": "2025-12-26T19:00:00",
+  "guestCount": 4
+}
+# This creates Reservation ID 2 (status: PENDING)
+
+### 7.2 [User] Try to review PENDING reservation (Should Fail - 409)
+# ❌ Should fail because reservation is not COMPLETED
+POST {{baseUrl}}/api/reviews
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "reservationId": 2,
+  "rating": 5,
+  "comment": "This should fail!"
+}
+
+### 7.3 [Admin] Complete Reservation 2
+PUT {{baseUrl}}/api/reservations/2/confirm
+Authorization: Bearer {{adminToken}}
+
+###
+PUT {{baseUrl}}/api/reservations/2/complete
+Authorization: Bearer {{adminToken}}
+
+### 7.4 [User] Write review for COMPLETED reservation (Success - 201)
+# ✅ Should succeed
+POST {{baseUrl}}/api/reviews
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "reservationId": 2,
+  "rating": 5,
+  "comment": "Amazing food! Loved the pasta."
+}
+
+### 7.5 [User] Try to review same reservation again (Should Fail - 409)
+# ❌ Should fail because already reviewed
+POST {{baseUrl}}/api/reviews
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "reservationId": 2,
+  "rating": 4,
+  "comment": "Trying to review again..."
+}
+
+### 7.6 Get Reviews for Restaurant 1 (Check Average)
+# Should see averageRating calculated
+GET {{baseUrl}}/api/reviews/restaurant/1
+
+### 7.7 Invalid rating (Should Fail - 400)
+POST {{baseUrl}}/api/reviews
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "reservationId": 1,
+  "rating": 6,
+  "comment": "Rating out of range"
+}
