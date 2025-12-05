@@ -40,6 +40,12 @@ public class SecurityConfig {
                 // ✅ 登录用户 (USER or ADMIN)
                 .requestMatchers("/api/reservations/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/customers/**").authenticated() // ⭐ GET 依然需要登录
+
+                // ✅ 公开：查看评论 (这样还没登录的人也能看到餐厅评分)
+                .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+
+                // ✅ 登录用户：写评论
+                .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
                 
                 .anyRequest().authenticated()
             )
