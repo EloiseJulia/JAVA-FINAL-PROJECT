@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -55,6 +56,26 @@ public class ReservationService {
         Reservation reservation = ReservationMapper.fromRequest(request, customer, table);
         Reservation saved = reservationRepository.save(reservation);
         return ReservationMapper.toResponse(saved);
+    }
+
+    public List<ReservationResponse> listReservations(Long customerId, String status, LocalDate date) {
+        List<Reservation> all = reservationRepository.findAll();
+        return all.stream()
+            .filter(res -> customerId == null || (res.getCustomer() != null && customerId.equals(res.getCustomer().getId())))
+            .filter(res -> date == null || date.equals(res.getReservationDate()))
+            .filter(res -> {
+                if (status == null) {
+                    return true;
+                }
+                try {
+                    ReservationStatus target = ReservationStatus.valueOf(status.toUpperCase(Locale.ROOT));
+                    return res.getStatus() == target;
+                } catch (IllegalArgumentException ex) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown status: " + status);
+                }
+            })
+            .map(ReservationMapper::toResponse)
+            .toList();
     }
 
     public ReservationResponse getReservation(Long id) {

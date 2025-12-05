@@ -62,11 +62,14 @@ Typical statuses: `400` (validation/business rule), `401/403` (auth/authz), `404
 | GET    | /api/restaurants/{id}/availability?date=YYYY-MM-DD&time=HH:mm | Check table availability |
 
 ### Reservations
-| Method | Endpoint                                 | Description                    |
-| ------ | ---------------------------------------- | ------------------------------ |
-| POST   | /api/reservations                        | Create reservation             |
-| GET    | /api/reservations/{id}                   | Get reservation                |
-| POST   | /api/reservations/{id}/cancel            | Cancel reservation             |
+| Method | Endpoint                                 | Description                                                 |
+| ------ | ---------------------------------------- | ----------------------------------------------------------- |
+| POST   | /api/reservations                        | Create reservation                                          |
+| GET    | /api/reservations                        | List reservations (optional filters: customerId/status/date)|
+| GET    | /api/reservations/{id}                   | Get reservation                                             |
+| POST   | /api/reservations/{id}/cancel            | Cancel reservation                                          |
+| POST   | /api/reservations/{id}/confirm           | Confirm reservation                                         |
+| POST   | /api/reservations/{id}/complete          | Mark reservation as completed                               |
 
 ### Customers
 | Method | Endpoint                     | Description                  |
@@ -76,11 +79,12 @@ Typical statuses: `400` (validation/business rule), `401/403` (auth/authz), `404
 | GET    | /api/customers/{id}/reservations | List customer reservations |
 
 ### Reviews
-| Method | Endpoint                      | Description                           |
-| ------ | ----------------------------- | ------------------------------------- |
-| POST   | /api/reviews?customerId={cid} | Create review (only completed bookings)|
-| GET    | /api/reviews/restaurant/{id}  | List reviews by restaurant            |
-| GET    | /api/reviews/customer/{id}    | List reviews by customer              |
+| Method | Endpoint                                      | Description                                         |
+| ------ | --------------------------------------------- | --------------------------------------------------- |
+| POST   | /api/reviews?customerId={cid}                 | Create review (only completed bookings)             |
+| GET    | /api/reviews                                  | List reviews (filters: restaurantId/customerId/reservationId) |
+| GET    | /api/reviews/restaurant/{id}                  | List reviews by restaurant                          |
+| GET    | /api/reviews/customer/{id}                    | List reviews by customer                            |
 
 ## Sample Usage (HTTP Client)
 See `api-tests.http` for ready-to-run requests. Typical flow:

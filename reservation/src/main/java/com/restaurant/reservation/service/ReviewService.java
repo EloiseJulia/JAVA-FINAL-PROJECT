@@ -62,4 +62,13 @@ public class ReviewService {
             .map(ReviewMapper::toResponse)
             .collect(Collectors.toList());
     }
+
+    public List<ReviewResponse> listReviews(Long restaurantId, Long customerId, Long reservationId) {
+        return reviewRepository.findAll().stream()
+            .filter(review -> restaurantId == null || (review.getRestaurant() != null && restaurantId.equals(review.getRestaurant().getId())))
+            .filter(review -> customerId == null || (review.getCustomer() != null && customerId.equals(review.getCustomer().getId())))
+            .filter(review -> reservationId == null || (review.getReservation() != null && reservationId.equals(review.getReservation().getId())))
+            .map(ReviewMapper::toResponse)
+            .collect(Collectors.toList());
+    }
 }

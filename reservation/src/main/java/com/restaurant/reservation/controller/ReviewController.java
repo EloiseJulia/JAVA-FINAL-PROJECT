@@ -31,6 +31,13 @@ public class ReviewController {
         return ResponseEntity.status(201).body(response);
     }
 
+    @GetMapping
+    public List<ReviewResponse> list(@RequestParam(required = false) Long restaurantId,
+                                     @RequestParam(required = false) Long customerId,
+                                     @RequestParam(required = false) Long reservationId) {
+        return reviewService.listReviews(restaurantId, customerId, reservationId);
+    }
+
     @GetMapping("/restaurant/{id}")
     public List<ReviewResponse> listByRestaurant(@PathVariable Long id) {
         return reviewService.listByRestaurant(id);

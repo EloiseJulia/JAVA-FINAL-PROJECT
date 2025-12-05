@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -33,6 +36,15 @@ public class ReservationController {
         return reservationService.getReservation(id);
     }
 
+    @GetMapping
+    public List<ReservationResponse> list(@RequestParam(required = false) Long customerId,
+                                          @RequestParam(required = false) String status,
+                                          @RequestParam(required = false)
+                                          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+                                          LocalDate date) {
+        return reservationService.listReservations(customerId, status, date);
+    }
+
     @PostMapping("/{id}/cancel")
     public ReservationResponse cancel(@PathVariable Long id) {
         return reservationService.cancelReservation(id);
@@ -41,5 +53,10 @@ public class ReservationController {
     @PostMapping("/{id}/confirm")
     public ReservationResponse confirm(@PathVariable Long id) {
         return reservationService.confirmReservation(id);
+    }
+
+    @PostMapping("/{id}/complete")
+    public ReservationResponse complete(@PathVariable Long id) {
+        return reservationService.completeReservation(id);
     }
 }
