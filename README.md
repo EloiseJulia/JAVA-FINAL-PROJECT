@@ -45,36 +45,72 @@ The API enables customers to browse restaurants, check real-time table availabil
 The project follows a strict **Layered Architecture** (Controller → Service → Repository) with clear separation of concerns:
 
 ```text
-java-final-project/
-├─ src/main/java/com/restaurant/
-│   ├─ ReservationApiApplication.java          ← Main Entry Point
-│   ├─ config/
-│   │   └─ GlobalExceptionHandler.java         ← Centralized Error Handling
-│   ├─ controller/                             ← API Layer (HTTP handling only)
-│   │   ├─ CustomerController.java
-│   │   ├─ RestaurantController.java
-│   │   └─ ReservationController.java
-│   ├─ dto/                                    ← Data Transfer Objects
-│   │   ├─ request/  (CreateReservationRequest...)
-│   │   └─ response/ (ReservationResponse, AvailabilityResponse...)
-│   ├─ entity/                                 ← JPA Entities
-│   │   ├─ Customer.java
-│   │   ├─ Restaurant.java
-│   │   ├─ DiningTable.java
-│   │   └─ Reservation.java
-│   ├─ exception/                              ← Custom Business Exceptions
-│   ├─ repository/                             ← Data Access Layer
-│   ├─ service/                                ← Business Logic Layer
-│   │   ├─ AvailabilityService.java            ← Smart Slot Calculation
-│   │   └─ ReservationService.java             ← Conflict Logic
-│   └─ util/
-│       └─ TimeSlotUtils.java                  ← Time manipulation logic
-├─ src/main/resources/
-│   ├─ application.properties                  ← Config (H2, Logging)
-│   └─ data.sql                                ← Initial Seed Data
-├─ src/test/java/                              ← Unit Tests (Bonus)
-├─ api-tests.http                              ← REST Client Test Scenarios
-└─ README.md
+java-final-project/  (or reservation-api)
+├─ .mvn/
+│   └─ wrapper/
+│       └─ maven-wrapper.properties
+├─ src/
+│   ├─ main/
+│   │   ├─ java/
+│   │   │   └─ com.restaurant/
+│   │   │       ├─ ReservationApiApplication.java          ← Main Entry Point
+│   │   │       ├─ config/
+│   │   │       │   └─ GlobalExceptionHandler.java         ← Global Error Handling
+│   │   │       ├─ controller/                             ← API Layer
+│   │   │       │   ├─ CustomerController.java
+│   │   │       │   ├─ RestaurantController.java
+│   │   │       │   └─ ReservationController.java
+│   │   │       ├─ dto/                                    ← Data Transfer Objects
+│   │   │       │   ├─ request/
+│   │   │       │   │   ├─ CreateCustomerRequest.java
+│   │   │       │   │   ├─ CreateReservationRequest.java
+│   │   │       │   │   └─ CancelReservationRequest.java
+│   │   │       │   └─ response/
+│   │   │       │       ├─ CustomerResponse.java
+│   │   │       │       ├─ RestaurantResponse.java
+│   │   │       │       ├─ DiningTableResponse.java
+│   │   │       │       ├─ ReservationResponse.java
+│   │   │       │       ├─ AvailabilityResponse.java
+│   │   │       │       └─ ErrorResponse.java
+│   │   │       ├─ entity/                                 ← Database Entities
+│   │   │       │   ├─ Customer.java
+│   │   │       │   ├─ Restaurant.java
+│   │   │       │   ├─ DiningTable.java
+│   │   │       │   ├─ Reservation.java
+│   │   │       │   └─ ReservationStatus.java
+│   │   │       ├─ exception/                              ← Custom Exceptions
+│   │   │       │   ├─ BusinessException.java
+│   │   │       │   ├─ ResourceNotFoundException.java
+│   │   │       │   ├─ ConflictException.java
+│   │   │       │   └─ BadRequestException.java
+│   │   │       ├─ repository/                             ← Data Access Layer
+│   │   │       │   ├─ CustomerRepository.java
+│   │   │       │   ├─ RestaurantRepository.java
+│   │   │       │   ├─ DiningTableRepository.java
+│   │   │       │   └─ ReservationRepository.java
+│   │   │       ├─ service/                                ← Business Logic Layer
+│   │   │       │   ├─ AvailabilityService.java
+│   │   │       │   ├─ CustomerService.java
+│   │   │       │   ├─ RestaurantService.java
+│   │   │       │   └─ ReservationService.java
+│   │   │       └─ util/                                   ← Utilities
+│   │   │           ├─ DateTimeConstants.java
+│   │   │           └─ TimeSlotUtils.java
+│   │   └─ resources/
+│   │       ├─ application.properties                      ← Configuration
+│   │       └─ data.sql                                    ← Initial Data Seed
+│   └─ test/                                               ← Unit Tests
+│       └─ java/
+│           └─ com.restaurant/
+│               └─ service/
+│                   ├─ ReservationServiceTest.java
+│                   └─ AvailabilityServiceTest.java
+├─ api-tests.http                                          ← REST Client Tests (Required)
+├─ README.md                                               ← Documentation
+├─ mvnw
+├─ mvnw.cmd
+├─ pom.xml
+└─ .gitignore
 ````
 
 -----
