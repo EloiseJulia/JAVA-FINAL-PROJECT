@@ -6,7 +6,7 @@ import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
 import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
-import com.restaurant.reservation_api.service.ReservationService;
+import com.restaurant.reservation_api.service.reservation.ReservationService;
 import com.restaurant.reservation_api.service.restaurant.RestaurantService;
 
 import org.springframework.http.HttpStatus;

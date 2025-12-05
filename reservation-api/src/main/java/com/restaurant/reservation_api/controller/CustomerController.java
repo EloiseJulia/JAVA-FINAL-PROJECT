@@ -3,7 +3,7 @@ package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
-import com.restaurant.reservation_api.service.CustomerService;
+import com.restaurant.reservation_api.service.customer.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
