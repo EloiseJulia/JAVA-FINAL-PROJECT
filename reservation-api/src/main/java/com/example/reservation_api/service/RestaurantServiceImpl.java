@@ -9,31 +9,47 @@ import com.example.reservation_api.dto.request.RestaurantRequest;
 import com.example.reservation_api.dto.response.RestaurantResponse;
 import com.example.reservation_api.dto.response.TableResponse;
 import com.example.reservation_api.model.Restaurant;
+import com.example.reservation_api.model.Table;
 import com.example.reservation_api.repository.RestaurantRepository;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor // Lombok 会自动为 final 字段生成构造器进行依赖注入
+@RequiredArgsConstructor 
 public class RestaurantServiceImpl implements RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
 
     @Override
     public RestaurantResponse createRestaurant(RestaurantRequest request) {
-        // 1. DTO -> Entity 转换
+        
+        // 1. DTO -> Entity 转换 (Restaurant 自身属性)
         Restaurant restaurant = new Restaurant();
         restaurant.setName(request.getName());
         restaurant.setAddress(request.getAddress());
         restaurant.setPhone(request.getPhone());
         restaurant.setOpeningTime(request.getOpeningTime());
         restaurant.setClosingTime(request.getClosingTime());
-        // 注意: Table 实体需要通过单独的 API 或内部方法添加，这里只处理 Restaurant 自身属性。
 
-        // 2. 持久化到数据库
+        // 2. 核心修改: 处理 Tables 列表，并建立双向关联
+        List<Table> tables = request.getTables().stream()
+                .map(tableReq -> {
+                    Table table = new Table();
+                    table.setTableNumber(tableReq.getTableNumber());
+                    table.setCapacity(tableReq.getCapacity());
+                    table.setRestaurant(restaurant); // 建立 Many-to-One 关联 (Table -> Restaurant)
+                    return table;
+                })
+                // 使用 toList() 收集，Java 21 推荐
+                .toList(); 
+        
+        // 建立 One-to-Many 关联 (Restaurant -> Table)
+        restaurant.setTables(tables); 
+
+        // 3. 持久化到数据库 (由于 Restaurant 实体上配置了 CascadeType.ALL，Tables 也会被保存)
         Restaurant savedRestaurant = restaurantRepository.save(restaurant);
 
-        // 3. Entity -> Response DTO 转换
+        // 4. Entity -> Response DTO 转换
         return mapToRestaurantResponse(savedRestaurant);
     }
 
@@ -46,18 +62,12 @@ public class RestaurantServiceImpl implements RestaurantService {
 
     @Override
     public RestaurantResponse getRestaurantById(Long id) {
-        // 注意: 这里使用 orElse(null)，但在 Commit 13/14 中我们应该用自定义异常处理 404
-        Restaurant restaurant = restaurantRepository.findById(id).orElse(null); 
-
-        if (restaurant == null) {
-            // 暂时返回 null，后续通过异常处理返回 404
-            return null;
-        }
-        return mapToRestaurantResponse(restaurant);
+        // 暂时返回 null，后续通过异常处理返回 404
+        return restaurantRepository.findById(id)
+                .map(this::mapToRestaurantResponse)
+                .orElse(null); 
     }
 
-    // 辅助方法：将 Restaurant Entity 转换为 RestaurantResponse DTO
-    // 遵循 Clean Code 原则，将转换逻辑封装起来
     private RestaurantResponse mapToRestaurantResponse(Restaurant restaurant) {
         // 转换 tables 列表
         List<TableResponse> tableResponses = restaurant.getTables().stream()

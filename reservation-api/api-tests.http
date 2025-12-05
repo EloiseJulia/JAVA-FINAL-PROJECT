@@ -1,0 +1,34 @@
+### [C8.1] Create a New Restaurant (Success)
+# POST http://localhost:8080/api/restaurants
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "The Golden Spoon",
+  "address": "123 Main Street, City",
+  "phone": "+1 (555) 123-4567",
+  "openingTime": "11:00:00",
+  "closingTime": "22:00:00",
+  "tables": [
+    {
+      "tableNumber": 1,
+      "capacity": 2
+    },
+    {
+      "tableNumber": 2,
+      "capacity": 4
+    },
+    {
+      "tableNumber": 3,
+      "capacity": 6
+    }
+  ]
+}
+
+### [C8.2] Get All Restaurants
+# GET http://localhost:8080/api/restaurants
+GET http://localhost:8080/api/restaurants
+
+### [C8.3] Get Single Restaurant by ID (Use the ID from C8.1 Response)
+# Replace {id} with the actual ID returned from C8.1
+GET http://localhost:8080/api/restaurants/1

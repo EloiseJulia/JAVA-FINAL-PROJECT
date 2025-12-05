@@ -1,7 +1,9 @@
 package com.example.reservation_api.dto.request;
 
 import java.time.LocalTime;
+import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -25,4 +27,8 @@ public class RestaurantRequest {
 
     @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
+
+    @Valid 
+    @NotNull
+    private List<TableCreationRequest> tables;
 }
