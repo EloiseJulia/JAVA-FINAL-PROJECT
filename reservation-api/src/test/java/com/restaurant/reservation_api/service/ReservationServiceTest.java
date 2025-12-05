@@ -115,7 +115,7 @@ class ReservationServiceTest {
         reservation.setStatus(ReservationStatus.PENDING);
     }
 
-    /* ---------- 1. 创建预订 - 成功 ---------- */
+    /* ---------- 1. Create Booking - Success ---------- */
     @Test
     void createReservation_Success() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -132,11 +132,10 @@ class ReservationServiceTest {
             return r;
         });
 
-        // 设置时间在营业时间内
         LocalDateTime tomorrow = LocalDateTime.now().plusDays(1);
         LocalDateTime reservationTime = LocalDateTime.of(
             tomorrow.toLocalDate(),
-            LocalTime.of(19, 0) // 19:00 在 18:00-22:00 之间
+            LocalTime.of(19, 0)
         );
         
         ReservationRequestDTO request = new ReservationRequestDTO();
@@ -151,12 +150,11 @@ class ReservationServiceTest {
         verify(reservationRepository, times(1)).save(any(Reservation.class));
     }
 
-    /* ---------- 2. 创建预订 - 表不存在 ---------- */
+    /* ---------- 2. Create Booking - Table Does Not Exist ---------- */
     @Test
     void createReservation_TableNotFound() {
         when(tableRepository.findById(999L)).thenReturn(Optional.empty());
         
-        // 设置一个有效的时间
         LocalDateTime tomorrow = LocalDateTime.now().plusDays(1);
         LocalDateTime reservationTime = LocalDateTime.of(
             tomorrow.toLocalDate(),
@@ -173,7 +171,7 @@ class ReservationServiceTest {
                 () -> reservationService.createReservation(request, currentUser));
     }
 
-    /* ---------- 3. 创建预订 - 重复预订 ---------- */
+    /* ---------- 3. Create Reservation - Duplicate Reservation ---------- */
     @Test
     void createReservation_DoubleBooking() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -197,7 +195,7 @@ class ReservationServiceTest {
                 () -> reservationService.createReservation(request, currentUser));
     }
 
-    /* ---------- 4. 创建预订 - 过去时间 ---------- */
+    /* ---------- 4. Create Booking - Past Time ---------- */
     @Test
     void createReservation_PastTime() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -205,7 +203,6 @@ class ReservationServiceTest {
         when(customerRepository.findByEmail(eq("testuser@example.com"))).thenReturn(Optional.of(customer));
         when(reservationRepository.findOverlappingReservations(eq(1L), any(), any())).thenReturn(List.of());
 
-        // 设置过去时间
         LocalDateTime pastTime = LocalDateTime.now().minusHours(2);
         
         ReservationRequestDTO request = new ReservationRequestDTO();
@@ -218,7 +215,7 @@ class ReservationServiceTest {
                 () -> reservationService.createReservation(request, currentUser));
     }
 
-    /* ---------- 5. 创建预订 - 超量客人 ---------- */
+    /* ---------- 5. Create Booking - Excess Guests ---------- */
     @Test
     void createReservation_ExceedCapacity() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -242,7 +239,7 @@ class ReservationServiceTest {
                 () -> reservationService.createReservation(request, currentUser));
     }
 
-    /* ---------- 6. 创建预订 - 营业时间外（结束时间在关门后） ---------- */
+    /* ---------- 6. Create Reservation - Outside Business Hours (End Time After Closing) ---------- */
     @Test
     void createReservation_OutsideBusinessHours() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -251,11 +248,10 @@ class ReservationServiceTest {
         when(reservationRepository.findOverlappingReservations(eq(1L), any(), any())).thenReturn(List.of());
         when(reservationRepository.save(any())).thenReturn(reservation);
 
-        // 测试时间在营业时间内开始，但结束时间在关门后
         LocalDateTime tomorrow = LocalDateTime.now().plusDays(1);
         LocalDateTime outsideHours = LocalDateTime.of(
             tomorrow.toLocalDate(),
-            LocalTime.of(21, 30) // 21:30开始，2小时后结束是23:30，在22:00之后
+            LocalTime.of(21, 30)
         );
         
         ReservationRequestDTO request = new ReservationRequestDTO();
@@ -268,7 +264,7 @@ class ReservationServiceTest {
                 () -> reservationService.createReservation(request, currentUser));
     }
 
-    /* ---------- 7. 创建预订 - 顾客不存在，自动创建 ---------- */
+    /* ---------- 7. Create Booking - Customer Does Not Exist, Automatically Create ---------- */
     @Test
     void createReservation_CustomerNotExists_AutoCreate() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -312,7 +308,7 @@ class ReservationServiceTest {
         verify(reservationRepository, times(1)).save(any(Reservation.class));
     }
 
-    /* ---------- 8. 确认预订 - 成功 ---------- */
+    /* ---------- 8. Confirm Booking - Success ---------- */
     @Test
     void confirmReservation_Success() {
         reservation.setStatus(ReservationStatus.PENDING);
@@ -326,7 +322,7 @@ class ReservationServiceTest {
         verify(reservationRepository, times(1)).save(reservation);
     }
 
-    /* ---------- 9. 确认预订 - 非待定状态 ---------- */
+    /* ---------- 9. Confirm Booking - Non-Pending Status ---------- */
     @Test
     void confirmReservation_NotPending() {
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -337,7 +333,7 @@ class ReservationServiceTest {
         verify(reservationRepository, never()).save(any());
     }
 
-    /* ---------- 10. 完成预订 - 成功 ---------- */
+    /* ---------- 10. Complete Booking - Success ---------- */
     @Test
     void completeReservation_Success() {
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -351,7 +347,7 @@ class ReservationServiceTest {
         verify(reservationRepository, times(1)).save(reservation);
     }
 
-    /* ---------- 11. 完成预订 - 非确认状态 ---------- */
+    /* ---------- 11. Complete Booking - Non-Confirmed Status ---------- */
     @Test
     void completeReservation_NotConfirmed() {
         reservation.setStatus(ReservationStatus.PENDING);
@@ -362,7 +358,7 @@ class ReservationServiceTest {
         verify(reservationRepository, never()).save(any());
     }
 
-    /* ---------- 12. 取消预订 - 成功 ---------- */
+    /* ---------- 12. Cancel Reservation - Success ---------- */
     @Test
     void cancelReservation_Success() {
         reservation.setStatus(ReservationStatus.PENDING);
@@ -374,7 +370,7 @@ class ReservationServiceTest {
         verify(reservationRepository, times(1)).save(reservation);
     }
 
-    /* ---------- 13. 取消预订 - 已取消 ---------- */
+    /* ---------- 13. Cancel Reservation - Cancelled ---------- */
     @Test
     void cancelReservation_AlreadyCancelled() {
         reservation.setStatus(ReservationStatus.CANCELLED);
@@ -385,7 +381,7 @@ class ReservationServiceTest {
         verify(reservationRepository, never()).save(any());
     }
 
-    /* ---------- 14. 获取预订详情 - 成功 ---------- */
+    /* ---------- 14. Get Booking Details - Success ---------- */
     @Test
     void getReservationById_Success() {
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
@@ -395,7 +391,7 @@ class ReservationServiceTest {
         assertEquals(1L, result.getId());
     }
 
-    /* ---------- 15. 获取预订详情 - 不存在 ---------- */
+    /* ---------- 15. Get Booking Details - Does Not Exist ---------- */
     @Test
     void getReservationById_NotFound() {
         when(reservationRepository.findById(999L)).thenReturn(Optional.empty());
@@ -403,7 +399,7 @@ class ReservationServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> reservationService.getReservationById(999L));
     }
 
-    /* ---------- 16. 获取顾客预订 - 通过顾客ID ---------- */
+    /* ---------- 16. Get Customer Reservations - By Customer ID ---------- */
     @Test
     void getCustomerReservations_Success() {
         when(reservationRepository.findByCustomerId(1L)).thenReturn(List.of(reservation));
@@ -414,7 +410,7 @@ class ReservationServiceTest {
         assertEquals(1L, results.get(0).getId());
     }
 
-    /* ---------- 17. 获取顾客预订 - 通过用户名 ---------- */
+    /* ---------- 17. Get Customer Reservations - By Username ---------- */
     @Test
     void getCustomerReservationsByUsername_Success() {
         when(customerRepository.findByEmail(eq("testuser@example.com"))).thenReturn(Optional.of(customer));
@@ -425,7 +421,7 @@ class ReservationServiceTest {
         assertEquals(1, results.size());
     }
 
-    /* ---------- 18. 获取顾客预订 - 顾客不存在 ---------- */
+    /* ---------- 18. Get Customer Booking - Customer Does Not Exist ---------- */
     @Test
     void getCustomerReservationsByUsername_CustomerNotFound() {
         when(customerRepository.findByEmail(eq("testuser@example.com"))).thenReturn(Optional.empty());
@@ -434,7 +430,7 @@ class ReservationServiceTest {
                 () -> reservationService.getCustomerReservationsByUsername("testuser"));
     }
 
-    /* ---------- 19. 查找重叠预订 ---------- */
+    /* ---------- 19. Find Overlapping Reservations ---------- */
     @Test
     void findOverlappingReservations_Success() {
         LocalDateTime startTime = LocalDateTime.now().plusHours(1);
@@ -449,7 +445,7 @@ class ReservationServiceTest {
         assertEquals(1L, results.get(0).getId());
     }
 
-    /* ---------- 20. 创建预订 - 无效客人数量 ---------- */
+    /* ---------- 20. Create Booking - Invalid Number of Guests ---------- */
     @Test
     void createReservation_InvalidGuests() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -467,13 +463,13 @@ class ReservationServiceTest {
         request.setRestaurantId(1L);
         request.setTableId(1L);
         request.setReservationTime(reservationTime);
-        request.setGuests(0); // 无效的客人数量
+        request.setGuests(0);
 
         assertThrows(ValidationException.class,
                 () -> reservationService.createReservation(request, currentUser));
     }
 
-    /* ---------- 21. 创建预订 - 营业时间前 ---------- */
+    /* ---------- 21. Create Booking - Before Business Hours ---------- */
     @Test
     void createReservation_BeforeOpeningHours() {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(t1));
@@ -482,11 +478,10 @@ class ReservationServiceTest {
         when(reservationRepository.findOverlappingReservations(eq(1L), any(), any())).thenReturn(List.of());
         when(reservationRepository.save(any())).thenReturn(reservation);
 
-        // 测试时间在营业时间前（18:00前）
         LocalDateTime tomorrow = LocalDateTime.now().plusDays(1);
         LocalDateTime beforeOpening = LocalDateTime.of(
             tomorrow.toLocalDate(),
-            LocalTime.of(17, 30) // 17:30 在 18:00 之前
+            LocalTime.of(17, 30)
         );
         
         ReservationRequestDTO request = new ReservationRequestDTO();

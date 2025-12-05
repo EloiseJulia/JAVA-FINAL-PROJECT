@@ -20,7 +20,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.security.core.Authentication;
 
 import java.util.List;
-import java.util.Optional; // 添加这行导入
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -75,7 +75,7 @@ class ReviewServiceTest {
         when(authentication.getName()).thenReturn("testuser");
     }
     
-    /* ---------- 1. 创建评论 - 成功 ---------- */
+    /* ---------- 1. Create Comment - Success ---------- */
     @Test
     void createReview_Success() {
         when(customerRepository.findByEmail(eq("testuser@example.com"))).thenReturn(Optional.of(customer));
@@ -102,7 +102,7 @@ class ReviewServiceTest {
         verify(reviewRepository, times(1)).save(any(Review.class));
     }
     
-    /* ---------- 2. 创建评论 - 没有完成预订 ---------- */
+    /* ---------- 2. Create Comment - Booking Not Completed ---------- */
     @Test
     void createReview_NoCompletedReservation() {
         Reservation pendingReservation = new Reservation();
@@ -125,7 +125,7 @@ class ReviewServiceTest {
         verify(reviewRepository, never()).save(any());
     }
     
-    /* ---------- 3. 创建评论 - 顾客不存在 ---------- */
+    /* ---------- 3. Create Comment - Customer Does Not Exist ---------- */
     @Test
     void createReview_CustomerNotFound() {
         when(customerRepository.findByEmail(eq("testuser@example.com"))).thenReturn(Optional.empty());
@@ -140,7 +140,7 @@ class ReviewServiceTest {
         verify(reviewRepository, never()).save(any());
     }
     
-    /* ---------- 4. 创建评论 - 餐厅不存在 ---------- */
+    /* ---------- 4. Create Comment - Restaurant Does Not Exist ---------- */
     @Test
     void createReview_RestaurantNotFound() {
         when(customerRepository.findByEmail(eq("testuser@example.com"))).thenReturn(Optional.of(customer));
@@ -156,7 +156,7 @@ class ReviewServiceTest {
         verify(reviewRepository, never()).save(any());
     }
     
-    /* ---------- 5. 创建评论 - 不同餐厅的完成预订 ---------- */
+    /* ---------- 5. Create Comments - Complete Reservations for Different Restaurants ---------- */
     @Test
     void createReview_DifferentRestaurantCompleted() {
         Restaurant differentRestaurant = new Restaurant();
@@ -187,7 +187,7 @@ class ReviewServiceTest {
         verify(reviewRepository, never()).save(any());
     }
     
-    /* ---------- 6. 创建评论 - 多个预订，包含完成的和未完成的 ---------- */
+    /* ---------- 6. Create Comments - Multiple Bookings, Including Completed and Incomplete ---------- */
     @Test
     void createReview_MultipleReservationsWithCompleted() {
         Reservation pendingReservation = new Reservation();
