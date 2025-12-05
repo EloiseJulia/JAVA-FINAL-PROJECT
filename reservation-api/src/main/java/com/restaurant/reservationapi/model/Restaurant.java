@@ -1,8 +1,6 @@
 package com.restaurant.reservationapi.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,21 +13,18 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Restaurant name cannot be empty")
     @Column(nullable = false)
     private String name;
 
-    @NotBlank(message = "Address cannot be empty")
+    @Column(nullable = false)
     private String address;
 
-    @NotBlank(message = "Phone number cannot be empty")
+    @Column(nullable = false)
     private String phoneNumber;
 
-    @NotNull(message = "Opening time cannot be empty")
     @Column(nullable = false)
     private LocalTime openingTime;
 
-    @NotNull(message = "Closing time cannot be empty")
     @Column(nullable = false)
     private LocalTime closingTime;
 

@@ -1,32 +1,24 @@
 package com.restaurant.reservationapi.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
+
+import static com.restaurant.reservationapi.config.AppConstraints.RESERVATION_DURATION_HOURS;
 
 @Entity
 @Table(name = "reservations")
 public class Reservation {
 
-    public static final int RESERVATION_DURATION_HOURS = 2;
-    public static final int MIN_GUESTS = 1;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Future(message = "Reservation time must be in the future")
-    @NotNull(message = "Reservation time cannot be null")
     @Column(nullable = false)
     private LocalDateTime reservationTime;
 
-    @NotNull(message = "End time cannot be null")
     @Column(nullable = false)
     private LocalDateTime endTime;
 
-    @Min(value = MIN_GUESTS, message = "Number of guests must be at least " + MIN_GUESTS)
     @Column(nullable = false)
     private Integer numberOfGuests;
 
@@ -46,6 +38,7 @@ public class Reservation {
 
     public Reservation(LocalDateTime reservationTime, Integer numberOfGuests,
                        Customer customer, DiningTable table) {
+
         this.reservationTime = reservationTime;
         this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
         this.numberOfGuests = numberOfGuests;

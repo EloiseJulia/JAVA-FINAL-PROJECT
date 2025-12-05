@@ -1,24 +1,18 @@
 package com.restaurant.reservationapi.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "dining_tables")
 public class DiningTable {
 
-    public static final int MIN_TABLE_CAPACITY = 1;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Table number cannot be null")
     @Column(nullable = false, unique = true)
     private Integer tableNumber;
 
-    @Min(value = MIN_TABLE_CAPACITY, message = "Table capacity must be at least " + MIN_TABLE_CAPACITY)
     @Column(nullable = false)
     private Integer capacity;
 
