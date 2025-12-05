@@ -1,10 +1,12 @@
 package com.restaurant.reservation_api.service;
 
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.restaurant.reservation_api.dto.request.LoginRequest;
+import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.dto.response.LoginResponse;
 import com.restaurant.reservation_api.enums.Role;
 import com.restaurant.reservation_api.dto.request.RegisterRequest;
@@ -59,6 +61,17 @@ public class CustomerService {
                 token,
                 customer.getId(),
                 customer.getUserName(),
+                customer.getRole().name());
+    }
+
+    public CustomerResponse getMyProfile(UserDetails userDetails) {
+        Customer customer = customerRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new ResourceNotFoundException("Current user not found"));
+
+        return new CustomerResponse(
+                customer.getId(),
+                customer.getUserName(),
+                customer.getEmail(),
                 customer.getRole().name());
     }
 }
