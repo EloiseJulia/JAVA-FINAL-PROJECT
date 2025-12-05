@@ -104,6 +104,15 @@ public class ReservationService {
     }
 
     /**
+     * 获取所有预订
+     */
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> getAllReservations() {
+        List<Reservation> reservations = reservationRepository.findAll();
+        return reservations.stream().map(this::toResponse).collect(Collectors.toList());
+    }
+
+    /**
      * 根据ID获取预订
      */
     @Transactional(readOnly = true)
