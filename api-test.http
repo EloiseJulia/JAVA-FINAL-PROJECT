@@ -7,7 +7,7 @@ POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
-  "customerName": "张三",
+  "customerName": "Zhang San",
   "customerPhone": "13800138000",
   "reservationTime": "2025-12-03T18:00:00",
   "partySize": 4,
@@ -43,3 +43,39 @@ Content-Type: application/json
   "partySize": 0,
   "restaurantId": null
 }
+
+# api-tests.http - Add customer management tests
+### Add a new customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Waaaaa",
+  "phone": "13800138000",
+  "email": "wang@example.com"
+}
+
+### search customer by phone
+GET http://localhost:8080/api/customers/phone/13800138000
+
+### update customer
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "woooooo",
+  "phone": "13800138000",
+  "email": "daming@example.com"
+}
+
+### Create a reservation with customer ID
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "reservationTime": "2025-12-03T19:00:00",
+  "partySize": 4,
+  "restaurantId": 1
+}
+

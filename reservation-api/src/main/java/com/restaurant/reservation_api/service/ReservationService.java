@@ -5,9 +5,11 @@ import com.restaurant.reservation_api.dto.ReservationResponse;
 import com.restaurant.reservation_api.entity.Reservation;
 import com.restaurant.reservation_api.entity.Restaurant;
 import com.restaurant.reservation_api.entity.RestaurantTable;
+import com.restaurant.reservation_api.exception.BusinessRuleViolationException;
 import com.restaurant.reservation_api.exception.ReservationConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,9 @@ public class ReservationService {
 
     @Autowired
     private RestaurantTableRepository tableRepository;
+
+    @Autowired
+    private RestaurantRepository restaurantRepository;
 
     public ReservationResponse createReservation(CreateReservationRequest request) {
         LocalDateTime reservationTime = request.getReservationTime();
@@ -50,7 +55,30 @@ public class ReservationService {
 
         Reservation savedReservation = reservationRepository.save(reservation);
 
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在"));
+
+        validateBusinessHours(restaurant, request.getReservationTime());
         return new ReservationResponse(savedReservation);
+    }
+
+    private void validateBusinessHours(Restaurant restaurant, LocalDateTime reservationTime) {
+        // 检查是否是营业日
+        if (!restaurant.isBusinessDay(reservationTime)) {
+            throw new BusinessRuleViolationException("预订日期不是营业日");
+        }
+
+        // 检查是否在营业时间内
+        if (!restaurant.isWithinBusinessHours(reservationTime)) {
+            throw new BusinessRuleViolationException(
+                    "预订时间不在营业时间内。营业时间: " +
+                            restaurant.getOpeningTime() + " - " + restaurant.getClosingTime());
+        }
+
+        // 检查是否至少提前1小时预订
+        if (reservationTime.isBefore(LocalDateTime.now().plusHours(1))) {
+            throw new BusinessRuleViolationException("请至少提前1小时进行预订");
+        }
     }
 
     public ReservationResponse cancelReservation(Long reservationId) {

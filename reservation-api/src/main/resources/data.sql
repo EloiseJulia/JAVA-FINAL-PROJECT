@@ -23,3 +23,8 @@ VALUES (1, 4, 1),
     (2, 4, 2),
     (3, 6, 2),
     (4, 10, 2);
+
+INSERT INTO customers (name, phone, email, created_at) VALUES 
+('Zhang San', '13800138001', 'zhangsan@example.com', CURRENT_TIMESTAMP),
+('Li Si', '13800138002', 'lisi@example.com', CURRENT_TIMESTAMP),
+('Waaaaa', '13800138003', 'wangwu@example.com', CURRENT_TIMESTAMP);
