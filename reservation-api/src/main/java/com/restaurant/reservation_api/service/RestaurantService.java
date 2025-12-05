@@ -22,14 +22,12 @@ import java.util.stream.Collectors;
 @Transactional
 public class RestaurantService {
     private static final int DINING_DURATION_HOURS = 2;
-    private static final String MSG_RESTAURANT_NOT_FOUND = "Restaurant not found";
-
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
 
-    public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository) {
-        this.restaurantRepository = restaurantRepository;
-        this.reservationRepository = reservationRepository;
+    public RestaurantService(RestaurantRepository r, ReservationRepository rs) {
+        this.restaurantRepository = r;
+        this.reservationRepository = rs;
     }
 
     public Restaurant createRestaurant(CreateRestaurantRequest request) {
@@ -61,16 +59,14 @@ public class RestaurantService {
     @Transactional(readOnly = true)
     public Restaurant getRestaurantById(Long id) {
         return restaurantRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESTAURANT_NOT_FOUND));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
     }
 
     @Transactional(readOnly = true)
     public List<RestaurantTable> getAvailableTables(Long restaurantId, LocalDate date, LocalTime time) {
         Restaurant restaurant = getRestaurantById(restaurantId);
-
         LocalDateTime requestStart = LocalDateTime.of(date, time);
         LocalDateTime requestEnd = requestStart.plusHours(DINING_DURATION_HOURS);
-
         LocalDateTime searchStart = requestStart.minusHours(DINING_DURATION_HOURS);
         LocalDateTime searchEnd = requestEnd.plusHours(DINING_DURATION_HOURS);
 
