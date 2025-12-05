@@ -1,6 +1,5 @@
 package com.restaurant.reservation_api.service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -18,7 +17,7 @@ import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.DiningTableRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
-import com.restaurant.reservation_api.utils.ValidationUtil;
+import com.restaurant.reservation_api.utils.TimeRangeUtil;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -47,7 +46,9 @@ public class ReservationService {
                                 .orElseThrow(() -> new EntityNotFoundException(
                                                 "Customer not found with id: " + req.getCustomer_id()));
 
-                validateReservationRules(diningTable, req);
+                checkCapacity(diningTable, req);
+                checkWithinBusinessHours(diningTable.getRestaurant(), req);
+                checkNoOverlap(diningTable.getId(), req);
 
                 Reservation r = buildReservation(diningTable.getRestaurant(), diningTable, customer, req);
                 Reservation savedR = reservationRepository.save(r);
@@ -83,28 +84,33 @@ public class ReservationService {
                 return convertToResponse(reservation);
         }
 
-        private void validateReservationRules(DiningTable table, AddReservationRequest req) {
+        private void checkCapacity(DiningTable table, AddReservationRequest req) {
                 if (req.getNumberOfGuests() > table.getCapacity()) {
                         throw new BusinessException(
                                         "Table capacity exceeded: max %d but requested %d"
                                                         .formatted(table.getCapacity(), req.getNumberOfGuests()));
                 }
-
-                ValidationUtil.validateBusinessHours(
-                                table.getRestaurant().getOpeningTime(),
-                                table.getRestaurant().getClosingTime(),
-                                req.getReservedTime(),
-                                req.getDurationMinutes());
-
-                checkNoOverlap(table.getId(), req.getReservedDate(), req.getReservedTime(), req.getDurationMinutes());
         }
 
-        private void checkNoOverlap(Long tableId, LocalDate date, LocalTime startTime, int durationMinutes) {
-                LocalDateTime newStart = date.atTime(startTime);
-                LocalDateTime newEnd = newStart.plusMinutes(durationMinutes);
+        private void checkWithinBusinessHours(Restaurant restaurant, AddReservationRequest req) {
+                LocalTime open = restaurant.getOpeningTime();
+                LocalTime close = restaurant.getClosingTime();
+                LocalTime start = req.getReservedTime();
+                LocalTime end = start.plusMinutes(req.getDurationMinutes());
+
+                if (!TimeRangeUtil.isFullyWithin(start, end, open, close)) {
+                        throw new BusinessException(
+                                        "Restaurant is open from %s to %s, but your reservation (%s - %s) falls outside these hours."
+                                                        .formatted(open, close, start, end));
+                }
+        }
+
+        private void checkNoOverlap(Long tableId, AddReservationRequest req) {
+                LocalDateTime newStart = req.getReservedDate().atTime(req.getReservedTime());
+                LocalDateTime newEnd = newStart.plusMinutes(req.getDurationMinutes());
 
                 boolean occupied = reservationRepository
-                                .findByTableIdAndReservedDateAndStatus(tableId, date, "CONFIRMED")
+                                .findByTableIdAndReservedDateAndStatus(tableId, req.getReservedDate(), "CONFIRMED")
                                 .stream()
                                 .anyMatch(r -> {
                                         LocalDateTime existStart = r.getReservedDate().atTime(r.getReservedTime());
@@ -113,7 +119,10 @@ public class ReservationService {
                                 });
 
                 if (occupied) {
-                        throw new BusinessException("The selected time slot is already occupied");
+                        throw new BusinessException(
+                                        "Table %d is already occupied between %s and %s."
+                                                        .formatted(tableId, req.getReservedTime(),
+                                                                        newEnd.toLocalTime()));
                 }
         }
 

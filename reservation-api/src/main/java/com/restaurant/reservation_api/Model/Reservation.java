@@ -142,4 +142,8 @@ public class Reservation {
     public void setTable(DiningTable table) {
         this.table = table;
     }
+
+    public LocalTime getEndTime() {
+        return reservedTime.plusMinutes(durationMinutes);
+    }
 }

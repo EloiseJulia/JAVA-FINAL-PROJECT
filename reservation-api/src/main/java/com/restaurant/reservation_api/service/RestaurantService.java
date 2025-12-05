@@ -3,20 +3,21 @@ package com.restaurant.reservation_api.service;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.restaurant.reservation_api.dto.AddReservationRequest;
 import com.restaurant.reservation_api.dto.DiningTableResponse;
 import com.restaurant.reservation_api.dto.RestaurantDetailResponse;
 import com.restaurant.reservation_api.dto.RestaurantResponse;
+import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.model.DiningTable;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.DiningTableRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
-import com.restaurant.reservation_api.utils.ValidationUtil;
+import com.restaurant.reservation_api.utils.TimeRangeUtil;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -55,43 +56,36 @@ public class RestaurantService {
                                 .orElseThrow(() -> new EntityNotFoundException(
                                                 "Restaurant not found with id: " + restaurantId));
 
-                ValidationUtil.validateBusinessHours(
-                                restaurant.getOpeningTime(),
-                                restaurant.getClosingTime(),
-                                targetTime);
+                checkWithinBusinessHours(restaurant, targetTime);
 
-                Set<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
-                return diningTableRepository.findByRestaurantId(restaurantId)
+                List<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
+                return diningTableRepository.findAvailableTables(restaurantId, occupied)
                                 .stream()
-                                .filter(t -> !occupied.contains(t.getId()))
                                 .map(this::convertToResponse)
                                 .toList();
         }
 
-        public List<DiningTableResponse> checkOccupancy(Long restaurantId,
-                        LocalDate targetDate,
-                        LocalTime targetTime) {
-                Set<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
-                return diningTableRepository.findByRestaurantId(restaurantId)
-                                .stream()
-                                .filter(t -> occupied.contains(t.getId()))
-                                .map(this::convertToResponse)
-                                .toList();
-        }
-
-        /* ================================================================== */
-
-        private Set<Long> findOccupiedTableIds(Long restaurantId,
-                        LocalDate date,
-                        LocalTime time) {
+        private List<Long> findOccupiedTableIds(Long restaurantId, LocalDate date, LocalTime time) {
                 return reservationRepository
-                                .findByRestaurantIdAndReservedDateAndStatus(restaurantId, date, "CONFIRMED")
+                                .findByRestaurantIdAndReservedDateAndStatus(restaurantId, date,
+                                                "CONFIRMED")
                                 .stream()
-                                .filter(r -> ValidationUtil.isTimeOverlapping(time,
+                                .filter(r -> TimeRangeUtil.isBetween(time,
                                                 r.getReservedTime(),
-                                                r.getDurationMinutes()))
+                                                r.getEndTime()))
                                 .map(r -> r.getTable().getId())
-                                .collect(Collectors.toSet());
+                                .toList();
+        }
+
+        private void checkWithinBusinessHours(Restaurant restaurant, LocalTime targetTime) {
+                if (!TimeRangeUtil.isBetween(targetTime,
+                                restaurant.getOpeningTime(),
+                                restaurant.getClosingTime())) {
+                        throw new BusinessException(
+                                        "Restaurant is open from %s to %s, but target time %s is outside these hours."
+                                                        .formatted(restaurant.getOpeningTime(),
+                                                                        restaurant.getClosingTime(), targetTime));
+                }
         }
 
         private RestaurantResponse convertToResponse(Restaurant restaurant) {
@@ -111,7 +105,7 @@ public class RestaurantService {
                                 restaurant.getTables()
                                                 .stream()
                                                 .map(this::convertToResponse)
-                                                .collect(Collectors.toList()));
+                                                .toList());
         }
 
         private DiningTableResponse convertToResponse(DiningTable diningTable) {
