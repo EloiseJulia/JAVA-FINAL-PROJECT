@@ -1,0 +1,79 @@
+### Create restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Downtown Diner",
+  "address": "123 Main Street",
+  "phone": "+1 555-0100",
+  "openingTime": "12:00:00",
+  "closingTime": "22:00:00",
+  "tables": [
+    { "name": "T1", "capacity": 2 },
+    { "name": "T2", "capacity": 4 },
+    { "name": "T3", "capacity": 6 }
+  ]
+}
+
+### List restaurants
+GET http://localhost:8080/api/restaurants
+
+### Get restaurant details
+GET http://localhost:8080/api/restaurants/1
+
+### Check restaurant availability for a day
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-02
+
+### Register a customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Camille",
+  "lastName": "Dupont",
+  "email": "camille.dupont@example.com",
+  "phone": "+33 1 23 45 67 89"
+}
+
+### Create reservation (happy path)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-02",
+  "startTime": "18:00:00",
+  "partySize": 2,
+  "notes": "Window seat if possible"
+}
+
+### Try to double book the same slot (expect 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-02",
+  "startTime": "18:00:00",
+  "partySize": 2
+}
+
+### Cancel reservation
+POST http://localhost:8080/api/reservations/1/cancel
+
+### Attempt to cancel again (expect 409)
+POST http://localhost:8080/api/reservations/1/cancel
+
+### Try to book outside opening hours (expect 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-02",
+  "startTime": "23:00:00",
+  "partySize": 2
+}
