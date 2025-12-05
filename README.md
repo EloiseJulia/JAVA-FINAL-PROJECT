@@ -1,222 +1,219 @@
-# Restaurant Reservation API
-## Final Project for Java Programming (OOP) - Spring Boot
-- **Author**: Mark
-- **Student ID**: 2023905418
-- **Instructor**: Prof. Baptiste Dupuis
-- **Project Deadline**: Sunday, 7 December 11:42 PM
+# 🍽️ Restaurant Reservation API
 
-## Project Overview
-This project implements a **production-grade Restaurant Reservation API** using Spring Boot 3.x and Java 21, designed to power restaurant reservation systems for mobile apps and websites (similar to OpenTable, TheFork, or Resy). The API enables customers to browse restaurants, check table availability, and create/cancel reservations, while allowing restaurant owners to manage tables and track bookings. All core business rules (no double-booking, capacity limits, opening hour restrictions, etc.) are strictly enforced to ensure real-world usability.
+![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=java)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.8-green?style=for-the-badge&logo=springboot)
+![Build](https://img.shields.io/badge/Build-Maven-blue?style=for-the-badge&logo=apachemaven)
+![Database](https://img.shields.io/badge/Database-H2-purple?style=for-the-badge)
 
-## Tech Stack
-| Component                | Technology/Framework                          |
-|--------------------------|-----------------------------------------------|
-| Core Framework           | Spring Boot 3.5.8                             |
-| Programming Language     | Java 21                                       |
-| Data Persistence         | Spring Data JPA + H2 In-Memory Database       |
-| Input Validation         | Jakarta Bean Validation (JSR-380)             |
-| Exception Handling       | Custom Exceptions + Global Exception Handler  |
-| Build Tool               | Maven (Maven Wrapper Included)                |
-| Testing                  | JUnit 5 + Mockito (Unit Tests) + REST Client (API Tests) |
-| API Documentation        | RESTful Endpoint Specs (Included in README)   |
+## 👨‍🎓 Author Information
 
-## Project Structure
-The project follows **Clean Code principles** and a strict layered architecture (Controller → Service → Repository) with clear separation of concerns:
-```
+| Field | Details |
+| :--- | :--- |
+| **Name** | **Mark** |
+| **Student ID** | **2023905418** |
+| **Course** | Java Programming (OOP) - Spring Boot |
+| **Instructor** | Prof. Baptiste Dupuis |
+| **Project Deadline** | Sunday, 7 December 11:42 PM |
+
+---
+
+## 📋 Project Overview
+
+This project implements a **production-grade Restaurant Reservation API** using Spring Boot 3.x and Java 21. It is designed to power real-world reservation systems similar to *OpenTable* or *TheFork*.
+
+The API enables customers to browse restaurants, check real-time table availability, and manage reservations, while allowing restaurant owners to manage tables and track bookings. The system is built with **Clean Code principles** and strictly enforces core business rules (conflict detection, capacity limits, operating hours) to ensure data integrity and usability.
+
+---
+
+## 🛠️ Tech Stack
+
+| Component | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Core Framework** | Spring Boot 3.5.8 | Application logic & Dependency Injection |
+| **Language** | Java 21 | Core programming language |
+| **Persistence** | Spring Data JPA | ORM & Database abstraction |
+| **Database** | H2 In-Memory | Development database (auto-configured) |
+| **Validation** | Jakarta Bean Validation | Input constraints (`@NotNull`, `@Future`, etc.) |
+| **Testing** | JUnit 5 + Mockito | Unit testing for Service layer |
+| **Build Tool** | Maven | Dependency management & Build lifecycle |
+| **Client Testing** | REST Client (`.http`) | End-to-end API scenario testing |
+
+---
+
+## 🏗️ Project Structure
+
+The project follows a strict **Layered Architecture** (Controller → Service → Repository) with clear separation of concerns:
+
+```text
 java-final-project/
-├─ .mvn/                       # Maven wrapper files
-├─ src/
-│  ├─ main/
-│  │  ├─ java/com/restaurant/
-│  │  │  ├─ ReservationApiApplication.java       # Application entry point
-│  │  │  ├─ config/                               # Global exception handling
-│  │  │  │  └─ GlobalExceptionHandler.java
-│  │  │  ├─ controller/                           # HTTP request handling (no business logic)
-│  │  │  │  ├─ CustomerController.java
-│  │  │  │  ├─ RestaurantController.java
-│  │  │  │  └─ ReservationController.java
-│  │  │  ├─ dto/                                  # Data Transfer Objects (decouple entities from API)
-│  │  │  │  ├─ request/                           # Request DTOs with validation
-│  │  │  │  │  ├─ CreateCustomerRequest.java
-│  │  │  │  │  ├─ CreateReservationRequest.java
-│  │  │  │  │  └─ CancelReservationRequest.java
-│  │  │  │  └─ response/                          # Response DTOs (hide internal entity details)
-│  │  │  │      ├─ CustomerResponse.java
-│  │  │  │      ├─ RestaurantResponse.java
-│  │  │  │      ├─ DiningTableResponse.java
-│  │  │  │      ├─ ReservationResponse.java
-│  │  │  │      ├─ AvailabilityResponse.java
-│  │  │  │      └─ ErrorResponse.java
-│  │  │  ├─ entity/                               # JPA Entities (data model)
-│  │  │  │  ├─ Customer.java
-│  │  │  │  ├─ Restaurant.java
-│  │  │  │  ├─ DiningTable.java
-│  │  │  │  ├─ Reservation.java
-│  │  │  │  └─ ReservationStatus.java             # Enum for reservation state flow
-│  │  │  ├─ exception/                            # Custom business exceptions
-│  │  │  │  ├─ BusinessException.java
-│  │  │  │  ├─ ResourceNotFoundException.java
-│  │  │  │  ├─ ConflictException.java
-│  │  │  │  └─ BadRequestException.java
-│  │  │  ├─ repository/                           # Data access layer (Spring Data JPA)
-│  │  │  │  ├─ CustomerRepository.java
-│  │  │  │  ├─ RestaurantRepository.java
-│  │  │  │  ├─ DiningTableRepository.java
-│  │  │  │  └─ ReservationRepository.java
-│  │  │  ├─ service/                              # Business logic layer (core functionality)
-│  │  │  │  ├─ AvailabilityService.java
-│  │  │  │  ├─ CustomerService.java
-│  │  │  │  ├─ RestaurantService.java
-│  │  │  │  └─ ReservationService.java
-│  │  │  └─ util/                                 # Utility classes (time handling)
-│  │  │      ├─ DateTimeConstants.java
-│  │  │      └─ TimeSlotUtils.java
-│  │  └─ resources/
-│  │      ├─ application.properties               # Application configuration (H2 DB, date format)
-│  │      └─ data.sql                             # Initial test data for H2 database
-│  └─ test/java/com/restaurant/service/           # Unit tests (Bonus Feature 1)
-│      ├─ ReservationServiceTest.java
-│      └─ AvailabilityServiceTest.java
-├─ api-tests.http                                 # REST Client test cases (12 scenarios, required)
-├─ README.md                                      # Project documentation (this file)
-├─ mvnw / mvnw.cmd                                # Maven wrapper scripts (cross-platform build)
-├─ pom.xml                                        # Maven dependencies and build configuration
-└─ .gitignore                                     # Ignored files (IDE config, build artifacts, logs)
-```
+├─ src/main/java/com/restaurant/
+│   ├─ ReservationApiApplication.java          ← Main Entry Point
+│   ├─ config/
+│   │   └─ GlobalExceptionHandler.java         ← Centralized Error Handling
+│   ├─ controller/                             ← API Layer (HTTP handling only)
+│   │   ├─ CustomerController.java
+│   │   ├─ RestaurantController.java
+│   │   └─ ReservationController.java
+│   ├─ dto/                                    ← Data Transfer Objects
+│   │   ├─ request/  (CreateReservationRequest...)
+│   │   └─ response/ (ReservationResponse, AvailabilityResponse...)
+│   ├─ entity/                                 ← JPA Entities
+│   │   ├─ Customer.java
+│   │   ├─ Restaurant.java
+│   │   ├─ DiningTable.java
+│   │   └─ Reservation.java
+│   ├─ exception/                              ← Custom Business Exceptions
+│   ├─ repository/                             ← Data Access Layer
+│   ├─ service/                                ← Business Logic Layer
+│   │   ├─ AvailabilityService.java            ← Smart Slot Calculation
+│   │   └─ ReservationService.java             ← Conflict Logic
+│   └─ util/
+│       └─ TimeSlotUtils.java                  ← Time manipulation logic
+├─ src/main/resources/
+│   ├─ application.properties                  ← Config (H2, Logging)
+│   └─ data.sql                                ← Initial Seed Data
+├─ src/test/java/                              ← Unit Tests (Bonus)
+├─ api-tests.http                              ← REST Client Test Scenarios
+└─ README.md
+````
 
-## Core Features & Business Rules
-### 1. Restaurant Management
-- **View all restaurants**: Retrieve a list of restaurants with basic info (name, address, opening hours)
-- **View restaurant details**: Get full restaurant data (including associated tables and capacities)
-- **Check availability**: Query time slots for a specific date and party size (returns available/unavailable slots in 30-minute intervals)
+-----
 
-### 2. Customer Management
-- **Register customer**: Create a customer account with unique email validation
-- **View customer profile**: Retrieve customer contact info and reservation history
-- **Get reservation history**: List all past/future reservations for a customer (sorted by time descending)
+## ✨ Core Features & Business Rules
 
-### 3. Reservation Management
-- **Create reservation**: Book a table with validation of all business rules (see below)
-- **View reservation details**: Get full reservation info (table number, party size, status, restaurant ID)
-- **Cancel reservation**: Only allow cancellation for `PENDING` or `CONFIRMED` reservations (block for `CANCELLED`/`COMPLETED`)
+### 1\. Functional Modules
 
-### Enforced Business Rules
-All critical business constraints are validated in the service layer to ensure data integrity:
-1. **No double-booking**: A table cannot be reserved for overlapping 2-hour dining windows
-2. **Capacity limit**: Party size cannot exceed the table's maximum capacity
-3. **Opening hours**: Reservations only allowed during restaurant operating hours (end time must not exceed closing time)
-4. **No past reservations**: Cannot book times before the current timestamp
-5. **Valid status transitions**: Reservations follow a strict state flow (`PENDING` → `CONFIRMED`/`CANCELLED`; `CONFIRMED` → `COMPLETED`/`CANCELLED`)
+  * **Restaurant Management**: Browse restaurants, view details, and manage dining tables.
+  * **Customer Management**: Register customers with unique emails and view reservation history.
+  * **Smart Availability**: Query time slots for a specific date and party size (returns available/unavailable slots in 30-minute intervals).
+  * **Reservation Lifecycle**: Create, View, and Cancel reservations with strict status transitions.
 
-## API Endpoints
-All endpoints follow **RESTful conventions** and return standardized JSON responses with appropriate HTTP status codes.
+### 2\. Enforced Business Rules (Strict Validation)
+
+All critical business constraints are validated in the Service Layer:
+
+1.  ⛔ **No Double-Booking**: A table cannot be reserved for overlapping 2-hour dining windows. Implemented using custom JPQL.
+2.  👥 **Capacity Limit**: Party size cannot exceed the table's maximum capacity.
+3.  🕒 **Opening Hours**: Reservations are only allowed during restaurant operating hours.
+4.  📅 **No Past Reservations**: Cannot book times before the current timestamp.
+5.  🔄 **Status Transitions**: Only `PENDING` or `CONFIRMED` reservations can be cancelled. Completed bookings are immutable.
+
+-----
+
+## 📚 API Documentation
 
 ### Restaurant Endpoints
-| Method | Endpoint | Description | Request Params | Response |
-|--------|----------|-------------|---------------|----------|
-| `GET` | `/api/restaurants` | Get all restaurants | None | `ApiResponse<List<RestaurantResponse>>` |
-| `GET` | `/api/restaurants/{id}` | Get restaurant details (with tables) | Path: `id` (restaurant ID) | `ApiResponse<RestaurantDetailsResponse>` |
-| `GET` | `/api/restaurants/{id}/availability` | Check availability for a date/party size | Path: `id`; Query: `date` (LocalDate), `partySize` (int, default=2) | `ApiResponse<AvailabilityResponse>` |
+
+| Method | Endpoint | Description | Success |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/restaurants` | Retrieve all restaurants | `200 OK` |
+| `GET` | `/api/restaurants/{id}` | Get details (with tables) | `200 OK` |
+| `GET` | `/api/restaurants/{id}/availability` | Check available time slots | `200 OK` |
 
 ### Customer Endpoints
-| Method | Endpoint | Description | Request Body/Params | Response |
-|--------|----------|-------------|---------------|----------|
-| `POST` | `/api/customers` | Register a new customer | `CreateCustomerRequest` (firstName, lastName, email, phoneNumber) | `ApiResponse<CustomerResponse>` (201 Created) |
-| `GET` | `/api/customers/{id}` | Get customer profile | Path: `id` (customer ID) | `ApiResponse<CustomerResponse>` |
-| `GET` | `/api/customers/{id}/reservations` | Get customer reservation history | Path: `id` (customer ID) | `ApiResponse<List<ReservationResponse>>` |
+
+| Method | Endpoint | Description | Success |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/customers` | Register a new customer | `201 Created` |
+| `GET` | `/api/customers/{id}` | Get customer profile | `200 OK` |
+| `GET` | `/api/customers/{id}/reservations` | Get booking history | `200 OK` |
 
 ### Reservation Endpoints
-| Method | Endpoint | Description | Request Body/Params | Response |
-|--------|----------|-------------|---------------|----------|
-| `POST` | `/api/reservations` | Create a new reservation | `CreateReservationRequest` (customerId, tableId, reservationTime, partySize) | `ApiResponse<ReservationResponse>` (201 Created) |
-| `DELETE` | `/api/reservations/{id}` | Cancel a reservation | Path: `id` (reservation ID) | No content (204 No Content) |
 
-## Local Deployment & Testing
+| Method | Endpoint | Description | Success |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/reservations` | Create a reservation | `201 Created` |
+| `DELETE` | `/api/reservations/{id}` | Cancel a reservation | `204 No Content` |
+
+-----
+
+## 🚀 Getting Started
+
 ### Prerequisites
-- Java 21 (JDK 21) installed
-- Git (for cloning the repository)
-- IDE (IntelliJ IDEA, VS Code, or STS) (optional, for development)
 
-### Step 1: Clone the Repository
-```bash
-git clone git@gitee.com:professor_baptiste/java-final-project.git
-cd java-final-project
-git checkout -b [Your Student ID]  # Switch to your personal branch
-```
+  * Java 21 SDK
+  * Git
 
-### Step 2: Build & Run the Application
-#### Using Maven Wrapper (Cross-Platform)
-```bash
-# Windows
-mvnw.cmd clean spring-boot:run
+### Installation & Running
 
-# macOS/Linux
-./mvnw clean spring-boot:run
-```
+1.  **Clone the repository**
 
-#### Using IDE
-1. Import the project as a Maven project
-2. Run `ReservationApiApplication.java` (main class) directly from the IDE
+    ```bash
+    git clone [repository-url]
+    cd java-final-project
+    ```
 
-### Step 3: Access the API & H2 Console
-- **API Base URL**: `http://localhost:8080/api`
-- **H2 Database Console**: `http://localhost:8080/h2-console`
-  - JDBC URL: `jdbc:h2:mem:restaurantdb`
-  - Username: `sa`
-  - Password: (empty, no password required)
+2.  **Build and Run** (Using Maven Wrapper)
 
-### Step 4: Run API Tests
-The `api-tests.http` file contains **12 comprehensive test scenarios** (6 happy paths + 6 error cases) to validate all core features and business rules. To run the tests:
-1. Open the file in VS Code (with the "REST Client" extension installed)
-2. Click "Send Request" above each test case to execute it
-3. Verify responses match expected HTTP status codes and error messages
+    ```bash
+    # Windows
+    .\mvnw.cmd clean spring-boot:run
 
-### Step 5: Run Unit Tests (Bonus Feature)
-Unit tests for the service layer (JUnit 5 + Mockito) validate business logic and exception handling:
-```bash
-# Run all unit tests
-./mvnw clean test
-```
-Key test cases include:
-- Successful reservation creation
-- Double-booking conflict detection
-- Capacity limit violation
-- Invalid reservation time (past/outside opening hours)
-- Cancellation of completed reservations (blocked)
+    # Mac/Linux
+    ./mvnw clean spring-boot:run
+    ```
 
-## Design Decisions
-### 1. Entity Relationship Design
-The data model uses strict JPA mappings to enforce real-world relationships:
-- **Restaurant → DiningTable**: One-to-many (cascade save/delete, orphan removal for tables)
-- **DiningTable → Reservation**: One-to-many (a table can have multiple non-overlapping reservations)
-- **Customer → Reservation**: One-to-many (a customer can have multiple reservations)
-- **Reservation**: Many-to-one with both `Customer` and `DiningTable` (links the booking to a specific user and table)
+3.  **Access the Application**
 
-### 2. Time Handling
-- **Time Representation**: Uses `LocalDate` (dates), `LocalTime` (opening/closing hours), and `LocalDateTime` (reservation timestamps) to avoid time zone conflicts
-- **Dining Duration**: Fixed 2-hour dining window (configurable via `DateTimeConstants`)
-- **Availability Slots**: 30-minute intervals between opening/closing time (dynamic calculation based on restaurant hours)
-- **Conflict Detection**: Queries overlapping reservations using a custom JPQL query (checks for active reservations in the target time window)
+      * **API Base URL**: `http://localhost:8080/api`
+      * **H2 Database Console**: `http://localhost:8080/h2-console`
+          * **JDBC URL**: `jdbc:h2:mem:restaurantdb`
+          * **User**: `sa`
+          * **Password**: (leave empty)
 
-### 3. Exception Handling
-- **Custom Exceptions**: Dedicated exceptions for business logic failures (`ConflictException` for double-booking, `BadRequestException` for invalid inputs, `ResourceNotFoundException` for missing entities)
-- **Global Handler**: `GlobalExceptionHandler` centralizes error processing and returns standardized `ApiResponse` objects with meaningful messages and correct HTTP status codes (e.g., 409 Conflict for double-booking, 404 Not Found for missing resources)
+> **Note**: The application pre-loads sample data (Restaurants, Tables, Customers) via `data.sql` on startup.
 
-### 4. DTO Pattern
-- **Request DTOs**: Validate input at the API boundary (e.g., `@Email` for customer emails, `@Future` for reservation times)
-- **Response DTOs**: Hide internal entity fields (e.g., foreign keys, entity IDs) and format data for client consumption (e.g., concatenate customer first/last names)
+-----
 
-## Challenges & Solutions
+## 🎨 Architecture & Design Decisions
+
+### 1\. Conflict Detection Strategy
+
+To strictly enforce the **"No Double Booking"** rule, I implemented a custom algorithm in `ReservationRepository`:
+
+  * **Logic:** A conflict exists if `(start1 < end2) && (end1 > start2)`.
+  * **Implementation:** A custom `@Query` checks for active reservations overlapping with the requested 2-hour window.
+
+### 2\. Smart Availability Calculation
+
+The `AvailabilityService` avoids the N+1 Select Problem:
+
+  * It fetches **all** reservations for a specific date in a single query.
+  * It generates 30-minute time slots in memory.
+  * It filters suitable tables based on capacity and existing bookings.
+
+### 3\. DTO Pattern & Exception Handling
+
+  * **DTOs**: Strict separation between internal Entities and external API representation.
+  * **Global Exception Handler**: Catches `ConflictException`, `BadRequestException`, etc., and returns a standardized JSON error response.
+
+-----
+
+## 🧪 Testing Strategy
+
+### 1\. API Integration Tests (`api-tests.http`)
+
+The project includes **12 comprehensive test scenarios** covering:
+
+  * Happy paths (Successful booking, customer registration).
+  * Error scenarios (Double booking, past dates, capacity violations).
+  * Input validation failures.
+
+### 2\. Unit Tests (Bonus)
+
+Located in `src/test/java`, using **JUnit 5** and **Mockito**:
+
+  * Validates business logic in `ReservationService` in isolation.
+  * Mocks repository responses to test edge cases without a database.
+
+-----
+
+## 💡 Challenges & Solutions
+
 | Challenge | Solution |
-|-----------|----------|
-| **Double-booking prevention** | Implemented a custom JPQL query to check for active reservations in the target 2-hour window; returns 409 Conflict if overlaps exist |
-| **Dynamic availability calculation** | Calculates time slots based on restaurant opening hours and filters suitable tables by party size; checks for table availability in each slot |
-| **Strict status transitions** | Enforced validation in the service layer to block invalid state changes (e.g., cancelling a completed reservation) |
-| **Input validation at scale** | Used Jakarta Bean Validation annotations on request DTOs + service-layer validation for complex business rules (e.g., capacity limits, opening hours) |
+| :--- | :--- |
+| **Double-booking prevention** | Implemented a custom JPQL query to check for active reservations in the target 2-hour window; returns `409 Conflict` if overlaps exist. |
+| **Dynamic availability** | Pre-fetches daily reservations and calculates slots in-memory to optimize performance. |
+| **Strict status transitions** | Enforced validation in the service layer to block invalid state changes (e.g., cancelling a completed reservation). |
 
-## Git Workflow (For Grading)
-The project follows a **professional Git workflow** with meaningful commits (≥10 commits) and English commit messages:
-1. **Branch Naming**: Personal branch named with student ID (no prefix/suffix)
-2. **Commit Frequency**: Incremental commits for each feature (e.g., "Add Customer entity with JPA mapping", "Implement reservation conflict validation", "Add unit tests for ReservationService")
-3. **Commit Quality**: All messages are descriptive and in English (no vague messages like "update" or "fix")
-4. **Project Evolution**: Commits show a logical development progression (setup → entities → repositories → services → controllers → tests → documentation)
+-----
