@@ -7,6 +7,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.restaurant.reservation_api.enums.Role;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
@@ -54,7 +55,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setUserName("Super Admin");
             admin.setEmail("admin@restaurant.com");
             admin.setPassword(passwordEncoder.encode("admin123"));
-            admin.setRole("ROLE_ADMIN");
+            admin.setRole(Role.ADMIN);
 
             customerRepository.save(admin);
             System.out.println("✅ Data initialized: Admin user created (admin@restaurant.com / admin123).");

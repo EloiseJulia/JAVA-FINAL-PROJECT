@@ -3,6 +3,7 @@ package com.restaurant.reservation_api.model;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.restaurant.reservation_api.enums.Role;
 
 import java.util.ArrayList;
 
@@ -31,8 +32,9 @@ public class Customer {
     @JsonIgnore
     private String password;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String role = "ROLE_CUSTOMER";
+    private Role role = Role.CUSTOMER;
 
     @OneToMany(mappedBy = "customer")
     @JsonIgnore
@@ -46,6 +48,7 @@ public class Customer {
         this.userName = userName;
         this.email = email;
         this.password = password;
+        this.role = Role.CUSTOMER;
     }
 
     public Long getId() {
@@ -80,20 +83,20 @@ public class Customer {
         this.password = password;
     }
 
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
     public List<Reservation> getReservations() {
         return reservations;
     }
 
     public void setReservations(List<Reservation> reservations) {
         this.reservations = reservations;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 
 }

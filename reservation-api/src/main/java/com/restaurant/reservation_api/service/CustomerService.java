@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.restaurant.reservation_api.dto.request.LoginRequest;
 import com.restaurant.reservation_api.dto.response.LoginResponse;
+import com.restaurant.reservation_api.enums.Role;
 import com.restaurant.reservation_api.dto.request.RegisterRequest;
 import com.restaurant.reservation_api.exception.BadRequestException;
 import com.restaurant.reservation_api.exception.ConflictException;
@@ -39,7 +40,7 @@ public class CustomerService {
                 request.getEmail(),
                 encodedPassword);
 
-        customer.setRole("ROLE_CUSTOMER");
+        customer.setRole(Role.CUSTOMER);
 
         customerRepository.save(customer);
     }
@@ -58,6 +59,6 @@ public class CustomerService {
                 token,
                 customer.getId(),
                 customer.getUserName(),
-                customer.getRole());
+                customer.getRole().name());
     }
 }
