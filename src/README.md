@@ -57,10 +57,9 @@ INSERT INTO CUSTOMERS (id, name)
 VALUES (1, ' Zander ');
 ```
 SELECT * FROM RESTAURANTS;
-｜ID ｜ADDRESS ｜	CLOSE_TIME ｜	NAME  ｜ OPEN_TIME |
+|ID | ADDRESS | CLOSE_TIME | NAME | OPEN_TIME |
 | :--- | :--- | :--- | :--- | :--- |
-｜1 ｜ one Times Square ｜22:00:00 | Chinese barbecue |	10:00:00 |
-
+|1 | one Times Square | 22:00:00 |  Chinese barbecue | 10:00:00 |
 SELECT * FROM CUSTOMERS;
 |ID | NAME |
 | :--- | :--- |
