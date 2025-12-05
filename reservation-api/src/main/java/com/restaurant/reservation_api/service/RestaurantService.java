@@ -20,7 +20,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RestaurantService {
     private final RestaurantRepository restaurantRepository;
+    
+    @SuppressWarnings("unused")
     private final TableRepository tableRepository;
+    
     private final ReservationService reservationService;
 
     public List<RestaurantDTO> getAllRestaurants() {
