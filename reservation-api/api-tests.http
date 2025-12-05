@@ -437,6 +437,49 @@ DELETE {{baseUrl}}/restaurants/2
 DELETE {{baseUrl}}/restaurants/999
 
 ### ================================================================
+### 9. REVIEW & RATING TESTS
+### ================================================================
+
+### Test 9.1: Add a review for Restaurant 1 (Happy Path)
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Excellent food and service!",
+  "restaurantId": 1,
+  "customerId": 1
+}
+
+### Test 9.2: Add another review for Restaurant 1
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+
+{
+  "rating": 4,
+  "comment": "Good atmosphere, but a bit noisy.",
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### Test 9.3: Get reviews for Restaurant 1
+GET {{baseUrl}}/reviews/restaurant/1
+
+### Test 9.4: Get reviews for Customer 1
+GET {{baseUrl}}/reviews/customer/1
+
+### Test 9.5: Add review with invalid rating (Should fail - 400)
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+
+{
+  "rating": 6,
+  "comment": "Invalid rating test",
+  "restaurantId": 1,
+  "customerId": 1
+}
+
+### ================================================================
 ### NOTES FOR TESTING
 ### ================================================================
 ### 

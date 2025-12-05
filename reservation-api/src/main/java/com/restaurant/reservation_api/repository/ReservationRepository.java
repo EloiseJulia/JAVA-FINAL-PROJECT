@@ -54,7 +54,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId " +
                         "AND (r.status = 'PENDING' OR r.status = 'CONFIRMED') " +
                         "AND r.reservationDateTime < :endTime " +
-                        "AND r.reservationDateTime > :adjustedStartTime")
+                        "AND r.reservationDateTime > :startTime")
         List<Reservation> findConflictingReservations(@Param("tableId") Long tableId,
                         @Param("startTime") LocalDateTime startTime,
                         @Param("endTime") LocalDateTime endTime);
