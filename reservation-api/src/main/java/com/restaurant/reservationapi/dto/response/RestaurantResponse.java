@@ -9,7 +9,7 @@ public class RestaurantResponse {
     private String address;
     private LocalTime openingTime;
     private LocalTime closingTime;
-    private List<TableSummaryResponse> tables; // 确保 TableSummaryResponse 也存在
+    private List<TableSummaryResponse> tables;
 
     // Getters/Setters needed for JSON serialization
     public Long getId() {
