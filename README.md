@@ -69,10 +69,12 @@ I organized the project following standard Spring Boot conventions to ensure **S
 ```text
 src/main/java/com/restaurant/reservation_api
 ├── config/              # Configuration classes (OpenAPI, DataInitializer)
+├── constant/            # Global Constants (BusinessConstants)
 ├── controller/          # REST Controllers (API Layer)
 ├── dto/                 # Data Transfer Objects (Request/Response)
 │   ├── request/
 │   └── response/
+├── enums/               # Enums (Role, ReservationStatus)
 ├── exception/           # Global Exception Handling & Custom Exceptions
 ├── model/               # JPA Entities (Database Schema)
 ├── repository/          # Data Access Layer (Spring Data JPA)
