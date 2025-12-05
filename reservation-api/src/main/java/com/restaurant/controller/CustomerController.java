@@ -5,6 +5,7 @@ import com.restaurant.dto.response.CustomerResponse;
 import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.service.CustomerService;
 import com.restaurant.service.ReservationService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/customers")
+@SecurityRequirement(name = "bearerAuth")
 public class CustomerController {
 
     private final CustomerService customerService;

@@ -1,7 +1,9 @@
 * text=auto
 /mvnw text eol=lf
 *.cmd text eol=crlf
-# Enforce LF for source/docs to avoid CRLF conversion warnings
+# Enforce LF for source/docs/config to avoid CRLF conversion warnings
 *.java text eol=lf
+*.xml text eol=lf
+*.properties text eol=lf
 *.md text eol=lf
 *.http text eol=lf

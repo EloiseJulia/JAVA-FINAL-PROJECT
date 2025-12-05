@@ -84,6 +84,26 @@ public class ReservationService {
                 .toList();
     }
 
+    @Transactional
+    public ReservationResponse confirmReservation(Long id) {
+        Reservation reservation = getReservationEntity(id);
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ConflictException("Only pending reservations can be confirmed");
+        }
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        return toResponse(reservation);
+    }
+
+    @Transactional
+    public ReservationResponse completeReservation(Long id) {
+        Reservation reservation = getReservationEntity(id);
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only confirmed reservations can be completed");
+        }
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        return toResponse(reservation);
+    }
+
     @Transactional(readOnly = true)
     public Reservation getReservationEntity(Long id) {
         return reservationRepository.findById(id)

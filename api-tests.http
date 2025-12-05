@@ -1,9 +1,14 @@
 @baseUrl = http://localhost:8080
 @customerEmail = alice{{$timestamp}}@example.com
+@customerPassword = Passw0rd!
+@adminEmail = admin@example.com
+@adminPassword = admin123
 @startTime = 2030-01-01T12:00:00
 @endTime = 2030-01-01T13:00:00
 @overlapStart = 2030-01-01T12:30:00
 @overlapEnd = 2030-01-01T13:30:00
+@cancelStart = 2030-01-01T14:00:00
+@cancelEnd = 2030-01-01T15:00:00
 @lateStart = 2030-01-01T22:30:00
 @lateEnd = 2030-01-01T23:00:00
 @pastStart = 2020-01-01T10:00:00
@@ -17,30 +22,42 @@ GET {{baseUrl}}/api/restaurants
   client.global.clearAll();
 %}
 
-### Create customer (201)
-# @name createCustomer
-POST {{baseUrl}}/api/customers
+### Register customer (201) + token
+# @name registerCustomer
+POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
   "name": "Alice",
   "email": "{{customerEmail}}",
-  "phone": "123-456-7890"
+  "phone": "123-456-7890",
+  "password": "{{customerPassword}}"
 }
 
-### Duplicate email should conflict (409)
-POST {{baseUrl}}/api/customers
+### Login customer (200)
+# @name loginCustomer
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "name": "Alice Clone",
-  "email": "alice@example.com",
-  "phone": "000-000-0000"
+  "email": "{{customerEmail}}",
+  "password": "{{customerPassword}}"
+}
+
+### Login admin (200)
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
 }
 
 ### Create restaurant with tables (201)
 # @name createRestaurant
 POST {{baseUrl}}/api/restaurants
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 {
@@ -57,21 +74,25 @@ Content-Type: application/json
 
 ### List restaurants (200)
 GET {{baseUrl}}/api/restaurants
+Authorization: Bearer {{loginCustomer.response.body.token}}
 
 ### Restaurant detail (200)
 GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.id}}
+Authorization: Bearer {{loginCustomer.response.body.token}}
 
 ### Availability within hours, same day (200, returns available tables)
 GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.id}}/availability?startTime={{startTime}}&endTime={{endTime}}&partySize=2
+Authorization: Bearer {{loginCustomer.response.body.token}}
 
 ### Create reservation (201)
 # @name createReservation
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
 Content-Type: application/json
 
 {
   "tableId": {{createRestaurant.response.body.tables[0].id}},
-  "customerId": {{createCustomer.response.body.id}},
+  "customerId": {{registerCustomer.response.body.customerId}},
   "startTime": "{{startTime}}",
   "endTime": "{{endTime}}",
   "partySize": 2
@@ -79,11 +100,12 @@ Content-Type: application/json
 
 ### Overlapping reservation should conflict (409)
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
 Content-Type: application/json
 
 {
   "tableId": {{createRestaurant.response.body.tables[0].id}},
-  "customerId": {{createCustomer.response.body.id}},
+  "customerId": {{registerCustomer.response.body.customerId}},
   "startTime": "{{overlapStart}}",
   "endTime": "{{overlapEnd}}",
   "partySize": 2
@@ -91,11 +113,12 @@ Content-Type: application/json
 
 ### Exceed capacity should conflict (409)
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
 Content-Type: application/json
 
 {
   "tableId": {{createRestaurant.response.body.tables[0].id}},
-  "customerId": {{createCustomer.response.body.id}},
+  "customerId": {{registerCustomer.response.body.customerId}},
   "startTime": "{{startTime}}",
   "endTime": "{{endTime}}",
   "partySize": 10
@@ -103,11 +126,12 @@ Content-Type: application/json
 
 ### Outside opening hours should fail (400)
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
 Content-Type: application/json
 
 {
   "tableId": {{createRestaurant.response.body.tables[0].id}},
-  "customerId": {{createCustomer.response.body.id}},
+  "customerId": {{registerCustomer.response.body.customerId}},
   "startTime": "{{lateStart}}",
   "endTime": "{{lateEnd}}",
   "partySize": 2
@@ -115,11 +139,12 @@ Content-Type: application/json
 
 ### Past reservation should fail (400)
 POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
 Content-Type: application/json
 
 {
   "tableId": {{createRestaurant.response.body.tables[0].id}},
-  "customerId": {{createCustomer.response.body.id}},
+  "customerId": {{registerCustomer.response.body.customerId}},
   "startTime": "{{pastStart}}",
   "endTime": "{{pastEnd}}",
   "partySize": 2
@@ -127,12 +152,63 @@ Content-Type: application/json
 
 ### Reservation detail (200)
 GET {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}
+Authorization: Bearer {{loginCustomer.response.body.token}}
+
+### Confirm reservation (200)
+POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/confirm
+Authorization: Bearer {{loginCustomer.response.body.token}}
+
+### Complete reservation (200)
+POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/complete
+Authorization: Bearer {{loginCustomer.response.body.token}}
+
+### Leave review (201)
+POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/reviews
+Authorization: Bearer {{loginCustomer.response.body.token}}
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Great service!"
+}
+
+### List restaurant reviews (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.id}}/reviews
+Authorization: Bearer {{loginCustomer.response.body.token}}
+
+### Create reservation to cancel (201)
+# @name cancelReservation
+POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
+Content-Type: application/json
+
+{
+  "tableId": {{createRestaurant.response.body.tables[0].id}},
+  "customerId": {{registerCustomer.response.body.customerId}},
+  "startTime": "{{cancelStart}}",
+  "endTime": "{{cancelEnd}}",
+  "partySize": 2
+}
 
 ### Cancel reservation (200)
-POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/cancel
+POST {{baseUrl}}/api/reservations/{{cancelReservation.response.body.id}}/cancel
+Authorization: Bearer {{loginCustomer.response.body.token}}
 
 ### Cancel again should conflict (409)
-POST {{baseUrl}}/api/reservations/{{createReservation.response.body.id}}/cancel
+POST {{baseUrl}}/api/reservations/{{cancelReservation.response.body.id}}/cancel
+Authorization: Bearer {{loginCustomer.response.body.token}}
 
 ### Customer reservation history (200)
-GET {{baseUrl}}/api/customers/{{createCustomer.response.body.id}}/reservations
+GET {{baseUrl}}/api/customers/{{registerCustomer.response.body.customerId}}/reservations
+Authorization: Bearer {{loginCustomer.response.body.token}}
+
+### Duplicate email should conflict (409)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Clone",
+  "email": "{{customerEmail}}",
+  "phone": "000-000-0000",
+  "password": "AnotherPass123"
+}
