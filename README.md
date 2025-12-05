@@ -26,9 +26,9 @@ A robust Spring Boot REST API for managing restaurant reservations, tables, and 
    ```
 
 3. **Access the API**
-   - Base URL: `http://localhost:8080`
-   - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-   - H2 Console: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:restaurantdb`, User: `SA`, Password: <empty>)
+   - Base URL: `http://localhost:8081`
+   - Swagger UI: `http://localhost:8081/swagger-ui/index.html`
+   - H2 Console: `http://localhost:8081/h2-console` (JDBC URL: `jdbc:h2:mem:restaurantdb`, User: `SA`, Password: <empty>)
 
 ---
 
