@@ -8,9 +8,9 @@ public class ReservationResponse {
     private Long customerId;
     private Long tableId;
     private LocalDateTime startTime;
-    private LocalDateTime endTime; // 预估结束时间
+    private LocalDateTime endTime; // Estimated end time
     private int partySize;
-    private String status; // 使用 String 表示 ReservationStatus 枚举值
+    private String status; // Use String to represent ReservationStatus enum values
     private String restaurantName;
 
     // Constructors
