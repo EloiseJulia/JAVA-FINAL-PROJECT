@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.exception;
+package com.restaurant.reservation_api.dto.response;
 
 import java.time.LocalDateTime;
 
