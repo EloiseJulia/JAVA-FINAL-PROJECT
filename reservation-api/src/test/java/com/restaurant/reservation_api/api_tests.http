@@ -17,7 +17,6 @@ GET http://localhost:8080/api/reservations
 GET http://localhost:8080/api/reservations/1
 
 ### 可调变量
-@host   = http://localhost:8080
 @date   = 2025-12-26
 @time   = 17:30:00
 @dur    = 60
@@ -27,7 +26,7 @@ GET http://localhost:8080/api/reservations/1
 @table  = 1
 
 ### 新增预订
-POST {{host}}/api/reservations
+POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
@@ -48,6 +47,11 @@ GET http://localhost:8080/api/reservations/customers/1
 ### 
 GET http://localhost:8080/api/customers/1
 
+### 
+@name   = Xianqing Lin
+@email  = 2943790034@qq.com
+@phone   = 15353685364
+
 ###
 POST http://localhost:8080/api/customers
 Content-Type: application/json
@@ -57,3 +61,11 @@ Content-Type: application/json
   "email": "2943790034@qq.com",
   "phone": 15353685364
 }
+
+### 
+@restaurantId = 1
+@date = 2025-12-26
+@time = 19:00:00
+
+### 查询可用桌
+GET http://localhost:8080/api/restaurants/{{restaurantId}}/availability?date={{date}}&time={{time}}

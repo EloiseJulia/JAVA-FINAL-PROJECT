@@ -17,6 +17,7 @@ import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.DiningTableRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
+import com.restaurant.reservation_api.utils.ValidationUtil;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -50,6 +51,16 @@ public class RestaurantService {
         public List<DiningTableResponse> checkAvailability(Long restaurantId,
                         LocalDate targetDate,
                         LocalTime targetTime) {
+
+                Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                                .orElseThrow(() -> new EntityNotFoundException(
+                                                "Restaurant not found with id: " + restaurantId));
+
+                ValidationUtil.validateBusinessHours(
+                                restaurant.getOpeningTime(),
+                                restaurant.getClosingTime(),
+                                targetTime);
+
                 Set<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
                 return diningTableRepository.findByRestaurantId(restaurantId)
                                 .stream()

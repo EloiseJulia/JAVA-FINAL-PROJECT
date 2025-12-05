@@ -17,6 +17,7 @@ import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.DiningTableRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.utils.ValidationUtil;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -88,23 +89,14 @@ public class ReservationService {
                                         .formatted(table.getCapacity(), req.getNumberOfGuests()));
                 }
                 // Check business hours conflict
-                validateBusinessHours(table.getRestaurant(), req.getReservedTime(), req.getDurationMinutes());
+                ValidationUtil.validateBusinessHours(
+                                table.getRestaurant().getOpeningTime(),
+                                table.getRestaurant().getClosingTime(),
+                                req.getReservedTime(),
+                                req.getDurationMinutes());
+
                 // Check time slot conflict
                 checkNoOverlap(table.getId(), req.getReservedDate(), req.getReservedTime(), req.getDurationMinutes());
-        }
-
-        private void validateBusinessHours(Restaurant restaurant,
-                        LocalTime startTime,
-                        int durationMinutes) {
-                LocalTime endTime = startTime.plusMinutes(durationMinutes);
-                LocalTime open = restaurant.getOpeningTime();
-                LocalTime close = restaurant.getClosingTime();
-
-                if (startTime.isBefore(open) || endTime.isAfter(close)) {
-                        throw new EntityNotFoundException(
-                                        String.format("Reservation must be within business hours %s - %s (chosen: %s - %s)",
-                                                        open, close, startTime, endTime));
-                }
         }
 
         private void checkNoOverlap(Long tableId,
