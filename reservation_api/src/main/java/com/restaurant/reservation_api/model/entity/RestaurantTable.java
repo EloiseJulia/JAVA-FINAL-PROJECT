@@ -1,10 +1,12 @@
 package com.restaurant.reservation_api.model.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "restaurant_tables")
+@JsonIgnoreProperties("restaurant")
 public class RestaurantTable {
 
     @Id

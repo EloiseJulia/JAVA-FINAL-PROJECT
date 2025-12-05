@@ -25,7 +25,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/restaurants/**").permitAll()
                 
                 // 放行 H2 Console 和 Swagger 文档
-                .requestMatchers("/h2-console/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                // 修改前：
+                // .requestMatchers("/h2-console/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
+                // 👇 修改后 (加上 /swagger-ui.html)：
+                .requestMatchers("/h2-console/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 
                 // 🚫 其他所有接口 (如创建预订、取消、评论) 都必须登录
                 .anyRequest().authenticated()
