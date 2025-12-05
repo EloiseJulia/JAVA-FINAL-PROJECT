@@ -11,26 +11,25 @@ import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-        @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END " +
-                        "FROM Reservation r " +
+        @Query("SELECT r FROM Reservation r " +
                         "WHERE r.table.id = :tableId " +
-                        "AND r.status <> :status " +
-                        "AND r.reservationTime > :startWindow " +
-                        "AND r.reservationTime < :endWindow")
-        boolean existsConflictingReservation(
+                        "AND r.status <> :excludedStatus " +
+                        "AND r.reservationTime >= :startWindow " +
+                        "AND r.reservationTime <= :endWindow")
+        List<Reservation> findPotentialConflictsForTable(
                         @Param("tableId") Long tableId,
-                        @Param("status") ReservationStatus status,
+                        @Param("excludedStatus") ReservationStatus excludedStatus,
                         @Param("startWindow") LocalDateTime startWindow,
                         @Param("endWindow") LocalDateTime endWindow);
 
-        @Query("SELECT r.table.id FROM Reservation r " +
+        @Query("SELECT r FROM Reservation r " +
                         "WHERE r.table.restaurant.id = :restaurantId " +
-                        "AND r.status <> :status " +
-                        "AND r.reservationTime > :startWindow " +
-                        "AND r.reservationTime < :endWindow")
-        List<Long> findBookedTableIds(
+                        "AND r.status <> :excludedStatus " +
+                        "AND r.reservationTime >= :startWindow " +
+                        "AND r.reservationTime <= :endWindow")
+        List<Reservation> findPotentialConflictsForRestaurant(
                         @Param("restaurantId") Long restaurantId,
-                        @Param("status") ReservationStatus status,
+                        @Param("excludedStatus") ReservationStatus excludedStatus,
                         @Param("startWindow") LocalDateTime startWindow,
                         @Param("endWindow") LocalDateTime endWindow);
 

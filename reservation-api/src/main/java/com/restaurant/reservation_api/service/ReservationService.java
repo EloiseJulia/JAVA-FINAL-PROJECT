@@ -5,12 +5,14 @@ import com.restaurant.reservation_api.exception.*;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class ReservationService {
 
     private static final int DINING_DURATION_HOURS = 2;
@@ -67,7 +69,7 @@ public class ReservationService {
         boolean allowed = switch (current) {
             case PENDING -> newStatus == ReservationStatus.CONFIRMED || newStatus == ReservationStatus.CANCELLED;
             case CONFIRMED -> newStatus == ReservationStatus.COMPLETED || newStatus == ReservationStatus.CANCELLED;
-            case CANCELLED, COMPLETED -> false; // 终止状态不可变
+            case CANCELLED, COMPLETED -> false;
         };
 
         if (!allowed) {
@@ -80,7 +82,6 @@ public class ReservationService {
 
     public void cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
-
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
                 reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException(MSG_CANNOT_CANCEL);
@@ -90,11 +91,13 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
+    @Transactional(readOnly = true)
     public Reservation getReservationById(Long id) {
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_RESERVATION_NOT_FOUND));
     }
 
+    @Transactional(readOnly = true)
     public List<Reservation> getReservationsByCustomer(Long customerId) {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND);
@@ -113,17 +116,27 @@ public class ReservationService {
 
         checkOpeningHours(table.getRestaurant(), request.dateTime().toLocalTime());
 
-        LocalDateTime startWindow = request.dateTime().minusHours(DINING_DURATION_HOURS);
-        LocalDateTime endWindow = request.dateTime().plusHours(DINING_DURATION_HOURS);
+        LocalDateTime newStart = request.dateTime();
+        LocalDateTime newEnd = newStart.plusHours(DINING_DURATION_HOURS);
 
-        boolean hasConflict = reservationRepository.existsConflictingReservation(
+        LocalDateTime searchStart = newStart.minusHours(DINING_DURATION_HOURS);
+        LocalDateTime searchEnd = newEnd.plusHours(DINING_DURATION_HOURS);
+
+        List<Reservation> candidates = reservationRepository.findPotentialConflictsForTable(
                 table.getId(),
                 ReservationStatus.CANCELLED,
-                startWindow,
-                endWindow);
+                searchStart,
+                searchEnd);
 
-        if (hasConflict) {
-            throw new ConflictException(MSG_TABLE_CONFLICT);
+        for (Reservation existing : candidates) {
+            LocalDateTime existingStart = existing.getReservationTime();
+            LocalDateTime existingEnd = existingStart.plusHours(DINING_DURATION_HOURS);
+
+            boolean overlap = existingStart.isBefore(newEnd) && existingEnd.isAfter(newStart);
+
+            if (overlap) {
+                throw new ConflictException(MSG_TABLE_CONFLICT);
+            }
         }
     }
 
