@@ -21,7 +21,7 @@ public class Customer {
     @Column(nullable = false, unique = true)
     private String email;
     
-    @Column(name = "phone_number")
+    @Column(name = "phone_number", nullable = false)
     private String phoneNumber;
     
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
