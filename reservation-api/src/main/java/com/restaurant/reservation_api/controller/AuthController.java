@@ -29,6 +29,8 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequestDTO request) {
+        // 明确告诉IDE这个变量是有意保留的，将来会使用
+        @SuppressWarnings("unused")
         User user = userService.register(request);
         return ResponseEntity.ok("User registered");
     }
