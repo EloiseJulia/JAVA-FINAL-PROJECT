@@ -2,7 +2,6 @@ package com.alex.restaurant.service;
 
 import com.alex.restaurant.dto.response.RestaurantResponse;
 import com.alex.restaurant.entity.Restaurant;
-import com.alex.restaurant.entity.Table;
 import com.alex.restaurant.exception.ResourceNotFoundException;
 import com.alex.restaurant.repository.RestaurantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
