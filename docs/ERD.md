@@ -24,11 +24,14 @@
 - **restaurant_id** (FK): Long (not null)
 - **created_at**: LocalDateTime
 
-### 3. Customer
+### 3. User
 - **id** (PK): Long
+- **username**: String (not null, unique)
+- **password**: String (not null)
 - **full_name**: String (not null)
 - **email**: String (not null, unique)
 - **phone**: String (not null)
+- **role**: String (not null)
 - **created_at**: LocalDateTime
 
 ### 4. Reservation
@@ -44,35 +47,65 @@
 - **created_at**: LocalDateTime
 - **updated_at**: LocalDateTime
 
+### 5. ReservationStatus
+- **PENDING**
+- **CONFIRMED**
+- **CANCELLED**
+- **COMPLETED**
+
 ## Relationships
 
 1. **Restaurant (1) → DiningTable (N)**
    - One restaurant has many dining tables
    - Dining table belongs to one restaurant
+   - FK: `dining_table.restaurant_id` → `restaurant.id`
    - Cascade: ALL, orphanRemoval: true
 
-2. **Customer (1) → Reservation (N)**
-   - One customer can have many reservations
-   - Reservation belongs to one customer
+2. **User (1) → Reservation (N)**
+   - One user can have many reservations
+   - Reservation belongs to one user
+   - FK: `reservation.user_id` → `user.id`
    - Cascade: ALL
 
 3. **DiningTable (1) → Reservation (N)**
    - One dining table can have many reservations (over time)
    - Reservation is for one specific table
+   - FK: `reservation.table_id` → `dining_table.id`
    - Cascade: ALL
 
-## Status Flow
+## Relationships Diagram
 
 ```text
-PENDING → CONFIRMED → COMPLETED
-↓
-CANCELLED
+┌─────────────┐       ┌──────────────┐       ┌──────────────┐
+│   User      │       │  Reservation │       │ DiningTable  │
+├─────────────┤       ├──────────────┤       ├──────────────┤
+│ id          │◄──────┤ user_id      │       │ id           │
+│ username    │       │ table_id     │──────►│ restaurant_id│
+│ password    │       │ status       │       │ table_number │
+│ full_name   │       │ date         │       │ capacity     │
+│ email       │       │ time         │       │ location     │
+│ phone       │       │ guests       │       └──────────────┘
+│ role        │       │ requests     │              │
+│ created_at  │       │ created_at   │              │
+└─────────────┘       │ updated_at   │              │
+                      └──────────────┘              │
+                              ▲                     │
+                              │                     │
+                              │                     ▼
+                      ┌──────────────┐       ┌──────────────┐
+                      │  Restaurant  │       │    JWT       │
+                      ├──────────────┤       ├──────────────┤
+                      │ id           │       │ token        │
+                      │ name         │       │ expiration   │
+                      │ address      │       │ secret       │
+                      │ city         │       └──────────────┘
+                      │ phone        │
+                      │ email        │
+                      │ opening_time │
+                      │ closing_time │
+                      │ price_range  │
+                      │ description  │
+                      │ created_at   │
+                      │ updated_at   │
+                      └──────────────┘
 ```
-
-## Constraints
-
-1. No double-booking: Same table cannot have overlapping reservations
-2. Capacity: Number of guests ≤ table capacity
-3. Time: Reservation must be within restaurant opening hours
-4. Date: Cannot reserve in the past
-5. Status: Valid transitions only
