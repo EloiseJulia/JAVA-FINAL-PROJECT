@@ -1,6 +1,7 @@
 package com.example.restaurant_reservation_system.service;
 
 import com.example.restaurant_reservation_system.exception.BusinessException;
+import com.example.restaurant_reservation_system.exception.NotFoundException;
 import com.example.restaurant_reservation_system.model.Customer;
 import com.example.restaurant_reservation_system.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,6 @@ public class CustomerService {
 
     public Customer getCustomerById(Long id) {
         return customerRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Customer not found with ID: " + id));
+                .orElseThrow(() -> new NotFoundException("Customer not found with ID: " + id));
     }
 }

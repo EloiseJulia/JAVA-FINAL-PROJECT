@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 @jakarta.persistence.Table(name = "reservations")
 public class Reservation {
     public enum Status {
-        PENDING,      // 待确认（如需人工审核）
-        CONFIRMED,    // 已确认
-        CANCELLED,    // 已取消
-        COMPLETED     // 已完成（可选，用于评价）
+        PENDING,      // to be confirmed
+        CONFIRMED,    // confirmed
+        CANCELLED,    // cancelled
+        COMPLETED     // completed
     }
 
     @Id
@@ -29,7 +29,7 @@ public class Reservation {
     private Table table;
 
     @NotNull
-    private LocalDateTime reservationTime; // 预订的开始时间
+    private LocalDateTime reservationTime; // reservation start time
 
     @Min(1)
     private int numberOfGuests;

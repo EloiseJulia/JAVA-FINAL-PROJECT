@@ -1,6 +1,9 @@
 package com.example.restaurant_reservation_system.service;
 
+import com.example.restaurant_reservation_system.dto.request.CreateRestaurantRequest;
+import com.example.restaurant_reservation_system.dto.request.CreateTableRequest;
 import com.example.restaurant_reservation_system.exception.BusinessException;
+import com.example.restaurant_reservation_system.exception.NotFoundException;
 import com.example.restaurant_reservation_system.model.Reservation;
 import com.example.restaurant_reservation_system.model.Restaurant;
 import com.example.restaurant_reservation_system.model.Table;
@@ -38,7 +41,7 @@ public class RestaurantService {
 
     public Restaurant getRestaurantById(Long id) {
         return restaurantRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Restaurant not found with ID: " + id));
+                .orElseThrow(() -> new NotFoundException("Restaurant not found with ID: " + id));
     }
 
     public List<Table> getAvailableTables(Long restaurantId, LocalDateTime reservationTime) {
@@ -61,6 +64,23 @@ public class RestaurantService {
         return allTables.stream()
                 .filter(table -> !occupiedTableIds.contains(table.getId()))
                 .toList();
+    }
+
+    public Restaurant createRestaurant(CreateRestaurantRequest request) {
+        Restaurant restaurant = new Restaurant(
+                request.name(),
+                request.address(),
+                request.openingTime(),
+                request.closingTime()
+        );
+
+        // connecting to tables
+        for (CreateTableRequest tableReq : request.tables()) {
+            Table table = new Table(restaurant, tableReq.capacity(), tableReq.tableNumber());
+            restaurant.addTable(table);
+        }
+
+        return restaurantRepository.save(restaurant);
     }
 
     //Reuse method in ReservationService

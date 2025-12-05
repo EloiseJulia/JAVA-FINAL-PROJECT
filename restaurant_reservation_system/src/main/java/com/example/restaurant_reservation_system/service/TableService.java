@@ -1,6 +1,7 @@
 package com.example.restaurant_reservation_system.service;
 
 import com.example.restaurant_reservation_system.exception.BusinessException;
+import com.example.restaurant_reservation_system.exception.NotFoundException;
 import com.example.restaurant_reservation_system.model.Table;
 import com.example.restaurant_reservation_system.repository.TableRepository;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,6 @@ public class TableService {
 
     public Table getTableById(Long id) {
         return tableRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Table not found with ID: " + id));
+                .orElseThrow(() -> new NotFoundException("Table not found with ID: " + id));
     }
 }

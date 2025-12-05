@@ -20,7 +20,7 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
-    // 可选：处理验证错误（如 @Valid 失败）
+    // Handle validation errors(eg. @Valid failed)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail handleValidationExceptions(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult().getFieldErrors().stream()

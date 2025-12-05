@@ -1,9 +1,13 @@
 package com.example.restaurant_reservation_system.controller;
 
+import com.example.restaurant_reservation_system.dto.request.CreateRestaurantRequest;
 import com.example.restaurant_reservation_system.dto.response.RestaurantResponse;
 import com.example.restaurant_reservation_system.dto.response.TableResponse;
+import com.example.restaurant_reservation_system.model.Restaurant;
 import com.example.restaurant_reservation_system.service.RestaurantService;
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -39,5 +43,12 @@ public class RestaurantController {
         return restaurantService.getAvailableTables(id, timeSlot).stream()
                 .map(TableResponse::fromEntity)
                 .toList();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public RestaurantResponse createRestaurant(@Valid @RequestBody CreateRestaurantRequest request) {
+        Restaurant restaurant = restaurantService.createRestaurant(request);
+        return RestaurantResponse.fromEntity(restaurant);
     }
 }
