@@ -1,0 +1,117 @@
+### 1. Create Customer - Happy
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "1234567890"
+}
+
+### 2. Get Customer
+GET http://localhost:8080/api/customers/1
+
+### 3. Create Restaurant - Happy
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "New Bistro",
+  "address": "456 Oak St",
+  "openingTime": "11:00",
+  "closingTime": "23:00",
+  "tables": [
+    {"number": 3, "capacity": 8}
+  ]
+}
+
+### 4. Get All Restaurants
+GET http://localhost:8080/api/restaurants
+
+### 5. Get Restaurant Details
+GET http://localhost:8080/api/restaurants/1
+
+### 6. Get Tables
+GET http://localhost:8080/api/restaurants/1/tables
+
+### 7. Check Availability - Happy
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-07
+
+### 8. Create Reservation - Happy
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-07",
+  "startTime": "18:00",
+  "guests": 4
+}
+
+### 9. Get Reservation
+GET http://localhost:8080/api/reservations/1
+
+### 10. Cancel Reservation
+DELETE http://localhost:8080/api/reservations/1
+
+### 11. Get Customer History
+GET http://localhost:8080/api/customers/1/reservations
+
+### Error 12: Double-Book
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-07",
+  "startTime": "18:00",
+  "guests": 4
+}
+
+### Error 13: Past Date
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-11-30",
+  "startTime": "18:00",
+  "guests": 4
+}
+
+### Error 14: Outside Hours
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-07",
+  "startTime": "23:00",
+  "guests": 4
+}
+
+### Error 15: Exceed Capacity
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-30",
+  "startTime": "18:00",
+  "guests": 10
+}
+
+### Error 16: Invalid Input
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "invalid",
+  "phone": "abc"
+}
