@@ -21,7 +21,6 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class RestaurantService {
-    private static final int DINING_DURATION_HOURS = 2;
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
 
@@ -65,10 +64,11 @@ public class RestaurantService {
     @Transactional(readOnly = true)
     public List<RestaurantTable> getAvailableTables(Long restaurantId, LocalDate date, LocalTime time) {
         Restaurant restaurant = getRestaurantById(restaurantId);
+
         LocalDateTime requestStart = LocalDateTime.of(date, time);
-        LocalDateTime requestEnd = requestStart.plusHours(DINING_DURATION_HOURS);
-        LocalDateTime searchStart = requestStart.minusHours(DINING_DURATION_HOURS);
-        LocalDateTime searchEnd = requestEnd.plusHours(DINING_DURATION_HOURS);
+        LocalDateTime requestEnd = requestStart.plusHours(Reservation.DINING_DURATION_HOURS);
+        LocalDateTime searchStart = requestStart.minusHours(Reservation.DINING_DURATION_HOURS);
+        LocalDateTime searchEnd = requestEnd.plusHours(Reservation.DINING_DURATION_HOURS);
 
         List<Reservation> existingReservations = reservationRepository.findPotentialConflictsForRestaurant(
                 restaurantId,
@@ -79,7 +79,7 @@ public class RestaurantService {
         Set<Long> bookedTableIds = existingReservations.stream()
                 .filter(res -> {
                     LocalDateTime existingStart = res.getReservationTime();
-                    LocalDateTime existingEnd = existingStart.plusHours(DINING_DURATION_HOURS);
+                    LocalDateTime existingEnd = existingStart.plusHours(Reservation.DINING_DURATION_HOURS);
                     return existingStart.isBefore(requestEnd) && existingEnd.isAfter(requestStart);
                 })
                 .map(res -> res.getTable().getId())

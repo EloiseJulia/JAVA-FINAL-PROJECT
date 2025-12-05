@@ -15,7 +15,6 @@ import java.util.List;
 @Transactional
 public class ReservationService {
 
-    private static final int DINING_DURATION_HOURS = 2;
     private static final String MSG_TABLE_NOT_FOUND = "Table not found";
     private static final String MSG_CUSTOMER_NOT_FOUND = "Customer not found";
     private static final String MSG_RESERVATION_NOT_FOUND = "Reservation not found";
@@ -51,7 +50,6 @@ public class ReservationService {
         reservation.setTable(table);
         reservation.setReservationTime(request.dateTime());
         reservation.setGuestCount(request.guestCount());
-
         reservation.setStatus(ReservationStatus.PENDING);
 
         return reservationRepository.save(reservation);
@@ -59,6 +57,7 @@ public class ReservationService {
 
     public Reservation updateStatus(Long id, String statusStr) {
         Reservation reservation = getReservationById(id);
+
         ReservationStatus newStatus;
         try {
             newStatus = ReservationStatus.valueOf(statusStr.toUpperCase());
@@ -83,6 +82,7 @@ public class ReservationService {
 
     public void cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
+
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
                 reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException(MSG_CANNOT_CANCEL);
@@ -118,9 +118,9 @@ public class ReservationService {
         checkOpeningHours(table.getRestaurant(), request.dateTime().toLocalTime());
 
         LocalDateTime newStart = request.dateTime();
-        LocalDateTime newEnd = newStart.plusHours(DINING_DURATION_HOURS);
-        LocalDateTime searchStart = newStart.minusHours(DINING_DURATION_HOURS);
-        LocalDateTime searchEnd = newEnd.plusHours(DINING_DURATION_HOURS);
+        LocalDateTime newEnd = newStart.plusHours(Reservation.DINING_DURATION_HOURS);
+        LocalDateTime searchStart = newStart.minusHours(Reservation.DINING_DURATION_HOURS);
+        LocalDateTime searchEnd = newEnd.plusHours(Reservation.DINING_DURATION_HOURS);
 
         List<Reservation> candidates = reservationRepository.findPotentialConflictsForTable(
                 table.getId(),
@@ -130,7 +130,7 @@ public class ReservationService {
 
         for (Reservation existing : candidates) {
             LocalDateTime existingStart = existing.getReservationTime();
-            LocalDateTime existingEnd = existingStart.plusHours(DINING_DURATION_HOURS);
+            LocalDateTime existingEnd = existingStart.plusHours(Reservation.DINING_DURATION_HOURS);
 
             boolean overlap = existingStart.isBefore(newEnd) && existingEnd.isAfter(newStart);
             if (overlap) {
@@ -140,7 +140,7 @@ public class ReservationService {
     }
 
     private void checkOpeningHours(Restaurant restaurant, LocalTime requestTime) {
-        LocalTime diningEndTime = requestTime.plusHours(DINING_DURATION_HOURS);
+        LocalTime diningEndTime = requestTime.plusHours(Reservation.DINING_DURATION_HOURS);
         if (requestTime.isBefore(restaurant.getOpeningTime()) ||
                 diningEndTime.isAfter(restaurant.getClosingTime())) {
             throw new ConflictException(MSG_OUTSIDE_HOURS);
