@@ -1,0 +1,180 @@
+### Restaurant Reservation System API Tests
+### Base URL: http://localhost:8081
+
+#################### Restaurant Management API ####################
+
+### 1. Create Restaurant
+POST http://localhost:8081/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Test Restaurant",
+  "address": {
+    "street": "Test Street 123",
+    "city": "Test City",
+    "state": "Test State",
+    "zipCode": "123456",
+    "country": "China"
+  },
+  "phone": "010-12345678",
+  "openingTime": "09:00:00",
+  "closingTime": "22:00:00"
+}
+
+### 2. Get All Restaurants
+GET http://localhost:8081/api/restaurants
+
+### 3. Get Specific Restaurant
+GET http://localhost:8081/api/restaurants/1
+
+### 4. Update Restaurant Information
+PUT http://localhost:8081/api/restaurants/1
+Content-Type: application/json
+
+{
+  "name": "Updated Test Restaurant",
+  "phone": "010-87654321"
+}
+
+### 5. Check Restaurant Availability
+GET http://localhost:8081/api/restaurants/1/availability?date=2025-12-10&startTime=12:00:00&endTime=14:00:00&guests=4
+
+### 6. Delete Restaurant
+DELETE http://localhost:8081/api/restaurants/1
+
+#################### Customer Management API ####################
+
+### 7. Create Customer
+POST http://localhost:8081/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "13800138000"
+}
+
+### 8. Get All Customers
+GET http://localhost:8081/api/customers
+
+### 9. Get Specific Customer
+GET http://localhost:8081/api/customers/1
+
+#################### Table Management API ####################
+
+### 10. Create Table
+POST http://localhost:8081/api/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 1,
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+### 11. Create More Tables for Testing
+POST http://localhost:8081/api/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 2,
+  "capacity": 6,
+  "restaurantId": 1
+}
+
+### 12. Create Another Small Table
+POST http://localhost:8081/api/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 3,
+  "capacity": 2,
+  "restaurantId": 1
+}
+
+### 13. Get All Tables
+GET http://localhost:8081/api/tables
+
+### 14. Get Specific Table by ID
+GET http://localhost:8081/api/tables/1
+
+### 15. Get All Tables for Specific Restaurant
+GET http://localhost:8081/api/tables/restaurant/1
+
+### 16. Get Tables by Minimum Capacity
+GET http://localhost:8081/api/tables/capacity/4
+
+### 17. Update Table Information
+PUT http://localhost:8081/api/tables/2
+Content-Type: application/json
+
+{
+  "tableNumber": 10,
+  "capacity": 8,
+  "restaurantId": 1
+}
+
+### 18. Delete Table
+DELETE http://localhost:8081/api/tables/3
+
+#################### Reservation Management API ####################
+
+### 19. Create Reservation
+POST http://localhost:8081/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-10",
+  "startTime": "18:00:00",
+  "endTime": "20:00:00",
+  "numberOfGuests": 4
+}
+
+### 20. Get Reservation Details
+GET http://localhost:8081/api/reservations/1
+
+### 21. Get Customer's Reservation History
+GET http://localhost:8081/api/reservations?customerId=1
+
+### 22. Cancel Reservation
+PUT http://localhost:8081/api/reservations/1/cancel
+
+#################### Validation Tests ####################
+
+### 23. Test Invalid Number of Guests (Should Fail)
+POST http://localhost:8081/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-10",
+  "startTime": "18:00:00",
+  "endTime": "20:00:00",
+  "numberOfGuests": 0
+}
+
+### 24. Test Past Date (Should Fail)
+POST http://localhost:8081/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2020-01-01",
+  "startTime": "18:00:00",
+  "endTime": "20:00:00",
+  "numberOfGuests": 4
+}
+
+### 25. Test Duplicate Email (Should Fail)
+POST http://localhost:8081/api/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "john.doe@example.com",
+  "phone": "13900139000"
+}
