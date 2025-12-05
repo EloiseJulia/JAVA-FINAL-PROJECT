@@ -8,8 +8,7 @@ import com.restaurant.reservation_api.enums.Role;
 import java.util.ArrayList;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "customers")
@@ -48,7 +47,6 @@ public class Customer {
         this.userName = userName;
         this.email = email;
         this.password = password;
-        this.role = Role.CUSTOMER;
     }
 
     public Long getId() {

@@ -5,9 +5,7 @@ import java.time.LocalDateTime;
 import com.restaurant.reservation_api.enums.ReservationStatus;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "reservations")
@@ -28,13 +26,13 @@ public class Reservation {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private ReservationStatus status;
+    private ReservationStatus status = ReservationStatus.PENDING;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     private RestaurantTable table;
 
@@ -48,7 +46,6 @@ public class Reservation {
         this.guestCount = guestCount;
         this.customer = customer;
         this.table = table;
-        this.status = ReservationStatus.PENDING;
     }
 
     public Long getId() {
