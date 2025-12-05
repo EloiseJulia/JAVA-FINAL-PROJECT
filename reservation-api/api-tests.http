@@ -1,0 +1,100 @@
+### Get all restaurants
+GET http://localhost:8080/api/restaurants
+
+### Get restaurant by ID
+GET http://localhost:8080/api/restaurants/1
+
+### Check availability for restaurant 1 at a given start time
+GET http://localhost:8080/api/restaurants/1/availability?start=2025-12-04T18:00:00
+
+### Create a restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "ShaXian Restaurant",
+  "address": "Changan University, Xi'an",
+  "phone": "010-2222",
+  "openTime": "10:00:00",
+  "closeTime": "20:00:00",
+  "tables": [
+    { "name": "T1", "capacity": 3 },
+    { "name": "T2", "capacity": 6 }
+  ]
+}
+
+### Create customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Rick",
+  "email": "rick@example.com",
+  "phone": "010111222"
+}
+
+### Create a reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "guests": 2,
+  "startTime": "2025-12-04T18:00:00"
+}
+
+### Try double-booking same table (return 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "guests": 2,
+  "startTime": "2025-12-04T18:30:00"
+}
+
+### Try booking in the past (return 400)
+POST http://localhost:8080/api/reservations?lang=en
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "guests": 2,
+  "startTime": "2020-01-01T10:00:00"
+}
+
+### Try booking outside opening hours (return 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "guests": 2,
+  "startTime": "2025-12-04T23:00:00"
+}
+
+### Try exceeding table capacity (return 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "guests": 5,
+  "startTime": "2025-12-05T18:00:00"
+}
+
+### Cancel a reservation
+POST http://localhost:8080/api/reservations/1/cancel
+
+### Get customer reservations
+GET http://localhost:8080/api/customers/1/reservations
