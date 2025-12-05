@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.service;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -10,6 +11,7 @@ import com.restaurant.reservation_api.constant.BusinessConstants;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.enums.ReservationStatus;
+import com.restaurant.reservation_api.exception.BadRequestException;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
@@ -89,6 +91,16 @@ public class ReservationService {
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", request.getRestaurantId()));
 
+        LocalTime requestTime = request.getReservationTime().toLocalTime();
+        LocalTime open = restaurant.getOpeningTime();
+        LocalTime close = restaurant.getClosingTime();
+
+        if (requestTime.isBefore(open)
+                || requestTime.isAfter(close.minusHours(BusinessConstants.LAST_SEATING_BUFFER_HOURS))) {
+            throw new BadRequestException(
+                    "Restaurant is closed at the selected time. Opening hours: " + open + " - " + close);
+        }
+
         Customer customer = customerRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
@@ -106,7 +118,7 @@ public class ReservationService {
 
     private boolean isTableAvailable(Long tableId, LocalDateTime start, LocalDateTime end) {
         LocalDateTime startOfDay = start.toLocalDate().atStartOfDay();
-        LocalDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1);
+        LocalDateTime endOfDay = LocalDateTime.of(start.toLocalDate(), LocalTime.MAX);
 
         List<Reservation> todaysReservations = reservationRepository
                 .findByTableIdAndReservationTimeBetweenAndStatusNot(
@@ -114,7 +126,7 @@ public class ReservationService {
 
         for (Reservation existing : todaysReservations) {
             LocalDateTime existingStart = existing.getReservationTime();
-            LocalDateTime existingEnd = existingStart.plusHours(2);
+            LocalDateTime existingEnd = existingStart.plusHours(BusinessConstants.DINING_DURATION_HOURS);
 
             if (start.isBefore(existingEnd) && end.isAfter(existingStart)) {
                 return false;
