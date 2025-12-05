@@ -1,32 +1,31 @@
 # api-tests.http
 
-### 1. 初始化数据检查
-### 获取所有餐厅 - 用于获取初始数据
+### 1. Initial data check
 GET http://localhost:8080/api/restaurants
 
-### 2. 获取餐厅详情
+### 2. Get restaurant details
 GET http://localhost:8080/api/restaurants/1
 
-### 3. 获取餐厅餐桌列表
+### 3. Get restaurant table list
 GET http://localhost:8080/api/restaurants/1/tables
 
-### 4. 创建顾客
+### 4. Create customer
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "name": "测试顾客",
+  "name": "Bob",
   "email": "test@example.com",
   "phoneNumber": "13300001101"
 }
 
-### 5. 获取所有顾客
+### 5. Get all customers
 GET http://localhost:8080/api/customers
 
-### 6. 获取顾客信息
+### 6. Get customer info
 GET http://localhost:8080/api/customers/1
 
-### 7. 检查可用性 - 正常时间
+### 7. Check availability - noon
 POST http://localhost:8080/api/availability
 Content-Type: application/json
 
@@ -35,7 +34,7 @@ Content-Type: application/json
   "date": "2025-12-10T12:00:00"
 }
 
-### 8. 检查可用性 - 晚上时间
+### 8. Check availability - evening
 POST http://localhost:8080/api/availability
 Content-Type: application/json
 
@@ -44,7 +43,7 @@ Content-Type: application/json
   "date": "2025-12-10T19:00:00"
 }
 
-### 9. 创建预订 - 中午时段
+### 9. Create reservation - noon
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -55,13 +54,13 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 10. 获取预订详情
+### 10. Get reservation details
 GET http://localhost:8080/api/reservations/1
 
-### 11. 获取顾客所有预订
+### 11. Get all reservations for customer
 GET http://localhost:8080/api/reservations/customer/1
 
-### 12. 第二个顾客创建预订 - 同一时间段不同餐桌
+### 12. Create second reservation - same time, different table
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -72,7 +71,7 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 13. 第三个顾客创建预订 - 不同时间段同一餐桌
+### 13. Create third reservation - different time, same table
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -83,7 +82,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 14. 检查可用性 - 预订后的时间段
+### 14. Check availability - after reservations
 POST http://localhost:8080/api/availability
 Content-Type: application/json
 
@@ -92,10 +91,10 @@ Content-Type: application/json
   "date": "2025-12-10T12:00:00"
 }
 
-### 15. 取消第一个顾客的预订
+### 15. Cancel first reservation
 PUT http://localhost:8080/api/reservations/1/cancel
 
-### 16. 再次检查可用性 - 取消后的时间段
+### 16. Check availability again
 POST http://localhost:8080/api/availability
 Content-Type: application/json
 
@@ -104,13 +103,13 @@ Content-Type: application/json
   "date": "2025-12-10T12:00:00"
 }
 
-### 17. 获取取消后的预订详情
+### 17. Get cancelled reservation details
 GET http://localhost:8080/api/reservations/1
 
-### 18. 获取第一个顾客的所有预订（包含已取消的）
+### 18. Get all reservations for first customer
 GET http://localhost:8080/api/reservations/customer/1
 
-### 19. 尝试在取消的时间段重新预订
+### 19. Attempt to rebook cancelled time
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -121,13 +120,13 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 20. 获取所有预订
+### 20. Get all reservations
 GET http://localhost:8080/api/reservations
 
-### 21. 获取特定餐桌的预订历史
+### 21. Get reservation history for a table
 GET http://localhost:8080/api/reservations/table/1
 
-### 22. 错误测试：双重预订（时间冲突）
+### 22. Error test: Double booking (conflict)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -138,7 +137,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 23. 错误测试：过去时间预订
+### 23. Error test: Reservation in the past
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -149,7 +148,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 24. 错误测试：超过餐桌容量
+### 24. Error test: Exceed table capacity
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -160,7 +159,7 @@ Content-Type: application/json
   "numberOfGuests": 10
 }
 
-### 25. 错误测试：无效顾客ID
+### 25. Error test: Invalid customer ID
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -171,7 +170,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 26. 错误测试：无效餐桌ID
+### 26. Error test: Invalid table ID
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -182,19 +181,19 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 27. 错误测试：无效预订ID
+### 27. Error test: Invalid reservation ID
 GET http://localhost:8080/api/reservations/999
 
-### 28. 错误测试：无效顾客ID
+### 28. Error test: Invalid customer ID
 GET http://localhost:8080/api/customers/999
 
-### 29. 错误测试：无效餐厅ID
+### 29. Error test: Invalid restaurant ID
 GET http://localhost:8080/api/restaurants/999
 
-### 30. 错误测试：无效餐厅ID获取餐桌
+### 30. Error test: Invalid restaurant ID when fetching tables
 GET http://localhost:8080/api/restaurants/999/tables
 
-### 31. 错误测试：无效可用性检查
+### 31. Error test: Invalid availability check
 POST http://localhost:8080/api/availability
 Content-Type: application/json
 
@@ -203,20 +202,20 @@ Content-Type: application/json
   "date": "2025-12-10T12:00:00"
 }
 
-### 32. 错误测试：取消已取消的预订
+### 32. Error test: Cancel an already cancelled reservation
 PUT http://localhost:8080/api/reservations/1/cancel
 
-### 33. 错误测试：创建顾客 - 邮箱重复
+### 33. Error test: Create customer with duplicate email
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "name": "重复邮箱顾客",
+  "name": "Alice",
   "email": "test@example.com",
   "phoneNumber": "13300001105"
 }
 
-### 34. 边界测试：最小用餐人数
+### 34. Boundary test: Minimum number of guests
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -227,7 +226,7 @@ Content-Type: application/json
   "numberOfGuests": 1
 }
 
-### 35. 边界测试：恰好等于餐桌容量
+### 35. Boundary test: Exactly equal to table capacity
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -238,7 +237,7 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 36. 边界测试：餐厅开门时间预订
+### 36. Boundary test: Restaurant opening time
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -249,7 +248,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 37. 边界测试：餐厅关门前最后一小时预订
+### 37. Boundary test: Last hour before closing
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -260,7 +259,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 38. 性能测试：检查未来多天的可用性
+### 38. Performance test: Check availability for another day
 POST http://localhost:8080/api/availability
 Content-Type: application/json
 
@@ -269,14 +268,14 @@ Content-Type: application/json
   "date": "2025-12-11T12:00:00"
 }
 
-### 39. 数据一致性测试：获取所有数据并验证关系
+### 39. Data consistency test
 GET http://localhost:8080/api/reservations
 
-### 40. 取消第二个预订
+### 40. Cancel second reservation
 PUT http://localhost:8080/api/reservations/2/cancel
 
-### 41. 取消第三个预订
+### 41. Cancel third reservation
 PUT http://localhost:8080/api/reservations/3/cancel
 
-### 42. 最终状态检查：获取所有预订状态
+### 42. Final check: Get all reservation statuses
 GET http://localhost:8080/api/reservations

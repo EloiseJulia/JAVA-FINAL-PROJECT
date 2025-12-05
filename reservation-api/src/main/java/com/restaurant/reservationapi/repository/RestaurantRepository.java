@@ -1,4 +1,3 @@
-// repository/RestaurantRepository.java
 package com.restaurant.reservationapi.repository;
 
 import com.restaurant.reservationapi.model.Restaurant;

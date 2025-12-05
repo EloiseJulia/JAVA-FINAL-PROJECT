@@ -1,4 +1,3 @@
-// dto/response/TimeSlot.java
 package com.restaurant.reservationapi.dto.response;
 
 import java.time.LocalDateTime;
@@ -14,7 +13,6 @@ public class TimeSlot {
         this.endTime = endTime;
     }
 
-    // Getter和Setter
     public LocalDateTime getStartTime() { return startTime; }
     public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
 

@@ -1,4 +1,3 @@
-// dto/request/CreateCustomerRequest.java
 package com.restaurant.reservationapi.dto.request;
 
 import jakarta.validation.constraints.Email;
@@ -6,17 +5,16 @@ import jakarta.validation.constraints.NotBlank;
 
 public class CreateCustomerRequest {
 
-    @NotBlank(message = "姓名不能为空")
+    @NotBlank(message = "Name cannot be empty")
     private String name;
 
-    @Email(message = "邮箱格式不正确")
-    @NotBlank(message = "邮箱不能为空")
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email cannot be empty")
     private String email;
 
-    @NotBlank(message = "电话号码不能为空")
+    @NotBlank(message = "Phone number cannot be empty")
     private String phoneNumber;
 
-    // Getter和Setter
     public String getName() {
         return name;
     }

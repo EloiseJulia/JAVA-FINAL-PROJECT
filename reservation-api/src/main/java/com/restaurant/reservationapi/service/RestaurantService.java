@@ -1,11 +1,9 @@
-// service/RestaurantService.java
 package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.response.RestaurantResponse;
 import com.restaurant.reservationapi.dto.response.TableResponse;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Restaurant;
-import com.restaurant.reservationapi.model.DiningTable;
 import com.restaurant.reservationapi.repository.RestaurantRepository;
 import com.restaurant.reservationapi.repository.TableRepository;
 import com.restaurant.reservationapi.util.DtoConverter;
@@ -45,12 +43,12 @@ public class RestaurantService {
 
     private Restaurant findRestaurantById(Long id) {
         return restaurantRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在，ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found, ID: " + id));
     }
 
     private void validateRestaurantExists(Long restaurantId) {
         if (!restaurantRepository.existsById(restaurantId)) {
-            throw new ResourceNotFoundException("餐厅不存在，ID: " + restaurantId);
+            throw new ResourceNotFoundException("Restaurant not found, ID: " + restaurantId);
         }
     }
 

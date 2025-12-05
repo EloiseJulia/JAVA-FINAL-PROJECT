@@ -1,4 +1,3 @@
-// exception/ResourceNotFoundException.java
 package com.restaurant.reservationapi.exception;
 
 public class ResourceNotFoundException extends RuntimeException {

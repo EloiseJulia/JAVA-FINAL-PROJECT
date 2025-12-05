@@ -1,4 +1,3 @@
-// controller/AvailabilityController.java
 package com.restaurant.reservationapi.controller;
 
 import com.restaurant.reservationapi.dto.request.AvailabilityRequest;

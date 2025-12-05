@@ -14,11 +14,11 @@ public class DiningTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "桌号不能为空")
+    @NotNull(message = "Table number cannot be null")
     @Column(nullable = false, unique = true)
     private Integer tableNumber;
 
-    @Min(value = MIN_TABLE_CAPACITY, message = "餐桌容量必须至少为" + MIN_TABLE_CAPACITY)
+    @Min(value = MIN_TABLE_CAPACITY, message = "Table capacity must be at least " + MIN_TABLE_CAPACITY)
     @Column(nullable = false)
     private Integer capacity;
 
@@ -26,7 +26,6 @@ public class DiningTable {
     @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
 
-    // 构造方法
     public DiningTable() {}
 
     public DiningTable(Integer tableNumber, Integer capacity) {
@@ -34,7 +33,6 @@ public class DiningTable {
         this.capacity = capacity;
     }
 
-    // Getter和Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

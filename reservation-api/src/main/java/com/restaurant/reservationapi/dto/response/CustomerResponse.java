@@ -1,4 +1,3 @@
-// dto/response/CustomerResponse.java
 package com.restaurant.reservationapi.dto.response;
 
 public class CustomerResponse {
@@ -7,7 +6,6 @@ public class CustomerResponse {
     private String email;
     private String phoneNumber;
 
-    // 构造方法
     public CustomerResponse() {
     }
 
@@ -18,7 +16,6 @@ public class CustomerResponse {
         this.phoneNumber = phoneNumber;
     }
 
-    // Getter和Setter
     public Long getId() {
         return id;
     }

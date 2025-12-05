@@ -1,4 +1,3 @@
-// dto/request/CreateReservationRequest.java
 package com.restaurant.reservationapi.dto.request;
 
 import jakarta.validation.constraints.Future;
@@ -8,24 +7,22 @@ import java.time.LocalDateTime;
 
 public class CreateReservationRequest {
 
-    // 常量定义
     public static final int MIN_GUESTS = 1;
 
-    @NotNull(message = "顾客ID不能为空")
+    @NotNull(message = "Customer ID cannot be null")
     private Long customerId;
 
-    @NotNull(message = "餐桌ID不能为空")
+    @NotNull(message = "Table ID cannot be null")
     private Long tableId;
 
-    @Future(message = "预订时间必须是未来时间")
-    @NotNull(message = "预订时间不能为空")
+    @Future(message = "Reservation time must be in the future")
+    @NotNull(message = "Reservation time cannot be null")
     private LocalDateTime reservationTime;
 
-    @Min(value = MIN_GUESTS, message = "用餐人数必须至少为" + MIN_GUESTS)
-    @NotNull(message = "用餐人数不能为空")
+    @Min(value = MIN_GUESTS, message = "Number of guests must be at least " + MIN_GUESTS)
+    @NotNull(message = "Number of guests cannot be null")
     private Integer numberOfGuests;
 
-    // Getter和Setter
     public Long getCustomerId() {
         return customerId;
     }

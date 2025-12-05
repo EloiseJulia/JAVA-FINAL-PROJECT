@@ -1,4 +1,3 @@
-// dto/response/AvailabilityResponse.java
 package com.restaurant.reservationapi.dto.response;
 
 import java.time.LocalDateTime;
@@ -17,7 +16,6 @@ public class AvailabilityResponse {
         this.availableTables = availableTables;
     }
 
-    // Getter和Setter
     public Long getRestaurantId() { return restaurantId; }
     public void setRestaurantId(Long restaurantId) { this.restaurantId = restaurantId; }
 

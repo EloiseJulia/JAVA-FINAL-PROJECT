@@ -1,4 +1,3 @@
-// model/Reservation.java
 package com.restaurant.reservationapi.model;
 
 import jakarta.persistence.*;
@@ -11,7 +10,6 @@ import java.time.LocalDateTime;
 @Table(name = "reservations")
 public class Reservation {
 
-    // 常量定义
     public static final int RESERVATION_DURATION_HOURS = 2;
     public static final int MIN_GUESTS = 1;
 
@@ -19,17 +17,16 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Future(message = "预订时间必须是未来时间")
-    @NotNull(message = "预订时间不能为空")
+    @Future(message = "Reservation time must be in the future")
+    @NotNull(message = "Reservation time cannot be null")
     @Column(nullable = false)
     private LocalDateTime reservationTime;
 
-    // 新增：结束时间字段
-    @NotNull(message = "结束时间不能为空")
+    @NotNull(message = "End time cannot be null")
     @Column(nullable = false)
     private LocalDateTime endTime;
 
-    @Min(value = MIN_GUESTS, message = "用餐人数必须至少为" + MIN_GUESTS)
+    @Min(value = MIN_GUESTS, message = "Number of guests must be at least " + MIN_GUESTS)
     @Column(nullable = false)
     private Integer numberOfGuests;
 
@@ -45,26 +42,24 @@ public class Reservation {
     @JoinColumn(name = "table_id", nullable = false)
     private DiningTable table;
 
-    // 构造方法
     public Reservation() {}
 
     public Reservation(LocalDateTime reservationTime, Integer numberOfGuests,
                        Customer customer, DiningTable table) {
         this.reservationTime = reservationTime;
-        this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS); // 使用常量
+        this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
         this.numberOfGuests = numberOfGuests;
         this.customer = customer;
         this.table = table;
     }
 
-    // Getter和Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
     public LocalDateTime getReservationTime() { return reservationTime; }
     public void setReservationTime(LocalDateTime reservationTime) {
         this.reservationTime = reservationTime;
-        this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS); // 使用常量
+        this.endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
     }
 
     public LocalDateTime getEndTime() { return endTime; }

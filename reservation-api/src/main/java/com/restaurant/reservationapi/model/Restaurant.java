@@ -15,28 +15,27 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "餐厅名称不能为空")
+    @NotBlank(message = "Restaurant name cannot be empty")
     @Column(nullable = false)
     private String name;
 
-    @NotBlank(message = "地址不能为空")
+    @NotBlank(message = "Address cannot be empty")
     private String address;
 
-    @NotBlank(message = "电话号码不能为空")
+    @NotBlank(message = "Phone number cannot be empty")
     private String phoneNumber;
 
-    @NotNull(message = "开业时间不能为空")
+    @NotNull(message = "Opening time cannot be empty")
     @Column(nullable = false)
     private LocalTime openingTime;
 
-    @NotNull(message = "关门时间不能为空")
+    @NotNull(message = "Closing time cannot be empty")
     @Column(nullable = false)
     private LocalTime closingTime;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<DiningTable> tables = new ArrayList<>();
 
-    // 构造方法
     public Restaurant() {}
 
     public Restaurant(String name, String address, String phoneNumber,
@@ -48,7 +47,6 @@ public class Restaurant {
         this.closingTime = closingTime;
     }
 
-    // Getter和Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -69,9 +67,4 @@ public class Restaurant {
 
     public List<DiningTable> getTables() { return tables; }
     public void setTables(List<DiningTable> tables) { this.tables = tables; }
-
-    public void addTable(DiningTable table) {
-        tables.add(table);
-        table.setRestaurant(this);
-    }
 }

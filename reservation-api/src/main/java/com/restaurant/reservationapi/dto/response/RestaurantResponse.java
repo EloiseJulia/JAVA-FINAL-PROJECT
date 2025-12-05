@@ -1,4 +1,3 @@
-// dto/response/RestaurantResponse.java
 package com.restaurant.reservationapi.dto.response;
 
 import java.time.LocalTime;
@@ -11,7 +10,6 @@ public class RestaurantResponse {
     private LocalTime openingTime;
     private LocalTime closingTime;
 
-    // 构造方法
     public RestaurantResponse() {
     }
 
@@ -25,7 +23,6 @@ public class RestaurantResponse {
         this.closingTime = closingTime;
     }
 
-    // Getter和Setter
     public Long getId() {
         return id;
     }

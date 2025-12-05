@@ -1,4 +1,3 @@
-// dto/response/ReservationResponse.java
 package com.restaurant.reservationapi.dto.response;
 
 import com.restaurant.reservationapi.model.ReservationStatus;
@@ -7,14 +6,13 @@ import java.time.LocalDateTime;
 public class ReservationResponse {
     private Long id;
     private LocalDateTime reservationTime;
-    private LocalDateTime endTime; // 新增结束时间字段
+    private LocalDateTime endTime;
     private Integer numberOfGuests;
     private ReservationStatus status;
     private CustomerResponse customer;
     private TableResponse table;
     private RestaurantResponse restaurant;
 
-    // 构造方法
     public ReservationResponse() {
     }
 
@@ -32,7 +30,6 @@ public class ReservationResponse {
         this.restaurant = restaurant;
     }
 
-    // Getter和Setter
     public Long getId() {
         return id;
     }

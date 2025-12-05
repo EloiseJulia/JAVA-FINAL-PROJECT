@@ -1,4 +1,3 @@
-// service/ReservationService.java
 package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.request.CreateReservationRequest;
@@ -94,18 +93,18 @@ public class ReservationService {
 
     private void validateReservationRequest(CreateReservationRequest request) {
         if (request.getReservationTime().isBefore(LocalDateTime.now())) {
-            throw new ValidationException("不能预订过去的时间");
+            throw new ValidationException("Cannot create a reservation in the past.");
         }
     }
 
     private Customer findCustomerById(Long customerId) {
         return customerRepository.findById(customerId)
-                .orElseThrow(() -> new ResourceNotFoundException("顾客不存在，ID: " + customerId));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found, ID: " + customerId));
     }
 
     private DiningTable findTableById(Long tableId) {
         return tableRepository.findById(tableId)
-                .orElseThrow(() -> new ResourceNotFoundException("餐桌不存在，ID: " + tableId));
+                .orElseThrow(() -> new ResourceNotFoundException("Dining table not found, ID: " + tableId));
     }
 
     private void validateBusinessRules(CreateReservationRequest request, DiningTable table) {
@@ -116,7 +115,7 @@ public class ReservationService {
 
     private void validateCapacity(CreateReservationRequest request, DiningTable table) {
         if (request.getNumberOfGuests() > table.getCapacity()) {
-            throw new ConflictException("用餐人数超过餐桌容量。餐桌容量: " + table.getCapacity());
+            throw new ConflictException("Guest count exceeds table capacity. Table capacity: " + table.getCapacity());
         }
     }
 
@@ -127,7 +126,7 @@ public class ReservationService {
 
         if (reservationTime.isBefore(restaurant.getOpeningTime()) ||
                 reservationEndTime.isAfter(restaurant.getClosingTime())) {
-            throw new ConflictException("预订时间不在餐厅营业时间内。营业时间: " +
+            throw new ConflictException("Reservation time is outside restaurant operating hours. Hours: " +
                     restaurant.getOpeningTime() + " - " + restaurant.getClosingTime());
         }
     }
@@ -141,7 +140,7 @@ public class ReservationService {
                 Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED));
 
         if (!conflicts.isEmpty()) {
-            throw new ConflictException("该时间段餐桌已被预订");
+            throw new ConflictException("This table is already booked for the selected time slot.");
         }
     }
 
@@ -159,27 +158,27 @@ public class ReservationService {
 
     private Reservation findReservationById(Long reservationId) {
         return reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ResourceNotFoundException("预订不存在，ID: " + reservationId));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found, ID: " + reservationId));
     }
 
     private void validateCancellation(Reservation reservation) {
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
-            throw new ConflictException("预订已取消");
+            throw new ConflictException("Reservation is already cancelled.");
         }
         if (reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("已完成的预订不能取消");
+            throw new ConflictException("Completed reservations cannot be cancelled.");
         }
     }
 
     private void validateTableExists(Long tableId) {
         if (!tableRepository.existsById(tableId)) {
-            throw new ResourceNotFoundException("餐桌不存在，ID: " + tableId);
+            throw new ResourceNotFoundException("Dining table not found, ID: " + tableId);
         }
     }
 
     private void validateCustomerExists(Long customerId) {
         if (!customerRepository.existsById(customerId)) {
-            throw new ResourceNotFoundException("顾客不存在，ID: " + customerId);
+            throw new ResourceNotFoundException("Customer not found, ID: " + customerId);
         }
     }
 }

@@ -1,4 +1,3 @@
-// dto/request/AvailabilityRequest.java
 package com.restaurant.reservationapi.dto.request;
 
 import jakarta.validation.constraints.Future;
@@ -8,14 +7,13 @@ import java.time.LocalDateTime;
 
 public class AvailabilityRequest {
 
-    @NotNull(message = "餐厅ID不能为空")
+    @NotNull(message = "Restaurant ID cannot be null")
     private Long restaurantId;
 
-    @Future(message = "查询日期必须是未来时间")
-    @NotNull(message = "查询日期不能为空")
+    @Future(message = "Query date must be in the future")
+    @NotNull(message = "Query date cannot be null")
     private LocalDateTime date;
 
-    // Getter和Setter
     public Long getRestaurantId() {
         return restaurantId;
     }

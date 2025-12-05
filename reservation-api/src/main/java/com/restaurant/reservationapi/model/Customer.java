@@ -1,4 +1,3 @@
-// model/Customer.java
 package com.restaurant.reservationapi.model;
 
 import jakarta.persistence.*;
@@ -15,22 +14,21 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "姓名不能为空")
+    @NotBlank(message = "Name cannot be empty")
     @Column(nullable = false)
     private String name;
 
-    @Email(message = "邮箱格式不正确")
-    @NotBlank(message = "邮箱不能为空")
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email cannot be empty")
     @Column(nullable = false, unique = true)
     private String email;
 
-    @NotBlank(message = "电话号码不能为空")
+    @NotBlank(message = "Phone number cannot be empty")
     private String phoneNumber;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Reservation> reservations = new ArrayList<>();
 
-    // 构造方法
     public Customer() {}
 
     public Customer(String name, String email, String phoneNumber) {
@@ -39,7 +37,6 @@ public class Customer {
         this.phoneNumber = phoneNumber;
     }
 
-    // Getter和Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -54,9 +51,4 @@ public class Customer {
 
     public List<Reservation> getReservations() { return reservations; }
     public void setReservations(List<Reservation> reservations) { this.reservations = reservations; }
-
-    public void addReservation(Reservation reservation) {
-        reservations.add(reservation);
-        reservation.setCustomer(this);
-    }
 }

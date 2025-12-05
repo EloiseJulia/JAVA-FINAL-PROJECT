@@ -1,4 +1,3 @@
-// Application.java
 package com.restaurant.reservationapi;
 
 import org.springframework.boot.SpringApplication;

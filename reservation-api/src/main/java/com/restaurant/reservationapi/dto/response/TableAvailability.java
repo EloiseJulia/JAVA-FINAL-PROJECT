@@ -1,4 +1,3 @@
-// dto/response/TableAvailability.java
 package com.restaurant.reservationapi.dto.response;
 
 import java.util.List;
@@ -14,7 +13,6 @@ public class TableAvailability {
         this.availableSlots = availableSlots;
     }
 
-    // Getter和Setter
     public TableResponse getTable() { return table; }
     public void setTable(TableResponse table) { this.table = table; }
 

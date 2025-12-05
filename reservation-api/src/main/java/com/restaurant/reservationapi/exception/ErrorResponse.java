@@ -1,4 +1,3 @@
-// exception/ErrorResponse.java (增强版)
 package com.restaurant.reservationapi.exception;
 
 import org.springframework.http.HttpStatus;
@@ -30,7 +29,6 @@ public class ErrorResponse {
         this.errors = errors;
     }
 
-    // Getter和Setter
     public int getStatus() { return status; }
     public void setStatus(int status) { this.status = status; }
 

@@ -1,4 +1,3 @@
-// service/CustomerService.java
 package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.request.CreateCustomerRequest;
@@ -45,7 +44,7 @@ public class CustomerService {
 
     private void validateEmailUniqueness(String email) {
         if (customerRepository.existsByEmail(email)) {
-            throw new ConflictException("邮箱已被注册: " + email);
+            throw new ConflictException("Email already registered: " + email);
         }
     }
 
@@ -59,6 +58,6 @@ public class CustomerService {
 
     private Customer findCustomerById(Long id) {
         return customerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("顾客不存在，ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found, ID: " + id));
     }
 }

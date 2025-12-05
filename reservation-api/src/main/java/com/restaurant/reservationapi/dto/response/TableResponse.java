@@ -1,13 +1,11 @@
-// dto/response/TableResponse.java
 package com.restaurant.reservationapi.dto.response;
 
 public class TableResponse {
     private Long id;
     private Integer tableNumber;
     private Integer capacity;
-    private Long restaurantId;  // 只保留餐厅ID，而不是完整对象
+    private Long restaurantId;
 
-    // 构造方法
     public TableResponse() {
     }
 
@@ -18,7 +16,6 @@ public class TableResponse {
         this.restaurantId = restaurantId;
     }
 
-    // Getter和Setter
     public Long getId() {
         return id;
     }

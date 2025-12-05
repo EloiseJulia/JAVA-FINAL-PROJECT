@@ -1,4 +1,3 @@
-// service/AvailabilityService.java
 package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.request.AvailabilityRequest;
@@ -27,7 +26,6 @@ import java.util.stream.Collectors;
 @Service
 public class AvailabilityService {
 
-    // 常量定义
     private static final int SLOT_DURATION_HOURS = 2;
     private static final int TIME_SLOT_INTERVAL_MINUTES = 30;
     private static final int MINUTES_IN_HALF_HOUR = 30;
@@ -55,13 +53,13 @@ public class AvailabilityService {
 
     private void validateRequest(AvailabilityRequest request) {
         if (request.getDate().isBefore(LocalDateTime.now())) {
-            throw new ValidationException("不能查询过去时间的可用性");
+            throw new ValidationException("Cannot check availability for past times");
         }
     }
 
     private Restaurant getRestaurantById(Long restaurantId) {
         return restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在，ID: " + restaurantId));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found, ID: " + restaurantId));
     }
 
     private List<DiningTable> getRestaurantTables(Long restaurantId) {

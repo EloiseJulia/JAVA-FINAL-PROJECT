@@ -1,4 +1,3 @@
-// repository/TableRepository.java
 package com.restaurant.reservationapi.repository;
 
 import com.restaurant.reservationapi.model.DiningTable;
