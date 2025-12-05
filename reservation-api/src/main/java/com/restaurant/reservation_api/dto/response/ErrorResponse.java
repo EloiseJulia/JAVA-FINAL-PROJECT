@@ -15,7 +15,6 @@ public class ErrorResponse {
         this.timestamp = LocalDateTime.now();
     }
     
-    // Getter 和 Setter 方法
     public LocalDateTime getTimestamp() {
         return timestamp;
     }

@@ -58,9 +58,9 @@ public class AvailabilityChecker {
         while (canAccommodateReservation(currentTime, closingTime)) {
             if (isTimeSlotAvailable(restaurantId, date, currentTime, numberOfGuests)) {
                 suggestions.add(currentTime);
-                if (suggestions.size() >= 3) break;
+                if (suggestions.size() >= Constants.MAX_SUGGESTION_COUNT) break;
             }
-            currentTime = currentTime.plusMinutes(30);
+            currentTime = currentTime.plusMinutes(Constants.SUGGESTION_TIME_INTERVAL_MINUTES);
         }
         
         return suggestions;

@@ -9,7 +9,6 @@ public class AvailabilityResponse {
     private List<RestaurantTableResponse> availableTables;
     private String message;
     
-    // Getter 和 Setter 方法
     public Boolean getAvailable() {
         return available;
     }

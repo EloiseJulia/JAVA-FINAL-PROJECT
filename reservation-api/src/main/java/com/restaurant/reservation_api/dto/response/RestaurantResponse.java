@@ -14,7 +14,6 @@ public class RestaurantResponse {
     private LocalTime closingTime;
     private List<RestaurantTableResponse> tables;
     
-    // Getter 和 Setter 方法
     public Long getId() {
         return id;
     }

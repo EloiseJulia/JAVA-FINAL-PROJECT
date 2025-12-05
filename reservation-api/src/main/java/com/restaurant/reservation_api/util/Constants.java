@@ -23,6 +23,8 @@ public final class Constants {
 
     public static final int RESERVATION_DURATION_MINUTES = 120; 
     public static final int BUFFER_TIME_MINUTES = 15; 
+    public static final int SUGGESTION_TIME_INTERVAL_MINUTES = 30;
+    public static final int MAX_SUGGESTION_COUNT = 3;
 
     public static final int MIN_RESERVATION_HOURS_IN_ADVANCE = 1;
     public static final int MAX_RESERVATION_DAYS_IN_ADVANCE = 30;

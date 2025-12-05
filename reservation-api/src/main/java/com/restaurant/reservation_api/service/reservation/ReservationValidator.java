@@ -56,7 +56,6 @@ public class ReservationValidator {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
     }
     
-    // 其他验证方法（每个 ≤ 25行）
     private void validateReservationTime(LocalDate date, LocalTime time, Restaurant restaurant) {
         if (TimeUtil.isPastReservation(date, time)) {
             throw new ValidationException(Constants.ERROR_PAST_RESERVATION);

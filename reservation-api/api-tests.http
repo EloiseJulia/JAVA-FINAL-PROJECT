@@ -1,6 +1,7 @@
-### 注意：每次运行前重启应用清空数据库
+```
+### Note: Restart the application before each run to clear the database
 
-### 1. 创建餐厅
+### 1. Create Restaurant
 POST http://localhost:8080/api/restaurants
 Content-Type: application/json
 
@@ -12,7 +13,7 @@ Content-Type: application/json
   "closingTime": "22:00"
 }
 
-### 2. 为餐厅添加餐桌
+### 2. Add Table to Restaurant
 POST http://localhost:8080/api/restaurants/1/tables
 Content-Type: application/json
 
@@ -21,7 +22,7 @@ Content-Type: application/json
   "capacity": 4
 }
 
-### 3. 为餐厅添加更多餐桌
+### 3. Add More Tables to Restaurant
 POST http://localhost:8080/api/restaurants/1/tables
 Content-Type: application/json
 
@@ -30,7 +31,7 @@ Content-Type: application/json
   "capacity": 6
 }
 
-### 4. 创建客户
+### 4. Create Customer
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -40,17 +41,17 @@ Content-Type: application/json
   "phone": "+8613812345679"
 }
 
-### 5. 检查餐厅可用性
+### 5. Check Restaurant Availability
 POST http://localhost:8080/api/restaurants/1/availability
 Content-Type: application/json
 
 {
   "date": "2026-12-02",
-  "time": "18:20",
+  "time": "18:00",
   "numberOfGuests": 4
 }
 
-### 6. 创建预订
+### 6. Create Reservation
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -63,13 +64,13 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 7. 获取预订详情
+### 7. Get Reservation Details
 GET http://localhost:8080/api/reservations/1
 
-### 8. 获取客户的预订历史
+### 8. Get Customer's Reservation History
 GET http://localhost:8080/api/reservations/customer/1
 
-### 9. 确认预订
+### 9. Confirm Reservation
 PUT http://localhost:8080/api/reservations/1/status
 Content-Type: application/json
 
@@ -77,7 +78,7 @@ Content-Type: application/json
   "status": "CONFIRMED"
 }
 
-### 10. 错误场景：重复预订（此时预订状态为CONFIRMED，应该失败）
+### 10. Error Scenario: Double Booking (Reservation status is CONFIRMED, should fail)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -90,10 +91,10 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 11. 取消预订
+### 11. Cancel Reservation
 DELETE http://localhost:8080/api/reservations/1
 
-### 12. 错误场景：超过餐桌容量
+### 12. Error Scenario: Exceeding Table Capacity
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -106,7 +107,7 @@ Content-Type: application/json
   "numberOfGuests": 10
 }
 
-### 13. 错误场景：非营业时间
+### 13. Error Scenario: Outside Business Hours
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -119,7 +120,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 14. 错误场景：过去的时间
+### 14. Error Scenario: Past Date
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -132,7 +133,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 15. 错误场景：无效的邮箱
+### 15. Error Scenario: Invalid Email
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -141,3 +142,4 @@ Content-Type: application/json
   "email": "invalid-email",
   "phone": "+8613812345670"
 }
+```

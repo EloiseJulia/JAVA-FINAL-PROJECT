@@ -8,7 +8,6 @@ public class CustomerResponse {
     private String email;
     private String phone;
     
-    // Getter 和 Setter 方法
     public Long getId() {
         return id;
     }
