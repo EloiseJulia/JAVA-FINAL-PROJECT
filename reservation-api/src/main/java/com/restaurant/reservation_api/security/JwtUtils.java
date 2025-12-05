@@ -12,7 +12,6 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    // 从 application.properties 读取配置
     @Value("${jwt.secret}")
     private String secret;
 
@@ -26,7 +25,7 @@ public class JwtUtils {
         this.key = Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    // 生成 Token
+    // create Token
     public String generateToken(String email, String role) {
         return Jwts.builder()
                 .setSubject(email)
@@ -37,31 +36,28 @@ public class JwtUtils {
                 .compact();
     }
 
-    // 从 Token 获取邮箱
     public String getEmailFromToken(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(key) // 使用初始化好的 key
+                .setSigningKey(key) // Use initialized key
                 .build()
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
     }
 
-    // 从 Token 获取角色
     public String getRoleFromToken(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(key) // 使用初始化好的 key
+                .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody()
                 .get("role", String.class);
     }
 
-    // 验证 Token 是否有效
     public boolean validateToken(String token) {
         try {
             Jwts.parserBuilder()
-                    .setSigningKey(key) // 使用初始化好的 key
+                    .setSigningKey(key)
                     .build()
                     .parseClaimsJws(token);
             return true;

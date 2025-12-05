@@ -20,16 +20,14 @@ public class ReviewController {
         this.reviewService = reviewService;
     }
 
-    // 1. 发布评论
     @PostMapping
     public ResponseEntity<ReviewResponse> createReview(@Valid @RequestBody CreateReviewRequest request) {
         Review review = reviewService.createReview(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(new ReviewResponse(review));
-    }
+    }    // 1. Post a comment
 
-    // 2. 获取餐厅评论 (包含均分)
     @GetMapping("/restaurant/{restaurantId}")
     public ResponseEntity<RestaurantReviewSummary> getRestaurantReviews(@PathVariable Long restaurantId) {
         return ResponseEntity.ok(reviewService.getReviewsByRestaurant(restaurantId));
-    }
+    }    // 2. Get restaurant reviews (including average rating)
 }

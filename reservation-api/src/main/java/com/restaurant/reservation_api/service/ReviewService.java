@@ -28,22 +28,20 @@ public class ReviewService {
         this.reservationRepository = reservationRepository;
     }
 
-    // 1. 创建评论
+    // 1.Create a comment
     @Transactional
     public Review createReview(CreateReviewRequest request) {
-        // 查找预约
+
         Reservation reservation = reservationRepository.findById(Objects.requireNonNull(request.getReservationId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
-        // 核心规则 A：只有 COMPLETED 的预约能评论
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
             throw new BusinessException("You can only review completed reservations.");
-        }
+        }    //Only completed appointments can be commented on
 
-        // ✅ 核心规则 B：防止重复评论 (New!)
         if (reviewRepository.existsByReservationId(request.getReservationId())) {
             throw new BusinessException("This reservation has already been reviewed.");
-        }
+        }    //Prevent duplicate comments
 
         Review review = new Review();
         review.setReservation(reservation);
@@ -53,22 +51,19 @@ public class ReviewService {
         return reviewRepository.save(review);
     }
 
-    // 2. 获取某餐厅的评论汇总 (含均分)
+    // 2. Get a summary of reviews
     public RestaurantReviewSummary getReviewsByRestaurant(Long restaurantId) {
-        // ✅ 使用新的、简洁的查询方法
         List<Review> reviews = reviewRepository.findByRestaurantId(restaurantId);
 
         List<ReviewResponse> reviewDtos = reviews.stream()
                 .map(ReviewResponse::new)
                 .collect(Collectors.toList());
 
-        // 计算均分
         double average = reviews.stream()
                 .mapToInt(Review::getRating)
                 .average()
                 .orElse(0.0);
         
-        // 保留一位小数
         average = Math.round(average * 10.0) / 10.0;
 
         return new RestaurantReviewSummary(average, reviewDtos);

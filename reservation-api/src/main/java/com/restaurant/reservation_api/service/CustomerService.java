@@ -28,7 +28,6 @@ public class CustomerService {
         this.jwtUtils = jwtUtils;
     }
 
-    // 注册用户
     public Customer registerCustomer(CustomerRegisterRequest request) {
         if (customerRepository.existsByEmail(request.getEmail())) {
             throw new BusinessException("Email already registered: " + request.getEmail());
@@ -40,19 +39,18 @@ public class CustomerService {
         customer.setEmail(request.getEmail());
         customer.setPhoneNumber(request.getPhoneNumber());
         
-        // 根据邮箱分配角色 (包含 "admin" 则为管理员)
         String role = request.getEmail().toLowerCase().contains("admin") 
                       ? "ROLE_ADMIN" 
                       : "ROLE_USER";
         customer.setRole(role);
         
-        // ✅ 核心修复：使用请求中的密码进行加密
+        //Encrypt using the password provided in the request.
         customer.setPassword(passwordEncoder.encode(request.getPassword()));
         
         return customerRepository.save(customer);
     }
 
-    // 登录逻辑
+    // logo in 
     public AuthResponse login(LoginRequest request) {
         Customer customer = customerRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BusinessException("User not found"));

@@ -13,26 +13,25 @@ public class ReservationResponse {
     private String customerName;
     private Integer tableNumber;
 
-    // 构造函数
     public ReservationResponse(Reservation reservation) {
         this.id = reservation.getId();
         this.dateTime = reservation.getDateTime();
         this.guestCount = reservation.getGuestCount();
         this.status = reservation.getStatus();
 
-        // 修复：安全的空值处理 (Defensive Programming)
-        // 防止因为数据不完整导致的 NullPointerException
+        // fix：Safe handling of null values (Defensive Programming)
+        // Prevent NullPointerException caused by incomplete data
         if (reservation.getCustomer() != null) {
             this.customerName = reservation.getCustomer().getFirstName() + " " + 
                               reservation.getCustomer().getLastName();
         } else {
-            this.customerName = "Unknown Customer"; // 兜底方案
+            this.customerName = "Unknown Customer";
         }
 
         if (reservation.getTable() != null) {
             this.tableNumber = reservation.getTable().getTableNumber();
         } else {
-            this.tableNumber = 0; // 0 表示没有分配桌子或数据异常
+            this.tableNumber = 0; // 0 indicates that no table has been assigned or that the data is abnormal.
         }
     }
 

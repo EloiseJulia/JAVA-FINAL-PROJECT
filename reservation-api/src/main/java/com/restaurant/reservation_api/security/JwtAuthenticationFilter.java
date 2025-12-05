@@ -30,23 +30,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 1. 从 Header 获取 Token (Authorization: Bearer <token>)
+        //(Authorization: Bearer <token>)
         String authHeader = request.getHeader("Authorization");
         
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             
-            // 2. 验证 Token
             if (jwtUtils.validateToken(token)) {
                 String email = jwtUtils.getEmailFromToken(token);
                 String role = jwtUtils.getRoleFromToken(token);
 
-                // 3. 构建 Spring Security 认证对象
                 SimpleGrantedAuthority authority = new SimpleGrantedAuthority(role);
                 UsernamePasswordAuthenticationToken authentication = 
                         new UsernamePasswordAuthenticationToken(email, null, List.of(authority));
 
-                // 4. 放入 SecurityContext (表示已登录)
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }

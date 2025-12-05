@@ -15,8 +15,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByCustomerId(Long customerId);
 
-    // ✅ 高级版冲突检查 (Claude 建议的方案)
-    // 逻辑：查找同一张桌子，且状态不是 CANCELLED，且时间在 [开始时间, 结束时间] 范围内的预约
+    // conflict checking
     @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId " +
            "AND r.status != :excludedStatus " +
            "AND r.dateTime BETWEEN :startTime AND :endTime")

@@ -14,7 +14,7 @@ public class CreateReservationRequest {
     private Long tableId;
 
     @NotNull(message = "Date and time is required")
-    @Future(message = "Reservation must be in the future") // 自动检查时间必须是将来
+    @Future(message = "Reservation must be in the future")
     private LocalDateTime dateTime;
 
     @NotNull(message = "Guest count is required")

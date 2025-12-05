@@ -26,15 +26,12 @@ public class Customer {
     @OneToMany(mappedBy = "customer")
     private List<Reservation> reservations = new ArrayList<>();
 
-    // ✅ 新增：密码 (存加密后的字符串)
-    // @JsonIgnore 很重要！防止返回用户信息时把密码泄露出去
-    @JsonIgnore
+    @JsonIgnore              //To prevent passwords from being leaked when returning user information.
     @Column(nullable = false)
     private String password;
 
-    // ✅ 新增：角色 (ROLE_USER, ROLE_ADMIN)
     @Column(nullable = false)
-    private String role;
+    private String role;     // role (ROLE_USER, ROLE_ADMIN)
 
     // --- Getters and Setters for new fields ---
     public String getPassword() { return password; }

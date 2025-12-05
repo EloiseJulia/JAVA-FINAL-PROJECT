@@ -18,17 +18,14 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-    // 1. 注册新用户
-    // POST http://localhost:8080/api/customers
+    // 1. Register new user (POST http://localhost:8080/api/customers)
     @PostMapping
     public ResponseEntity<Customer> registerCustomer(@Valid @RequestBody CustomerRegisterRequest request) {
         Customer newCustomer = customerService.registerCustomer(request);
-        // 返回 201 Created 状态码 (标准 RESTful 规范)
         return ResponseEntity.status(HttpStatus.CREATED).body(newCustomer);
     }
 
-    // 2. 查询用户详情
-    // GET http://localhost:8080/api/customers/1
+    // 2. Query user details (GET http://localhost:8080/api/customers/1)
     @GetMapping("/{id}")
     public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
         Customer customer = customerService.getCustomerById(id);

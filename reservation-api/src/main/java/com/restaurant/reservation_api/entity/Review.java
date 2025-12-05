@@ -12,20 +12,19 @@ public class Review {
     private Long id;
 
     @Column(nullable = false)
-    private Integer rating; // 1-5 分
+    private Integer rating; // I set 1-5
 
     private String comment;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    // ✅ 关键：一对一关联预约
-    // 这样能确保一个预约只能写一条评论，而且能通过预约找到餐厅和客户
+    // This ensures that only one review can be written for each reservation, 
+    // and that restaurants and customers can be found through reservations.
     @OneToOne
     @JoinColumn(name = "reservation_id", nullable = false, unique = true)
     private Reservation reservation;
 
-    // 构造函数
     public Review() {
         this.createdAt = LocalDateTime.now();
     }

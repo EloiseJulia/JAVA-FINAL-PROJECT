@@ -18,7 +18,6 @@ public class CustomerRegisterRequest {
 
     private String phoneNumber;
 
-    // ✅ 新增：密码字段
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
@@ -36,7 +35,6 @@ public class CustomerRegisterRequest {
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 
-    // ✅ 新增 getter/setter
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 }

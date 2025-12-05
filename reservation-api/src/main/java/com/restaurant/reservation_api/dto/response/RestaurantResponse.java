@@ -14,9 +14,8 @@ public class RestaurantResponse {
     private String phoneNumber;
     private LocalTime openTime;
     private LocalTime closeTime;
-    private List<TableDto> tables; // 使用内部类 DTO，避免直接暴露 Entity
+    private List<TableDto> tables;
 
-    // 构造函数：从 Entity 转换到 DTO
     public RestaurantResponse(Restaurant restaurant) {
         this.id = restaurant.getId();
         this.name = restaurant.getName();
@@ -29,7 +28,6 @@ public class RestaurantResponse {
                 .collect(Collectors.toList());
     }
 
-    // 内部类：简单的桌子信息
     public static class TableDto {
         private Long id;
         private Integer tableNumber;

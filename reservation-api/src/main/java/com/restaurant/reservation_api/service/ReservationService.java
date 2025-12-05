@@ -29,7 +29,7 @@ public class ReservationService {
         this.tableRepository = tableRepository;
     }
 
-    // 1. 创建预约 (主方法现在非常整洁，符合 <= 25 行的要求)
+    //1
     @Transactional
     public Reservation createReservation(CreateReservationRequest request) {
         Customer customer = validateAndGetCustomer(request.getCustomerId());
@@ -42,13 +42,13 @@ public class ReservationService {
         return saveReservation(customer, table, request);
     }
 
-    // 2. 获取预约详情
+    //Get appointment details
     public Reservation getReservationById(Long id) {
         return reservationRepository.findById(Objects.requireNonNull(id))
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
     }
 
-    // 3. 取消预约
+    // 3
     @Transactional
     public Reservation cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
@@ -64,16 +64,12 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    // 4. 获取客户历史
+    // Get customer history
     public List<Reservation> getCustomerReservations(Long customerId) {
         customerRepository.findById(Objects.requireNonNull(customerId))
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + customerId));
         return reservationRepository.findByCustomerId(customerId);
     }
-
-    // ==========================================
-    // PRIVATE HELPER METHODS (Clean Code 重构区)
-    // ==========================================
 
     private Customer validateAndGetCustomer(Long customerId) {
         return customerRepository.findById(Objects.requireNonNull(customerId))
@@ -100,7 +96,7 @@ public class ReservationService {
     }
 
     private void validateNoConflict(Long tableId, LocalDateTime dateTime) {
-        // 逻辑：检查前后 2 小时是否有重叠
+        // Check for overlap between the two hours before and after.
         LocalDateTime start = dateTime;
         LocalDateTime end = dateTime.plusHours(2);
 
@@ -113,7 +109,7 @@ public class ReservationService {
         }
     }
 
-    // 状态流转：PENDING -> CONFIRMED
+    // PENDING -> CONFIRMED
     @Transactional
     public Reservation confirmReservation(Long id) {
         Reservation reservation = getReservationById(id);
@@ -126,8 +122,6 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    // ✅ 新增：完成预约 (客人用餐完毕)
-    // 状态流转：CONFIRMED -> COMPLETED
     @Transactional
     public Reservation completeReservation(Long id) {
         Reservation reservation = getReservationById(id);

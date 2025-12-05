@@ -31,15 +31,15 @@ public class DataInitializer implements CommandLineRunner {
 
             List<RestaurantTable> tables = new ArrayList<>();
 
-            // 添加 2 张小桌子 (2人座) - Table ID 1, 2
+            //add 2 small table (4 seats each) - Table ID 1, 2
             tables.add(createTable(1, 2, restaurant));
             tables.add(createTable(2, 2, restaurant));
 
-            // 添加 2 张中桌子 (4人座) - Table ID 3, 4
+            // Add 2 medium-sized tables (4 seats each) - Table ID 3, 4
             tables.add(createTable(3, 4, restaurant));
             tables.add(createTable(4, 4, restaurant));
 
-            // 添加 2 张大桌子 (6人座) - Table ID 5, 6
+            // Add 2 large tables (6 seats each) - Table ID 5, 6
             tables.add(createTable(5, 6, restaurant));
             tables.add(createTable(6, 6, restaurant));
 
@@ -50,7 +50,6 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    // 辅助方法，让代码更简洁
     private RestaurantTable createTable(Integer number, Integer capacity, Restaurant restaurant) {
         RestaurantTable table = new RestaurantTable();
         table.setTableNumber(number);

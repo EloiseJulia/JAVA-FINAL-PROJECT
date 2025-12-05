@@ -57,11 +57,6 @@ public class RestaurantService {
         return buildAvailabilityResponse(restaurantId, dateTime, availableTables);
     }
 
-    // ==========================================
-    // PRIVATE HELPER METHODS (Clean Code)
-    // ==========================================
-
-    // 辅助方法：检查单张桌子是否空闲
     private boolean isTableFree(RestaurantTable table, LocalDateTime start, LocalDateTime end) {
         List<Reservation> conflicts = reservationRepository.findConflictingReservations(
                 table.getId(), start, end, ReservationStatus.CANCELLED
@@ -69,7 +64,6 @@ public class RestaurantService {
         return conflicts.isEmpty();
     }
 
-    // 辅助方法：创建桌子的简单数据对象
     private Map<String, Object> createTableDto(RestaurantTable table) {
         Map<String, Object> tableInfo = new HashMap<>();
         tableInfo.put("id", table.getId());
@@ -78,7 +72,6 @@ public class RestaurantService {
         return tableInfo;
     }
 
-    // 辅助方法：构建最终返回的 Map
     private Map<String, Object> buildAvailabilityResponse(Long restaurantId, 
                                                         LocalDateTime dateTime, 
                                                         List<Map<String, Object>> availableTables) {

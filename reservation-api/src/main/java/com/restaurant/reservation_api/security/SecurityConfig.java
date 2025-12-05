@@ -27,25 +27,23 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // ✅ Public endpoints (无需登录)
+                // Public endpoints (no login required)
                 .requestMatchers("/").permitAll()
                 .requestMatchers("/api/auth/**").permitAll() 
-                .requestMatchers(HttpMethod.POST, "/api/customers").permitAll() // ⭐ 关键修复：允许注册
+                .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 
-                // ✅ ADMIN 专属权限
+                // ADMIN Exclusive permissions
                 .requestMatchers(HttpMethod.PUT, "/api/reservations/*/confirm").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/reservations/*/complete").hasRole("ADMIN")
                 
-                // ✅ 登录用户 (USER or ADMIN)
+                // (USER or ADMIN)
                 .requestMatchers("/api/reservations/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/customers/**").authenticated() // ⭐ GET 依然需要登录
+                .requestMatchers(HttpMethod.GET, "/api/customers/**").authenticated()
 
-                // ✅ 公开：查看评论 (这样还没登录的人也能看到餐厅评分)
                 .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
 
-                // ✅ 登录用户：写评论
                 .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
                 
                 .anyRequest().authenticated()

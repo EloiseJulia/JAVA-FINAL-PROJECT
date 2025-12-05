@@ -16,7 +16,7 @@ public class ReviewResponse {
     this.comment = review.getComment();
     this.createdAt = review.getCreatedAt();
 
-    // ✅ 显示完整姓名
+    //fix: Show full name
     if (review.getReservation() != null && review.getReservation().getCustomer() != null) {
         var customer = review.getReservation().getCustomer();
         this.customerName = customer.getFirstName() + " " + customer.getLastName();

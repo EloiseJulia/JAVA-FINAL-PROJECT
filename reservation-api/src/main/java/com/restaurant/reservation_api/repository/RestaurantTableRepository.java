@@ -8,6 +8,5 @@ import java.util.List;
 
 @Repository
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
-    // ✨ 以后可能会用到：找出某个餐厅所有的桌子
     List<RestaurantTable> findByRestaurantId(Long restaurantId);
 }

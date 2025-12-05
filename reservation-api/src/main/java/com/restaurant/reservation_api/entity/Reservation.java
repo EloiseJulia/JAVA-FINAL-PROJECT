@@ -21,8 +21,6 @@ public class Reservation {
     @Column(nullable = false)
     private ReservationStatus status;
 
-    // ✨ 修改点 1：类型从 Table 改为 RestaurantTable
-    // 变量名我保留了 'table'，这样你不需要去改 RestaurantTable.java 里的 mappedBy="table"
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     private RestaurantTable table;
@@ -67,12 +65,10 @@ public class Reservation {
         this.status = status;
     }
 
-    // ✨ 修改点 2：Getter 返回类型改为 RestaurantTable
     public RestaurantTable getTable() {
         return table;
     }
 
-    // ✨ 修改点 3：Setter 参数类型改为 RestaurantTable
     public void setTable(RestaurantTable table) {
         this.table = table;
     }
