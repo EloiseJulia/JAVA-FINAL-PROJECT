@@ -51,20 +51,27 @@ public class ReservationService {
         return reservationResponse;
     }
 
-    public void cancelReservation(Long reservationId, String userEmail) {
+    public void cancelReservation(Long reservationId, String currentUserEmail) {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
 
-        if (!reservation.getCustomer().getEmail().equals(userEmail)) {
-            throw new ConflictException("You can only cancel your own reservations");
+        Customer currentUser = customerRepository.findByEmail(currentUserEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Current user not found"));
+
+        boolean isOwner = reservation.getCustomer().getEmail().equals(currentUserEmail);
+        boolean isAdmin = currentUser.getRole() == com.restaurant.reservation_api.enums.Role.ADMIN;
+
+        if (!isOwner && !isAdmin) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "You do not have permission to cancel this reservation");
         }
 
-        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
-                reservation.getStatus() == ReservationStatus.COMPLETED) {
+        if (reservation.getStatus() == com.restaurant.reservation_api.enums.ReservationStatus.CANCELLED ||
+                reservation.getStatus() == com.restaurant.reservation_api.enums.ReservationStatus.COMPLETED) {
             throw new ConflictException("Cannot cancel a reservation that is already cancelled or completed");
         }
 
-        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservation.setStatus(com.restaurant.reservation_api.enums.ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
     }
 
