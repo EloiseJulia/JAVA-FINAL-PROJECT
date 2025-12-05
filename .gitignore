@@ -1,0 +1,34 @@
+# Maven
+target/
+*.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+out/
+
+# H2 Database
+*.mv.db
+*.trace.db
+*.h2.db
+
+# Logs & OS 
+*.log
+.DS_Store
+Thumbs.db
+
+# Maven Wrapper 
+!mvnw
+!mvnw.cmd
+!.mvn/
