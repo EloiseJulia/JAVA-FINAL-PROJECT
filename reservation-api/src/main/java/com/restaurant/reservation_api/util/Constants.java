@@ -21,6 +21,9 @@ public final class Constants {
     public static final int MAX_TABLE_NUMBER_LENGTH = 20;
         
 
+    public static final int RESERVATION_DURATION_MINUTES = 120; 
+    public static final int BUFFER_TIME_MINUTES = 15; 
+
     public static final int MIN_RESERVATION_HOURS_IN_ADVANCE = 1;
     public static final int MAX_RESERVATION_DAYS_IN_ADVANCE = 30;
     public static final int TIME_SLOT_DURATION_MINUTES = 60;

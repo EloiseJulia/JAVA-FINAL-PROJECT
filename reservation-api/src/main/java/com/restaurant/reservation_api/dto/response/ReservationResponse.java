@@ -10,6 +10,7 @@ public class ReservationResponse {
     private Long id;
     private LocalDate reservationDate;
     private LocalTime reservationTime;
+    private LocalTime reservationEndTime;
     private Integer numberOfGuests;
     private String status;
     private Long customerId;
@@ -18,7 +19,6 @@ public class ReservationResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     
-    // Getter 和 Setter 方法
     public Long getId() {
         return id;
     }
@@ -43,6 +43,14 @@ public class ReservationResponse {
         this.reservationTime = reservationTime;
     }
     
+    public LocalTime getReservationEndTime() {
+        return reservationEndTime;
+    }
+    
+    public void setReservationEndTime(LocalTime reservationEndTime) {
+        this.reservationEndTime = reservationEndTime;
+    }
+
     public Integer getNumberOfGuests() {
         return numberOfGuests;
     }

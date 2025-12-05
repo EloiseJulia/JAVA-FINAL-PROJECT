@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 @Service
@@ -103,8 +104,16 @@ public class ReservationService {
         Restaurant restaurant = restaurantService.findRestaurantById(restaurantId);
         
         validateReservationTime(date, time, restaurant);
-        List<RestaurantTable> allTables = restaurant.getTables();
         
+        // 检查时间段是否在营业时间内
+        if (!TimeUtil.isTimeSlotWithinHours(time, 
+                                           Constants.RESERVATION_DURATION_MINUTES,
+                                           restaurant.getOpeningTime(),
+                                           restaurant.getClosingTime())) {
+            throw new ValidationException("Reservation time slot is not within restaurant hours");
+        }
+        
+        List<RestaurantTable> allTables = restaurant.getTables();
         List<RestaurantTable> availableTables = findAvailableTables(
             restaurantId, date, time, numberOfGuests, allTables);
         
@@ -116,18 +125,35 @@ public class ReservationService {
                     .map(RestaurantTableResponse::from)
                     .collect(Collectors.toList());
             response.setAvailableTables(tableResponses);
-            response.setMessage("Tables available for " + numberOfGuests + " guests");
+            response.setMessage("Tables available for " + numberOfGuests + " guests at " + time);
         } else {
-            response.setMessage("No tables available for the requested time and party size");
+            // 提供建议的替代时间
+            List<LocalTime> suggestedTimes = suggestAlternativeTimes(restaurantId, date, numberOfGuests);
+            if (!suggestedTimes.isEmpty()) {
+                response.setMessage("No tables available for " + time + 
+                                   ". Suggested times: " + suggestedTimes);
+            } else {
+                response.setMessage("No tables available for the requested date and party size");
+            }
         }
         
         return response;
     }
     
     private void validateReservationRequest(CreateReservationRequest request) {
+        Restaurant restaurant = restaurantService.findRestaurantById(request.getRestaurantId());
+        
         validateReservationTime(request.getReservationDate(), 
                                request.getReservationTime(), 
-                               restaurantService.findRestaurantById(request.getRestaurantId()));
+                               restaurant);
+        
+        // 检查时间段是否在营业时间内
+        if (!TimeUtil.isTimeSlotWithinHours(request.getReservationTime(), 
+                                           Constants.RESERVATION_DURATION_MINUTES,
+                                           restaurant.getOpeningTime(),
+                                           restaurant.getClosingTime())) {
+            throw new ValidationException("Reservation time slot is not within restaurant hours");
+        }
         
         validateNumberOfGuests(request.getNumberOfGuests());
     }
@@ -176,18 +202,18 @@ public class ReservationService {
         }
     }
     
-    
-        private void validateNoDoubleBooking(RestaurantTable table, LocalDate date, LocalTime time) {
+    private void validateNoDoubleBooking(RestaurantTable table, LocalDate date, LocalTime time) {
         List<Reservation> existingReservations = reservationRepository
             .findByTableAndReservationDate(table, date);
 
         boolean hasOverlap = existingReservations.stream()
             .filter(res -> activeStatuses.contains(res.getStatus()))
             .anyMatch(res -> 
-                TimeUtil.isTimeSlotOverlapping(
+                TimeUtil.isReservationOverlapping(
                     time, 
                     res.getReservationTime(), 
-                    Constants.TIME_SLOT_DURATION_MINUTES
+                    Constants.RESERVATION_DURATION_MINUTES,
+                    Constants.BUFFER_TIME_MINUTES
                 )
             );
 
@@ -195,6 +221,7 @@ public class ReservationService {
             throw new ConflictException(Constants.ERROR_DOUBLE_BOOKING);
         }
     }
+    
     private List<RestaurantTable> findAvailableTables(Long restaurantId,
                                                       LocalDate date,
                                                       LocalTime time,
@@ -213,10 +240,67 @@ public class ReservationService {
                                      LocalDate date, 
                                      LocalTime time) {
         List<Reservation> existingReservations = reservationRepository
-            .findByTableAndReservationDateAndReservationTime(table, date, time);
+            .findByTableAndReservationDate(table, date);
         
         return existingReservations.stream()
-                .noneMatch(reservation -> activeStatuses.contains(reservation.getStatus()));
+                .filter(reservation -> activeStatuses.contains(reservation.getStatus()))
+                .noneMatch(reservation -> 
+                    TimeUtil.isReservationOverlapping(
+                        time,
+                        reservation.getReservationTime(),
+                        Constants.RESERVATION_DURATION_MINUTES,
+                        Constants.BUFFER_TIME_MINUTES
+                    )
+                );
+    }
+    
+    private List<LocalTime> suggestAlternativeTimes(Long restaurantId, 
+                                                    LocalDate date, 
+                                                    Integer numberOfGuests) {
+        Restaurant restaurant = restaurantService.findRestaurantById(restaurantId);
+        LocalTime openingTime = restaurant.getOpeningTime();
+        LocalTime closingTime = restaurant.getClosingTime();
+        
+        List<LocalTime> suggestions = new ArrayList<>();
+        
+        LocalTime currentTime = openingTime;
+        while (currentTime.plusMinutes(Constants.RESERVATION_DURATION_MINUTES)
+                          .isBefore(closingTime) || 
+               currentTime.plusMinutes(Constants.RESERVATION_DURATION_MINUTES)
+                          .equals(closingTime)) {
+            
+            boolean available = isTimeSlotAvailable(restaurantId, date, currentTime, numberOfGuests);
+            if (available) {
+                suggestions.add(currentTime);
+                if (suggestions.size() >= 3) { 
+                    break;
+                }
+            }
+            
+            currentTime = currentTime.plusMinutes(30);
+        }
+        
+        return suggestions;
+    }
+    
+    private boolean isTimeSlotAvailable(Long restaurantId, 
+                                       LocalDate date, 
+                                       LocalTime time,
+                                       Integer numberOfGuests) {
+        Restaurant restaurant = restaurantService.findRestaurantById(restaurantId);
+        
+        if (!TimeUtil.isTimeSlotWithinHours(time, 
+                                           Constants.RESERVATION_DURATION_MINUTES,
+                                           restaurant.getOpeningTime(),
+                                           restaurant.getClosingTime())) {
+            return false;
+        }
+        
+        List<RestaurantTable> allTables = restaurant.getTables();
+        List<RestaurantTable> availableTables = findAvailableTables(
+            restaurantId, date, time, numberOfGuests, allTables);
+        
+        return !availableTables.isEmpty();
     }
     
     private Reservation findReservationById(Long id) {
@@ -270,9 +354,9 @@ public class ReservationService {
         response.setRestaurantId(reservation.getTable().getRestaurant().getId());
         response.setCreatedAt(reservation.getCreatedAt());
         response.setUpdatedAt(reservation.getUpdatedAt());
+        response.setReservationEndTime(reservation.getReservationTime()
+                .plusMinutes(Constants.RESERVATION_DURATION_MINUTES));
         return response;
     }
-    
-    
     
 }
