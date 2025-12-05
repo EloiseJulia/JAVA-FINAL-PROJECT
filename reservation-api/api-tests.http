@@ -1,0 +1,178 @@
+### VS Code REST Client Variables (static defaults; change @testEmail manually for multiple runs to avoid duplicates)
+@baseUrl = http://localhost:8080
+@testEmail = john@example.com  # FIXED: Static default (safe now with sample as 'sample@example.com'); update for re-runs
+@customerId = 1
+@reservationId = 1
+
+### Note: For dynamic email (with timestamp), use Postman Collection with Pre-request Script below.
+### Postman Pre-request Script (Collection level):
+### > {%
+### const timestamp = new Date().getTime();
+### const uniqueEmail = `john_${timestamp}@example.com`;
+### pm.globals.set("testEmail", uniqueEmail);
+### %}
+
+### 1. Happy: Create Customer (sets customerId)
+POST {{baseUrl}}/api/v1/customers
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "phone": "1234567890"
+}
+
+###
+
+### Response Tests (manual verification or use Postman for auto-tests)
+# Expected: 201 Created
+# Body: { "id": <new_id>, "firstName": "John", ... }
+# Set customerId = <new_id> for next requests
+
+### 2. Error: Invalid Email (400 Validation)
+POST {{baseUrl}}/api/v1/customers
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "invalid-email",
+  "phone": "123"
+}
+
+###
+
+# Expected: 400 Bad Request
+# Body: { "message": "Validation failed", ... }
+
+### 3. Happy: List Restaurants (200)
+GET {{baseUrl}}/api/v1/restaurants
+
+###
+
+# Expected: 200 OK
+# Body: [{ "id": 1, "name": "Sample Restaurant", ... }]
+
+### 4. Happy: Get Restaurant (200)
+GET {{baseUrl}}/api/v1/restaurants/1
+
+###
+
+# Expected: 200 OK
+# Body: { "id": 1, "name": "Sample Restaurant", ... }
+
+### 5. Error: Restaurant Not Found (404)
+GET {{baseUrl}}/api/v1/restaurants/999
+
+###
+
+# Expected: 404 Not Found
+# Body: { "message": "Restaurant not found with ID: 999", ... }
+
+### 6. Happy: Create Reservation (sets reservationId)
+POST {{baseUrl}}/api/v1/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 1,
+  "date": "2025-12-06",
+  "startTime": "18:00",
+  "guests": 4
+}
+
+###
+
+# Expected: 201 Created
+# Body: { "id": <new_id>, ... }
+# Set reservationId = <new_id> for next requests
+# Note: Tomorrow relative to current date 2025-12-05
+
+### 7. Error: Exceed Capacity (400)
+POST {{baseUrl}}/api/v1/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 1,
+  "date": "2025-12-06",
+  "startTime": "18:00",
+  "guests": 10
+}
+
+###
+
+# Expected: 400 Bad Request
+# Body: { "message": "Number of guests exceeds table capacity", ... }  # Adjust per service impl
+# Note: guests > capacity 4
+
+### 8. Error: Past Date (400)
+POST {{baseUrl}}/api/v1/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 1,
+  "date": "2025-11-01",
+  "startTime": "18:00",
+  "guests": 2
+}
+
+###
+
+# Expected: 400 Bad Request
+# Body: { "message": "Reservation date cannot be in the past", ... }
+# Note: Past relative to current date 2025-12-05
+
+### 9. Error: Outside Hours (400)
+POST {{baseUrl}}/api/v1/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 1,
+  "date": "2025-12-06",
+  "startTime": "23:00",
+  "guests": 2
+}
+
+###
+
+# Expected: 400 Bad Request
+# Body: { "message": "Reservation time outside restaurant hours", ... }
+# Note: After 22:00 closing time
+
+### 10. Error: Double Booking (409) - Run #6 first, then this
+POST {{baseUrl}}/api/v1/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": 1,
+  "date": "2025-12-06",
+  "startTime": "18:00",
+  "guests": 2
+}
+
+###
+
+# Expected: 409 Conflict
+# Body: { "message": "Table already reserved at this time", ... }
+# Note: Same time/table as #6
+
+### 11. Happy: Cancel Reservation (204) - Run after #6
+DELETE {{baseUrl}}/api/v1/reservations/{{reservationId}}
+
+###
+
+# Expected: 204 No Content
+# Body: empty
+
+### 12. Error: Cancel Non-Existent (404)
+DELETE {{baseUrl}}/api/v1/reservations/999
+
+###
+
+# Expected: 404 Not Found
+# Body: { "message": "Reservation not found with ID: 999", ... }

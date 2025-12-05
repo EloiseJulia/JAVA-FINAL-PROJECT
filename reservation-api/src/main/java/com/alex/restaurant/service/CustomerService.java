@@ -3,7 +3,8 @@ package com.alex.restaurant.service;
 import com.alex.restaurant.dto.request.CustomerCreateRequest;
 import com.alex.restaurant.dto.response.CustomerResponse;
 import com.alex.restaurant.entity.Customer;
-import com.alex.restaurant.exception.ResourceNotFoundException;  // FIXED: Import for exception
+import com.alex.restaurant.exception.DuplicateResourceException;  // FIXED: Import new exception
+import com.alex.restaurant.exception.ResourceNotFoundException;
 import com.alex.restaurant.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,12 +19,12 @@ public class CustomerService {
         // Check email unique (try-catch)
         try {
             Customer customer = new Customer();
-            customer.setFirstName(request.getFirstName());  // FIXED: getFirstName() now works with @Data
-            customer.setLastName(request.getLastName());  // FIXED: getLastName()
-            customer.setEmail(request.getEmail());  // FIXED: getEmail()
-            customer.setPhone(request.getPhone());  // FIXED: getPhone()
+            customer.setFirstName(request.getFirstName());
+            customer.setLastName(request.getLastName());
+            customer.setEmail(request.getEmail());
+            customer.setPhone(request.getPhone());
             customer = customerRepository.save(customer);
-            return CustomerResponse.builder()  // FIXED: .builder() now works
+            return CustomerResponse.builder()
                     .id(customer.getId())
                     .firstName(customer.getFirstName())
                     .lastName(customer.getLastName())
@@ -31,14 +32,14 @@ public class CustomerService {
                     .phone(customer.getPhone())
                     .build();
         } catch (DataIntegrityViolationException e) {
-            throw new ResourceNotFoundException("Email already exists: " + request.getEmail());  // FIXED: Use ResourceNotFound or create DuplicateEmailException
+            throw new DuplicateResourceException("Email already exists: " + request.getEmail());  // FIXED: Use 409 exception
         }
     }
 
     public CustomerResponse getById(Long id) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found ID: " + id));
-        return CustomerResponse.builder()  // FIXED: .builder()
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
+        return CustomerResponse.builder()
                 .id(customer.getId())
                 .firstName(customer.getFirstName())
                 .lastName(customer.getLastName())

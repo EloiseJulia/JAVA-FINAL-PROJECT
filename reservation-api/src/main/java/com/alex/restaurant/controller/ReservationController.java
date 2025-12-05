@@ -28,7 +28,7 @@ public class ReservationController {
     // GET /reservations/{id} - Details (placeholder - add real getById in Service)
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
-        // TODO: Implement service.getById(id)
+        
         ReservationResponse mock = ReservationResponse.builder()
                 .id(id)
                 .date(LocalDate.now())
@@ -51,7 +51,7 @@ public class ReservationController {
     // POST /reservations/{id}/confirm (placeholder)
     @PostMapping("/{id}/confirm")
     public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
-        // TODO: Implement service.confirm(id) - PENDING -> CONFIRMED
+        
         ReservationResponse mock = ReservationResponse.builder()
                 .id(id)
                 .date(LocalDate.now())
@@ -67,7 +67,7 @@ public class ReservationController {
     // POST /reservations/{id}/complete (placeholder)
     @PostMapping("/{id}/complete")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
-        // TODO: Implement service.complete(id) - CONFIRMED -> COMPLETED
+        
         ReservationResponse mock = ReservationResponse.builder()
                 .id(id)
                 .date(LocalDate.now())
