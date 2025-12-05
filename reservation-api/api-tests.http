@@ -1,0 +1,106 @@
+### 1. 创建客户
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "张三",
+  "email": "zhangsan@example.com",
+  "phone": "13800138000"
+}
+
+> {%
+  // 自动保存客户ID供后面使用
+  client.global.set("customerId", response.body.json.id);
+%}
+
+### 2. 创建餐厅
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "浪漫西餐厅",
+  "address": "上海市黄浦区南京路888号",
+  "phone": "021-12345678",
+  "openingTime": "11:00:00",
+  "closingTime": "22:00:00"
+}
+
+> {%
+  client.global.set("restaurantId", response.body.json.id);
+%}
+
+### 3. 创建餐桌（你的路径是 /api/tables，restaurantId 在 body 里）
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": {{3}},
+  "tableNumber": "A01",
+  "capacity": 4
+}
+
+> {%
+  client.global.set("tableId", response.body.json.id);
+%}
+
+### 4. 再创建一张餐桌（用于后续测试）
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": {{restaurantId}},
+  "tableNumber": "B02",
+  "capacity": 6
+}
+
+### 5. 查看所有餐厅（包含餐桌）
+GET http://localhost:8080/api/restaurants
+
+### 6. 查看单个餐厅详情
+GET http://localhost:8080/api/restaurants/{{restaurantId}}
+
+### 7. 创建预订（正常成功）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-15T19:00:00",
+  "guests": 3
+}
+
+> {%
+  client.global.set("reservationId", response.body.json.id);
+%}
+
+### 8. 创建预订 - 故意时间冲突（应该返回 400，证明防重订成功！）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-15T19:00:00",
+  "guests": 2
+}
+
+### 9. 创建预订 - 人数超限（应该返回 400）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "2025-12-15T18:00:00",
+  "guests": 10
+}
+
+### 10. 查看客户信息
+GET http://localhost:8080/api/customers/{{customerId}}
+
+### 11. 查看单个预订详情（如果你写了 GET /{id} 就打开下面这行）
+# GET http://localhost:8080/api/reservations/{{reservationId}}
+
+### 12. 取消预订（如果你写了 DELETE /{id} 就打开下面这行）
+# DELETE http://localhost:8080/api/reservations/{{reservationId}}
