@@ -9,6 +9,10 @@ import com.restaurant.reservation_api.repository.ReviewRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @Service
 @Transactional
 public class ReviewService {
@@ -39,5 +43,14 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public Double getAverageRating(Long restaurantId) {
         return reviewRepository.getAverageRatingByRestaurant(restaurantId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Double> getAllAverageRatings() {
+        List<Object[]> results = reviewRepository.findAllAverageRatings();
+        return results.stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],
+                        row -> (Double) row[1]));
     }
 }

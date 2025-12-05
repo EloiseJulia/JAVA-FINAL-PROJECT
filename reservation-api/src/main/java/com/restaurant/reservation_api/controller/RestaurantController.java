@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -36,8 +37,11 @@ public class RestaurantController {
     @GetMapping
     public ResponseEntity<List<RestaurantResponse>> getAllRestaurants() {
         List<Restaurant> restaurants = restaurantService.getAllRestaurants();
+
+        Map<Long, Double> ratings = reviewService.getAllAverageRatings();
+
         List<RestaurantResponse> responseDtos = restaurants.stream()
-                .map(r -> RestaurantResponse.fromEntity(r, reviewService.getAverageRating(r.getId())))
+                .map(r -> RestaurantResponse.fromEntity(r, ratings.get(r.getId())))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responseDtos);
     }
