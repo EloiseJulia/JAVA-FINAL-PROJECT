@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.restaurant</groupId>
-	<artifactId>reservation-api</artifactId>
+	<artifactId>reservation_api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>reservation-api</name>
+	<name>reservation_api</name>
 	<description>Demo project for Spring Boot</description>
 	<url/>
 	<licenses>
