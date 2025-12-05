@@ -16,7 +16,7 @@ public class CreateReservationRequest {
     private Long tableId;
 
     @NotNull(message = "Start time is required.")
-    // 强制执行业务规则 4: Cannot book for dates/times in the past
+
     @Future(message = "Reservation time must be in the future.")
     private LocalDateTime startTime;
 
