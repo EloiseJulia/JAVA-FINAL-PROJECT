@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
                 ErrorResponse response = new ErrorResponse(
                                 HttpStatus.FORBIDDEN.value(),
                                 "Forbidden",
-                                "Access Denied: You do not have permission to access this resource.",
+                                ex.getMessage(),
                                 request.getRequestURI());
 
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
