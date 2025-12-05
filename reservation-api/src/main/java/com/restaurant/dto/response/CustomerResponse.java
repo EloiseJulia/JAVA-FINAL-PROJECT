@@ -1,6 +1,8 @@
 package com.restaurant.dto.response;
 
 import com.restaurant.model.Customer;
+import com.restaurant.model.Reservation;
+import com.restaurant.model.DiningTable;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -36,17 +38,25 @@ public class CustomerResponse {
         private Integer numberOfGuests;
         private String restaurantName;
         private String tableNumber;
-        private Customer.ReservationStatus status;
+        private Reservation.ReservationStatus status;
 
         public ReservationSummary() {
         }
 
-        public ReservationSummary(com.restaurant.model.Reservation reservation) {
+        public ReservationSummary(Reservation reservation) {
             this.id = reservation.getId();
             this.reservationDateTime = reservation.getReservationDateTime();
             this.numberOfGuests = reservation.getNumberOfGuests();
             this.restaurantName = reservation.getRestaurant().getName();
-            this.tableNumber = reservation.getTable().getTableNumber();
+
+            // 安全地获取DiningTable信息
+            DiningTable table = reservation.getTable();
+            if (table != null) {
+                this.tableNumber = table.getTableNumber();
+            } else {
+                this.tableNumber = "N/A";
+            }
+
             this.status = reservation.getStatus();
         }
 
@@ -91,16 +101,16 @@ public class CustomerResponse {
             this.tableNumber = tableNumber;
         }
 
-        public Customer.ReservationStatus getStatus() {
+        public Reservation.ReservationStatus getStatus() {
             return status;
         }
 
-        public void setStatus(Customer.ReservationStatus status) {
+        public void setStatus(Reservation.ReservationStatus status) {
             this.status = status;
         }
     }
 
-    // Getters and Setters
+    // Getters and Setters for main class
     public Long getId() {
         return id;
     }

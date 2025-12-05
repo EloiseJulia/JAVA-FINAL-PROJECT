@@ -1,6 +1,7 @@
 package com.restaurant.dto.response;
 
 import com.restaurant.model.Reservation;
+import com.restaurant.model.DiningTable;
 import java.time.LocalDateTime;
 
 public class ReservationResponse {
@@ -84,7 +85,7 @@ public class ReservationResponse {
         public TableSummary() {
         }
 
-        public TableSummary(com.restaurant.model.Table table) {
+        public TableSummary(DiningTable table) {
             this.id = table.getId();
             this.tableNumber = table.getTableNumber();
             this.capacity = table.getCapacity();

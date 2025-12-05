@@ -41,7 +41,7 @@ public class Reservation {
     @NotNull(message = "Table is required")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
-    private Table table;
+    private DiningTable table; // 修复：使用DiningTable而不是Table
 
     @NotNull(message = "Restaurant is required")
     @ManyToOne(fetch = FetchType.LAZY)
@@ -53,7 +53,7 @@ public class Reservation {
     }
 
     public Reservation(LocalDateTime reservationDateTime, Integer numberOfGuests,
-            Customer customer, Table table, Restaurant restaurant) {
+            Customer customer, DiningTable table, Restaurant restaurant) { // 修复：参数类型改为DiningTable
         this.reservationDateTime = reservationDateTime;
         this.numberOfGuests = numberOfGuests;
         this.customer = customer;
@@ -103,11 +103,11 @@ public class Reservation {
         this.customer = customer;
     }
 
-    public Table getTable() {
+    public DiningTable getTable() { // 修复：返回类型改为DiningTable
         return table;
     }
 
-    public void setTable(Table table) {
+    public void setTable(DiningTable table) { // 修复：参数类型改为DiningTable
         this.table = table;
     }
 

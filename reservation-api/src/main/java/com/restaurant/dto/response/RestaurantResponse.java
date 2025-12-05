@@ -1,6 +1,7 @@
 package com.restaurant.dto.response;
 
 import com.restaurant.model.Restaurant;
+import com.restaurant.model.DiningTable;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,7 +29,7 @@ public class RestaurantResponse {
 
         if (restaurant.getTables() != null) {
             this.tables = restaurant.getTables().stream()
-                    .map(TableSummary::new)
+                    .map(table -> new TableSummary(table)) // 显式lambda表达式
                     .collect(Collectors.toList());
         }
     }
@@ -41,7 +42,7 @@ public class RestaurantResponse {
         public TableSummary() {
         }
 
-        public TableSummary(com.restaurant.model.Table table) {
+        public TableSummary(DiningTable table) {
             this.id = table.getId();
             this.tableNumber = table.getTableNumber();
             this.capacity = table.getCapacity();
