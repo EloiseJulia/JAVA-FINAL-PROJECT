@@ -1,4 +1,3 @@
-```
 # 🍽️ Restaurant Reservation API
 
 ## 📋 Project Overview
@@ -23,16 +22,16 @@ A complete, RESTful restaurant reservation system API built with Spring Boot. Th
 
 ## 🛠️ Technology Stack
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **Java** | 21 | Main programming language |
-| **Spring Boot** | 3.5.9 | Application framework |
-| **Spring Data JPA** | - | Data persistence layer |
-| **H2 Database** | - | In-memory database |
-| **Maven** | - | Dependency management and build |
-| **JUnit 5** | - | Unit testing |
-| **Mockito** | - | Mocking for tests |
-| **Swagger/OpenAPI** | 2.5.0 | API documentation generation |
+| Technology          | Version | Purpose                         |
+| ------------------- | ------- | ------------------------------- |
+| **Java**            | 21      | Main programming language       |
+| **Spring Boot**     | 3.5.9   | Application framework           |
+| **Spring Data JPA** | -       | Data persistence layer          |
+| **H2 Database**     | -       | In-memory database              |
+| **Maven**           | -       | Dependency management and build |
+| **JUnit 5**         | -       | Unit testing                    |
+| **Mockito**         | -       | Mocking for tests               |
+| **Swagger/OpenAPI** | 2.5.0   | API documentation generation    |
 
 ## 🚀 Quick Start
 
@@ -44,11 +43,12 @@ A complete, RESTful restaurant reservation system API built with Spring Boot. Th
 
 ### Installation and Running
 
-1. **Clone the project**
+1. Clone the project
+
    ```bash
    git clone [repository-url]
    cd reservation-api
-```
+   ```
 
 1. **Build the project**
 
@@ -214,8 +214,6 @@ mvn surefire-report:report
 
 ### Error Response Format
 
-json
-
 ```
 {
   "timestamp": "2025-12-04T22:17:08.1003809",
@@ -225,8 +223,6 @@ json
   "path": "/api/reservations"
 }
 ```
-
-
 
 ### Supported HTTP Status Codes
 
@@ -264,8 +260,6 @@ json
 - **Code Organization**: Clear package structure and layering
 
 ## 📁 Project Structure
-
-text
 
 ```
 src/
