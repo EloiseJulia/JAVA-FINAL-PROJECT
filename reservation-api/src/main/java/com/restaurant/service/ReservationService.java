@@ -149,14 +149,45 @@ public class ReservationService {
                 slotEnd);
         
         if (availableTables.isEmpty()) {
-            String time = request.getReservationTime().toLocalTime().toString();
-            throw new ConflictException("All tables are booked for " + time + ". Please choose a different time.");
+            // 生成更准确的错误消息
+            String errorMessage = generateAvailabilityErrorMessage(
+                    request.getRestaurantId(),
+                    request.getNumberOfGuests(),
+                    request.getReservationTime()
+            );
+            throw new ConflictException(errorMessage);
         }
         
-        // Choose the smallest table that fits the party (to optimize capacity)
+        // Choose the smallest table that fits the party
         return availableTables.stream()
                 .min((t1, t2) -> Integer.compare(t1.getCapacity(), t2.getCapacity()))
                 .orElseThrow(() -> new ConflictException("No suitable table found"));
+    }
+    
+    private String generateAvailabilityErrorMessage(Long restaurantId, Integer numberOfGuests, LocalDateTime reservationTime) {
+        // 获取餐厅所有餐桌
+        List<RestaurantTable> allTables = tableRepository.findByRestaurantId(restaurantId);
+        
+        // 计算最大容量
+        int maxCapacity = allTables.stream()
+                .mapToInt(RestaurantTable::getCapacity)
+                .max()
+                .orElse(0);
+        
+        // 检查是否是容量问题
+        if (maxCapacity < numberOfGuests) {
+            return String.format(
+                "No table can accommodate %d guests. Maximum table capacity is %d.",
+                numberOfGuests, maxCapacity
+            );
+        }
+        
+        // 否则是时间冲突问题
+        String time = reservationTime.toLocalTime().toString();
+        return String.format(
+            "All tables are booked for %s. Please choose a different time.",
+            time
+        );
     }
     
     private void validateNoConflict(Long tableId, LocalDateTime reservationTime) {
