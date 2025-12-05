@@ -1,107 +1,179 @@
 # Restaurant Reservation API
-Viclant 2023905420: This is a comprehensive RESTful API for a restaurant reservation system, developed using Spring Boot 3.3.5 and Java 21 as part of a Java OOP final exam. It enables customers to browse restaurants, check availability (with time slot suggestions), make reservations (with automatic table assignment), and leave reviews. Restaurant owners can manage via admin roles. The system enforces key business rules like no double-booking, capacity limits, opening hours, and past date prevention. It includes all bonus features: unit tests, JWT authentication, review system, and advanced features like Swagger documentation.
+## Spring Boot Java Maven H2 Database JWT Swagger
+## Project Overview
+### Student Info: Viclant (Student ID: 2023905420). Developed individually. Commits show incremental process: started with data model design (on paper, then entities), added core endpoints, enforced rules, integrated security/tests, and bonuses.
+
+### This is a RESTful API for a Restaurant Reservation System, built as the final exam project for the Java Programming (OOP) course using Spring Boot. It simulates a real-world production system where:
+
+### Customers can browse restaurants, check table availability (with suggestions for available tables based on date), make reservations (with automatic table validation), view their booking history, and leave reviews (only after completing a reservation).
+### Restaurant Owners/Admins can manage reservations (confirm/complete/cancel) and access protected endpoints via role-based authentication.
+### Key Business Rules: Prevent double-bookings (via time overlap checks assuming 2-hour slots), enforce table capacity, respect restaurant opening/closing hours, block past dates, and ensure reviews are only from verified completed visits.
+
+### The system is not a toy project—it incorporates professional practices like DTOs for API contracts, exception handling, unit testing, JWT security, and Swagger documentation. All bonuses from the exam are implemented: unit tests (10+ covering core logic), JWT auth (with roles), review system (tied to completed reservations), and advanced features (Swagger, auto table availability checks).
+
+## Key Features
+
+### Core API Endpoints: Browse restaurants, check availability, create/get/cancel reservations, manage customers.
+### Business Logic Enforcement: No overlaps, capacity checks, time validations.
+### Security: JWT-based authentication/authorization (USER for bookings/reviews, ADMIN for management).
+### Reviews: Post-reservation ratings/comments with validation (only for completed visits).
+### Advanced: Swagger UI for interactive docs, initial data seeding, custom exceptions.
+### Testing: Unit tests for services (e.g., reservation conflicts, review eligibility).
+Persistence: JPA/Hibernate with H2 in-memory DB (data resets on restart; configurable for production).
+
+## Design Decisions
+## Data Model (Entities & Relationships)
+### Designed on paper first (ER diagram sketched: Restaurant 1:N Tables, Table 1:N Reservations, Customer 1:N Reservations, Customer N:1 Reviews, Restaurant N:1 Reviews).
+
+## Restaurant: Owns tables (OneToMany, cascade ALL). Attributes: name, address, opening/closing times.
+### TableEntity: Belongs to restaurant (ManyToOne). Attributes: capacity, tableNumber.
+### Reservation: Links customer/table (ManyToOne). Attributes: time, guests, status (enum: PENDING/CONFIRMED/COMPLETED/CANCELLED). 2-hour slot assumption for overlaps.
+### Customer: Independent. Attributes: name, email (unique), phone.
+### Review: Links customer/restaurant (ManyToOne). Attributes: rating (1-5), comment, createdAt.
+### User: For auth (separate from Customer for security). Attributes: username, password (BCrypt), role (enum: USER/ADMIN).
+
+## Relationships: Bidirectional where needed (e.g., Restaurant-Tables). Ownership on "many" side for Reservations/Reviews. Cascades: ALL on tables (delete restaurant → delete tables), PERSIST on reservations/reviews.
+### Rationale: Follows OOP principles (encapsulation via entities), normalization (no redundancy), and JPA best practices (lazy loading default).
+### API Design
+### RESTful principles: Resources (/restaurants, /reservations, etc.), HTTP methods (GET/POST/PATCH/DELETE), status codes (201 Created, 204 No Content, 409 Conflict). DTOs used to hide internal entities (security/performance).
+
+## Unprotected: Browse restaurants/availability (public discovery).
+### Protected: Reservations/reviews require JWT (USER role minimum).
+
+## Query params for filters (e.g., date in availability). No pagination (add via Pageable if scaled).
+### Business Rules Implementation
+
+## Overlap Check: Native query for efficiency (checks start/end within 2 hours).
+### Validations: Jakarta Validation (@NotNull, @Min, @Email) + custom (past dates, hours) in service layer.
+### Auto-Assignment: Availability endpoint lists suitable tables (capacity >= guests, no overlaps).
+
+## Security (Bonus 2: JWT)
+
+### Custom filter validates Bearer tokens.
+### Roles: USER (book/review), ADMIN (full access).
+### Token: HS256 signed, 24h expiry, includes role.
+### Rationale: Stateless (no sessions), scalable for production.
+
+## Testing (Bonus 1)
+
+### Focus: Service layer (business logic). Mockito for mocks, JUnit for assertions.
+### Coverage: Happy paths, exceptions (conflicts, validations), edge cases (e.g., exactly at closing).
+### Why not more? Unit-focused; integration tests could be added.
+
+## Documentation & Advanced (Bonus 4)
+
+### Swagger: Auto-generated docs at /swagger-ui.html.
+### Other: Time slot suggestions (via availability), average ratings (not implemented but extensible).
+
+## Tools & Libraries
+
+### Spring Boot: Web, Data JPA, Validation, Security.
+### Lombok: Reduce boilerplate (@Data, @RequiredArgsConstructor).
+### H2: In-memory for dev (easy setup).
+### Maven: Dependency management.
+### Others: JJWT for tokens, Mockito/JUnit for tests.
 
 ## Directory Structure
-- **src/main/java/com/restaurant/reservation_api/**
-  - **config/**: Configurations (e.g., SwaggerConfig for API docs).
-  - **controller/**: HTTP controllers (e.g., ReservationController, AuthController, ReviewController).
-  - **dto/**: Data transfer objects (e.g., ReservationDTO, ReviewRequestDTO, AuthResponseDTO).
-  - **entity/**: Domain entities (e.g., Reservation, Restaurant, Review, User).
-  - **exception/**: Custom exceptions and handlers (e.g., GlobalExceptionHandler).
-  - **repository/**: JPA repositories (e.g., ReservationRepository with custom queries).
-  - **security/**: JWT security (e.g., JwtUtil, SecurityConfig, JwtAuthenticationFilter).
-  - **service/**: Business services (e.g., ReservationService with rules, ReviewService with checks, UserService for auth).
-  - **ReservationApiApplication.java**: Main application class with data seeding.
+###  textsrc/
+###  ├── main/
+###  │   ├── java/com/restaurant/reservation_api/
+###  │   │   ├── config/              # Configurations (e.g., SwaggerConfig, SecurityConfig)
+###  │   │   ├── controller/          # REST controllers (e.g., ReservationController)
+###  │   │   ├── dto/                 # Data Transfer Objects (e.g., ReservationDTO)
+###  │   │   ├── entity/              # JPA Entities (e.g., Reservation, Restaurant)
+###  │   │   ├── exception/           # Custom exceptions & global handler
+###  │   │   ├── repository/          # JPA Repositories (e.g., ReservationRepository)
+###  │   │   ├── security/            # JWT utils, filter, config
+###  │   │   ├── service/             # Business logic (e.g., ReservationService)
+###  │   │   └── ReservationApiApplication.java  # Main app with data initializer
+###  │   └── resources/
+###  │       └── application.properties  # Config (DB, Swagger paths)
+###  └── test/java/com/restaurant/reservation_api/
+###      └── service/                 # Unit tests (e.g., ReservationServiceTest)
 
-- **src/test/java/com/restaurant/reservation_api/**
-  - **service/**: Unit tests (e.g., ReservationServiceTest with 10+ tests covering success/error cases).
+### .gitignore: Standard ignores (build artifacts, IDE files).
+### pom.xml: Dependencies (Spring Boot starters, Lombok, H2, JJWT, Swagger).
+### api-tests.http: VS Code REST client file for manual testing.
+### mvnw/mvnw.cmd: Maven wrapper for consistent builds.
 
-- **src/main/resources/**
-  - **application.properties**: Config for H2 DB, JPA, Swagger.
+## Getting Started
+### Prerequisites
 
-- **Root files**:
-  - **pom.xml**: Maven dependencies/build.
-  - **api-tests.http**: REST Client tests for all endpoints, including bonuses.
-  - **README.md**: This file.
+### Java 21+ (JDK)
+### Maven 3.9+ (or use wrapper)
+### Git (for cloning)
 
-## Key Design Decisions
-- **Data Model**: Restaurant has tables; reservations link to tables/customers; reviews link to customers/restaurants. Relationships use JPA annotations for cascading.
-- **Business Rules**: Implemented in services with custom exceptions (e.g., conflict for overlaps via native SQL query).
-- **API Design**: RESTful, JSON, DTOs to hide entities. Validation on inputs.
-- **Time Slots**: Fixed 2-hour duration; overlaps checked with DATEADD in H2.
-- **Authentication**: JWT with roles; protects mutative endpoints.
-- **Reviews**: Restricted to users with past confirmed reservations.
-- **Advanced**: Availability suggests slots (30min intervals); auto-assign tables based on guests/availability; Swagger for docs.
+## Setup
 
-## Prerequisites
-- Java 21 (JDK)
-- Maven 3.x
-- VSCode/IntelliJ for development (with Java extensions)
-- Optional: Postman or VSCode REST Client for testing
+### Clone Repository: clone git clone https://gitee.com/professor_baptiste/java-final-project.git
+### git checkout 2023905420
+### Build & Run:text./mvnw clean install
+### ./mvnw spring-boot:run
+### App runs on http://localhost:8080.
+### H2 Console: http://localhost:8080/h2-console (JDBC URL: jdbc:h2:mem:testdb, user: sa, pass: password).
 
-## Setup and Deployment Steps
-### Local Development
-1. Clone repository: `git clone <repo-url>`.
-2. Navigate to root: `cd reservation-api`.
-3. Build project: `mvn clean install` (downloads dependencies, compiles, runs tests).
-4. Run application: `mvn spring-boot:run`.
-5. Access:
-   - API base: http://localhost:8080
-   - H2 Console: http://localhost:8080/h2-console (JDBC: jdbc:h2:mem:testdb, user: sa, pass: password)
-   - Swagger Docs: http://localhost:8080/swagger-ui.html
+### Initial Data: Seeded on startup (2 restaurants, 4 tables).
+### Swagger Docs: http://localhost:8080/swagger-ui.html (interactive API explorer).
 
-### Testing
-- **Unit Tests**: `mvn test` (covers Service layer with Mockito; 10+ tests for success/errors).
-- **API Tests**: Open api-tests.http in VSCode, run requests (includes auth, reviews, errors).
-- **Manual**: Use H2 console to verify data; test rules like double-booking.
+### Usage Examples (via HTTP or Swagger)
+## Authentication
 
-### Deployment to Cloud (e.g., Heroku or AWS)
-1. Build JAR: `mvn clean package` (generates target/reservation-api-0.0.1-SNAPSHOT.jar).
-2. For Heroku:
-   - Install Heroku CLI, login: `heroku login`.
-   - Create app: `heroku create <app-name>`.
-   - Add Procfile (root): `web: java -jar target/reservation-api-0.0.1-SNAPSHOT.jar`.
-   - Deploy: `git push heroku main`.
-3. For AWS (Elastic Beanstalk):
-   - Create Beanstalk environment (Java platform).
-   - Upload JAR via console/CLI.
-   - Configure env vars (e.g., PORT=8080).
-4. Production Notes: Switch H2 to PostgreSQL (update pom/application.properties); add persistence (ddl-auto=create-drop → validate).
+### Register: POST /auth/register { "username": "user", "password": "pass" }
+### Login: POST /auth/login { "username": "user", "password": "pass" } → Returns JWT token.
+### Use Token: Authorization: Bearer [token] in headers.
 
-## API Endpoints (Detailed)
-See Swagger for full docs. Authentication: Use /auth/login token in Bearer header for protected routes.
+## Restaurants
 
-- **Auth**:
-  - POST /auth/register: {username, password, role?} → Register (default USER).
-  - POST /auth/login: {username, password} → {token}.
+### GET /restaurants: List all.
+### GET /restaurants/{id}: Details.
+### GET /restaurants/{id}/availability?date=2025-12-10: Available tables.
 
-- **Restaurants** (ADMIN protected):
-  - GET /restaurants: List all.
-  - GET /restaurants/{id}: Details (includes tables).
-  - GET /restaurants/{id}/availability?date=yyyy-MM-dd: Available tables/slots.
+## Reservations (Auth Required)
 
-- **Reservations ---> Review** (USER protected):
-  - POST /reservations: Create (tableId optional for auto-assign).
-  - PATCH http://localhost:8080/reservations/{id}/confirm
-  - PATCH http://localhost:8080/reservations/{id}/complete
-  - GET /reservations/{id}: View.
-  - DELETE /reservations/{id}: Cancel (only PENDING/CONFIRMED).
-  - POST /reviews: {restaurantId, rating, comment} → Create (checks completed reservation).
+### POST /reservations: Create {restaurantId, tableId, reservationTime, guests, customerName, customerEmail, customerPhone}.
+### GET /reservations/my: User's reservations.
+### GET /reservations/{id}: Details.
+### DELETE /reservations/{id}: Cancel.
+### PATCH /reservations/{id}/confirm: Confirm (USER/ADMIN).
 
-- **Customers**:
-  - POST /customers: Register.
-  - GET /customers/{id}: Profile.
-  - GET /customers/{id}/reservations: History.
+## Customers
 
-## Bonus Features
-- **Unit Tests**: 10+ JUnit/Mockito tests in ReservationServiceTest (covers all rules/cases).
-- **JWT Authentication**: Role-based (USER for reservations/reviews, ADMIN for management).
-- **Review System**: Ratings/comments only post-completed reservations.
-- **Advanced**: Time slot suggestions (30min intervals), auto table assignment by size/availability, Swagger UI docs.
+### POST /customers: Create {name, email, phone}.
+### GET /customers/{id}: Details.
+### GET /customers/{id}/reservations: History.
 
-## Known Issues/Limitations
-- In-memory H2: Data lost on restart.
-- No pagination for lists (add if needed).
-- Security: Use stronger keys in production.
+## Reviews (Auth Required)
 
-Developed individually. Commits show incremental process. For questions, contact Viclant.
+### POST /reviews: Create {restaurantId, rating (1-5), comment}. (Only if completed reservation exists).
+
+## Testing
+### Run tests: ./mvnw test (covers services).
+### Known Issues & Limitations
+
+### In-Memory DB: Data lost on restart. For production, switch to PostgreSQL/MySQL via application.properties.
+### No Pagination: Lists (e.g., reservations) return all; add Spring Data Pageable for large data.
+### Security: Hardcoded secret key (use env vars in prod). No refresh tokens.
+### Admin Features: Limited (e.g., no CRUD for restaurants/tables); extend controllers.
+### Concurrency: Basic overlap checks; for high traffic, add optimistic locking (@Version).
+### Reviews: No average calculation/display (add endpoint if needed).
+### Logging: Basic (Spring default); add Logback for more.
+
+## Development Process (Commits Story)
+
+### Initial: Setup Spring Boot, entities (data model first).
+### Core: Added repositories/services/controllers for restaurants/availability.
+### Rules: Implemented validations/exceptions in services.
+### Reservations: Added creation/cancel with overlap checks.
+### Bonuses: Integrated JWT, reviews, tests incrementally.
+### Polish: DTOs, Swagger, initializer, README.
+
+## Future Improvements
+
+### Dockerize for deployment.
+### Add email notifications (Spring Mail).
+### Frontend integration (e.g., React).
+### CI/CD (GitHub Actions).
+### More tests: Integration/end-to-end with Testcontainers.
+
+## Contact
+### For questions/feedback: Viclant (2023905420). Inspired by exam hints; all code original.
