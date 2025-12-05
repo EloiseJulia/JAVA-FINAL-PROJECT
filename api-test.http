@@ -1,0 +1,98 @@
+@baseUrl = http://localhost:8080/api
+
+# ==========================================
+# IMPORTANT PREREQUISITES
+# ==========================================
+# 1. Ensure your Spring Boot application is running on localhost:8080.
+# 2. Ensure you have initialized the H2 database with the SQL script 
+#    provided in the README (inserting Restaurant ID 1, Customer ID 1, and tables).
+# ==========================================
+
+
+###
+### 1. Get All Restaurants
+### Expected Result: Status 200 OK. Returns a JSON array containing restaurant details.
+GET {{baseUrl}}/restaurants
+Accept: application/json
+
+
+###
+### 2. Create Valid Reservation (Happy Path Success)
+### Scenario: Booking a table for 4 people at 6:00 PM. Should succeed as the 4-top table is available.
+### Expected Result: Status 200 OK (or 201 Created). Returns the created reservation details with status PENDING.
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 4
+}
+
+
+###
+### 3. Test Capacity Limit Failure
+### Scenario: Attempting to book for a party of 6, but the largest table capacity is 4.
+### Expected Result: Status 409 Conflict (or similar error), indicating no suitable table was found.
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "19:00",
+  "partySize": 6
+}
+
+
+###
+### 4. Test Double-Booking Conflict (Prevention Logic)
+### Scenario: Attempting to book the exact same slot as Request #2 above (same time, same required capacity).
+### NOTE: You must run Request #2 successfully BEFORE running this one.
+### Expected Result: Status 409 Conflict, indicating no tables are available for this time slot due to existing reservations.
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 4
+}
+
+
+###
+### 5. Test Time Overlap Conflict
+### Scenario: Request #2 booked the 18:00-20:00 slot. This request attempts to book at 19:30, which overlaps.
+### NOTE: Ensure Request #2 has been run.
+### Expected Result: Status 409 Conflict.
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "19:30",
+  "partySize": 4
+}
+
+
+###
+### 6. Test Booking Outside Operating Hours
+### Scenario: Restaurant opens at 10:00. Attempting to book at 08:00 AM.
+### Expected Result: Status 400 Bad Request (or similar error), indicating the restaurant is closed.
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "08:00",
+  "partySize": 2
+}
