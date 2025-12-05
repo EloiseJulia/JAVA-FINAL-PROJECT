@@ -51,8 +51,7 @@ public class CustomerService {
      * @throws BusinessException if email already exists
      */
     public Customer createCustomer(Customer customer) {
-        Customer existingCustomer = customerRepository.findByEmail(customer.getEmail());
-        if (existingCustomer != null) {
+        if (customerRepository.findByEmail(customer.getEmail()).isPresent()) {
             throw new BusinessException("Customer with email " + customer.getEmail() + " already exists");
         }
         return customerRepository.save(customer);
@@ -76,8 +75,7 @@ public class CustomerService {
         }
 
         if (customerDetails.getEmail() != null && !customerDetails.getEmail().equals(customer.getEmail())) {
-            Customer existingCustomer = customerRepository.findByEmail(customerDetails.getEmail());
-            if (existingCustomer != null) {
+            if (customerRepository.findByEmail(customerDetails.getEmail()).isPresent()) {
                 throw new BusinessException("Email " + customerDetails.getEmail() + " is already in use");
             }
             customer.setEmail(customerDetails.getEmail());
@@ -108,6 +106,6 @@ public class CustomerService {
      * @return the customer if found, null otherwise
      */
     public Customer findByEmail(String email) {
-        return customerRepository.findByEmail(email);
+        return customerRepository.findByEmail(email).orElse(null);
     }
 }

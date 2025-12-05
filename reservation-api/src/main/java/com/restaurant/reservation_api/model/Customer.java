@@ -34,6 +34,12 @@ public class Customer {
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reservation> reservations = new ArrayList<>();
 
+    @Column(nullable = true)
+    private String password; // For JWT authentication (BCrypt encoded)
+
+    @Column(nullable = true)
+    private String role = "CUSTOMER"; // Default role
+
     // Constructors
     public Customer() {
     }
@@ -42,6 +48,7 @@ public class Customer {
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.role = "CUSTOMER";
     }
 
     // Getters and Setters
@@ -93,5 +100,21 @@ public class Customer {
     public void removeReservation(Reservation reservation) {
         reservations.remove(reservation);
         reservation.setCustomer(null);
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

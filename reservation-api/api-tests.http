@@ -480,6 +480,72 @@ Content-Type: application/json
 }
 
 ### ================================================================
+### 10. JWT AUTHENTICATION TESTS
+### ================================================================
+
+### Test 10.1: Register a new customer with password
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice@example.com",
+  "phoneNumber": "1234567890",
+  "password": "password123"
+}
+
+### Test 10.2: Login with valid credentials
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "password123"
+}
+
+### Test 10.3: Login with invalid password (Should fail - 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "wrongpassword"
+}
+
+### Test 10.4: Register with duplicate email (Should fail - 409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Duplicate User",
+  "email": "alice@example.com",
+  "phoneNumber": "9876543210",
+  "password": "password456"
+}
+
+### Test 10.5: Access protected endpoint without token (Should fail - 401)
+GET {{baseUrl}}/customers
+
+### Test 10.6: Access protected endpoint with valid token
+# Note: Replace YOUR_JWT_TOKEN with the token from Test 10.2 login response
+GET {{baseUrl}}/customers
+Authorization: Bearer YOUR_JWT_TOKEN
+
+### Test 10.7: Create reservation with JWT authentication
+# Note: Replace YOUR_JWT_TOKEN with the token from Test 10.2 login response
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN
+
+{
+  "customerId": 3,
+  "tableId": 1,
+  "reservationDateTime": "2025-06-25T19:00:00",
+  "numberOfGuests": 2
+}
+
+### ================================================================
 ### NOTES FOR TESTING
 ### ================================================================
 ### 

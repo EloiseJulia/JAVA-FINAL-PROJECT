@@ -22,13 +22,22 @@ This is a REST API for a restaurant reservation system developed using Spring Bo
 4. **No Past Reservations** - Cannot book for dates/times in the past
 5. **Reservation Status Management** - Only PENDING or CONFIRMED reservations can be cancelled
 
+### Bonus Features (加分项)
+- ✅ **Swagger Documentation** - Interactive API documentation at `/swagger-ui/index.html`
+- ✅ **JUnit Unit Tests** - Comprehensive unit tests for core business logic
+- ✅ **Review/Rating System** - Customers can rate and review restaurants (1-5 stars)
+- ✅ **JWT Authentication** - Secure authentication using JSON Web Tokens
+
 ## Technology Stack
 
-- **Framework:** Spring Boot 3.5.8
+- **Framework:** Spring Boot 3.3.5
 - **Language:** Java 21
 - **Database:** H2 (in-memory)
 - **ORM:** Spring Data JPA
 - **Validation:** Spring Validation (Bean Validation)
+- **Security:** Spring Security + JWT Authentication
+- **Documentation:** Swagger/OpenAPI 3.0
+- **Testing:** JUnit 5, Mockito
 - **Build Tool:** Maven
 
 ## How to Run
@@ -85,9 +94,21 @@ src/main/java/com/restaurant/reservation_api/
 
 ```
 
+## API Documentation
+
+### Interactive Documentation (Swagger UI)
+Visit `http://localhost:8080/swagger-ui/index.html` to access the interactive API documentation. You can view all endpoints, test them directly from the browser, and see request/response schemas.
+
+### Test Suite
+Detailed API tests are available in the `api-tests.http` file which serves as both documentation and executable tests.
+
 ## API Endpoints
 
-Detailed API documentation is available in the `api-tests.http` file which serves as both documentation and executable tests.
+### Authentication Endpoints
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/auth/register` | Register a new customer account |
+| POST | `/api/auth/login` | Login and receive a JWT token |
 
 ### Restaurant Endpoints
 | Method | Path | Description |
@@ -123,6 +144,48 @@ Detailed API documentation is available in the `api-tests.http` file which serve
 | PUT | `/api/reservations/{id}` | Update reservation (guests/status) |
 | PUT | `/api/reservations/{id}/cancel` | Cancel reservation |
 | GET | `/api/reservations/customer/{customerId}` | View customer reservation history |
+
+### Review Endpoints
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/reviews` | Add a new review |
+| GET | `/api/reviews/restaurant/{id}` | Get reviews for a restaurant |
+| GET | `/api/reviews/customer/{id}` | Get reviews by a customer |
+
+## JWT Authentication
+
+### How to Use JWT Authentication
+
+1. **Register a new account:**
+```bash
+POST /api/auth/register
+{
+  "name": "Alice Johnson",
+  "email": "alice@example.com",
+  "phoneNumber": "1234567890",
+  "password": "password123"
+}
+```
+Returns: `{ "token": "eyJhbGciOi...", "email": "alice@example.com", "name": "Alice Johnson", "role": "CUSTOMER" }`
+
+2. **Login with existing credentials:**
+```bash
+POST /api/auth/login
+{
+  "email": "alice@example.com",
+  "password": "password123"
+}
+```
+Returns: `{ "token": "eyJhbGciOi...", ... }`
+
+3. **Access protected endpoints:**
+Include the JWT token in the Authorization header:
+```
+Authorization: Bearer eyJhbGciOi...
+```
+
+### Protected Endpoints
+All API endpoints (except `/api/auth/register`, `/api/auth/login`, and Swagger documentation) require JWT authentication.
 
 ## Design Decisions
 
@@ -187,20 +250,37 @@ The system uses a global exception handler to process all exceptions and return 
 ### Day 7 ✅ Completed
 - [x] Final review and documentation refinement
 
+### Bonus Features ✅ Completed
+- [x] Swagger/OpenAPI documentation integration
+- [x] JUnit 5 unit tests for core services
+- [x] Review and rating system implementation
+- [x] JWT authentication and authorization
+
 ## Testing
 
+### Unit Tests
+The project includes JUnit 5 unit tests for core business logic:
+- `ReservationServiceTest.java` - Tests reservation creation, conflict detection, and validation
+
+To run all unit tests:
+```bash
+mvn test
+```
+
+### API Integration Tests
 The project includes a comprehensive API test suite located in `api-tests.http`.
 
-### How to Run Tests
+#### How to Run API Tests
 1. Install the **REST Client** extension for VS Code.
 2. Open `api-tests.http`.
 3. Click "Send Request" above each test case.
 4. The response will appear in a separate window.
 
 The test suite covers:
-- Happy paths for all resources (Customer, Restaurant, Table, Reservation)
+- Happy paths for all resources (Customer, Restaurant, Table, Reservation, Review)
+- JWT authentication (register, login, protected endpoints)
 - Business rule violations (Double-booking, Capacity exceeded, Operating hours)
-- Error handling (404 Not Found, 400 Bad Request)
+- Error handling (401 Unauthorized, 404 Not Found, 400 Bad Request, 409 Conflict)
 
 ## Known Issues and Solutions
 
