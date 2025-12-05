@@ -14,5 +14,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByRestaurantTableId(Long restaurantTableId);
 
-    List<Reservation> findByRestaurantTableIdAndReservationDate(Long customerId, LocalDate date);
+    List<Reservation> findByRestaurantTableIdAndReservationDate(Long restaurantTableId, LocalDate date);
 }
