@@ -1,95 +1,143 @@
-# Restaurant Reservation API
+# Restaurant Reservation API 🍽️
 
-## Author
+**Student ID:** 2023903690
 
-- **Name:** A!an
-- **Student ID:** 2023903690
+A robust Spring Boot REST API for managing restaurant reservations, tables, and customers. Designed with Clean Code principles and comprehensive error handling.
 
-## Project Description
+---
 
-This project is a RESTful API for a Restaurant Reservation System built with Spring Boot. It allows users to manage restaurants, tables, customers, and reservations. The system enforces business rules such as preventing double bookings, respecting restaurant capacity, and adhering to opening hours.
+## 🚀 Getting Started
 
-## How to Run
+### Prerequisites
 
-1.  **Clone the repository** (if not already done):
-    ```bash
-    git clone <repository-url>
-    cd java-final-project
-    ```
+- Java 21
+- Maven
 
-2.  **Build the project**:
-    ```bash
-    mvn clean install
-    ```
+### Running the Application
 
-3.  **Run the application**:
-    ```bash
-    mvn spring-boot:run
-    ```
-    The API will be available at `http://localhost:8080`.
+1. **Clone the repository**
+   ```bash
+   git clone <repository_url>
+   ```
 
-4.  **Access H2 Console** (Optional):
-    - URL: `http://localhost:8080/h2-console`
-    - JDBC URL: `jdbc:h2:mem:restaurantdb`
-    - User: `sa`
-    - Password: (empty)
+2. **Run with Maven**
+   ```bash
+   mvn spring-boot:run
+   ```
 
-## API Endpoints
+3. **Access the API**
+   - Base URL: `http://localhost:8080`
+   - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+   - H2 Console: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:restaurantdb`, User: `SA`, Password: <empty>)
+
+---
+
+## 🏗️ Architecture & Design
+
+### Entity Relationship Model
+
+- **Restaurant** `1:N` **RestaurantTable**
+  - A restaurant has multiple tables.
+- **Customer** `1:N` **Reservation**
+  - A customer can make multiple reservations.
+- **RestaurantTable** `1:N` **Reservation**
+  - A table can have multiple reservations (at different times).
+- **Reservation** `1:1` **Review**
+  - A completed reservation can have one review.
+
+### Design Decisions
+
+1. **Layered Architecture**:
+   - **Controller**: Handles HTTP requests, validation, and maps DTOs.
+   - **Service**: Contains all business logic (validations, calculations).
+   - **Repository**: Handles data persistence using Spring Data JPA.
+
+2. **Clean Code & SOLID**:
+   - **DTO Pattern**: Entities are never exposed directly to the API. Request and Response DTOs decouple the internal model from the external interface.
+   - **Single Responsibility**: Services are focused on specific domains (Reservation, Customer, Restaurant).
+   - **Custom Exceptions**: `ResourceNotFoundException`, `ConflictException`, `ValidationException` provide clear, semantic error handling.
+
+3. **Availability Logic (The "Hard Part")**:
+   - To prevent double-booking, the system checks for time overlaps.
+   - **Formula**: A conflict exists if `(NewStart < ExistingEnd) AND (NewEnd > ExistingStart)`.
+   - **Optimized Query**: The check is performed efficiently in the database layer using JPQL.
+
+---
+
+## ✨ Features
+
+### Core Features
+- [x] **Restaurant Management**: Create restaurants, add tables.
+- [x] **Customer Management**: Register customers with duplicate email check.
+- [x] **Reservation System**:
+  - Book tables with capacity validation.
+  - **Double-booking prevention**.
+  - Opening hours enforcement.
+  - Cancellation logic (only PENDING/CONFIRMED).
+
+### Bonus Features Implemented 🌟
+- [x] **Unit Tests**: Comprehensive JUnit 5 / Mockito tests for `ReservationService`.
+- [x] **Swagger Documentation**: Interactive API docs via SpringDoc OpenAPI.
+- [x] **Review System**: Customers can rate and review restaurants after confirmed reservations.
+
+---
+
+## 🧪 Testing
+
+### API Tests
+A comprehensive `api-tests.http` file is included for testing with REST Client (VSCode/IntelliJ). It covers:
+- Happy Paths (Create Restaurant, Table, Customer, Reservation).
+- Edge Cases (Double booking, Past date, Capacity exceeded).
+
+### Unit Tests
+Run unit tests with:
+```bash
+mvn test
+```
+
+---
+
+## 📝 Development Log
+
+### Task Breakdown
+The project was broken down into small, manageable tasks:
+
+1. **Project Setup**: Initialized Spring Boot 3.3.0, configured H2 database.
+2. **Entities**: Created `Restaurant`, `Table`, `Customer`, `Reservation` with JPA relationships.
+3. **Repositories**: Implemented `JpaRepository` interfaces.
+4. **DTOs**: Designed Request/Response objects for type safety.
+5. **Services**:
+   - Implemented core CRUD logic.
+   - **Challenge**: Implementing the time overlap logic for reservations. Solved using custom JPQL.
+6. **Controllers**: Exposed REST endpoints.
+7. **Error Handling**: Added `@RestControllerAdvice` for consistent JSON error responses.
+8. **Refactoring & Bug Fixes**:
+   - Fixed Hibernate Lazy Loading issues with `@Transactional(readOnly = true)`.
+   - Fixed JPQL `DATEADD` compatibility issue with H2/Hibernate 6.
+9. **Bonus Implementation**: Added Tests, Swagger, and Reviews.
+
+---
+
+## 📊 API Endpoints
 
 ### Restaurants
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/restaurants` | Create a new restaurant |
-| `GET` | `/api/restaurants` | Get all restaurants |
-| `GET` | `/api/restaurants/{id}` | Get restaurant details |
-| `POST` | `/api/restaurants/{id}/tables` | Add a table to a restaurant |
+- `POST /api/restaurants` - Create restaurant
+- `POST /api/restaurants/{id}/tables` - Add table
+- `GET /api/restaurants/{id}` - Get details
 
 ### Customers
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/customers` | Register a new customer |
-| `GET` | `/api/customers/{id}` | Get customer details |
-| `GET` | `/api/customers/{id}/reservations` | Get customer's reservation history |
+- `POST /api/customers` - Register customer
+- `GET /api/customers/{id}/reservations` - Get history
 
 ### Reservations
+- `POST /api/reservations` - Create reservation
+- `GET /api/reservations/{id}` - Get details
+- `DELETE /api/reservations/{id}` - Cancel reservation
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/reservations` | Create a new reservation |
-| `GET` | `/api/reservations/{id}` | Get reservation details |
-| `DELETE` | `/api/reservations/{id}` | Cancel a reservation |
+### Reviews
+- `POST /api/reviews` - Create review
+- `GET /api/reviews/restaurant/{id}` - Get restaurant reviews
 
-## Design Decisions
+---
 
-### Entity Relationships
-
--   **Restaurant** (1) <--> (N) **RestaurantTable**: A restaurant has multiple tables.
--   **Customer** (1) <--> (N) **Reservation**: A customer can make multiple reservations.
--   **RestaurantTable** (1) <--> (N) **Reservation**: A table can have multiple reservations over time.
-
-### Availability Logic
-
-To prevent conflicts, the system checks for overlapping reservations using a custom JPQL query in `ReservationRepository`.
-A conflict occurs if a new reservation overlaps with an existing non-cancelled reservation on the same table.
-We assume a standard reservation duration of **2 hours**.
-
-### Status Flow
-
-Reservations have three statuses:
-1.  `PENDING`: Initial state upon creation.
-2.  `CONFIRMED`: (Not currently used, but reserved for future payment integration).
-3.  `CANCELLED`: Terminal state when a user cancels.
-
-### Exception Handling
-
-A Global Exception Handler (`@RestControllerAdvice`) maps custom exceptions to standard HTTP status codes:
--   `ResourceNotFoundException` -> `404 Not Found`
--   `ConflictException` -> `409 Conflict`
--   `ValidationException` -> `400 Bad Request`
-
-## Testing
-
-An `api-tests.http` file is provided to test the API using the REST Client extension in VS Code or IntelliJ IDEA. It covers both happy paths and edge cases (double booking, past dates, etc.).
-
+**Enjoy the food! 🍝**
