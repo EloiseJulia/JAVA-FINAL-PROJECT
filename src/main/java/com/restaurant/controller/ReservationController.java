@@ -2,7 +2,9 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.request.CreateReservationRequest;
 import com.restaurant.dto.response.ReservationResponse;
+import com.restaurant.model.entity.User;
 import com.restaurant.service.ReservationService;
+import com.restaurant.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,10 +21,12 @@ import java.util.List;
 public class ReservationController {
 
     private final ReservationService reservationService;
+    private final UserService userService;
 
     @Autowired
-    public ReservationController(ReservationService reservationService) {
+    public ReservationController(ReservationService reservationService, UserService userService) {
         this.reservationService = reservationService;
+        this.userService = userService;
     }
 
     @PostMapping
@@ -31,8 +35,8 @@ public class ReservationController {
             @AuthenticationPrincipal UserDetails userDetails) {
 
         String username = userDetails.getUsername();
-        Long userId = Long.parseLong(username);
-        ReservationResponse response = reservationService.createReservation(request, userId);
+        User user = userService.getUserByUsername(username);
+        ReservationResponse response = reservationService.createReservation(request, user.getId());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
@@ -47,8 +51,8 @@ public class ReservationController {
             @AuthenticationPrincipal UserDetails userDetails) {
 
         String username = userDetails.getUsername();
-        Long userId = Long.parseLong(username);
-        List<ReservationResponse> reservations = reservationService.getReservationsByUser(userId);
+        User user = userService.getUserByUsername(username);
+        List<ReservationResponse> reservations = reservationService.getReservationsByUser(user.getId());
         return ResponseEntity.ok(reservations);
     }
 
@@ -73,8 +77,8 @@ public class ReservationController {
             @AuthenticationPrincipal UserDetails userDetails) {
 
         String username = userDetails.getUsername();
-        Long userId = Long.parseLong(username);
-        ReservationResponse response = reservationService.cancelReservation(id, userId);
+        User user = userService.getUserByUsername(username);
+        ReservationResponse response = reservationService.cancelReservation(id, user.getId());
         return ResponseEntity.ok(response);
     }
 
