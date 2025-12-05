@@ -1,8 +1,8 @@
-### Variables
-@baseUrl = http://localhost:8081
+POST http://localhost:8081/api/restaurants
+Content-Type: application/json
 
-### 1. Get All Customers (Should be empty initially)
-GET {{baseUrl}}/api/customers
-
-### 2. Get All Restaurants (Should be empty initially)
-GET {{baseUrl}}/api/restaurants
+{
+  "name": "Pasta Paradise",
+  "address": "123 Food Street",
+  "phone": "555-0199"
+}
