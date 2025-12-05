@@ -1,4 +1,4 @@
-当然可以！以下是一个**全面整合、结构清晰、内容丰富**的 `README.md` 文件，融合了你最初的专业版本与新增的简洁框架要求（如 Author、Endpoints 表格、Design Decisions、Challenges 等），同时保留了技术深度与学术严谨性。
+Certainly! Below is the **fully English version** of your enriched `README.md`, with all Chinese content replaced by fluent, professional English while preserving the structure, technical depth, and Markdown formatting.
 
 ------
 
@@ -61,16 +61,95 @@ The system enforces strict business rules to prevent double bookings, capacity o
 
 ------
 
+## 📁 Project Structure
+
+```
+reservation-api/
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties
+├── src/
+│   ├── main/
+│   │   └── java/com/restaurant/reservationapi/
+│   │       ├── controller/
+│   │       │   ├── CustomerController.java
+│   │       │   ├── ReservationController.java
+│   │       │   └── RestaurantController.java
+│   │       ├── dto/
+│   │       │   ├── request/
+│   │       │   │   ├── CreateCustomerRequest.java
+│   │       │   │   ├── CreateReservationRequest.java
+│   │       │   │   ├── CreateRestaurantRequest.java
+│   │       │   │   └── CreateTableRequest.java
+│   │       │   └── response/
+│   │       │       ├── CustomerResponse.java
+│   │       │       ├── ReservationResponse.java
+│   │       │       ├── RestaurantResponse.java
+│   │       │       ├── TableAvailabilityResponse.java
+│   │       │       └── TableSummaryResponse.java
+│   │       ├── enums/
+│   │       │   └── ReservationStatus.java
+│   │       ├── exception/
+│   │       │   ├── ConflictException.java
+│   │       │   ├── GlobalExceptionHandler.java
+│   │       │   └── ResourceNotFoundException.java
+│   │       ├── model/
+│   │       │   ├── Customer.java
+│   │       │   ├── Reservation.java
+│   │       │   ├── Restaurant.java
+│   │       │   └── RestaurantTable.java
+│   │       ├── repository/
+│   │       │   ├── CustomerRepository.java
+│   │       │   ├── ReservationRepository.java
+│   │       │   ├── RestaurantRepository.java
+│   │       │   └── RestaurantTableRepository.java
+│   │       ├── service/
+│   │       │   ├── CustomerService.java
+│   │       │   ├── DtoMapper.java
+│   │       │   ├── DtoMapperImpl.java
+│   │       │   ├── ReservationService.java
+│   │       │   └── RestaurantService.java
+│   │       ├── ReservationApiApplication.java
+│   │       └── api-tests.http
+│   └── resources/
+│       ├── static/
+│       ├── templates/
+│       └── application.properties
+├── test/
+│   └── java/com/restaurant/reservationapi/
+│       └── RestaurantReservationSystemApplication.java
+├── target/
+├── .gitattributes
+├── .gitignore
+├── HELP.md
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
+```
+
+> ✅ **Notes:**
+>
+> - **`controller`**: Handles HTTP requests using `@RestController`.
+> - **`dto/request/response`**: Data Transfer Objects ensure entities are never exposed directly via the API.
+> - **`model`**: JPA entity classes mapped to database tables.
+> - **`repository`**: Spring Data JPA interfaces for data access.
+> - **`service`**: Core business logic layer (validation, conflict detection, state management).
+> - **`exception`**: Custom exceptions and global error handling.
+> - **`api-tests.http`**: Manual test suite for VS Code REST Client.
+
+------
+
 ## 🔌 API Endpoints
 
 ### 🏪 Restaurants
 
-| Method | Endpoint                                             | Description                         |
-| ------ | ---------------------------------------------------- | ----------------------------------- |
-| GET    | `/api/restaurants`                                   | Get all restaurants                 |
-| POST   | `/api/restaurants`                                   | Create a new restaurant             |
-| GET    | `/api/restaurants/{id}`                              | Get restaurant by ID                |
-| GET    | `/api/restaurants/{id}/availability?date=YYYY-MM-DD` | Check table availability for a date |
+| Method | Endpoint                                             | Description                                  |
+| ------ | ---------------------------------------------------- | -------------------------------------------- |
+| GET    | `/api/restaurants`                                   | Get all restaurants                          |
+| POST   | `/api/restaurants`                                   | Create a new restaurant                      |
+| GET    | `/api/restaurants/{id}`                              | Get restaurant by ID                         |
+| GET    | `/api/restaurants/{id}/availability?date=YYYY-MM-DD` | Check table availability for a specific date |
 
 ### 🪑 Tables
 
