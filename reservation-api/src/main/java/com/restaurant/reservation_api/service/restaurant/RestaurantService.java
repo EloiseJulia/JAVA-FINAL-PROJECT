@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.service;
+package com.restaurant.reservation_api.service.restaurant;
 
 
 import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;

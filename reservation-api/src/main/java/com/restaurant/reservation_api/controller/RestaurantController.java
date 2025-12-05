@@ -6,8 +6,9 @@ import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
 import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
-import com.restaurant.reservation_api.service.RestaurantService;
 import com.restaurant.reservation_api.service.ReservationService;
+import com.restaurant.reservation_api.service.restaurant.RestaurantService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
