@@ -14,6 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,6 +24,11 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
+
+    private static final Long RESTAURANT_ID = 1L;
+    private static final Long TABLE_ID = 1L;
+    private static final Long CUSTOMER_ID = 1L;
+    private static final Long RESERVATION_ID = 99L;
 
     @Mock
     private ReservationRepository reservationRepository;
@@ -40,32 +47,34 @@ class ReservationServiceTest {
     @BeforeEach
     void setUp() {
         restaurant = new Restaurant();
-        restaurant.setId(1L);
+        restaurant.setId(RESTAURANT_ID);
         restaurant.setOpeningTime(LocalTime.of(10, 0));
         restaurant.setClosingTime(LocalTime.of(22, 0));
 
         table = new RestaurantTable();
-        table.setId(1L);
+        table.setId(TABLE_ID);
         table.setCapacity(4);
         table.setRestaurant(restaurant);
 
         customer = new Customer();
-        customer.setId(1L);
+        customer.setId(CUSTOMER_ID);
     }
 
     @Test
     void createReservation_Success() {
-        CreateReservationRequest request = new CreateReservationRequest(
-                1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
 
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(reservationRepository.existsConflictingReservation(any(), any(), any(), any()))
-                .thenReturn(false);
+        CreateReservationRequest request = new CreateReservationRequest(
+                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
+
+        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
+
+        when(reservationRepository.findPotentialConflictsForTable(any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
 
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> {
             Reservation r = invocation.getArgument(0);
-            r.setId(99L);
+            r.setId(RESERVATION_ID);
             return r;
         });
 
@@ -78,25 +87,37 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CapacityExceeded_ThrowsConflict() {
+
         CreateReservationRequest request = new CreateReservationRequest(
-                1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
+
+        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
         assertThrows(ConflictException.class, () -> {
             reservationService.createReservation(request);
         });
+
+        verify(reservationRepository, never()).findPotentialConflictsForTable(any(), any(), any(), any());
     }
 
     @Test
     void createReservation_TimeConflict_ThrowsConflict() {
-        CreateReservationRequest request = new CreateReservationRequest(
-                1L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
 
-        when(reservationRepository.existsConflictingReservation(any(), any(), any(), any()))
-                .thenReturn(true);
+        CreateReservationRequest request = new CreateReservationRequest(
+                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
+
+        Reservation conflictingReservation = new Reservation();
+        conflictingReservation.setId(200L);
+        conflictingReservation.setReservationTime(LocalDateTime.of(2026, 1, 1, 13, 0));
+        conflictingReservation.setTable(table);
+        conflictingReservation.setStatus(ReservationStatus.CONFIRMED);
+
+        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
+
+        when(reservationRepository.findPotentialConflictsForTable(any(), any(), any(), any()))
+                .thenReturn(List.of(conflictingReservation));
 
         assertThrows(ConflictException.class, () -> {
             reservationService.createReservation(request);
@@ -105,11 +126,12 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_OutsideOpeningHours_ThrowsConflict() {
-        CreateReservationRequest request = new CreateReservationRequest(
-                1L, 1L, LocalDateTime.of(2026, 1, 1, 21, 0), 2);
 
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        CreateReservationRequest request = new CreateReservationRequest(
+                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 21, 0), 2);
+
+        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
         assertThrows(ConflictException.class, () -> {
             reservationService.createReservation(request);
@@ -118,9 +140,11 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CustomerNotFound_ThrowsNotFound() {
+
         CreateReservationRequest request = new CreateReservationRequest(
-                999L, 1L, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
+                999L, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
+
+        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> {
@@ -130,6 +154,7 @@ class ReservationServiceTest {
 
     @Test
     void cancelReservation_Success() {
+
         Reservation reservation = new Reservation();
         reservation.setId(100L);
         reservation.setStatus(ReservationStatus.CONFIRMED);
@@ -144,6 +169,7 @@ class ReservationServiceTest {
 
     @Test
     void cancelReservation_AlreadyCompleted_ThrowsConflict() {
+
         Reservation reservation = new Reservation();
         reservation.setId(100L);
         reservation.setStatus(ReservationStatus.COMPLETED);
