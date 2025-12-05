@@ -28,6 +28,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // ✅ Public endpoints (无需登录)
+                .requestMatchers("/").permitAll()
                 .requestMatchers("/api/auth/**").permitAll() 
                 .requestMatchers(HttpMethod.POST, "/api/customers").permitAll() // ⭐ 关键修复：允许注册
                 .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
