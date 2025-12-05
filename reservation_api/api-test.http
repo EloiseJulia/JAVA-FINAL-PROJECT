@@ -1,14 +1,89 @@
 @baseUrl = http://localhost:8080/api
 @contentType = application/json
-@authHeader = Authorization: Basic alice@example.com password123
 
 # ==========================================
-# Phase 1: 初始化数据 (Setup)
+# Phase 1: 初始化数据与权限验证 (Setup & Security)
 # ==========================================
 
-### 1.1 创建餐厅 (无需认证)
-# 预期结果: 201 Created (生成 Restaurant ID: 1)
+### 1.1 注册 Alice (管理员 - 用于核心业务)
+# 预期结果: 201 Created (ID: 1)
+# 关键点: 加上 "role": "ADMIN" (需要之前修改过 CustomerService 代码)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Alice",
+    "lastName": "Admin",
+    "email": "alice@example.com",
+    "phoneNumber": "111-222-3333",
+    "password": "password123",
+    "role": "ADMIN"
+}
+
+### 1.2 登录 Alice 并获取 Token (全局通用)
+# 预期结果: 200 OK
+# @name loginAlice
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+    "email": "alice@example.com",
+    "password": "password123"
+}
+
+### 变量：定义 authToken 为 Alice 的 Token，供后续 Phase 2-7 使用
+@authToken = {{loginAlice.response.body.token}}
+
+
+### 1.3 [新增] 注册 Bob (普通用户 - 仅用于测试权限拦截)
+# 预期结果: 201 Created (ID: 2)
+# 不传 role，默认就是 USER
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+    "firstName": "Bob",
+    "lastName": "User",
+    "email": "bob@example.com",
+    "phoneNumber": "999-999-9999",
+    "password": "password123"
+}
+
+### 1.4 [新增] 登录 Bob 获取临时 Token
+# @name loginBob
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+    "email": "bob@example.com",
+    "password": "password123"
+}
+
+### 变量：提取 Bob 的 Token
+@bobToken = {{loginBob.response.body.token}}
+
+
+### 1.5 [关键测试] 验证安全性：普通用户尝试创建餐厅
+# 预期结果: 403 Forbidden
+# 只有 ADMIN 能创建，Bob 是 USER，应该被拦截
 POST {{baseUrl}}/restaurants
+Authorization: Bearer {{bobToken}}
+Content-Type: {{contentType}}
+
+{
+    "name": "Hacker Restaurant",
+    "address": "Should Not Exist St",
+    "phoneNumber": "000",
+    "openTime": "10:00:00",
+    "closeTime": "22:00:00"
+}
+
+
+### 1.6 正式创建餐厅 (使用 Alice/Admin)
+# 预期结果: 201 Created (ID: 1)
+# 这才是后续测试真正用到的餐厅数据
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -23,42 +98,29 @@ Content-Type: {{contentType}}
     ]
 }
 
-### 1.2 注册客户 (无需认证)
-# 预期结果: 201 Created (生成 Customer ID: 1)
-# 注意：一定要带 password 字段!
-POST {{baseUrl}}/customers
-Content-Type: {{contentType}}
-
-{
-    "firstName": "Alice",
-    "lastName": "Wonderland",
-    "email": "alice@example.com",
-    "phoneNumber": "111-222-3333",
-    "password": "password123"
-}
 
 # ==========================================
 # Phase 2: 核心功能测试 (Authenticated Core)
 # ==========================================
 
-### 2.1 获取所有餐厅 (无需认证)
+### 2.1 获取所有餐厅 (公开接口)
 GET {{baseUrl}}/restaurants
-### 2.1.1 获取单个餐厅详情 (View Restaurant Details)
-# 要求: View restaurant details (including tables)
-GET {{baseUrl}}/restaurants/1
 
+### 2.1.1 获取单个餐厅详情
+GET {{baseUrl}}/restaurants/1
 
 ### 2.2 获取客户详情 (需认证)
 GET {{baseUrl}}/customers/1
-{{authHeader}}
-### 2.2.1 获取客户历史预订 (View Customer History)
-# 要求: View customer's reservation history
+Authorization: Bearer {{authToken}}
+
+### 2.2.1 获取客户历史预订
 GET {{baseUrl}}/customers/1/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
+
 ### 2.3 创建成功预订 (需认证)
-# 预期结果: 201 Created (生成 Reservation ID: 1)
+# 预期结果: 201 Created
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -70,7 +132,7 @@ Content-Type: {{contentType}}
 
 ### 2.4 查看预订详情 (需认证)
 GET {{baseUrl}}/reservations/1
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 
 
 # ==========================================
@@ -79,9 +141,8 @@ GET {{baseUrl}}/reservations/1
 
 ### 3.1 测试：重复预订 (Double Booking)
 # 预期结果: 409 Conflict
-# 尝试在同一时间预订同一家餐厅 (餐厅只有一张4人桌，已被占用)
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -93,9 +154,8 @@ Content-Type: {{contentType}}
 
 ### 3.2 测试：超出容量 (Capacity Exceeded)
 # 预期结果: 409 Conflict
-# 尝试预订 10 人 (最大桌子只有 4 人)
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -107,9 +167,8 @@ Content-Type: {{contentType}}
 
 ### 3.3 测试：营业时间外 (Outside Opening Hours)
 # 预期结果: 409 Conflict
-# 餐厅 10:00 开门，尝试预订 08:00
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -122,7 +181,7 @@ Content-Type: {{contentType}}
 ### 3.4 测试：过去的时间 (Past Date)
 # 预期结果: 400 Bad Request
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -135,7 +194,7 @@ Content-Type: {{contentType}}
 ### 3.5 测试：缺少必填字段 (Validation)
 # 预期结果: 400 Bad Request
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -143,14 +202,15 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
+
 # ==========================================
 # Phase 4: Bonus 3 评论系统 (Review System)
 # ==========================================
 
 ### 4.1 错误测试：尝试评论未完成的预订
-# 预期结果: 409 Conflict (ID 1 目前是 PENDING)
+# 预期结果: 409 Conflict
 POST {{baseUrl}}/reviews
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -162,12 +222,12 @@ Content-Type: {{contentType}}
 ### 4.2 关键步骤：将预订标记为 COMPLETED
 # 预期结果: 200 OK
 PUT {{baseUrl}}/reservations/1/complete
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 
 ### 4.3 成功测试：评论已完成的预订
 # 预期结果: 201 Created
 POST {{baseUrl}}/reviews
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -176,20 +236,19 @@ Content-Type: {{contentType}}
     "comment": "Amazing service and delicious steak!"
 }
 
-### 4.4 验证：获取餐厅平均评分
+### 4.4 验证：获取餐厅平均评分 (公开接口)
 # 预期结果: 200 OK (Rating: 5.0)
 GET {{baseUrl}}/reviews/average/1
-{{authHeader}}
+
+
 # ==========================================
 # Phase 5: 取消流程测试 (Cancellation)
 # ==========================================
-# 为了测试取消，我们需要先创建一个新的预订 (ID 2)，
-# 因为 ID 1 已经被标记为 COMPLETED，无法取消。
 
-### 5.1 创建一个新的临时预订
+### 5.1 创建一个新的临时预订 (用于测试取消)
 # 预期结果: 201 Created (生成 Reservation ID: 2)
 POST {{baseUrl}}/reservations
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -202,21 +261,21 @@ Content-Type: {{contentType}}
 ### 5.2 取消预订 (Happy Path)
 # 预期结果: 204 No Content
 DELETE {{baseUrl}}/reservations/2
-{{authHeader}}
+Authorization: Bearer {{authToken}}
 
 ### 5.3 错误测试：取消已取消的预订
 # 预期结果: 409 Conflict
 DELETE {{baseUrl}}/reservations/2
-{{authHeader}}
+Authorization: Bearer {{authToken}}
+
 
 # ==========================================
 # Phase 6: Bonus 2 安全性测试 (Security Check)
 # ==========================================
-# 专门测试未授权访问的情况
 
 ### 6.1 测试保护：未登录尝试创建预订
-# 预期结果: 401 Unauthorized
-# (注意：这里故意不加 Authorization 头)
+# 预期结果: 403 Forbidden (因为没带 Token)
+# 注意：在 JWT 模式下通常返回 403 Forbidden
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -227,11 +286,10 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 6.2 测试失败：使用错误的密码
-# 预期结果: 401 Unauthorized
-# (Authorization: Basic ...)
+### 6.2 测试失败：使用错误的 Token (模拟伪造)
+# 预期结果: 403 Forbidden
 POST {{baseUrl}}/reservations
-Authorization: Basic alice@example.com wrongpassword
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.fake.token
 Content-Type: {{contentType}}
 
 {
@@ -243,14 +301,15 @@ Content-Type: {{contentType}}
 
 
 # ==========================================
-# Phase 7: Bonus 4 智能餐厅测试 
+# Phase 7: Bonus 4 智能餐厅测试 (Smart Logic)
 # ==========================================
-### 1. 创建测试专用餐厅 (Smart Restaurant)
-# 只有两张桌子：
-# Table A (ID 1): 4人桌 (中)
-# Table B (ID 2): 2人桌 (小)
-# Table C (ID 3): 6人桌 (大)
+
+### 7.1 创建测试专用餐厅 (Smart Restaurant)
+# 预期 ID: 2 (如果之前 Phase 1 运行过)
+# 只有两张桌子：Table A(4人), Table B(2人), Table C(6人)
+# ⚠️ 这里也需要 ADMIN 权限，使用 Alice 的 Token
 POST {{baseUrl}}/restaurants
+Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
 
 {
@@ -266,7 +325,8 @@ Content-Type: {{contentType}}
     ]
 }
 
-### 2. 注册个用户 (如果重启了数据库)
+### 7.2 注册一个新用户 (Tester)
+# 预期 ID: 2
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -277,16 +337,32 @@ Content-Type: {{contentType}}
     "phoneNumber": "123",
     "password": "password123"
 }
-### 3. 测试自动分配 (Best Fit)
-# 场景：预订 2 人。
-# 预期结果：应该分配 capacity=2 的桌子，保留 6人桌给大客户。
-POST {{baseUrl}}/reservations
-Authorization: Basic tester@test.com password123
+
+### 7.3 [NEW] 登录新用户 (Tester) 并获取新 Token
+# @name loginTester
+POST {{baseUrl}}/auth/login
 Content-Type: {{contentType}}
 
 {
-    "customerId": 1,
-    "restaurantId": 1,
+    "email": "tester@test.com",
+    "password": "password123"
+}
+
+### 变量：提取 Tester 的 Token
+@testerToken = {{loginTester.response.body.token}}
+
+
+### 7.4 测试自动分配 (Best Fit)
+# 场景：预订 2 人。
+# 预期结果：系统应智能分配 ID为2的餐厅(Smart Place) 中的 2人桌(Table C)。
+# 注意：这里我们使用 restaurantId: 2, customerId: 2
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{testerToken}}
+Content-Type: {{contentType}}
+
+{
+    "customerId": 2,
+    "restaurantId": 2,
     "reservationTime": "2025-12-25T18:00:00",
     "guestCount": 2
 }

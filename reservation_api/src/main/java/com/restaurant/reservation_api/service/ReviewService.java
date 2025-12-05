@@ -33,8 +33,12 @@ public class ReviewService {
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
             throw new BusinessException("Only COMPLETED reservations can be reviewed.");
         }
-
-        // 3. 创建评论
+        // ✨ 3. [新增] 检查是否已经评论过 (防止重复评论)
+        // 注意：您需要在 ReviewRepository 里加一个 existsByReservationId 方法
+        if (reviewRepository.existsByReservationId(request.getReservationId())) {
+            throw new BusinessException("You have already reviewed this reservation."); // 这会返回 409 Conflict
+        }
+        // 4. 创建评论
         Review review = new Review();
         review.setRating(request.getRating());
         review.setComment(request.getComment());

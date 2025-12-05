@@ -29,7 +29,9 @@ public class CustomerService {
         }
         customer.setPassword(passwordEncoder.encode(customer.getPassword()));
         // set defult character
-        customer.setRole("USER");
+        if (customer.getRole() == null || customer.getRole().isEmpty()) {
+            customer.setRole("USER");
+        }
         return customerRepository.save(customer);
     }
 

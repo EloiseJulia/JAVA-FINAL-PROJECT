@@ -14,4 +14,5 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     // 计算特定餐厅的平均分
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.restaurant.id = :restaurantId")
     Double getAverageRating(Long restaurantId);
+    boolean existsByReservationId(Long reservationId);
 }

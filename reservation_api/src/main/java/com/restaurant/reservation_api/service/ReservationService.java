@@ -34,7 +34,7 @@ public class ReservationService {
     private static final String MSG_NO_TABLES_FOUND = "No tables available for the selected time slot.";
     private static final String MSG_TRY_THESE_TIMES = " Try these available times: ";
     private static final String MSG_FULLY_BOOKED = " Fully booked for the day.";
-    private static final String MSG_OUTSIDE_HOURS = "Reservation time is outside of opening hours (%s - %s)"; // 使用格式化占位符
+    private static final String MSG_OUTSIDE_HOURS = "Reservation time is outside of opening hours "; // 使用格式化占位符
 
     // 构造函数注入所有依赖
     public ReservationService(ReservationRepository reservationRepository,
