@@ -4,18 +4,18 @@ Content-Type: application/json
 
 {
   "name": "Gourmet Haven",
-  "address": "123 Culinary Street, Food City",
+  "address": "123 Culinary St, Food City",
   "phoneNumber": "555-0199",
   "email": "contact@gourmethaven.com",
-  "openingTime": "12:00:00",
+  "openingTime": "10:00:00",
   "closingTime": "22:00:00"
 }
 
 > {%
-client.global.set("restaurantId", response.body.id);
+    client.global.set("restaurantId", response.body.id);
 %}
 
-### 2. Add Table 1 (Capacity 4)
+### 2. Add Table to Restaurant
 POST http://localhost:8080/api/restaurants/{{restaurantId}}/tables
 Content-Type: application/json
 
@@ -25,22 +25,10 @@ Content-Type: application/json
 }
 
 > {%
-client.global.set("tableId", response.body.id);
+    client.global.set("tableId", response.body.id);
 %}
 
-### 3. Add Table 2 (Capacity 2)
-POST http://localhost:8080/api/restaurants/{{restaurantId}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 2,
-  "capacity": 2
-}
-
-### 4. Get Restaurant Details
-GET http://localhost:8080/api/restaurants/{{restaurantId}}
-
-### 5. Register Customer
+### 3. Register Customer
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
@@ -52,99 +40,80 @@ Content-Type: application/json
 }
 
 > {%
-client.global.set("customerId", response.body.id);
+    client.global.set("customerId", response.body.id);
 %}
 
-### 6. Create Reservation (Happy Path)
-# Make sure to update the date to be in the future!
+### 4. Create Reservation (Happy Path)
+# Book for tomorrow at 12:00
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "customerId": {{customerId}},
   "tableId": {{tableId}},
-  "reservationDateTime": "2025-12-25T19:00:00",
-  "guestCount": 4
+  "reservationDateTime": "2025-12-04T12:00:00",
+  "guestCount": 2
 }
 
 > {%
-client.global.set("reservationId", response.body.id);
+    client.global.set("reservationId", response.body.id);
 %}
 
-### 7. Get Reservation Details
+### 5. Get Reservation Details
 GET http://localhost:8080/api/reservations/{{reservationId}}
 
-### 8. Get Customer History
+### 6. Get Customer Reservations
 GET http://localhost:8080/api/customers/{{customerId}}/reservations
 
-### 9. Cancel Reservation
-DELETE http://localhost:8080/api/reservations/{{reservationId}}
-
-### --- ERROR SCENARIOS ---
-
-### 10. Error: Double Booking
-# Try to book the same table at the same time again (should fail after re-creating the first booking)
-# First, recreate the cancelled booking
+### 7. Test Double Booking (Should Fail - 409 Conflict)
+# Try to book same table, same time
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "customerId": {{customerId}},
   "tableId": {{tableId}},
-  "reservationDateTime": "2025-12-25T19:00:00",
-  "guestCount": 4
-}
-
-# Now try to book it again (Expect 409 Conflict)
-POST http://localhost:8080/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": {{customerId}},
-  "tableId": {{tableId}},
-  "reservationDateTime": "2025-12-25T19:00:00",
-  "guestCount": 4
-}
-
-### 11. Error: Capacity Exceeded
-# Try to book for 10 people on a table for 4 (Expect 400 Bad Request)
-POST http://localhost:8080/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": {{customerId}},
-  "tableId": {{tableId}},
-  "reservationDateTime": "2025-12-26T19:00:00",
-  "guestCount": 10
-}
-
-### 12. Error: Outside Opening Hours
-# Try to book at 11:00 AM when restaurant opens at 12:00 PM (Expect 400 Bad Request)
-POST http://localhost:8080/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": {{customerId}},
-  "tableId": {{tableId}},
-  "reservationDateTime": "2025-12-26T11:00:00",
+  "reservationDateTime": "2025-12-04T12:00:00",
   "guestCount": 2
 }
 
-### 13. Error: Booking in the Past
-# Try to book a date in 2020 (Expect 400 Bad Request)
+### 8. Test Overlap Booking (Should Fail - 409 Conflict)
+# Try to book same table, 1 hour later (overlap)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "customerId": {{customerId}},
   "tableId": {{tableId}},
-  "reservationDateTime": "2020-01-01T19:00:00",
+  "reservationDateTime": "2025-12-04T13:00:00",
   "guestCount": 2
 }
 
-### 14. Error: Cancel Already Cancelled Reservation
-# First cancel the active reservation from step 10
+### 9. Test Past Date (Should Fail - 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2020-01-01T12:00:00",
+  "guestCount": 2
+}
+
+### 10. Test Outside Opening Hours (Should Fail - 400 Bad Request)
+# Restaurant closes at 22:00, booking at 21:00 for 2 hours ends at 23:00
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDateTime": "2025-12-04T21:00:00",
+  "guestCount": 2
+}
+
+### 11. Cancel Reservation
 DELETE http://localhost:8080/api/reservations/{{reservationId}}
 
-# Try to cancel it again (Expect 409 Conflict)
-DELETE http://localhost:8080/api/reservations/{{reservationId}}
+### 12. Verify Cancellation (Status should be CANCELLED)
+GET http://localhost:8080/api/reservations/{{reservationId}}

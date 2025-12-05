@@ -18,10 +18,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId " +
            "AND r.status <> 'CANCELLED' " +
            "AND r.reservationDateTime < :endTime " +
-           "AND :startTime < FUNCTION('DATEADD', 'HOUR', 2, r.reservationDateTime)")
+           "AND r.reservationDateTime > :startTimeMinusDuration")
     List<Reservation> findOverlappingReservations(
             @Param("tableId") Long tableId, 
-            @Param("startTime") LocalDateTime startTime, 
-            @Param("endTime") LocalDateTime endTime);
+            @Param("endTime") LocalDateTime endTime,
+            @Param("startTimeMinusDuration") LocalDateTime startTimeMinusDuration);
 }
-

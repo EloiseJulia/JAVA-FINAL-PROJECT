@@ -62,6 +62,7 @@ public class ReservationService {
         return mapToReservationResponse(savedReservation);
     }
 
+    @Transactional(readOnly = true)
     public ReservationResponse getReservationById(Long id) {
         Reservation reservation = reservationRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
@@ -85,6 +86,7 @@ public class ReservationService {
         }
     }
 
+    @Transactional(readOnly = true)
     public List<ReservationResponse> getCustomerReservations(Long customerId) {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found with id: " + customerId);
@@ -118,11 +120,16 @@ public class ReservationService {
         }
 
         // Rule: Double booking check (conflict detection)
-        LocalDateTime endTime = request.getReservationDateTime().plusHours(RESERVATION_DURATION_HOURS);
+        // Check if any existing reservation starts in the conflicting time window
+        // Range: (requestStart - 2h) to (requestStart + 2h)
+        // If any reservation starts in this range, it overlaps with our new 2h slot
+        LocalDateTime checkStart = request.getReservationDateTime().minusHours(RESERVATION_DURATION_HOURS);
+        LocalDateTime checkEnd = request.getReservationDateTime().plusHours(RESERVATION_DURATION_HOURS);
+        
         List<Reservation> conflicts = reservationRepository.findOverlappingReservations(
             table.getId(), 
-            request.getReservationDateTime(), 
-            endTime
+            checkEnd,
+            checkStart
         );
 
         if (!conflicts.isEmpty()) {
