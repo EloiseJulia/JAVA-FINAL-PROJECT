@@ -125,5 +125,34 @@ GET http://localhost:8080/api/reservations/customer/1
 ### 🔍 16. Check Availability on a Booked Date (Should Exclude Booked Tables)
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
 
+
+### 📅 5. Create Reservation (Happy Path)
+# Assumes table ID=1 exists with capacity=4
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T19:00",
+  "numberOfGuests": 2
+}
+
+### 查看预约状态
+GET http://localhost:8080/api/reservations/1
+
+### 将状态设为 COMPLETED（只需一次）
+POST http://localhost:8080/api/reservations/1/complete
+### 创建评价（正确 URL）
+POST http://localhost:8080/api/reviews
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "rating": 5,
+  "comment": "Excellent food!"
+}
 ## 📝 17. get review (Happy Path)
 GET http://localhost:8080/api/reviews/1
+

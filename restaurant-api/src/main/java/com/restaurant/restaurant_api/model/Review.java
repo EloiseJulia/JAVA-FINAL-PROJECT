@@ -1,8 +1,7 @@
+// src/main/java/com/restaurant/restaurant_api/model/Review.java
 package com.restaurant.restaurant_api.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,8 +20,6 @@ public class Review {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    @Min(1)
-    @Max(5)
     @Column(nullable = false)
     private int rating;
 
@@ -32,17 +29,8 @@ public class Review {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Constructors
     public Review() {
-    }
-
-    public Review(Long id, Restaurant restaurant, Customer customer, int rating, String comment,
-            LocalDateTime createdAt) {
-        this.id = id;
-        this.restaurant = restaurant;
-        this.customer = customer;
-        this.rating = rating;
-        this.comment = comment;
-        this.createdAt = createdAt;
     }
 
     // Getters and Setters

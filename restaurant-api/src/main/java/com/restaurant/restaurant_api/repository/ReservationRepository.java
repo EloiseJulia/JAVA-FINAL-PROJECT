@@ -34,7 +34,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                         @Param("restaurantId") Long restaurantId,
                         @Param("date") LocalDate date);
 
-        boolean existsByCustomerIdAndRestaurantIdAndStatus(
+        @Query("SELECT COUNT(r) > 0 FROM Reservation r " +
+                        "WHERE r.customer.id = :customerId " +
+                        "AND r.table.restaurant.id = :restaurantId " +
+                        "AND r.status = :status")
+        boolean existsCompletedReservation(
                         @Param("customerId") Long customerId,
                         @Param("restaurantId") Long restaurantId,
                         @Param("status") ReservationStatus status);

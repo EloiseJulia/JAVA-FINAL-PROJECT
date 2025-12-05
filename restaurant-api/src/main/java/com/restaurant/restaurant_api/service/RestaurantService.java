@@ -6,7 +6,6 @@ import com.restaurant.restaurant_api.dto.TableResponse;
 import com.restaurant.restaurant_api.exception.ResourceNotFoundException;
 import com.restaurant.restaurant_api.model.Restaurant;
 import com.restaurant.restaurant_api.model.ReservationTable;
-import com.restaurant.restaurant_api.model.Reservation;
 import com.restaurant.restaurant_api.repository.RestaurantRepository;
 import com.restaurant.restaurant_api.repository.TableRepository;
 import com.restaurant.restaurant_api.repository.ReservationRepository;

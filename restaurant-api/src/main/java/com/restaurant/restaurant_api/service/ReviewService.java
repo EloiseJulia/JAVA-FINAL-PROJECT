@@ -1,9 +1,8 @@
 // src/main/java/com/restaurant/restaurant_api/service/ReviewService.java
 package com.restaurant.restaurant_api.service;
 
-import com.restaurant.restaurant_api.dto.CreateReviewRequest; // ← 确保导入
+import com.restaurant.restaurant_api.dto.CreateReviewRequest;
 import com.restaurant.restaurant_api.dto.ReviewResponse;
-import com.restaurant.restaurant_api.exception.ConflictException;
 import com.restaurant.restaurant_api.exception.ResourceNotFoundException;
 import com.restaurant.restaurant_api.exception.ValidationException;
 import com.restaurant.restaurant_api.model.*;
@@ -20,7 +19,8 @@ public class ReviewService {
     private final CustomerService customerService;
     private final RestaurantService restaurantService;
 
-    public ReviewService(ReviewRepository reviewRepository,
+    public ReviewService(
+            ReviewRepository reviewRepository,
             ReservationRepository reservationRepository,
             CustomerService customerService,
             RestaurantService restaurantService) {
@@ -35,23 +35,18 @@ public class ReviewService {
         Customer customer = customerService.getCustomerById(request.customerId());
         Restaurant restaurant = restaurantService.getRestaurantEntityById(request.restaurantId());
 
-        // ✅ 关键：验证客户是否已完成该餐厅的预约
-        boolean hasCompletedReservation = reservationRepository.existsByCustomerIdAndRestaurantIdAndStatus(
-                request.customer() == null ? request.customerId() : request.customerId(),
+        boolean hasCompleted = reservationRepository.existsCompletedReservation(
+                customer.getId(),
                 restaurant.getId(),
                 ReservationStatus.COMPLETED);
-
-        if (!hasCompletedReservation) {
-            throw new ValidationException(
-                    "You must complete a reservation at this restaurant before leaving a review");
+        if (!hasCompleted) {
+            throw new ValidationException("You must complete a reservation before reviewing");
         }
 
-        // ✅ 防止重复评价（可选但推荐）
         if (reviewRepository.existsByCustomerIdAndRestaurantId(customer.getId(), restaurant.getId())) {
-            throw new ConflictException("You have already reviewed this restaurant");
+            throw new ValidationException("You have already reviewed this restaurant");
         }
 
-        // ✅ 保存评价
         Review review = new Review();
         review.setCustomer(customer);
         review.setRestaurant(restaurant);
@@ -59,22 +54,25 @@ public class ReviewService {
         review.setComment(request.comment());
         review = reviewRepository.save(review);
 
-        return toResponse(review);
+        return new ReviewResponse(
+                review.getId(),
+                customer.getName(),
+                restaurant.getName(),
+                review.getRating(),
+                review.getComment(),
+                review.getCreatedAt());
     }
 
     public ReviewResponse getReviewById(Long id) {
         Review review = reviewRepository.findWithCustomerAndRestaurantById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
-        return toResponse(review);
-    }
-
-    private ReviewResponse toResponse(Review review) {
         return new ReviewResponse(
                 review.getId(),
-                review.getCustomer().getName(), // ✅ 现在安全
-                review.getRestaurant().getName(), // ✅ 现在安全
+                review.getCustomer().getName(),
+                review.getRestaurant().getName(),
                 review.getRating(),
                 review.getComment(),
                 review.getCreatedAt());
     }
+
 }
