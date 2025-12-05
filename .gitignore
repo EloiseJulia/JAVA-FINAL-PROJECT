@@ -1,16 +1,12 @@
-# Maven
-target/
+# Maven build
+**/target/
 *.jar
 
-# IDE
+# IDE files
 .idea/
 *.iml
 .vscode/
 .DS_Store
-
-# Build
-build/
-out/
 
 # Logs
 *.log
