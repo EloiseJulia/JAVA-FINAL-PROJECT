@@ -2,7 +2,5 @@ POST http://localhost:8081/api/restaurants
 Content-Type: application/json
 
 {
-  "name": "Pasta Paradise",
-  "address": "123 Food Street",
-  "phone": "555-0199"
+  "address": "123 Food Street"
 }
