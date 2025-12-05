@@ -34,6 +34,7 @@ public class DataLoader implements CommandLineRunner {
             t1.setTableNumber(1);
             t1.setCapacity(2);
             t1.setRestaurant(r1);
+
             RestaurantTable t2 = new RestaurantTable();
             t2.setTableNumber(2);
             t2.setCapacity(4);
@@ -47,7 +48,7 @@ public class DataLoader implements CommandLineRunner {
             c1.setEmail("john@test.com");
             c1.setPhoneNumber("555-0000");
             c1.setPassword(passwordEncoder.encode("password123"));
-            c1.setRole("ROLE_ADMIN");
+            c1.setRole(UserRole.ROLE_ADMIN.name());
             customerRepository.save(c1);
         }
     }

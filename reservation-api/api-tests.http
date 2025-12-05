@@ -1,6 +1,56 @@
-### 1.1 Create a Restaurant
-POST http://localhost:8080/api/restaurants
+### Variables
+@baseUrl = http://localhost:8080/api
+
+### ============================================================================
+### 1. AUTHENTICATION & SETUP (REQUIRED for Protected Endpoints)
+### ============================================================================
+
+### 1.1 Login as Admin (To create restaurants)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "password123"
+}
+
+### Capture Admin Token
+@adminToken = {{adminLogin.response.body.token}}
+
+### 1.2 Register a Customer (Alice)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Smith",
+  "email": "alice@test.com",
+  "phoneNumber": "123-456-7890",
+  "password": "password123"
+}
+
+### 1.3 Login as Alice (To make reservations)
+# @name userLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@test.com",
+  "password": "password123"
+}
+
+### Capture User Token
+@userToken = {{userLogin.response.body.token}}
+
+### ============================================================================
+### 2. RESTAURANT MANAGEMENT (Admin Only)
+### ============================================================================
+
+### 2.1 Create a Restaurant
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
   "name": "Tasty Burger",
@@ -14,90 +64,110 @@ Content-Type: application/json
   ]
 }
 
-### 1.2 Register a Customer (Alice)
-POST http://localhost:8080/api/customers
+### ============================================================================
+### 3. RESERVATION FLOW (Happy Path)
+### ============================================================================
+
+### 3.1 Check Table Availability
+GET {{baseUrl}}/restaurants/1/availability?date=2026-12-05&time=12:00
+
+### 3.2 Make a Valid Reservation (Table 1, 2 people)
+# @name createReservation
+POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{userToken}}
 
 {
-  "firstName": "Alice",
-  "lastName": "Smith",
-  "email": "alice@test.com",
-  "phoneNumber": "123-456-7890"
-}
-
-### 2.1 Make a Valid Reservation (Table 1, 2 people)
-POST http://localhost:8080/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": 1,
+  "customerId": 2,
   "tableId": 1,
   "dateTime": "2026-12-05T12:00:00",
   "guestCount": 2
 }
 
-### 2.2 Get Reservation Details
-GET http://localhost:8080/api/reservations/1
+@reservationId = {{createReservation.response.body.id}}
 
-### 2.3 Get Customer History
-GET http://localhost:8080/api/reservations/customer/1
+### 3.3 Get Reservation Details
+GET {{baseUrl}}/reservations/{{reservationId}}
+Authorization: Bearer {{userToken}}
 
-### 2.4 Check Table Availability
-# Strict Requirement: Check specific date/time availability
-GET http://localhost:8080/api/restaurants/1/availability?date=2026-12-05&time=12:00
+### 3.4 Update Status to CONFIRMED
+PUT {{baseUrl}}/reservations/{{reservationId}}/status?status=CONFIRMED
+Authorization: Bearer {{adminToken}}
 
-### 3.1 Double Booking Conflict
-# Should return 409 Conflict
-POST http://localhost:8080/api/reservations
+### 3.5 Update Status to COMPLETED (Required for Review)
+PUT {{baseUrl}}/reservations/{{reservationId}}/status?status=COMPLETED
+Authorization: Bearer {{adminToken}}
+
+### ============================================================================
+### 4. REVIEW SYSTEM (Bonus Feature)
+### ============================================================================
+
+### 4.1 Create a Review (After Completion)
+POST {{baseUrl}}/reviews
 Content-Type: application/json
+Authorization: Bearer {{userToken}}
 
 {
-  "customerId": 1,
+  "reservationId": {{reservationId}},
+  "rating": 5,
+  "comment": "Amazing food and service!"
+}
+
+### 4.2 Check Restaurant Rating
+GET {{baseUrl}}/restaurants/1
+
+### ============================================================================
+### 5. ERROR SCENARIOS (Business Rules)
+### ============================================================================
+
+### 5.1 Double Booking Conflict (Same Table, Same Time)
+# Should return 409 Conflict
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "customerId": 2,
   "tableId": 1,
   "dateTime": "2026-12-05T12:00:00",
   "guestCount": 2
 }
 
-### 3.2 Over Capacity
+### 5.2 Over Capacity
 # Should return 409 Conflict
-POST http://localhost:8080/api/reservations
+POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{userToken}}
 
 {
-  "customerId": 1,
+  "customerId": 2,
   "tableId": 1,
-  "dateTime": "2026-12-05T12:00:00",
+  "dateTime": "2026-12-06T12:00:00",
   "guestCount": 5
 }
 
-### 3.3 Outside Opening Hours
+### 5.3 Outside Opening Hours
 # Should return 409 Conflict
-POST http://localhost:8080/api/reservations
+POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{userToken}}
 
 {
-  "customerId": 1,
+  "customerId": 2,
   "tableId": 1,
-  "dateTime": "2026-12-05T23:00:00",
+  "dateTime": "2026-12-06T23:00:00",
   "guestCount": 2
 }
 
-### 3.4 Past Date 
+### 5.4 Past Date
 # Should return 400 Bad Request
-POST http://localhost:8080/api/reservations
+POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{userToken}}
 
 {
-  "customerId": 1,
+  "customerId": 2,
   "tableId": 1,
   "dateTime": "2020-01-01T12:00:00",
   "guestCount": 2
 }
-
-### 4.1 Cancel Reservation
-# Should return 204 No Content
-DELETE http://localhost:8080/api/reservations/1
-
-### 4.2 Try to Cancel AGAIN
-# Should return 409 Conflict
-DELETE http://localhost:8080/api/reservations/1

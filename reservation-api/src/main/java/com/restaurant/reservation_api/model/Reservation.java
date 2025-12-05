@@ -7,6 +7,8 @@ import java.time.LocalDateTime;
 
 @Entity
 public class Reservation {
+    public static final int DINING_DURATION_HOURS = 2;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

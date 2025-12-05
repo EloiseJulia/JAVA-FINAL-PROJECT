@@ -6,15 +6,23 @@ import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.model.UserRole;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.security.JwtUtil;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+
 @Service
 @Transactional
-public class CustomerService {
+public class CustomerService implements UserDetailsService {
     private static final String MSG_EMAIL_EXISTS = "Email already exists";
     private static final String MSG_CUSTOMER_NOT_FOUND = "Customer not found";
 
@@ -38,14 +46,13 @@ public class CustomerService {
         customer.setEmail(request.email());
         customer.setPhoneNumber(request.phoneNumber());
         customer.setPassword(passwordEncoder.encode(request.password()));
-        customer.setRole("ROLE_USER");
+        customer.setRole(UserRole.ROLE_USER.name());
         return customerRepository.save(customer);
     }
 
     public String login(LoginRequest request) {
         Customer customer = customerRepository.findByEmail(request.email())
                 .orElseThrow(() -> new BusinessException("Invalid credentials"));
-
         if (!passwordEncoder.matches(request.password(), customer.getPassword())) {
             throw new BusinessException("Invalid credentials");
         }
@@ -56,5 +63,16 @@ public class CustomerService {
     public Customer getCustomerById(Long id) {
         return customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException(MSG_CUSTOMER_NOT_FOUND));
+        return new User(
+                customer.getEmail(),
+                customer.getPassword(),
+                Collections.singletonList(new SimpleGrantedAuthority(customer.getRole())));
     }
 }
