@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.service;
 
+import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.*;
@@ -83,7 +84,7 @@ public class ReservationService {
     public Reservation createReservation(Reservation reservation) {
         // Validate reservation is not in the past
         if (reservation.getReservationDateTime().isBefore(LocalDateTime.now())) {
-            throw new ConflictException("Cannot create reservation for past date/time");
+            throw new BusinessException("Cannot create reservation for past date/time");
         }
 
         // Get and validate table exists
@@ -98,7 +99,7 @@ public class ReservationService {
 
         // Validate guest count does not exceed table capacity
         if (reservation.getNumberOfGuests() > table.getCapacity()) {
-            throw new ConflictException("Number of guests (" + reservation.getNumberOfGuests() +
+            throw new BusinessException("Number of guests (" + reservation.getNumberOfGuests() +
                     ") exceeds table capacity (" + table.getCapacity() + ")");
         }
 
@@ -132,7 +133,7 @@ public class ReservationService {
         // Validate guest count if being updated
         if (reservationDetails.getNumberOfGuests() != null) {
             if (reservationDetails.getNumberOfGuests() > reservation.getTable().getCapacity()) {
-                throw new ConflictException("Cannot update: guest count exceeds table capacity");
+                throw new BusinessException("Cannot update: guest count exceeds table capacity");
             }
             reservation.setNumberOfGuests(reservationDetails.getNumberOfGuests());
         }
@@ -159,7 +160,7 @@ public class ReservationService {
         Reservation reservation = getReservationById(id);
 
         if (!reservation.canBeCancelled()) {
-            throw new ConflictException("Cannot cancel reservation with status: " + reservation.getStatus());
+            throw new BusinessException("Cannot cancel reservation with status: " + reservation.getStatus());
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);
@@ -204,20 +205,20 @@ public class ReservationService {
 
         // Check if reservation ends on the next day (assuming no overnight operations)
         if (!reservationDateTime.toLocalDate().equals(reservationEnd.toLocalDate())) {
-            throw new ConflictException("Reservation time must be within restaurant operating hours: " +
+            throw new BusinessException("Reservation time must be within restaurant operating hours: " +
                     restaurant.getOpeningTime() + " to " + restaurant.getClosingTime());
         }
 
         // Check if start time is before opening or start time is after/at closing time
         if (reservationDateTime.toLocalTime().isBefore(restaurant.getOpeningTime()) ||
                 !reservationDateTime.toLocalTime().isBefore(restaurant.getClosingTime())) {
-            throw new ConflictException("Reservation time must be within restaurant operating hours: " +
+            throw new BusinessException("Reservation time must be within restaurant operating hours: " +
                     restaurant.getOpeningTime() + " to " + restaurant.getClosingTime());
         }
 
         // Check if end time is after closing time
         if (reservationEnd.toLocalTime().isAfter(restaurant.getClosingTime())) {
-            throw new ConflictException("Reservation time must be within restaurant operating hours: " +
+            throw new BusinessException("Reservation time must be within restaurant operating hours: " +
                     restaurant.getOpeningTime() + " to " + restaurant.getClosingTime());
         }
     }

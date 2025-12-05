@@ -5,485 +5,21 @@
 @baseUrl = http://localhost:8080/api
 
 ### ================================================================
-### 1. CUSTOMER REGISTRATION TESTS
+### ⚠️ IMPORTANT: START HERE - JWT AUTHENTICATION (Automatic Token Capture)
+### ================================================================
+### How to use:
+### 1. First run Test 1.1 (Register) or Test 1.3 (Login)
+### 2. Token will be automatically saved, no manual copy needed!
+### 3. All subsequent tests will automatically use this token
+### 4. If token expires, simply re-run Test 1.3
 ### ================================================================
 
-### Test 1.1: Create a new customer (Happy Path)
-POST {{baseUrl}}/customers
-Content-Type: application/json
-
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "phoneNumber": "+1-555-0101"
-}
-
-### Test 1.2: Create second customer for reservation testing
-POST {{baseUrl}}/customers
-Content-Type: application/json
-
-{
-  "name": "Jane Smith",
-  "email": "jane@example.com",
-  "phoneNumber": "+1-555-0102"
-}
-
-### Test 1.3: Create customer with invalid email (Should fail - 400)
-POST {{baseUrl}}/customers
-Content-Type: application/json
-
-{
-  "name": "Invalid Customer",
-  "email": "not-an-email",
-  "phoneNumber": "+1-555-0103"
-}
-
-### Test 1.4: Create customer with duplicate email (Should fail - 400)
-POST {{baseUrl}}/customers
-Content-Type: application/json
-
-{
-  "name": "Duplicate Email",
-  "email": "john@example.com",
-  "phoneNumber": "+1-555-0104"
-}
-
-### Test 1.5: Create customer with missing required field (Should fail - 400)
-POST {{baseUrl}}/customers
-Content-Type: application/json
-
-{
-  "name": "No Email Customer",
-  "phoneNumber": "+1-555-0105"
-}
-
-### Test 1.6: Get all customers
-GET {{baseUrl}}/customers
-
-### Test 1.7: Get specific customer by ID
-GET {{baseUrl}}/customers/1
-
-### Test 1.8: Get non-existent customer (Should fail - 404)
-GET {{baseUrl}}/customers/999
-
-### Test 1.9: Update customer information
-PUT {{baseUrl}}/customers/1
-Content-Type: application/json
-
-{
-  "name": "John Updated",
-  "email": "john.updated@example.com",
-  "phoneNumber": "+1-555-9999"
-}
-
 ### ================================================================
-### 2. RESTAURANT MANAGEMENT TESTS
+### 1. JWT AUTHENTICATION TESTS
 ### ================================================================
 
-### Test 2.1: Create a new restaurant (Happy Path)
-POST {{baseUrl}}/restaurants
-Content-Type: application/json
-
-{
-  "name": "Italian Bistro",
-  "address": "123 Main St, New York, NY 10001",
-  "phoneNumber": "+1-212-555-0123",
-  "openingTime": "11:00",
-  "closingTime": "23:00"
-}
-
-### Test 2.2: Create second restaurant for availability testing
-POST {{baseUrl}}/restaurants
-Content-Type: application/json
-
-{
-  "name": "Sushi House",
-  "address": "456 Park Ave, New York, NY 10002",
-  "phoneNumber": "+1-212-555-0124",
-  "openingTime": "12:00",
-  "closingTime": "22:00"
-}
-
-### Test 2.3: Create restaurant with invalid time range (Should fail - 400)
-POST {{baseUrl}}/restaurants
-Content-Type: application/json
-
-{
-  "name": "Invalid Hours",
-  "address": "789 Broadway, New York, NY 10003",
-  "phoneNumber": "+1-212-555-0125",
-  "openingTime": "23:00",
-  "closingTime": "11:00"
-}
-
-### Test 2.4: Create restaurant with invalid phone format (Should fail - 400)
-POST {{baseUrl}}/restaurants
-Content-Type: application/json
-
-{
-  "name": "Bad Phone",
-  "address": "999 5th Ave, New York, NY 10004",
-  "phoneNumber": "invalid-phone",
-  "openingTime": "12:00",
-  "closingTime": "22:00"
-}
-
-### Test 2.5: Get all restaurants
-GET {{baseUrl}}/restaurants
-
-### Test 2.6: Get specific restaurant by ID
-GET {{baseUrl}}/restaurants/1
-
-### Test 2.7: Get non-existent restaurant (Should fail - 404)
-GET {{baseUrl}}/restaurants/999
-
-### Test 2.8: Update restaurant information
-PUT {{baseUrl}}/restaurants/1
-Content-Type: application/json
-
-{
-  "name": "Italian Bistro Premium",
-  "address": "123 Main St, New York, NY 10001",
-  "phoneNumber": "+1-212-555-0123",
-  "openingTime": "10:00",
-  "closingTime": "23:30"
-}
-
-### ================================================================
-### 3. TABLE MANAGEMENT TESTS
-### ================================================================
-
-### Test 3.1: Create table for restaurant 1 (Happy Path)
-POST {{baseUrl}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 1,
-  "capacity": 4,
-  "restaurantId": 1
-}
-
-### Test 3.2: Create another table for restaurant 1
-POST {{baseUrl}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 2,
-  "capacity": 6,
-  "restaurantId": 1
-}
-
-### Test 3.3: Create table for restaurant 2
-POST {{baseUrl}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 1,
-  "capacity": 2,
-  "restaurantId": 2
-}
-
-### Test 3.4: Get tables for restaurant 1
-GET {{baseUrl}}/tables/restaurant/1
-
-### Test 3.5: Get specific table by ID
-GET {{baseUrl}}/tables/1
-
-### Test 3.6: Create table with duplicate number (Should fail - 409)
-POST {{baseUrl}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 1,
-  "capacity": 4,
-  "restaurantId": 1
-}
-
-### Test 3.7: Create table with invalid capacity (Should fail - 400)
-POST {{baseUrl}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 3,
-  "capacity": 0,
-  "restaurantId": 1
-}
-
-### ================================================================
-### 4. RESERVATION TESTS - HAPPY PATH
-### ================================================================
-
-### Test 4.1: Create a valid reservation (Happy Path)
-### Reservation for 2025-12-10 at 19:00 (7:00 PM) for 4 guests
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T19:00:00",
-  "numberOfGuests": 4,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 4.2: Create another reservation at different time, same table
-### Reservation for 2025-12-10 at 21:00 (9:00 PM) for 2 guests
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T21:00:00",
-  "numberOfGuests": 2,
-  "customerId": 2,
-  "tableId": 1
-}
-
-### Test 4.3: Get all reservations
-GET {{baseUrl}}/reservations
-
-### Test 4.4: Get specific reservation by ID
-GET {{baseUrl}}/reservations/1
-
-### Test 4.5: Get customer's reservations
-GET {{baseUrl}}/reservations/customer/1
-
-### ================================================================
-### 5. RESERVATION TESTS - BUSINESS RULE VIOLATIONS
-### ================================================================
-
-### Test 5.1: Double-booking - Try to book same table at overlapping time (Should fail - 409)
-### Trying to book table 1 at 19:30 when it's already booked 19:00-21:00
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T19:30:00",
-  "numberOfGuests": 2,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.2: Capacity exceeded - Too many guests (Should fail - 409)
-### Assuming table 1 has capacity of 6, trying to book 10 guests
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T17:00:00",
-  "numberOfGuests": 10,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.3: Past reservation - Try to book for past date/time (Should fail - 409)
-### Trying to book for a past date
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-11-01T19:00:00",
-  "numberOfGuests": 2,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.4: Outside operating hours - Before opening (Should fail - 409)
-### Restaurant opens at 10:00 (updated in Test 2.8), trying to book at 09:00
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T09:00:00",
-  "numberOfGuests": 2,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.5: Outside operating hours - After closing (Should fail - 409)
-### Restaurant closes at 23:00, trying to book at 23:30
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T23:30:00",
-  "numberOfGuests": 2,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.6: Invalid customer ID (Should fail - 404)
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T17:00:00",
-  "numberOfGuests": 2,
-  "customerId": 999,
-  "tableId": 1
-}
-
-### Test 5.7: Invalid table ID (Should fail - 404)
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T17:00:00",
-  "numberOfGuests": 2,
-  "customerId": 1,
-  "tableId": 999
-}
-
-### Test 5.8: Missing required field - No guest count (Should fail - 400)
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T19:00:00",
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.9: Invalid guest count - Zero guests (Should fail - 400)
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T19:00:00",
-  "numberOfGuests": 0,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### Test 5.10: Invalid guest count - Negative guests (Should fail - 400)
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T19:00:00",
-  "numberOfGuests": -1,
-  "customerId": 1,
-  "tableId": 1
-}
-
-### ================================================================
-### 6. RESERVATION CANCELLATION TESTS
-### ================================================================
-
-### Test 6.1: Cancel valid reservation (Happy Path)
-PUT {{baseUrl}}/reservations/1/cancel
-Content-Type: application/json
-
-{}
-
-### Test 6.2: Try to cancel already cancelled reservation (Should fail - 409)
-PUT {{baseUrl}}/reservations/1/cancel
-Content-Type: application/json
-
-{}
-
-### Test 6.3: Get cancelled reservation to verify status
-GET {{baseUrl}}/reservations/1
-
-### ================================================================
-### 7. RESERVATION UPDATE TESTS
-### ================================================================
-
-### Test 7.1: Update reservation guest count (Happy Path)
-PUT {{baseUrl}}/reservations/2
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T21:00:00",
-  "numberOfGuests": 3,
-  "customerId": 2,
-  "tableId": 1
-}
-
-### Test 7.2: Try to update reservation with invalid guest count (Should fail - 400)
-PUT {{baseUrl}}/reservations/2
-Content-Type: application/json
-
-{
-  "numberOfGuests": 100
-}
-
-### Test 7.3: Update non-existent reservation (Should fail - 404)
-PUT {{baseUrl}}/reservations/999
-Content-Type: application/json
-
-{
-  "reservationDateTime": "2025-12-10T21:00:00",
-  "numberOfGuests": 3,
-  "customerId": 2,
-  "tableId": 1
-}
-
-### ================================================================
-### 8. ERROR HANDLING & VALIDATION TESTS
-### ================================================================
-
-### Test 8.1: GET non-existent reservation (Should fail - 404)
-GET {{baseUrl}}/reservations/999
-
-### Test 8.2: DELETE customer (Happy Path)
-DELETE {{baseUrl}}/customers/1
-
-### Test 8.3: DELETE non-existent customer (Should fail - 404)
-DELETE {{baseUrl}}/customers/999
-
-### Test 8.4: DELETE restaurant (Happy Path)
-DELETE {{baseUrl}}/restaurants/2
-
-### Test 8.5: DELETE non-existent restaurant (Should fail - 404)
-DELETE {{baseUrl}}/restaurants/999
-
-### ================================================================
-### 9. REVIEW & RATING TESTS
-### ================================================================
-
-### Test 9.1: Add a review for Restaurant 1 (Happy Path)
-POST {{baseUrl}}/reviews
-Content-Type: application/json
-
-{
-  "rating": 5,
-  "comment": "Excellent food and service!",
-  "restaurantId": 1,
-  "customerId": 1
-}
-
-### Test 9.2: Add another review for Restaurant 1
-POST {{baseUrl}}/reviews
-Content-Type: application/json
-
-{
-  "rating": 4,
-  "comment": "Good atmosphere, but a bit noisy.",
-  "restaurantId": 1,
-  "customerId": 2
-}
-
-### Test 9.3: Get reviews for Restaurant 1
-GET {{baseUrl}}/reviews/restaurant/1
-
-### Test 9.4: Get reviews for Customer 1
-GET {{baseUrl}}/reviews/customer/1
-
-### Test 9.5: Add review with invalid rating (Should fail - 400)
-POST {{baseUrl}}/reviews
-Content-Type: application/json
-
-{
-  "rating": 6,
-  "comment": "Invalid rating test",
-  "restaurantId": 1,
-  "customerId": 1
-}
-
-### ================================================================
-### 10. JWT AUTHENTICATION TESTS
-### ================================================================
-
-### Test 10.1: Register a new customer with password
+### Test 1.1: Register a new user (Happy Path) - Token will be auto-saved
+# @name register
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -494,7 +30,18 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### Test 10.2: Login with valid credentials
+### Test 1.2: Register with duplicate email (Should fail - 409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Bob Smith",
+  "email": "alice@example.com",
+  "phoneNumber": "0987654321",
+  "password": "password456"
+}
+
+### Test 1.3: Login with correct credentials (Happy Path) - Token will be auto-saved
 # @name login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
@@ -504,7 +51,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### Test 10.3: Login with invalid password (Should fail - 401)
+### Test 1.4: Login with incorrect password (Should fail - 401/403)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -513,36 +60,553 @@ Content-Type: application/json
   "password": "wrongpassword"
 }
 
-### Test 10.4: Register with duplicate email (Should fail - 409)
-POST {{baseUrl}}/auth/register
-Content-Type: application/json
-
-{
-  "name": "Duplicate User",
-  "email": "alice@example.com",
-  "phoneNumber": "9876543210",
-  "password": "password456"
-}
-
-### Test 10.5: Access protected endpoint without token (Should fail - 401)
+### Test 1.5: Access protected endpoint without token (Should fail - 403)
 GET {{baseUrl}}/customers
 
-### Test 10.6: Access protected endpoint with valid token
-# Note: Replace YOUR_JWT_TOKEN with the token from Test 10.2 login response
+### Test 1.6: Access protected endpoint with valid token (Happy Path)
 GET {{baseUrl}}/customers
-Authorization: Bearer YOUR_JWT_TOKEN
+Authorization: Bearer {{login.response.body.token}}
 
-### Test 10.7: Create reservation with JWT authentication
-# Note: Replace YOUR_JWT_TOKEN with the token from Test 10.2 login response
+### Test 1.7: Create reservation with JWT authentication
 POST {{baseUrl}}/reservations
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN
+Authorization: Bearer {{login.response.body.token}}
 
 {
-  "customerId": 3,
+  "customerId": 1,
   "tableId": 1,
-  "reservationDateTime": "2025-06-25T19:00:00",
-  "numberOfGuests": 2
+  "reservationDateTime": "2025-12-20T19:00:00",
+  "numberOfGuests": 4
+}
+
+### ================================================================
+### 2. CUSTOMER REGISTRATION TESTS
+### ================================================================
+
+### Test 2.1: Create a new customer (Happy Path)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phoneNumber": "+1-555-0101"
+}
+
+### Test 2.2: Create second customer for reservation testing
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "phoneNumber": "+1-555-0102"
+}
+
+### Test 2.3: Create customer with invalid email (Should fail - 400)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Invalid Customer",
+  "email": "not-an-email",
+  "phoneNumber": "+1-555-0103"
+}
+
+### Test 2.4: Create customer with duplicate email (Should fail - 400)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Duplicate Email",
+  "email": "john@example.com",
+  "phoneNumber": "+1-555-0104"
+}
+
+### Test 2.5: Create customer with missing required field (Should fail - 400)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "No Email Customer",
+  "phoneNumber": "+1-555-0105"
+}
+
+### Test 2.6: Get all customers
+GET {{baseUrl}}/customers
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 2.7: Get specific customer by ID
+GET {{baseUrl}}/customers/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 2.8: Get non-existent customer (Should fail - 404)
+GET {{baseUrl}}/customers/999
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 2.9: Update customer information
+PUT {{baseUrl}}/customers/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "John Updated",
+  "email": "john.updated@example.com",
+  "phoneNumber": "+1-555-9999"
+}
+
+### ================================================================
+### 3. RESTAURANT MANAGEMENT TESTS
+### ================================================================
+
+### Test 3.1: Create a new restaurant (Happy Path)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Italian Bistro",
+  "address": "123 Main St, New York, NY 10001",
+  "phoneNumber": "+1-212-555-0123",
+  "openingTime": "11:00",
+  "closingTime": "23:00"
+}
+
+### Test 3.2: Create second restaurant for availability testing
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Sushi House",
+  "address": "456 Park Ave, New York, NY 10002",
+  "phoneNumber": "+1-212-555-0124",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### Test 3.3: Create restaurant with invalid time range (Should fail - 400)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Invalid Hours",
+  "address": "789 Broadway, New York, NY 10003",
+  "phoneNumber": "+1-212-555-0125",
+  "openingTime": "23:00",
+  "closingTime": "11:00"
+}
+
+### Test 3.4: Create restaurant with invalid phone format (Should fail - 400)
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Bad Phone",
+  "address": "999 5th Ave, New York, NY 10004",
+  "phoneNumber": "invalid-phone",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### Test 3.5: Get all restaurants
+GET {{baseUrl}}/restaurants
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 3.6: Get specific restaurant by ID
+GET {{baseUrl}}/restaurants/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 3.7: Get non-existent restaurant (Should fail - 404)
+GET {{baseUrl}}/restaurants/999
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 3.8: Update restaurant information
+PUT {{baseUrl}}/restaurants/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Italian Bistro Premium",
+  "address": "123 Main St, New York, NY 10001",
+  "phoneNumber": "+1-212-555-0123",
+  "openingTime": "10:00",
+  "closingTime": "23:30"
+}
+
+### ================================================================
+### 4. TABLE MANAGEMENT TESTS
+### ================================================================
+
+### Test 4.1: Create table for restaurant 1 (Happy Path)
+POST {{baseUrl}}/tables
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "tableNumber": 1,
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+### Test 4.2: Create another table for restaurant 1
+POST {{baseUrl}}/tables
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "tableNumber": 2,
+  "capacity": 6,
+  "restaurantId": 1
+}
+
+### Test 4.3: Create table for restaurant 2
+POST {{baseUrl}}/tables
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "tableNumber": 1,
+  "capacity": 2,
+  "restaurantId": 2
+}
+
+### Test 4.4: Get tables for restaurant 1
+GET {{baseUrl}}/tables/restaurant/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 4.5: Get specific table by ID
+GET {{baseUrl}}/tables/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 4.6: Create table with duplicate number (Should fail - 409)
+POST {{baseUrl}}/tables
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "tableNumber": 1,
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+### Test 4.7: Create table with invalid capacity (Should fail - 400)
+POST {{baseUrl}}/tables
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "tableNumber": 3,
+  "capacity": 0,
+  "restaurantId": 1
+}
+
+### ================================================================
+### 5. RESERVATION TESTS - HAPPY PATH
+### ================================================================
+
+### Test 5.1: Create a valid reservation (Happy Path)
+### Reservation for 2025-12-10 at 19:00 (7:00 PM) for 4 guests
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 4,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 5.2: Create another reservation at different time, same table
+### Reservation for 2025-12-10 at 21:00 (9:00 PM) for 2 guests
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 2,
+  "customerId": 2,
+  "tableId": 1
+}
+
+### Test 5.3: Get all reservations
+GET {{baseUrl}}/reservations
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 5.4: Get specific reservation by ID
+GET {{baseUrl}}/reservations/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 5.5: Get customer's reservations
+GET {{baseUrl}}/reservations/customer/1
+Authorization: Bearer {{login.response.body.token}}
+
+### ================================================================
+### 6. RESERVATION TESTS - BUSINESS RULE VIOLATIONS
+### ================================================================
+
+### Test 6.1: Double-booking - Try to book same table at overlapping time (Should fail - 409)
+### Trying to book table 1 at 19:30 when it's already booked 19:00-21:00
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T19:30:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.2: Capacity exceeded - Too many guests (Should fail - 400)
+### Assuming table 1 has capacity of 4, trying to book 10 guests
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T17:00:00",
+  "numberOfGuests": 10,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.3: Past reservation - Try to book for past date/time (Should fail - 400)
+### Trying to book for a past date
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-11-01T19:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.4: Outside operating hours - Before opening (Should fail - 400)
+### Restaurant opens at 10:00 (updated in Test 3.8), trying to book at 09:00
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T09:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.5: Outside operating hours - After closing (Should fail - 400)
+### Restaurant closes at 23:30 (updated in Test 3.8), trying to book at midnight
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T23:30:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.6: Invalid customer ID (Should fail - 404)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T17:00:00",
+  "numberOfGuests": 2,
+  "customerId": 999,
+  "tableId": 1
+}
+
+### Test 6.7: Invalid table ID (Should fail - 404)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T17:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 999
+}
+
+### Test 6.8: Missing required field - No guest count (Should fail - 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.9: Invalid guest count - Zero guests (Should fail - 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 0,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test 6.10: Invalid guest count - Negative guests (Should fail - 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": -1,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ================================================================
+### 7. RESERVATION CANCELLATION TESTS
+### ================================================================
+
+### Test 7.1: Cancel valid reservation (Happy Path)
+PUT {{baseUrl}}/reservations/1/cancel
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{}
+
+### Test 7.2: Try to cancel already cancelled reservation (Should fail - 400)
+PUT {{baseUrl}}/reservations/1/cancel
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{}
+
+### Test 7.3: Get cancelled reservation to verify status
+GET {{baseUrl}}/reservations/1
+Authorization: Bearer {{login.response.body.token}}
+
+### ================================================================
+### 8. RESERVATION UPDATE TESTS
+### ================================================================
+
+### Test 8.1: Update reservation guest count (Happy Path)
+PUT {{baseUrl}}/reservations/2
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 3,
+  "customerId": 2,
+  "tableId": 1
+}
+
+### Test 8.2: Try to update reservation with invalid guest count (Should fail - 400)
+PUT {{baseUrl}}/reservations/2
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "numberOfGuests": 100
+}
+
+### Test 8.3: Update non-existent reservation (Should fail - 404)
+PUT {{baseUrl}}/reservations/999
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "reservationDateTime": "2025-12-10T21:00:00",
+  "numberOfGuests": 3,
+  "customerId": 2,
+  "tableId": 1
+}
+
+### ================================================================
+### 9. ERROR HANDLING & VALIDATION TESTS
+### ================================================================
+
+### Test 9.1: GET non-existent reservation (Should fail - 404)
+GET {{baseUrl}}/reservations/999
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 9.2: DELETE customer (Happy Path)
+DELETE {{baseUrl}}/customers/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 9.3: DELETE non-existent customer (Should fail - 404)
+DELETE {{baseUrl}}/customers/999
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 9.4: DELETE restaurant (Happy Path)
+DELETE {{baseUrl}}/restaurants/2
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 9.5: DELETE non-existent restaurant (Should fail - 404)
+DELETE {{baseUrl}}/restaurants/999
+Authorization: Bearer {{login.response.body.token}}
+
+### ================================================================
+### 10. REVIEW & RATING TESTS
+### ================================================================
+
+### Test 10.1: Add a review for Restaurant 1 (Happy Path)
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "rating": 5,
+  "comment": "Excellent food and service!",
+  "restaurantId": 1,
+  "customerId": 1
+}
+
+### Test 10.2: Add another review for Restaurant 1
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "rating": 4,
+  "comment": "Good atmosphere, but a bit noisy.",
+  "restaurantId": 1,
+  "customerId": 2
+}
+
+### Test 10.3: Get reviews for Restaurant 1
+GET {{baseUrl}}/reviews/restaurant/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 10.4: Get reviews for Customer 1
+GET {{baseUrl}}/reviews/customer/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Test 10.5: Add review with invalid rating (Should fail - 400)
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "rating": 6,
+  "comment": "Invalid rating test",
+  "restaurantId": 1,
+  "customerId": 1
 }
 
 ### ================================================================
@@ -553,16 +617,17 @@ Authorization: Bearer YOUR_JWT_TOKEN
 ### 2. Adjust table and customer IDs based on actual created records
 ### 3. Modify reservation dates to use future dates near test execution time
 ### 4. Expected results:
-###    - Happy path tests (4.1, 4.2, 4.3, etc.) should return 200/201
-###    - Business rule violations should return 409 (Conflict)
+###    - Happy path tests (5.1, 5.2, 5.3, etc.) should return 200/201
+###    - Business rule violations should return 400 (Bad Request)
 ###    - Validation errors should return 400 (Bad Request)
 ###    - Not found errors should return 404 (Not Found)
+###    - Time conflicts (double-booking) should return 409 (Conflict)
 ###    - Cancellation tests should return 200 with updated status
 ###
 ### 5. Common HTTP Status Codes in Tests:
 ###    - 200/201: Success
-###    - 400: Validation or Business Logic Error
+###    - 400: Business Logic Error (capacity, time, status violations)
 ###    - 404: Resource Not Found
-###    - 409: Conflict (Double-booking, Capacity exceeded, etc.)
+###    - 409: Conflict (Double-booking, duplicate records)
 ###
 ### ================================================================

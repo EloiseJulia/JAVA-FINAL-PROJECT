@@ -100,6 +100,21 @@ public class GlobalExceptionHandler {
         }
 
         /**
+         * Handle BadCredentialsException (authentication failures)
+         * Returns 401 Unauthorized
+         */
+        @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+        public ResponseEntity<ErrorResponse> handleBadCredentialsException(
+                        org.springframework.security.authentication.BadCredentialsException ex, WebRequest request) {
+                ErrorResponse errorResponse = new ErrorResponse(
+                                HttpStatus.UNAUTHORIZED.value(),
+                                ex.getMessage(),
+                                "Authentication Failed",
+                                request.getDescription(false).replace("uri=", ""));
+                return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
+        }
+
+        /**
          * Handle all other exceptions
          * Returns 500 Internal Server Error
          */
