@@ -24,7 +24,7 @@ public class AddReservationRequest {
 
     @NotNull(message = "Number of guests is required")
     @Min(value = 0, message = "Number of guests must be positive")
-    @Max(value = 20, message = "WOW what a big table!")
+    @Max(value = 20, message = "This is not acceptable, buddy :[")
     private Integer numberOfGuests;
 
     @NotBlank(message = "Status is required")
