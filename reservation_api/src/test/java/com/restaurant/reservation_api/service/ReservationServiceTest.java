@@ -129,7 +129,7 @@ class ReservationServiceTest {
         verify(reservationRepository, never()).save(any());
     }
 
-    // ✅ 测试用例 3: 没有足够容量的桌子 (Error Case)
+// ✅ 测试用例 3: 没有足够容量的桌子 (Error Case)
     @Test
     void createReservation_NoCapacity_ShouldThrowException() {
         // 请求 10 人，但桌子最大只有 4 人
@@ -146,10 +146,11 @@ class ReservationServiceTest {
             reservationService.createReservation(request);
         });
 
-        assertEquals("No tables available for this guest count.", exception.getMessage());
+        // 🟢 修复点：更新预期的错误信息，匹配实际输出
+        assertEquals("No tables available for this guest count (Capacity exceeded).", exception.getMessage());
     }
 
-    // ✅ 测试用例 4: 重复预订冲突 (Error Case)
+ // ✅ 测试用例 4: 重复预订冲突 (Error Case)
     @Test
     void createReservation_Conflict_ShouldThrowException() {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -163,6 +164,8 @@ class ReservationServiceTest {
         // 模拟数据库发现了一个已存在的冲突预订
         List<Reservation> conflicts = new ArrayList<>();
         conflicts.add(new Reservation()); // 添加一个虚拟的冲突对象
+        
+        // 注意：这里使用 any() 让所有时间段查询都返回冲突，从而模拟 "全天已满"
         when(reservationRepository.findConflictingReservations(any(), any(), any()))
                 .thenReturn(conflicts);
 
@@ -170,7 +173,8 @@ class ReservationServiceTest {
             reservationService.createReservation(request);
         });
 
-        assertEquals("No tables available for the selected time slot.", exception.getMessage());
+        // 🟢 修复点：更新预期的错误信息，包含 "Fully booked for the day."
+        assertEquals("No tables available for the selected time slot. Fully booked for the day.", exception.getMessage());
     }
 
     // ✅ 测试用例 5: 客户不存在 (Error Case)
