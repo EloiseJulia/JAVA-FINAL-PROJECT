@@ -1,8 +1,0 @@
-package com.restaurant.reservation_api.repositories;
-
-import com.restaurant.reservation_api.models.Restaurant;
-import org.springframework.data.jpa.repository.JpaRepository;
-
-public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
-
-}

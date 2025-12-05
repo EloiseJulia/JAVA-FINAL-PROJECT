@@ -9,14 +9,17 @@ import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.util.AppConstants;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(CustomerRepository customerRepository, PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -29,6 +32,8 @@ public class CustomerService {
         customer.setFirstName(request.getFirstName());
         customer.setLastName(request.getLastName());
         customer.setEmail(request.getEmail());
+        customer.setPassword(passwordEncoder.encode("password123"));
+        customer.setRole("ROLE_USER");
         customer.setPhoneNumber(request.getPhoneNumber());
 
         Customer savedCustomer = customerRepository.save(customer);

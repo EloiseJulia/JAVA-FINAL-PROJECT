@@ -1,12 +1,40 @@
 @baseUrl = http://localhost:8080
+# 👇 Paste the token obtained from login here (without quotes)
+@authToken = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc2NDk0ODQ3OSwiZXhwIjoxNzY0OTg0NDc5fQ.ZEef_VKpQK9cfYzVUtED7b6xos7sRO2FKPj0a3AFwvc
 
-### 1.1 Get All Restaurants
+# ==========================================
+# 0. Authentication (First Step Required!)
+# ==========================================
+
+### 0.1 Login (Get Token)
+# Purpose: Authenticate and retrieve JWT Token
+# Account: John Doe (created by DataInitializer)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "password123"
+}
+
+# ⚠️ Instructions:
+# 1. Click 'Send Request' above.
+# 2. Copy the "token" value from the JSON response on the right.
+# 3. Paste it after the '@authToken =' variable at the top of this file.
+# 4. Now you can run the protected tests below.
+
+# ==========================================
+# 1. Basic Data (Public Endpoints)
+# ==========================================
+
+### 1.1 Get All Restaurants (Public)
 GET {{baseUrl}}/restaurants
 
-### 1.2 Get Restaurant Details (with tables)
+### 1.2 Get Restaurant Details (Public)
 GET {{baseUrl}}/restaurants/1
 
-### 1.3 Register New Customer
+### 1.3 Register New Customer (Public)
+# Note: Allows creating new users who can then login
 POST {{baseUrl}}/customers
 Content-Type: application/json
 
@@ -14,12 +42,20 @@ Content-Type: application/json
   "firstName": "Test",
   "lastName": "User",
   "email": "test.user@example.com",
+  "password": "password123",
   "phoneNumber": "13900000000"
 }
 
+# ==========================================
+# 2. Reservation Features (Protected - Requires Token)
+# ==========================================
+
 ### 2.1 Create Reservation (Success)
+# Scenario: Booking valid time with valid capacity
+# Expect: 201 Created
 POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "customerId": 1,
@@ -30,8 +66,11 @@ Content-Type: application/json
 }
 
 ### 2.2 Double Booking Test (Conflict Expected)
+# Scenario: Trying to book the same table at the same time again
+# Expect: 409 Conflict
 POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "customerId": 1,
@@ -42,8 +81,11 @@ Content-Type: application/json
 }
 
 ### 2.3 Exceed Capacity Test (Conflict Expected)
+# Scenario: Party size too large for any available table
+# Expect: 409 Conflict
 POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "customerId": 1,
@@ -54,8 +96,11 @@ Content-Type: application/json
 }
 
 ### 2.4 Outside Opening Hours Test (Bad Request Expected)
+# Scenario: Booking time is before opening or after closing
+# Expect: 400 Bad Request
 POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
   "customerId": 1,
@@ -66,19 +111,68 @@ Content-Type: application/json
 }
 
 ### 2.5 Past Date Test (Bad Request Expected)
+# Scenario: Booking a date in the past
+# Expect: 400 Bad Request
 POST {{baseUrl}}/reservations
 Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 {
-  "customerId": 3,
+  "customerId": 1,
   "restaurantId": 1,
   "reservationDate": "2020-01-01",
   "startTime": "18:00:00",
   "guestCount": 2
 }
 
-### 3.1 Get Customer Reservation History
-GET {{baseUrl}}/reservations/customer/1
+# ==========================================
+# 3. History & Cancellation (Protected)
+# ==========================================
 
-### 3.2 Cancel Reservation (Replace ID with actual one)
+### 3.1 Get My Reservation History
+# Expect: 200 OK
+GET {{baseUrl}}/reservations/customer/1
+Authorization: Bearer {{authToken}}
+
+### 3.2 Cancel Reservation
+# Note: Replace '1' with an actual reservation ID if needed
+# Expect: 204 No Content
 DELETE {{baseUrl}}/reservations/1
+Authorization: Bearer {{authToken}}
+
+# ==========================================
+# 4. Review System (Bonus 3 & Protected)
+# ==========================================
+
+### 4.1 Submit Review (Success)
+# Pre-condition: User has a CONFIRMED reservation (seeded by DataInitializer)
+# Expect: 201 Created
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "rating": 5,
+  "comment": "Great food and service!"
+}
+
+### 4.2 Submit Review (Fail - Not Visited)
+# Scenario: User tries to review a restaurant they haven't visited
+# Expect: 400 Bad Request
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "customerId": 2,
+  "restaurantId": 1,
+  "rating": 1,
+  "comment": "I never went there but I want to complain!"
+}
+
+### 4.3 Get Restaurant Reviews
+# Expect: 200 OK
+GET {{baseUrl}}/reviews/restaurant/1
+Authorization: Bearer {{authToken}}
