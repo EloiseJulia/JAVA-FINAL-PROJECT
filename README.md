@@ -19,7 +19,7 @@
 
 ## 📋 Project Overview
 
-This project implements a **production-grade Restaurant Reservation API** using Spring Boot 3.x and Java 21. It is designed to power real-world reservation systems similar to *OpenTable* or *TheFork*.
+This project implements a **production-grade Restaurant Reservation API** using Spring Boot 3.5.8 and Java 21. It is designed to power real-world reservation systems similar to *OpenTable* or *TheFork*.
 
 The API enables customers to browse restaurants, check real-time table availability, and manage reservations, while allowing restaurant owners to manage tables and track bookings. The system is built with **Clean Code principles** and strictly enforces core business rules (conflict detection, capacity limits, operating hours) to ensure data integrity and usability.
 
