@@ -126,4 +126,23 @@ public class ReservationService {
                 reservation.getTable().getRestaurant().getName(),
                 reservation.getTable().getTableNumber());
     }
+
+    @Transactional
+    public ReservationResponse completeReservation(Long id) {
+        if (id == null) {
+            throw new ValidationException("Reservation ID cannot be null");
+        }
+
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+
+        // ✅ 只允许 CONFIRMED 状态转为 COMPLETED
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only CONFIRMED reservations can be completed");
+        }
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        reservation = reservationRepository.save(reservation);
+        return toResponse(reservation);
+    }
 }

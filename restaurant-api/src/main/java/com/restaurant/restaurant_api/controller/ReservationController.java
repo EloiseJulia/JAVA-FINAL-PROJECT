@@ -42,4 +42,10 @@ public class ReservationController {
     public List<ReservationResponse> getCustomerReservations(@PathVariable Long customerId) {
         return reservationService.getReservationsByCustomerId(customerId);
     }
+
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.completeReservation(id);
+        return ResponseEntity.ok(response);
+    }
 }
