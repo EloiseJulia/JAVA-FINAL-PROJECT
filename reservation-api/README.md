@@ -85,30 +85,44 @@ src/main/java/com/restaurant/reservation_api/
 
 ```
 
-## API Endpoints (Planned)
+## API Endpoints
 
-Detailed API documentation will be completed during further development.
+Detailed API documentation is available in the `api-tests.http` file which serves as both documentation and executable tests.
 
 ### Restaurant Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/restaurants` | Get all restaurants |
-| GET | `/api/restaurants/{id}` | Get restaurant details (including tables) |
-| GET | `/api/restaurants/{id}/availability` | Check available time slots for a specific date |
+| GET | `/api/restaurants/{id}` | Get restaurant details |
+| POST | `/api/restaurants` | Create a new restaurant |
+| PUT | `/api/restaurants/{id}` | Update restaurant details |
+| DELETE | `/api/restaurants/{id}` | Delete a restaurant |
 
-### Reservation Endpoints
+### Table Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/reservations` | Create new reservation |
-| GET | `/api/reservations/{id}` | View reservation details |
-| PUT | `/api/reservations/{id}/cancel` | Cancel reservation |
-| GET | `/api/customers/{customerId}/reservations` | View customer reservation history |
+| POST | `/api/tables` | Create a new table |
+| GET | `/api/tables/{id}` | Get table details |
+| GET | `/api/tables/restaurant/{restaurantId}` | Get all tables for a restaurant |
 
 ### Customer Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
+| GET | `/api/customers` | Get all customers |
+| GET | `/api/customers/{id}` | Get customer profile |
 | POST | `/api/customers` | Register new customer |
-| GET | `/api/customers/{id}` | View customer profile |
+| PUT | `/api/customers/{id}` | Update customer profile |
+| DELETE | `/api/customers/{id}` | Delete a customer |
+
+### Reservation Endpoints
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/reservations` | Get all reservations |
+| GET | `/api/reservations/{id}` | View reservation details |
+| POST | `/api/reservations` | Create new reservation |
+| PUT | `/api/reservations/{id}` | Update reservation (guests/status) |
+| PUT | `/api/reservations/{id}/cancel` | Cancel reservation |
+| GET | `/api/reservations/customer/{customerId}` | View customer reservation history |
 
 ## Design Decisions
 
@@ -155,36 +169,43 @@ The system uses a global exception handler to process all exceptions and return 
 - [x] Configure application.properties
 - [x] First code commit
 
-### Day 2 (Planned)
-- [ ] Create Repository interfaces
-- [ ] Implement Service business logic layer
-- [ ] Implement availability checking logic
+### Day 2 ✅ Completed
+- [x] Create Repository interfaces
+- [x] Implement Service business logic layer
+- [x] Implement availability checking logic
 
-### Day 3-4 (Planned)
-- [ ] Create DTO classes
-- [ ] Implement REST Controllers
-- [ ] Implement global exception handler
+### Day 3-4 ✅ Completed
+- [x] Create DTO classes
+- [x] Implement REST Controllers
+- [x] Implement global exception handler
 
-### Day 5-6 (Planned)
-- [ ] Create API test file (api-tests.http)
-- [ ] Perform comprehensive testing
+### Day 5-6 ✅ Completed
+- [x] Create API test file (api-tests.http)
+- [x] Perform comprehensive testing
+- [x] Fix bugs in validation logic
 
-### Day 7 (Planned)
-- [ ] Final review and documentation refinement
+### Day 7 ✅ Completed
+- [x] Final review and documentation refinement
 
-## Testing Plan
+## Testing
 
-An `api-tests.http` file will be created with the following test scenarios:
-- Successfully create reservation
-- Double-booking scenario (should fail)
-- Past time booking scenario (should fail)
-- Capacity exceeded scenario (should fail)
-- Outside operating hours scenario (should fail)
-- Other edge cases
+The project includes a comprehensive API test suite located in `api-tests.http`.
+
+### How to Run Tests
+1. Install the **REST Client** extension for VS Code.
+2. Open `api-tests.http`.
+3. Click "Send Request" above each test case.
+4. The response will appear in a separate window.
+
+The test suite covers:
+- Happy paths for all resources (Customer, Restaurant, Table, Reservation)
+- Business rule violations (Double-booking, Capacity exceeded, Operating hours)
+- Error handling (404 Not Found, 400 Bad Request)
 
 ## Known Issues and Solutions
 
-The project is currently in the early development stage. All features will be implemented incrementally.
+- **H2 Database Reset**: Since the database is in-memory, all data is lost when the application restarts. This is by design for development purposes.
+- **Timezone Handling**: The application currently uses the server's local time. For production, UTC should be enforced.
 
 ## Reference Resources
 
@@ -194,4 +215,4 @@ The project is currently in the early development stage. All features will be im
 
 ---
 
-**Last Updated:** December 1, 2025
+**Last Updated:** December 5, 2025
