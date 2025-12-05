@@ -3,9 +3,6 @@ package com.restaurant.reservation_api.dto;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -15,11 +12,9 @@ import jakarta.validation.constraints.Size;
 public class AddReservationRequest {
 
     @NotNull(message = "Reserved date is required")
-    @Future(message = "Reservation date must be in the future")
     private LocalDate reservedDate;
 
     @NotNull(message = "Reserved time is required")
-    @JsonFormat(pattern = "HH:mm:ss")
     private LocalTime reservedTime;
 
     @NotNull(message = "Duration minutes is required")

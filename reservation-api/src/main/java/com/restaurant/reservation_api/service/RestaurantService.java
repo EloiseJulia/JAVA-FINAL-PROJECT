@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.service;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,9 +59,16 @@ public class RestaurantService {
                 checkWithinBusinessHours(restaurant, targetTime);
 
                 List<Long> occupied = findOccupiedTableIds(restaurantId, targetDate, targetTime);
-                return diningTableRepository.findAvailableTables(restaurantId, occupied)
+                return findAvailableTables(restaurantId, occupied)
                                 .stream()
                                 .map(this::convertToResponse)
+                                .toList();
+        }
+
+        private List<DiningTable> findAvailableTables(Long restaurantId, Collection<Long> occupied) {
+                return diningTableRepository.findByRestaurantId(restaurantId)
+                                .stream()
+                                .filter(table -> !occupied.contains(table.getId()))
                                 .toList();
         }
 

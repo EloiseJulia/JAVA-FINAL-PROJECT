@@ -1,31 +1,28 @@
-###
+### Restaurant variables
+@restaurantId = 1
+@date = 2025-12-12
+@time = 14:30:00
+
+### View all restaurants
 GET http://localhost:8080/api/restaurants
 
-###
-GET http://localhost:8080/api/restaurants/1
+### View restaurant details
+GET http://localhost:8080/api/restaurants/{{restaurantId}}
 
-###
-GET http://localhost:8080/api/restaurants/2
+### Check restaurant availability for a specific date
+GET http://localhost:8080/api/restaurants/{{restaurantId}}/availability?date={{date}}&time={{time}}
 
-###
-GET http://localhost:8080/api/restaurants/3
-
-###
-GET http://localhost:8080/api/reservations
-
-###
-GET http://localhost:8080/api/reservations/1
-
-### 可调变量
-@reservedDate = 2025-12-27
-@reservedTime = 17:30:00
+### Reservation variables
+@reservedDate = 2025-12-12
+@reservedTime = 14:30:00
 @durationMinutes = 30
 @numberOfGuests = 4
 @customer_id = 1
 @restaurant_id = 1
-@table_id = 1
+@table_id = 2
+@reservationId = 1
 
-### 新增预订
+### Create a new reservation
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -40,32 +37,30 @@ Content-Type: application/json
   "table_id": {{table_id}}
 }
 
+### View reservation details
+GET http://localhost:8080/api/reservations/{{reservationId}}
 
-### 
-GET http://localhost:8080/api/reservations/customers/1
+### Cancel a reservation
+DELETE http://localhost:8080/api/reservations/{{reservationId}}
 
-### 
-GET http://localhost:8080/api/customers/1
+### View customer's reservation history
+GET http://localhost:8080/api/reservations/customers/{{customer_id}}
 
-### 
+### Customer varialbes
 @name = Xianqing Lin
 @email = 2943790034@qq.com
 @phone = 15353685364
+@targetCustomerId = 1
 
-###
+### Register a new customer
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "name": "Xianqing Lin",
-  "email": "2943790034@qq.com",
-  "phone": 15353685364
+  "name": "{{name}}",
+  "email": "{{email}}",
+  "phone": {{phone}}
 }
 
-### 
-@restaurantId = 1
-@date = 2025-12-27
-@time = 17:50:00
-
-### 查询可用桌
-GET http://localhost:8080/api/restaurants/{{restaurantId}}/availability?date={{date}}&time={{time}}
+### View customer profile
+GET http://localhost:8080/api/customers/{{targetCustomerId}}

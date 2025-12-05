@@ -1,9 +1,9 @@
 package com.restaurant.reservation_api.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -46,6 +46,7 @@ public class ReservationService {
                                 .orElseThrow(() -> new EntityNotFoundException(
                                                 "Customer not found with id: " + req.getCustomer_id()));
 
+                checkFutureDateTime(req);
                 checkCapacity(diningTable, req);
                 checkWithinBusinessHours(diningTable.getRestaurant(), req);
                 checkNoOverlap(diningTable.getId(), req);
@@ -71,20 +72,33 @@ public class ReservationService {
                 List<Reservation> reservations = reservationRepository.findByCustomerId(customer_id);
                 return reservations.stream()
                                 .map(this::convertToResponse)
-                                .collect(Collectors.toList());
+                                .toList();
         }
 
         public List<ReservationResponse> getAllReservations() {
                 return reservationRepository.findAll()
                                 .stream()
                                 .map(this::convertToResponse)
-                                .collect(Collectors.toList());
+                                .toList();
         }
 
         public ReservationResponse getDetail(Long id) {
                 Reservation reservation = reservationRepository.findById(id)
                                 .orElseThrow(() -> new EntityNotFoundException("Reservation not found with id: " + id));
                 return convertToResponse(reservation);
+        }
+
+        private void checkFutureDateTime(AddReservationRequest req) {
+                LocalDate today = LocalDate.now();
+                LocalTime now = LocalTime.now();
+
+                boolean inPast = req.getReservedDate().isBefore(today) ||
+                                (req.getReservedDate().isEqual(today) &&
+                                                req.getReservedTime().isBefore(now));
+
+                if (inPast) {
+                        throw new BusinessException("Reservation date and time must be in the future");
+                }
         }
 
         private void checkCapacity(DiningTable table, AddReservationRequest req) {
