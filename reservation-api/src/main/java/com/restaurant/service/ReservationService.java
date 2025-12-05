@@ -134,6 +134,16 @@ public class ReservationService {
         return ReservationResponse.fromEntity(Objects.requireNonNull(saved));
     }
 
+    @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
+    public List<ReservationResponse> getReservationsByCustomer(Long customerId) {
+        Objects.requireNonNull(customerId, "Customer id is required");
+        findCustomer(customerId); // Validate customer exists
+        return reservationRepository.findByCustomerIdOrderByReservationDateDescReservationTimeDesc(customerId)
+                .stream()
+                .map(ReservationResponse::fromEntity)
+                .toList();
+    }
+
     private void validateDateTime(LocalDate date, LocalTime time) {
         LocalDateTime dateTime = LocalDateTime.of(date, time);
         if (dateTime.isBefore(LocalDateTime.now())) {
