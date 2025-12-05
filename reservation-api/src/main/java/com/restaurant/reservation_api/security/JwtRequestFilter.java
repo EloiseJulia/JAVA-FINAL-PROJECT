@@ -39,7 +39,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             try {
                 email = jwtUtil.getEmail(jwt);
             } catch (Exception e) {
-                // Token invalid or expired, ignore and let Spring Security handle 403
+
             }
         }
 
