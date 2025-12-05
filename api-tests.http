@@ -1,0 +1,8 @@
+### Variables
+@baseUrl = http://localhost:8081
+
+### 1. Get All Customers (Should be empty initially)
+GET {{baseUrl}}/api/customers
+
+### 2. Get All Restaurants (Should be empty initially)
+GET {{baseUrl}}/api/restaurants
