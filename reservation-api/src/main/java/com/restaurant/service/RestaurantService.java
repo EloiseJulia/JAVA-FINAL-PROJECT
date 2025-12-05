@@ -1,0 +1,102 @@
+package com.restaurant.service;
+
+import com.restaurant.dto.CreateRestaurantRequest;
+import com.restaurant.dto.RestaurantResponse;
+import com.restaurant.dto.UpdateRestaurantRequest;
+import com.restaurant.exception.ConflictException;
+import com.restaurant.exception.ResourceNotFoundException;
+import com.restaurant.model.Restaurant;
+import com.restaurant.repository.RestaurantRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Service for managing restaurants.
+ */
+@Service
+@Transactional
+@SuppressWarnings({"DataFlowIssue", "null"})
+public class RestaurantService {
+
+    private final RestaurantRepository restaurantRepository;
+
+    public RestaurantService(RestaurantRepository restaurantRepository) {
+        this.restaurantRepository = restaurantRepository;
+    }
+
+    @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
+    public RestaurantResponse createRestaurant(CreateRestaurantRequest request) {
+        if (restaurantRepository.existsByName(request.getName())) {
+            throw new ConflictException("Restaurant name already exists");
+        }
+        Restaurant restaurant = new Restaurant(
+                request.getName(),
+                request.getAddress(),
+                request.getPhoneNumber(),
+                request.getOpeningTime(),
+                request.getClosingTime()
+        );
+        return RestaurantResponse.fromEntity(restaurantRepository.save(restaurant));
+    }
+
+    public List<RestaurantResponse> getAllRestaurants() {
+        return restaurantRepository.findAll()
+                .stream()
+                .map(RestaurantResponse::fromEntity)
+                .toList();
+    }
+
+    @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
+    public RestaurantResponse getRestaurant(Long id) {
+        return RestaurantResponse.fromEntity(findById(id));
+    }
+
+    @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
+    public RestaurantResponse updateRestaurant(Long id, UpdateRestaurantRequest request) {
+        Restaurant restaurant = findById(id);
+        if (request.getName() != null && !request.getName().equals(restaurant.getName())
+                && restaurantRepository.existsByName(request.getName())) {
+            throw new ConflictException("Restaurant name already exists");
+        }
+        applyUpdates(restaurant, request);
+        Restaurant saved = restaurantRepository.save(restaurant);
+        return RestaurantResponse.fromEntity(Objects.requireNonNull(saved));
+    }
+
+    @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
+    public void deleteRestaurant(Long id) {
+        Restaurant restaurant = findById(id);
+        restaurantRepository.delete(restaurant);
+    }
+
+    @SuppressWarnings("DataFlowIssue")
+    private Restaurant findById(Long id) {
+        Objects.requireNonNull(id, "Restaurant id is required");
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
+        return Objects.requireNonNull(restaurant);
+    }
+
+    private void applyUpdates(Restaurant restaurant, UpdateRestaurantRequest request) {
+        if (request.getName() != null) {
+            restaurant.setName(request.getName());
+        }
+        if (request.getAddress() != null) {
+            restaurant.setAddress(request.getAddress());
+        }
+        if (request.getPhoneNumber() != null) {
+            restaurant.setPhoneNumber(request.getPhoneNumber());
+        }
+        if (request.getOpeningTime() != null) {
+            restaurant.setOpeningTime(request.getOpeningTime());
+        }
+        if (request.getClosingTime() != null) {
+            restaurant.setClosingTime(request.getClosingTime());
+        }
+    }
+}
+
+
