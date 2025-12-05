@@ -11,8 +11,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -25,15 +23,12 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Reservation date is required")
     @Column(nullable = false)
     private LocalDate reservationDate;
 
-    @NotNull(message = "Start time is required")
     @Column(nullable = false)
     private LocalTime startTime;
 
-    @Min(value = 1, message = "Party size must be at least 1")
     @Column(nullable = false)
     private int partySize;
 

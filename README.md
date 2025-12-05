@@ -1,5 +1,9 @@
 # Restaurant Reservation API
 
+## Author
+- Name: Rayne Gao
+- Student ID: 2023903116
+
 ## Project Description
 A Spring Boot REST API for managing restaurants, tables, customers, reservations, and reviews. Supports JWT-based authentication, availability checking, and business-rule enforcement (capacity, no double-booking, opening hours, no past reservations, proper status transitions).
 
@@ -10,7 +14,7 @@ A Spring Boot REST API for managing restaurants, tables, customers, reservations
    - Maven: `cd reservation && mvn -DskipTests spring-boot:run`
    - Jar: `cd reservation && java -jar target/reservation-0.0.1-SNAPSHOT.jar --server.port=8090`
 3) API base: `http://localhost:8090`
-4) H2 console: `http://localhost:8090/h2-console` (JDBC URL `jdbc:h2:mem:restaurantdb`, user/password empty)
+4) H2 console: `http://localhost:8090/h2-console` (JDBC URL `jdbc:h2:mem:restaurantdb`, user `sa`, password empty)
 
 ## How to Test
 - Automated tests: `cd reservation && mvn test`
