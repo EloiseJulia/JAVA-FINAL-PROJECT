@@ -4,7 +4,7 @@ public class DiningTableResponse {
 
     private Long id;
     private String tableNumber;
-    private int capacity;
+    private Integer capacity;
 
     public Long getId() {
         return id;
@@ -22,15 +22,12 @@ public class DiningTableResponse {
         this.tableNumber = tableNumber;
     }
 
-    public int getCapacity() {
+    public Integer getCapacity() {
         return capacity;
     }
 
-    public void setCapacity(int capacity) {
+    public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
 }
-
-
-
 

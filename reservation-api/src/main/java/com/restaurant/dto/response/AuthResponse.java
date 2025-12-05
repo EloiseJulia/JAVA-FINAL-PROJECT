@@ -2,18 +2,10 @@ package com.restaurant.dto.response;
 
 public class AuthResponse {
 
-    private String token;
     private String username;
     private Long customerId;
     private String role;
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
+    private String token;
 
     public String getUsername() {
         return username;
@@ -38,8 +30,13 @@ public class AuthResponse {
     public void setRole(String role) {
         this.role = role;
     }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
 }
-
-
-
 

@@ -1,5 +1,6 @@
 package com.restaurant.security;
 
+import com.restaurant.entity.UserAccount;
 import com.restaurant.repository.UserAccountRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -16,14 +17,11 @@ public class UserAccountDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) {
-        return userAccountRepository
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        UserAccount account = userAccountRepository
                 .findByUsername(username)
-                .map(UserAccountDetails::from)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+        return UserAccountDetails.from(account);
     }
 }
-
-
-
 

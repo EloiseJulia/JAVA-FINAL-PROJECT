@@ -2,10 +2,7 @@ package com.restaurant.dto.response;
 
 import com.restaurant.entity.Reservation;
 
-public final class ReservationResponseMapper {
-
-    private ReservationResponseMapper() {
-    }
+public class ReservationResponseMapper {
 
     public static ReservationResponse toResponse(Reservation reservation) {
         ReservationResponse response = new ReservationResponse();
@@ -20,7 +17,4 @@ public final class ReservationResponseMapper {
         return response;
     }
 }
-
-
-
 
