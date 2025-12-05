@@ -126,6 +126,8 @@ public class ReservationService {
     public ReservationResponse convertToResponse(Reservation reservation) {
         return new ReservationResponse(reservation.getId(), reservation.getTable().getRestaurant().getId(),
                 reservation.getTable().getRestaurant().getName(),
+                reservation.getCustomer().getUserName(),
+                reservation.getCustomer().getEmail(),
                 reservation.getStatus(),
                 reservation.getReservationTime(), reservation.getGuestCount(), reservation.getTable().getTableName(),
                 reservation.getTable().getCapacity());

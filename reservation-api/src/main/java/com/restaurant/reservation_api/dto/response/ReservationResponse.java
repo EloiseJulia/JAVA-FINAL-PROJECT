@@ -11,6 +11,9 @@ public class ReservationResponse {
 
     private String restaurantName;
 
+    private String customerName;
+    private String customerEmail;
+
     private ReservationStatus status;
 
     private LocalDateTime reservationTime;
@@ -25,11 +28,14 @@ public class ReservationResponse {
 
     }
 
-    public ReservationResponse(Long id, Long restaurantId, String restaurantName, ReservationStatus status,
+    public ReservationResponse(Long id, Long restaurantId, String restaurantName,
+            String customerName, String customerEmail, ReservationStatus status,
             LocalDateTime reservationTime, Integer guestCount, String tableName, Integer tableCapacity) {
         this.id = id;
         this.restaurantId = restaurantId;
         this.restaurantName = restaurantName;
+        this.customerName = customerName;
+        this.customerEmail = customerEmail;
         this.status = status;
         this.reservationTime = reservationTime;
         this.guestCount = guestCount;
@@ -99,6 +105,22 @@ public class ReservationResponse {
 
     public void setRestaurantName(String restaurantName) {
         this.restaurantName = restaurantName;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getCustomerEmail() {
+        return customerEmail;
+    }
+
+    public void setCustomerEmail(String customerEmail) {
+        this.customerEmail = customerEmail;
     }
 
 }
