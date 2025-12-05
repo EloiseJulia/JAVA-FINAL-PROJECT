@@ -65,6 +65,7 @@ public class ReservationService {
                         throw new BusinessException("Only CONFIRMED or PENDING reservations can be cancelled");
                 }
                 reservation.setStatus("CANCELLED");
+                reservation = reservationRepository.save(reservation);
                 return convertToResponse(reservation);
         }
 
