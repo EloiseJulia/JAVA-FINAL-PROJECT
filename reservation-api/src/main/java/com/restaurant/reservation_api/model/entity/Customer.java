@@ -12,11 +12,9 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 移除了 @NotBlank，只保留 nullable = false (数据库层面的非空)
     @Column(nullable = false)
     private String name;
 
-    // 移除了 @Email 和 @NotBlank，只保留 unique = true 和 nullable = false
     @Column(unique = true, nullable = false)
     private String email;
 
