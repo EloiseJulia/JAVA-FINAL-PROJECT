@@ -1,5 +1,6 @@
 package com.restaurant.reservationapi.service;
 
+import com.restaurant.reservationapi.config.AppConstraints;
 import com.restaurant.reservationapi.dto.request.AvailabilityRequest;
 import com.restaurant.reservationapi.dto.response.AvailabilityResponse;
 import com.restaurant.reservationapi.dto.response.TableAvailability;
@@ -25,10 +26,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class AvailabilityService {
-
-    private static final int SLOT_DURATION_HOURS = 2;
-    private static final int TIME_SLOT_INTERVAL_MINUTES = 30;
-    private static final int MINUTES_IN_HALF_HOUR = 30;
 
     @Autowired
     private TableRepository tableRepository;
@@ -89,7 +86,7 @@ public class AvailabilityService {
 
     private LocalDateTime roundToNearest30Minutes(LocalDateTime time) {
         int minute = time.getMinute();
-        int roundedMinute = (minute / MINUTES_IN_HALF_HOUR) * MINUTES_IN_HALF_HOUR;
+        int roundedMinute = (minute / AppConstraints.MINUTES_IN_HALF_HOUR) * AppConstraints.MINUTES_IN_HALF_HOUR;
         return time.withMinute(roundedMinute).withSecond(0).withNano(0);
     }
 
@@ -99,14 +96,14 @@ public class AvailabilityService {
         LocalDateTime dayEnd = startTime.toLocalDate().atTime(closingTime);
 
         while (currentSlotStart.isBefore(dayEnd)) {
-            LocalDateTime slotEnd = currentSlotStart.plusHours(SLOT_DURATION_HOURS);
+            LocalDateTime slotEnd = currentSlotStart.plusHours(AppConstraints.SLOT_DURATION_HOURS);
 
             if (slotEnd.isAfter(dayEnd)) break;
             if (currentSlotStart.isAfter(LocalDateTime.now())) {
                 slots.add(new TimeSlot(currentSlotStart, slotEnd));
             }
 
-            currentSlotStart = currentSlotStart.plusMinutes(TIME_SLOT_INTERVAL_MINUTES);
+            currentSlotStart = currentSlotStart.plusMinutes(AppConstraints.TIME_SLOT_INTERVAL_MINUTES);
         }
 
         return slots;

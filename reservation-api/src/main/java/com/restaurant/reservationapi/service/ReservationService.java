@@ -1,5 +1,6 @@
 package com.restaurant.reservationapi.service;
 
+import com.restaurant.reservationapi.config.AppConstraints;
 import com.restaurant.reservationapi.dto.request.CreateReservationRequest;
 import com.restaurant.reservationapi.dto.response.ReservationResponse;
 import com.restaurant.reservationapi.exception.ConflictException;
@@ -23,8 +24,6 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class ReservationService {
-
-    private static final int RESERVATION_DURATION_HOURS = 2;
 
     @Autowired
     private ReservationRepository reservationRepository;
@@ -122,7 +121,7 @@ public class ReservationService {
     private void validateOpeningHours(CreateReservationRequest request, DiningTable table) {
         Restaurant restaurant = table.getRestaurant();
         LocalTime reservationTime = request.getReservationTime().toLocalTime();
-        LocalTime reservationEndTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
+        LocalTime reservationEndTime = reservationTime.plusHours(AppConstraints.RESERVATION_DURATION_HOURS);
 
         if (reservationTime.isBefore(restaurant.getOpeningTime()) ||
                 reservationEndTime.isAfter(restaurant.getClosingTime())) {
@@ -133,7 +132,7 @@ public class ReservationService {
 
     private void validateTimeConflict(CreateReservationRequest request, DiningTable table) {
         LocalDateTime startTime = request.getReservationTime();
-        LocalDateTime endTime = startTime.plusHours(RESERVATION_DURATION_HOURS);
+        LocalDateTime endTime = startTime.plusHours(AppConstraints.RESERVATION_DURATION_HOURS);
 
         List<Reservation> conflicts = findConflictingReservations(
                 table.getId(), startTime, endTime,
