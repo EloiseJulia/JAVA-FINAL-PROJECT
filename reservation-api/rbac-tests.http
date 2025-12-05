@@ -332,3 +332,105 @@ Authorization: Bearer {{loginUser.response.body.token}}
 # User (customer ID 1) tries to access admin's customer profile (ID 2) - should fail
 GET {{baseUrl}}/customers/2
 Authorization: Bearer {{loginUser.response.body.token}}
+
+
+### ========================================
+### RESERVATION VALIDATION TESTS
+### ========================================
+
+### 32. Double Booking Prevention - First create a reservation for a specific table and time
+# @name createFirstReservation
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-06-15T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 33. Double Booking Prevention - Try to book the same table at the same time (Fail - 409 Conflict)
+# This should fail because table 1 is already booked at 2026-06-15T18:00:00
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-06-15T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 34. Double Booking Prevention - Try to book overlapping time slot (Fail - 409 Conflict)
+# This should fail because the reservation overlaps with existing one (within 2-hour duration)
+# Existing reservation: 18:00 - 20:00, This request: 19:00 - 21:00 (overlaps)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-06-15T19:00:00",
+  "numberOfGuests": 2
+}
+
+### 35. Exceed Table Capacity - Try to book with more guests than table capacity (Fail - 400)
+# Table 1 has capacity of 2, trying to book for 5 guests should fail
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-07-15T18:00:00",
+  "numberOfGuests": 5
+}
+
+### 36. Exceed Table Capacity - Try booking Table 2 (capacity 4) with 6 guests (Fail - 400)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationTime": "2026-07-15T18:00:00",
+  "numberOfGuests": 6
+}
+
+### 37. Past Time Reservation - Try to book in the past (Fail - 400)
+# Cannot book reservations for a time that has already passed
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2020-01-01T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 38. Past Time Reservation - Try to book yesterday (Fail - 400)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationTime": "2024-12-01T12:00:00",
+  "numberOfGuests": 2
+}

@@ -8,6 +8,7 @@ import com.restaurant.reservationapi.exception.ValidationException;
 import com.restaurant.reservationapi.model.*;
 import com.restaurant.reservationapi.repository.ReservationRepository;
 import com.restaurant.reservationapi.repository.RestaurantTableRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -46,10 +50,17 @@ class ReservationServiceTest {
     private Restaurant restaurant;
     private RestaurantTable table;
     private Customer customer;
+    private User user;
     private CreateReservationRequest validRequest;
 
     @BeforeEach
     void setUp() {
+        // Setup user
+        user = new User();
+        user.setId(1L);
+        user.setUsername("testuser");
+        user.setRole(Role.USER);
+
         // Setup restaurant
         restaurant = new Restaurant();
         restaurant.setId(1L);
@@ -64,12 +75,13 @@ class ReservationServiceTest {
         table.setCapacity(4);
         table.setRestaurant(restaurant);
 
-        // Setup customer
+        // Setup customer linked to user
         customer = new Customer();
         customer.setId(1L);
         customer.setFirstName("John");
         customer.setLastName("Doe");
         customer.setEmail("john@example.com");
+        customer.setUser(user);
 
         // Setup valid request
         validRequest = new CreateReservationRequest();
@@ -78,6 +90,36 @@ class ReservationServiceTest {
         validRequest.setCustomerId(1L);
         validRequest.setReservationTime(LocalDateTime.now().plusDays(1).withHour(18).withMinute(0));
         validRequest.setNumberOfGuests(2);
+    }
+
+    @AfterEach
+    void tearDown() {
+        // Clear security context after each test
+        SecurityContextHolder.clearContext();
+    }
+
+    /**
+     * Helper method to set up security context for a regular user
+     */
+    private void setUpSecurityContextAsUser(String username) {
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                username, 
+                null, 
+                List.of(new SimpleGrantedAuthority("ROLE_USER"))
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
+    /**
+     * Helper method to set up security context for an admin user
+     */
+    private void setUpSecurityContextAsAdmin() {
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                "admin", 
+                null, 
+                List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
     }
 
     @Test
@@ -224,10 +266,13 @@ class ReservationServiceTest {
     @Test
     @DisplayName("Should cancel reservation successfully")
     void shouldCancelReservationSuccessfully() {
-        // Arrange
+        // Arrange - Set up security context as the owner
+        setUpSecurityContextAsUser("testuser");
+        
         Reservation reservation = new Reservation();
         reservation.setId(1L);
         reservation.setStatus(ReservationStatus.PENDING);
+        reservation.setCustomer(customer);
         
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
         when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
@@ -243,10 +288,13 @@ class ReservationServiceTest {
     @Test
     @DisplayName("Should throw ConflictException when cancelling already cancelled reservation")
     void shouldThrowConflictExceptionWhenCancellingAlreadyCancelled() {
-        // Arrange
+        // Arrange - Set up security context as the owner
+        setUpSecurityContextAsUser("testuser");
+        
         Reservation reservation = new Reservation();
         reservation.setId(1L);
         reservation.setStatus(ReservationStatus.CANCELLED);
+        reservation.setCustomer(customer);
         
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
 
@@ -263,10 +311,13 @@ class ReservationServiceTest {
     @Test
     @DisplayName("Should throw ConflictException when cancelling completed reservation")
     void shouldThrowConflictExceptionWhenCancellingCompleted() {
-        // Arrange
+        // Arrange - Set up security context as the owner
+        setUpSecurityContextAsUser("testuser");
+        
         Reservation reservation = new Reservation();
         reservation.setId(1L);
         reservation.setStatus(ReservationStatus.COMPLETED);
+        reservation.setCustomer(customer);
         
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
 
@@ -283,7 +334,9 @@ class ReservationServiceTest {
     @Test
     @DisplayName("Should get customer reservations successfully")
     void shouldGetCustomerReservationsSuccessfully() {
-        // Arrange
+        // Arrange - Set up security context as the owner
+        setUpSecurityContextAsUser("testuser");
+        
         when(customerService.findCustomerOrThrow(1L)).thenReturn(customer);
         
         Reservation reservation = new Reservation();
@@ -304,5 +357,36 @@ class ReservationServiceTest {
         assertEquals(1, responses.size());
         assertEquals(1L, responses.get(0).getId());
         verify(reservationRepository, times(1)).findByCustomerId(1L);
+    }
+
+    @Test
+    @DisplayName("Admin should be able to cancel any reservation")
+    void adminShouldCancelAnyReservation() {
+        // Arrange - Set up security context as admin
+        setUpSecurityContextAsAdmin();
+        
+        // Customer with different user
+        User differentUser = new User();
+        differentUser.setId(2L);
+        differentUser.setUsername("differentuser");
+        
+        Customer differentCustomer = new Customer();
+        differentCustomer.setId(2L);
+        differentCustomer.setUser(differentUser);
+        
+        Reservation reservation = new Reservation();
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        reservation.setCustomer(differentCustomer);
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+
+        // Act
+        reservationService.cancelReservation(1L);
+
+        // Assert
+        assertEquals(ReservationStatus.CANCELLED, reservation.getStatus());
+        verify(reservationRepository, times(1)).save(reservation);
     }
 }
