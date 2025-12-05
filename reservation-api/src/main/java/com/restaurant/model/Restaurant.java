@@ -1,10 +1,8 @@
-package com.restaurant.reservation_api.model;
+package com.restaurant.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -37,7 +35,7 @@ public class Restaurant {
     private LocalTime closingTime;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Table> tables;
+    private List<DiningTable> tables; // 修复：使用DiningTable而不是Table
 
     public Restaurant() {
     }
@@ -100,11 +98,11 @@ public class Restaurant {
         this.closingTime = closingTime;
     }
 
-    public List<Table> getTables() {
+    public List<DiningTable> getTables() { // 修复：返回类型改为List<DiningTable>
         return tables;
     }
 
-    public void setTables(List<Table> tables) {
+    public void setTables(List<DiningTable> tables) { // 修复：参数类型改为List<DiningTable>
         this.tables = tables;
     }
 }
