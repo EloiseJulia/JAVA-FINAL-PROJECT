@@ -64,6 +64,15 @@ public class TableService {
     }
 
     /**
+     * 获取所有餐桌
+     */
+    @Transactional(readOnly = true)
+    public List<TableResponse> getAllTables() {
+        List<Table> tables = tableRepository.findAll();
+        return tables.stream().map(this::toResponse).collect(Collectors.toList());
+    }
+
+    /**
      * 根据ID获取餐桌
      */
     @Transactional(readOnly = true)
