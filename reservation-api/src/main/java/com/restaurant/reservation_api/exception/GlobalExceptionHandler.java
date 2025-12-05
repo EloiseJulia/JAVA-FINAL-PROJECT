@@ -66,8 +66,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationExceptions(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
+        
+        Map<String, String> fieldErrors = extractFieldErrors(ex);
+        String errorMessage = buildValidationErrorMessage(fieldErrors);
+        
+        ErrorResponse errorResponse = createErrorResponse(
+            HttpStatus.BAD_REQUEST,
+            "Validation Error",
+            errorMessage,
+            request.getRequestURI()
+        );
+        
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    private Map<String, String> extractFieldErrors(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
-        StringBuilder errorMessageBuilder = new StringBuilder("Validation failed: ");
         
         ex.getBindingResult().getAllErrors().forEach((error) -> {
             String fieldName = ((FieldError) error).getField();
@@ -75,37 +89,46 @@ public class GlobalExceptionHandler {
             fieldErrors.put(fieldName, errorMessage);
         });
         
-        // Build detailed error message
+        return fieldErrors;
+    }
+
+    private String buildValidationErrorMessage(Map<String, String> fieldErrors) {
+        StringBuilder errorMessageBuilder = new StringBuilder("Validation failed: ");
         int errorCount = fieldErrors.size();
+        
         if (errorCount == 1) {
-            Map.Entry<String, String> entry = fieldErrors.entrySet().iterator().next();
-            errorMessageBuilder.append("Field '")
-                .append(entry.getKey())
-                .append("' ")
-                .append(entry.getValue().toLowerCase());
+            appendSingleError(fieldErrors, errorMessageBuilder);
         } else {
-            errorMessageBuilder.append(errorCount).append(" errors found: ");
-            int i = 1;
-            for (Map.Entry<String, String> entry : fieldErrors.entrySet()) {
-                errorMessageBuilder.append(entry.getKey())
-                    .append(" (")
-                    .append(entry.getValue().toLowerCase())
-                    .append(")");
-                if (i < errorCount) {
-                    errorMessageBuilder.append(", ");
-                }
-                i++;
-            }
+            appendMultipleErrors(fieldErrors, errorMessageBuilder, errorCount);
         }
         
-        ErrorResponse errorResponse = createErrorResponse(
-            HttpStatus.BAD_REQUEST,
-            "Validation Error",
-            errorMessageBuilder.toString(),
-            request.getRequestURI()
-        );
+        return errorMessageBuilder.toString();
+    }
+
+    private void appendSingleError(Map<String, String> fieldErrors, StringBuilder builder) {
+        Map.Entry<String, String> entry = fieldErrors.entrySet().iterator().next();
+        builder.append("Field '")
+            .append(entry.getKey())
+            .append("' ")
+            .append(entry.getValue().toLowerCase());
+    }
+
+    private void appendMultipleErrors(Map<String, String> fieldErrors, 
+                                    StringBuilder builder, int errorCount) {
+        builder.append(errorCount).append(" errors found: ");
+        int i = 1;
         
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+        for (Map.Entry<String, String> entry : fieldErrors.entrySet()) {
+            builder.append(entry.getKey())
+                .append(" (")
+                .append(entry.getValue().toLowerCase())
+                .append(")");
+            
+            if (i < errorCount) {
+                builder.append(", ");
+            }
+            i++;
+        }
     }
     
     @ExceptionHandler(Exception.class)
