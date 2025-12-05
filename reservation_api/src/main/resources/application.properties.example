@@ -14,3 +14,8 @@ spring.jpa.properties.hibernate.format_sql=true
 # 日期格式化 (确保 JSON 输入输出格式正确)
 spring.jackson.date-format=yyyy-MM-dd HH:mm:ss
 spring.jackson.time-zone=Asia/Shanghai
+
+# JWT Configuration
+# 生产环境中，这个值通常是在启动命令里传进去的，不会真写在文件里
+jwt.secret=${JWT_SECRET_KEY}
+jwt.expiration=1111111111

@@ -38,3 +38,4 @@ export_code.py
 expected_output.md
 all_code_for_review.txt
 project_structure_and_requirest.md
+src/main/resources/application.properties
