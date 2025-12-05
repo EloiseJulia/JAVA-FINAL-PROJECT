@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 @Component
 public class DtoMapperImpl implements DtoMapper {
 
-    // ... (其他方法保持不变)
+    // ... (Other methods remain unchanged)
 
     @Override
     public Restaurant toRestaurant(CreateRestaurantRequest request) {
@@ -23,7 +23,7 @@ public class DtoMapperImpl implements DtoMapper {
         return r;
     }
 
-    // --- 新增：实现桌位转换 ---
+    // --- Newly added: Implement table conversion logic ---
     @Override
     public RestaurantTable toRestaurantTable(CreateTableRequest request) {
         RestaurantTable table = new RestaurantTable();
@@ -32,7 +32,7 @@ public class DtoMapperImpl implements DtoMapper {
         return table;
     }
 
-    // --- 修改：确保为 public ---
+    // --- Modified: Ensure method is public ---
     @Override
     public TableSummaryResponse toTableSummaryResponse(RestaurantTable table) {
         TableSummaryResponse summary = new TableSummaryResponse();
@@ -42,8 +42,9 @@ public class DtoMapperImpl implements DtoMapper {
         return summary;
     }
 
-    // ... (保留 toCustomer, toReservationResponse 等其他方法)
-    // 为防止覆盖错误，以下是关键的 RestaurantResponse 方法更新：
+    // ... (Retain other methods like toCustomer, toReservationResponse, etc.)
+    // To prevent override errors, below is the critical update for
+    // RestaurantResponse method:
     @Override
     public RestaurantResponse toRestaurantResponse(Restaurant r) {
         RestaurantResponse resp = new RestaurantResponse();
@@ -60,7 +61,7 @@ public class DtoMapperImpl implements DtoMapper {
         return resp;
     }
 
-    // ... (请确保其他 Override 方法存在)
+    // ... (Ensure all other Override methods exist)
     @Override
     public Customer toCustomer(CreateCustomerRequest request) {
         Customer c = new Customer();
