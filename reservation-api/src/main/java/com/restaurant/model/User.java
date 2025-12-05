@@ -43,7 +43,7 @@ public class User implements UserDetails {
     private Role role = Role.USER;
 
     @Column(nullable = false)
-    private boolean enabled = true; // 新增字段
+    private boolean enabled = true;
 
     public User() {
     }
@@ -53,7 +53,7 @@ public class User implements UserDetails {
         this.password = password;
         this.email = email;
         this.role = role;
-        this.enabled = true; // 默认启用
+        this.enabled = true;
     }
 
     // UserDetails interface implementation
@@ -79,7 +79,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return enabled;
+        return enabled; // 只保留这一个isEnabled方法（来自UserDetails接口）
     }
 
     // Getters and Setters
@@ -125,11 +125,8 @@ public class User implements UserDetails {
         this.role = role;
     }
 
-    public boolean isEnabled() {
-        return enabled;
-    } // 这个方法来自UserDetails接口
-
+    // 删除重复的isEnabled方法，只保留setEnabled方法
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-    } // 新增的setter方法
+    }
 }
