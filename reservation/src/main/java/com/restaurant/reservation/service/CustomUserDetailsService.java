@@ -22,7 +22,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         return User.withUsername(user.getUsername())
             .password(user.getPassword())
-            .roles(user.getRole().name())
+            .roles(user.getRole())
             .build();
     }
 }
