@@ -15,7 +15,6 @@ public class AvailabilityRequest {
     @NotNull(message = "Number of guests is required")
     private Integer numberOfGuests;
     
-    // Getter 和 Setter 方法
     public LocalDate getDate() {
         return date;
     }

@@ -1,11 +1,11 @@
 package com.restaurant.reservation_api.model;
 
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import com.restaurant.reservation_api.util.Constants;
 
 @Entity
 @Table(name = "restaurants")
@@ -15,23 +15,25 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank(message = "Restaurant name is required")
-    @Size(min = Constants.MIN_NAME_LENGTH, 
-          max = Constants.MAX_NAME_LENGTH, 
-          message = "Name must be between 2 and 100 characters")
+    @NotBlank
+    @Size(min = Constants.MIN_NAME_LENGTH, max = Constants.MAX_NAME_LENGTH)
+    @Column(nullable = false, length = Constants.MAX_NAME_LENGTH)
     private String name;
     
-    @NotBlank(message = "Address is required")
+    @NotBlank
+    @Column(nullable = false)
     private String address;
     
-    @Pattern(regexp = Constants.PHONE_REGEX, 
-             message = "Invalid phone number format")
+    @Pattern(regexp = Constants.PHONE_REGEX)
+    @Column(length = Constants.PHONE_LENGTH)
     private String phone;
     
-    @NotNull(message = "Opening time is required")
+    @NotNull
+    @Column(nullable = false)
     private LocalTime openingTime;
     
-    @NotNull(message = "Closing time is required")
+    @NotNull
+    @Column(nullable = false)
     private LocalTime closingTime;
     
     @OneToMany(mappedBy = "restaurant", 
@@ -40,8 +42,7 @@ public class Restaurant {
     private List<RestaurantTable> tables = new ArrayList<>();
     
     public Restaurant() {}
-    
-    // Getter 和 Setter 方法
+
     public Long getId() {
         return id;
     }

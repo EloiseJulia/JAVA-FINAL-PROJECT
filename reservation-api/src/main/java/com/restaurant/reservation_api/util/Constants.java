@@ -1,13 +1,12 @@
 package com.restaurant.reservation_api.util;
 
-
 public final class Constants {
     
     private Constants() {
-        // 防止实例化
+
     }
     
-    // 验证常量
+
     public static final int MIN_TABLE_CAPACITY = 1;
     public static final int MAX_TABLE_CAPACITY = 20;
     public static final int MIN_GUESTS = 1;
@@ -16,8 +15,12 @@ public final class Constants {
     public static final int MIN_NAME_LENGTH = 2;
     public static final int PHONE_LENGTH = 15;
     public static final int EMAIL_MAX_LENGTH = 100;
-    
-    // 时间常量
+
+
+    public static final int MIN_TABLE_NUMBER_LENGTH = 1;
+    public static final int MAX_TABLE_NUMBER_LENGTH = 20;
+        
+
     public static final int MIN_RESERVATION_HOURS_IN_ADVANCE = 1;
     public static final int MAX_RESERVATION_DAYS_IN_ADVANCE = 30;
     public static final int TIME_SLOT_DURATION_MINUTES = 60;
@@ -25,7 +28,7 @@ public final class Constants {
     public static final String DATE_FORMAT = "yyyy-MM-dd";
     public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm";
     
-    // 错误消息
+
     public static final String ERROR_RESOURCE_NOT_FOUND = "Resource not found";
     public static final String ERROR_DOUBLE_BOOKING = "Table is already booked for this time";
     public static final String ERROR_EXCEEDS_CAPACITY = "Number of guests exceeds table capacity";
@@ -35,7 +38,8 @@ public final class Constants {
     public static final String ERROR_INVALID_DATE_FORMAT = "Invalid date format";
     public static final String ERROR_INVALID_TIME_FORMAT = "Invalid time format";
     
-    // 正则表达式
+
     public static final String EMAIL_REGEX = "^[A-Za-z0-9+_.-]+@(.+)$";
     public static final String PHONE_REGEX = "^[+]?[0-9]{10,15}$";
+    
 }

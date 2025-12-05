@@ -1,11 +1,10 @@
 package com.restaurant.reservation_api.model;
 
-
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.util.ArrayList;
 import java.util.List;
-import com.restaurant.reservation_api.util.Constants;
 
 @Entity
 @Table(name = "customers")
@@ -15,20 +14,19 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank(message = "Full name is required")
-    @Size(min = Constants.MIN_NAME_LENGTH, 
-          max = Constants.MAX_NAME_LENGTH, 
-          message = "Name must be between 2 and 100 characters")
+    @NotBlank
+    @Size(min = Constants.MIN_NAME_LENGTH, max = Constants.MAX_NAME_LENGTH)
+    @Column(nullable = false, length = Constants.MAX_NAME_LENGTH)
     private String fullName;
     
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
-    @Size(max = Constants.EMAIL_MAX_LENGTH, 
-          message = "Email cannot exceed 100 characters")
+    @NotBlank
+    @Email
+    @Size(max = Constants.EMAIL_MAX_LENGTH)
+    @Column(nullable = false, unique = true, length = Constants.EMAIL_MAX_LENGTH)
     private String email;
     
-    @Pattern(regexp = Constants.PHONE_REGEX, 
-             message = "Invalid phone number format")
+    @Pattern(regexp = Constants.PHONE_REGEX)
+    @Column(length = Constants.PHONE_LENGTH)
     private String phone;
     
     @OneToMany(mappedBy = "customer", 
@@ -38,7 +36,7 @@ public class Customer {
     
     public Customer() {}
     
-    // Getter 和 Setter 方法
+
     public Long getId() {
         return id;
     }

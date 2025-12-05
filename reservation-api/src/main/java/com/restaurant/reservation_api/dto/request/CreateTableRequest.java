@@ -1,19 +1,23 @@
 package com.restaurant.reservation_api.dto.request;
 
-
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.validation.constraints.*;
 
 public class CreateTableRequest {
     
     @NotBlank(message = "Table number is required")
+    @Size(min = Constants.MIN_TABLE_NUMBER_LENGTH, 
+          max = Constants.MAX_TABLE_NUMBER_LENGTH,
+          message = "Table number must be between 1 and 20 characters")
     private String tableNumber;
     
     @NotNull(message = "Capacity is required")
-    @Min(value = 1, message = "Capacity must be at least 1")
-    @Max(value = 20, message = "Capacity cannot exceed 20")
+    @Min(value = Constants.MIN_TABLE_CAPACITY, 
+         message = "Capacity must be at least 1")
+    @Max(value = Constants.MAX_TABLE_CAPACITY, 
+         message = "Capacity cannot exceed 20")
     private Integer capacity;
-    
-    // Getter 和 Setter 方法
+
     public String getTableNumber() {
         return tableNumber;
     }

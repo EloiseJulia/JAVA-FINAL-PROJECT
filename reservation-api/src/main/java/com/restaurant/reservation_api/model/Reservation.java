@@ -1,12 +1,11 @@
 package com.restaurant.reservation_api.model;
 
-
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import com.restaurant.reservation_api.util.Constants;
 
 @Entity
 @Table(name = "reservations")
@@ -16,27 +15,32 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotNull(message = "Reservation date is required")
+    @NotNull
+    @Column(nullable = false)
     private LocalDate reservationDate;
     
-    @NotNull(message = "Reservation time is required")
+    @NotNull
+    @Column(nullable = false)
     private LocalTime reservationTime;
     
-    @Min(value = Constants.MIN_GUESTS, 
-         message = "Number of guests must be at least 1")
-    @Max(value = Constants.MAX_GUESTS, 
-         message = "Number of guests cannot exceed 50")
+    @NotNull
+    @Min(Constants.MIN_GUESTS)
+    @Max(Constants.MAX_GUESTS)
+    @Column(nullable = false)
     private Integer numberOfGuests;
     
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ReservationStatus status = ReservationStatus.PENDING;
     
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
     
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "table_id")
+    @JoinColumn(name = "table_id", nullable = false)
     private RestaurantTable table;
     
     private LocalDateTime createdAt;
@@ -55,7 +59,6 @@ public class Reservation {
     
     public Reservation() {}
     
-    // Getter 和 Setter 方法
     public Long getId() {
         return id;
     }

@@ -1,10 +1,8 @@
 package com.restaurant.reservation_api.model;
 
-
-
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import com.restaurant.reservation_api.util.Constants;
 
 @Entity
 @Table(name = "restaurant_tables")
@@ -14,22 +12,25 @@ public class RestaurantTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank(message = "Table number is required")
+    @NotBlank
+    @Size(min = Constants.MIN_TABLE_NUMBER_LENGTH, 
+          max = Constants.MAX_TABLE_NUMBER_LENGTH)
+    @Column(nullable = false, length = Constants.MAX_TABLE_NUMBER_LENGTH)
     private String tableNumber;
     
-    @Min(value = Constants.MIN_TABLE_CAPACITY, 
-         message = "Capacity must be at least 1")
-    @Max(value = Constants.MAX_TABLE_CAPACITY, 
-         message = "Capacity cannot exceed 20")
+    @NotNull
+    @Min(Constants.MIN_TABLE_CAPACITY)
+    @Max(Constants.MAX_TABLE_CAPACITY)
+    @Column(nullable = false)
     private Integer capacity;
     
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "restaurant_id")
+    @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
     
     public RestaurantTable() {}
-    
-    // Getter 和 Setter 方法
+
     public Long getId() {
         return id;
     }

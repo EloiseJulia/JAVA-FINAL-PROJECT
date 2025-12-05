@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.dto.request;
 
-
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,11 +24,11 @@ public class CreateReservationRequest {
     private LocalTime reservationTime;
     
     @NotNull(message = "Number of guests is required")
-    @Min(value = 1, message = "Number of guests must be at least 1")
-    @Max(value = 50, message = "Number of guests cannot exceed 50")
+    @Min(value = Constants.MIN_GUESTS, message = "Number of guests must be at least 1")
+    @Max(value = Constants.MAX_GUESTS, message = "Number of guests cannot exceed 50")
     private Integer numberOfGuests;
     
-    // Getter 和 Setter 方法
+
     public Long getRestaurantId() {
         return restaurantId;
     }

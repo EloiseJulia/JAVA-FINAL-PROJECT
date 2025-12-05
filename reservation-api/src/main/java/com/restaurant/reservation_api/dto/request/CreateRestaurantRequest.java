@@ -1,18 +1,21 @@
 package com.restaurant.reservation_api.dto.request;
 
+import com.restaurant.reservation_api.util.Constants;
 import jakarta.validation.constraints.*;
 import java.time.LocalTime;
 
 public class CreateRestaurantRequest {
     
     @NotBlank(message = "Restaurant name is required")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+    @Size(min = Constants.MIN_NAME_LENGTH, 
+          max = Constants.MAX_NAME_LENGTH, 
+          message = "Name must be between 2 and 100 characters")
     private String name;
     
     @NotBlank(message = "Address is required")
     private String address;
     
-    @Pattern(regexp = "^[+]?[0-9]{10,15}$", 
+    @Pattern(regexp = Constants.PHONE_REGEX, 
              message = "Invalid phone number format")
     private String phone;
     
@@ -22,7 +25,7 @@ public class CreateRestaurantRequest {
     @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
     
-    // Getter 和 Setter 方法
+
     public String getName() {
         return name;
     }

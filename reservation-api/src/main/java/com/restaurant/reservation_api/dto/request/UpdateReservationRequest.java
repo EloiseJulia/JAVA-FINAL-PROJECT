@@ -7,7 +7,7 @@ public class UpdateReservationRequest {
     @NotNull(message = "Status is required")
     private String status;
     
-    // Getter 和 Setter 方法
+
     public String getStatus() {
         return status;
     }
