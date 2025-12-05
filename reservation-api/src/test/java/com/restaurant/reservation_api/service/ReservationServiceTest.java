@@ -140,7 +140,6 @@ class ReservationServiceTest {
 
     @Test
     void cancelReservation_Success() {
-        // Given
         Long reservationId = 100L;
         String userEmail = "test@test.com";
 
@@ -152,21 +151,23 @@ class ReservationServiceTest {
         owner.setEmail(userEmail);
         existingReservation.setCustomer(owner);
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
+        Customer currentUser = new Customer();
+        currentUser.setEmail(userEmail);
+        currentUser.setRole(com.restaurant.reservation_api.enums.Role.CUSTOMER);
 
-        // When
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
+        when(customerRepository.findByEmail(userEmail)).thenReturn(Optional.of(currentUser));
+
         reservationService.cancelReservation(reservationId, userEmail);
 
-        // Then
         assertEquals(ReservationStatus.CANCELLED, existingReservation.getStatus());
         verify(reservationRepository, times(1)).save(existingReservation);
     }
 
     @Test
     void cancelReservation_NotOwner_ThrowsException() {
-        // Given
         Long reservationId = 100L;
-        String userEmail = "hacker@test.com";
+        String hackerEmail = "hacker@test.com";
 
         Reservation existingReservation = new Reservation();
         existingReservation.setId(reservationId);
@@ -175,14 +176,18 @@ class ReservationServiceTest {
         owner.setEmail("owner@test.com");
         existingReservation.setCustomer(owner);
 
+        Customer hacker = new Customer();
+        hacker.setEmail(hackerEmail);
+        hacker.setRole(com.restaurant.reservation_api.enums.Role.CUSTOMER);
+
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
+        when(customerRepository.findByEmail(hackerEmail)).thenReturn(Optional.of(hacker));
 
-        // When & Then
-        ConflictException exception = assertThrows(ConflictException.class, () -> {
-            reservationService.cancelReservation(reservationId, userEmail);
-        });
+        org.springframework.security.access.AccessDeniedException exception = assertThrows(
+                org.springframework.security.access.AccessDeniedException.class,
+                () -> reservationService.cancelReservation(reservationId, hackerEmail));
 
-        assertEquals("You can only cancel your own reservations", exception.getMessage());
+        assertEquals("You do not have permission to cancel this reservation", exception.getMessage());
         verify(reservationRepository, never()).save(any());
     }
 }
