@@ -26,7 +26,12 @@ public class RestaurantTable {
     public RestaurantTable() {
     }
 
-    public RestaurantTable(Long id, int tableNumber, int capacity) {
+    public RestaurantTable(int tableNumber, int capacity) {
+        this.tableNumber = tableNumber;
+        this.capacity = capacity;
+    }
+
+    public RestaurantTable(int tableNumber, int capacity, Restaurant restaurant) {
         this.tableNumber = tableNumber;
         this.capacity = capacity;
         this.restaurant = restaurant;
