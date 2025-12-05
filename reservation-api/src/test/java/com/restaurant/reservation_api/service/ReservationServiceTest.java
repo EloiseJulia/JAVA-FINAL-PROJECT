@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.enums.ReservationStatus;
+import com.restaurant.reservation_api.enums.Role;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
@@ -55,15 +57,20 @@ class ReservationServiceTest {
         mockRestaurant = new Restaurant();
         mockRestaurant.setId(1L);
         mockRestaurant.setName("Test Restaurant");
+        mockRestaurant.setOpeningTime(LocalTime.of(9, 0));
+        mockRestaurant.setClosingTime(LocalTime.of(22, 0));
 
         mockCustomer = new Customer();
         mockCustomer.setId(1L);
         mockCustomer.setEmail("test@test.com");
+        mockCustomer.setRole(Role.CUSTOMER);
 
         mockTable = new RestaurantTable("A1", 4, mockRestaurant);
         mockTable.setId(10L);
 
-        mockRequest = new CreateReservationRequest(1L, LocalDateTime.now().plusDays(1), 2);
+        LocalDateTime tomorrowNoon = LocalDateTime.now().plusDays(1).withHour(12).withMinute(0).withSecond(0)
+                .withNano(0);
+        mockRequest = new CreateReservationRequest(1L, tomorrowNoon, 2);
     }
 
     @Test
@@ -153,7 +160,7 @@ class ReservationServiceTest {
 
         Customer currentUser = new Customer();
         currentUser.setEmail(userEmail);
-        currentUser.setRole(com.restaurant.reservation_api.enums.Role.CUSTOMER);
+        currentUser.setRole(Role.CUSTOMER);
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
         when(customerRepository.findByEmail(userEmail)).thenReturn(Optional.of(currentUser));
@@ -178,7 +185,7 @@ class ReservationServiceTest {
 
         Customer hacker = new Customer();
         hacker.setEmail(hackerEmail);
-        hacker.setRole(com.restaurant.reservation_api.enums.Role.CUSTOMER);
+        hacker.setRole(Role.CUSTOMER);
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
         when(customerRepository.findByEmail(hackerEmail)).thenReturn(Optional.of(hacker));
