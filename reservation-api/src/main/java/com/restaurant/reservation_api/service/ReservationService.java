@@ -60,6 +60,9 @@ public class ReservationService {
                                 .orElseThrow(() -> new EntityNotFoundException(
                                                 "Restaurant not found with id: " + id));
 
+                if (!List.of("CONFIRMED", "PENDING").contains(reservation.getStatus())) {
+                        throw new BusinessException("Only CONFIRMED or PENDING reservations can be cancelled");
+                }
                 reservation.setStatus("CANCELLED");
                 return convertToResponse(reservation);
         }

@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.restaurant.reservation_api.dto.AddReservationRequest;
 import com.restaurant.reservation_api.dto.DiningTableResponse;
 import com.restaurant.reservation_api.dto.RestaurantDetailResponse;
 import com.restaurant.reservation_api.dto.RestaurantResponse;
