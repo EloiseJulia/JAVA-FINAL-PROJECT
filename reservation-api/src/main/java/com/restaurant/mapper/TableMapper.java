@@ -15,7 +15,11 @@ public class TableMapper {
         dto.setId(table.getId());
         dto.setTableNumber(table.getTableNumber());
         dto.setCapacity(table.getCapacity());
-        dto.setRestaurantId(table.getRestaurant().getId());
+
+        if (table.getRestaurant() != null) {
+            dto.setRestaurantId(table.getRestaurant().getId());
+        }
+
         return dto;
     }
 }

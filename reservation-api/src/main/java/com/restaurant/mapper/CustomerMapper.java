@@ -9,14 +9,14 @@ import com.restaurant.model.Customer;
  */
 public class CustomerMapper {
     /** Convert Customer entity → CustomerResponseDTO */
-    public static CustomerResponseDTO toDTO(Customer c) {
-        if (c == null)
+    public static CustomerResponseDTO toDTO(Customer customer) {
+        if (customer == null)
             return null;
         CustomerResponseDTO dto = new CustomerResponseDTO();
-        dto.setId(c.getId());
-        dto.setName(c.getName());
-        dto.setPhone(c.getPhone());
-        dto.setEmail(c.getEmail());
+        dto.setId(customer.getId());
+        dto.setName(customer.getName());
+        dto.setPhone(customer.getPhone());
+        dto.setEmail(customer.getEmail());
         return dto;
     }
 
@@ -24,9 +24,10 @@ public class CustomerMapper {
     public static Customer toEntity(CustomerRequestDTO dto) {
         if (dto == null)
             return null;
-        Customer c = new Customer();
-        c.setName(dto.getName());
-        c.setPhone(dto.getPhone());
-        return c;
+        Customer customer = new Customer();
+        customer.setName(dto.getName());
+        customer.setPhone(dto.getPhone());
+        customer.setEmail(dto.getEmail());
+        return customer;
     }
 }
