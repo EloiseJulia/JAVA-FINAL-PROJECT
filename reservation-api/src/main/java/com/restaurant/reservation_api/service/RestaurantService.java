@@ -12,7 +12,6 @@ import com.restaurant.reservation_api.dto.DiningTableResponse;
 import com.restaurant.reservation_api.dto.RestaurantDetailResponse;
 import com.restaurant.reservation_api.dto.RestaurantResponse;
 import com.restaurant.reservation_api.model.DiningTable;
-import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.DiningTableRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
@@ -88,15 +87,11 @@ public class RestaurantService {
                 return reservationRepository
                                 .findByRestaurantIdAndReservedDateAndStatus(restaurantId, date, "CONFIRMED")
                                 .stream()
-                                .filter(r -> isTimeOverlapping(r, time))
+                                .filter(r -> ValidationUtil.isTimeOverlapping(time,
+                                                r.getReservedTime(),
+                                                r.getDurationMinutes()))
                                 .map(r -> r.getTable().getId())
                                 .collect(Collectors.toSet());
-        }
-
-        private boolean isTimeOverlapping(Reservation r, LocalTime time) {
-                LocalTime start = r.getReservedTime();
-                LocalTime end = start.plusMinutes(r.getDurationMinutes());
-                return !time.isBefore(start) && time.isBefore(end);
         }
 
         private RestaurantResponse convertToResponse(Restaurant restaurant) {

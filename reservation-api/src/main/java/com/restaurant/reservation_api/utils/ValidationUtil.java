@@ -31,4 +31,11 @@ public final class ValidationUtil {
                             openingTime, closingTime, startTime, endTime));
         }
     }
+
+    public static boolean isTimeOverlapping(LocalTime target,
+            LocalTime start,
+            int durationMinutes) {
+        LocalTime end = start.plusMinutes(durationMinutes);
+        return !target.isBefore(start) && target.isBefore(end);
+    }
 }

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.restaurant.reservation_api.dto.AddReservationRequest;
 import com.restaurant.reservation_api.dto.ReservationResponse;
+import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.DiningTable;
 import com.restaurant.reservation_api.model.Reservation;
@@ -83,26 +84,22 @@ public class ReservationService {
         }
 
         private void validateReservationRules(DiningTable table, AddReservationRequest req) {
-                // Check capacity conflict
                 if (req.getNumberOfGuests() > table.getCapacity()) {
-                        throw new EntityNotFoundException("Table capacity exceeded: max %d but requested %d"
-                                        .formatted(table.getCapacity(), req.getNumberOfGuests()));
+                        throw new BusinessException(
+                                        "Table capacity exceeded: max %d but requested %d"
+                                                        .formatted(table.getCapacity(), req.getNumberOfGuests()));
                 }
-                // Check business hours conflict
+
                 ValidationUtil.validateBusinessHours(
                                 table.getRestaurant().getOpeningTime(),
                                 table.getRestaurant().getClosingTime(),
                                 req.getReservedTime(),
                                 req.getDurationMinutes());
 
-                // Check time slot conflict
                 checkNoOverlap(table.getId(), req.getReservedDate(), req.getReservedTime(), req.getDurationMinutes());
         }
 
-        private void checkNoOverlap(Long tableId,
-                        LocalDate date,
-                        LocalTime startTime,
-                        int durationMinutes) {
+        private void checkNoOverlap(Long tableId, LocalDate date, LocalTime startTime, int durationMinutes) {
                 LocalDateTime newStart = date.atTime(startTime);
                 LocalDateTime newEnd = newStart.plusMinutes(durationMinutes);
 
@@ -116,7 +113,7 @@ public class ReservationService {
                                 });
 
                 if (occupied) {
-                        throw new EntityNotFoundException("The selected time slot is already occupied");
+                        throw new BusinessException("The selected time slot is already occupied");
                 }
         }
 
