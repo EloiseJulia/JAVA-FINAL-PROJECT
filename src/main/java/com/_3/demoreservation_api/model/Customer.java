@@ -3,7 +3,7 @@ package com._3.demoreservation_api.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "customers")
+@jakarta.persistence.Table(name = "customers")
 public class Customer {
 
     @Id

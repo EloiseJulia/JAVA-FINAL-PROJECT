@@ -1,9 +1,11 @@
 package com._3.demoreservation_api.model;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "restaurants")
+@jakarta.persistence.Table(name = "restaurants")
 public class Restaurant {
 
     @Id
@@ -18,6 +20,9 @@ public class Restaurant {
 
     @Column(length = 20)
     private String phone;
+
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Table> tables = new ArrayList<>();
 
     public Restaurant() {}
 
@@ -57,5 +62,13 @@ public class Restaurant {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public List<Table> getTables() {
+        return tables;
+    }
+
+    public void setTables(List<Table> tables) {
+        this.tables = tables;
     }
 }

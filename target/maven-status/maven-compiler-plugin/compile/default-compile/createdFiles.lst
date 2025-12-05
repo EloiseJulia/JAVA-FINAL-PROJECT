@@ -1,13 +1,9 @@
 com/_3/demoreservation_api/repository/RestaurantRepository.class
-com/_3/demoreservation_api/service/CustomerService.class
 com/_3/demoreservation_api/controller/RestaurantController.class
-com/_3/demoreservation_api/model/Customer.class
 com/_3/demoreservation_api/dto/CreateRestaurantRequest.class
 com/_3/demoreservation_api/dto/CreateCustomerRequest.class
 com/_3/demoreservation_api/service/RestaurantService.class
 com/_3/demoreservation_api/model/Restaurant.class
 com/_3/demoreservation_api/dto/CustomerResponse.class
-com/_3/demoreservation_api/repository/CustomerRepository.class
-com/_3/demoreservation_api/controller/CustomerController.class
 com/_3/demoreservation_api/DemoreservationApiApplication.class
 com/_3/demoreservation_api/dto/RestaurantResponse.class

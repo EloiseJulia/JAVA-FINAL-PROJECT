@@ -1,8 +1,14 @@
 package com._3.demoreservation_api.service;
 
-import com._3.demoreservation_api.dto.*;
+import com._3.demoreservation_api.dto.CreateRestaurantRequest;
+import com._3.demoreservation_api.dto.CreateTableRequest;
+import com._3.demoreservation_api.dto.RestaurantResponse;
+import com._3.demoreservation_api.dto.TableResponse;
+import com._3.demoreservation_api.exception.ResourceNotFoundException;
 import com._3.demoreservation_api.model.Restaurant;
+import com._3.demoreservation_api.model.Table;
 import com._3.demoreservation_api.repository.RestaurantRepository;
+import com._3.demoreservation_api.repository.TableRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,9 +18,11 @@ import java.util.stream.Collectors;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final TableRepository tableRepository;
 
-    public RestaurantService(RestaurantRepository restaurantRepository) {
+    public RestaurantService(RestaurantRepository restaurantRepository, TableRepository tableRepository) {
         this.restaurantRepository = restaurantRepository;
+        this.tableRepository = tableRepository;
     }
 
     public List<RestaurantResponse> getAllRestaurants() {
@@ -24,17 +32,28 @@ public class RestaurantService {
     }
 
     public RestaurantResponse createRestaurant(CreateRestaurantRequest request) {
-        // DTO -> Entity
         Restaurant restaurant = new Restaurant();
         restaurant.setName(request.getName());
         restaurant.setAddress(request.getAddress());
         restaurant.setPhone(request.getPhone());
 
-        // Save
         Restaurant saved = restaurantRepository.save(restaurant);
 
-        // Entity -> DTO
         return mapToResponse(saved);
+    }
+
+    public TableResponse addTable(Long restaurantId, CreateTableRequest request) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + restaurantId));
+
+        Table table = new Table();
+        table.setTableNumber(request.getTableNumber());
+        table.setCapacity(request.getCapacity());
+        table.setRestaurant(restaurant);
+
+        Table savedTable = tableRepository.save(table);
+
+        return new TableResponse(savedTable.getId(), savedTable.getTableNumber(), savedTable.getCapacity());
     }
 
     private RestaurantResponse mapToResponse(Restaurant restaurant) {
