@@ -27,52 +27,17 @@ public class ReservationService {
     private static final int DEFAULT_DURATION_MINUTES = 120;
 
     public ReservationResponse createReservation(ReservationCreateRequest request) {
-        // Fetch entities
         Customer customer = customerRepository.findById(request.getCustomerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found ID: " + request.getCustomerId()));
         Table table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found ID: " + request.getTableId()));
 
-        // Rule 2: Capacity check
-        if (request.getGuests() > table.getCapacity()) {
-            throw new InvalidReservationException(
-                    "Guests (" + request.getGuests() + ") exceed table capacity (" + table.getCapacity() + ")");
-        }
-
-        // Time calc
-        LocalDateTime startDt = LocalDateTime.of(request.getDate(), request.getStartTime());
+        checkCapacity(request.getGuests(), table.getCapacity());
         LocalTime endTime = request.getStartTime().plusMinutes(DEFAULT_DURATION_MINUTES);
+        checkPast(request.getDate(), request.getStartTime());
+        checkOverlap(table.getId(), request.getDate(), request.getStartTime(), endTime);
+        checkHours(request.getStartTime(), endTime, table.getRestaurant());
 
-        // Rule 4: No past
-        if (startDt.isBefore(LocalDateTime.now())) {
-            throw new InvalidReservationException("Cannot book in the past: " + startDt);
-        }
-
-        // Rule 1: No double-booking (FIXED: Use findAllByTableIdAndDate + Java filter -
-        // no JPQL issues)
-        List<Reservation> existingReservations = reservationRepository.findAllByTableIdAndDate(table.getId(),
-                request.getDate());
-        LocalTime proposedEndTime = request.getStartTime().plusMinutes(DEFAULT_DURATION_MINUTES);
-        for (Reservation existing : existingReservations) {
-            if (existing.getStatus() != ReservationStatus.CANCELLED) {
-                LocalTime existingEndTime = existing.getStartTime().plusMinutes(existing.getDurationMinutes());
-                if (request.getStartTime().isBefore(existingEndTime)
-                        && proposedEndTime.isAfter(existing.getStartTime())) {
-                    throw new DoubleBookingException(
-                            "Table " + table.getTableNumber() + " overlaps at " + request.getStartTime());
-                }
-            }
-        }
-
-        // Rule 3: Opening hours
-        Restaurant restaurant = table.getRestaurant();
-        if (request.getStartTime().isBefore(restaurant.getOpeningStart())
-                || endTime.isAfter(restaurant.getOpeningEnd())) {
-            throw new InvalidReservationException(
-                    "Outside hours: " + restaurant.getOpeningStart() + " - " + restaurant.getOpeningEnd());
-        }
-
-        // Save (use builder for clean code)
         Reservation res = Reservation.builder()
                 .customer(customer)
                 .table(table)
@@ -84,7 +49,6 @@ public class ReservationService {
                 .build();
         res = reservationRepository.save(res);
 
-        // DTO
         return ReservationResponse.builder()
                 .id(res.getId())
                 .date(res.getDate())
@@ -94,6 +58,41 @@ public class ReservationService {
                 .tableNumber(table.getTableNumber())
                 .customerName(customer.getFirstName() + " " + customer.getLastName())
                 .build();
+    }
+
+    // FIXED: Private method for Rule 2 (<5 lines)
+    private void checkCapacity(int guests, int capacity) {
+        if (guests > capacity) {
+            throw new InvalidReservationException("Guests (" + guests + ") exceed table capacity (" + capacity + ")");
+        }
+    }
+
+    // FIXED: Private method for Rule 4 (<5 lines)
+    private void checkPast(LocalDate date, LocalTime startTime) {
+        LocalDateTime startDt = LocalDateTime.of(date, startTime);
+        if (startDt.isBefore(LocalDateTime.now())) {
+            throw new InvalidReservationException("Cannot book in the past: " + startDt);
+        }
+    }
+
+    // FIXED: Private method for Rule 1 (<15 lines, Java filter)
+    private void checkOverlap(Long tableId, LocalDate date, LocalTime startTime, LocalTime endTime) {
+        List<Reservation> existingReservations = reservationRepository.findAllByTableIdAndDate(tableId, date);
+        for (Reservation existing : existingReservations) {
+            if (existing.getStatus() != ReservationStatus.CANCELLED) {
+                LocalTime existingEndTime = existing.getStartTime().plusMinutes(existing.getDurationMinutes());
+                if (startTime.isBefore(existingEndTime) && endTime.isAfter(existing.getStartTime())) {
+                    throw new DoubleBookingException("Table overlaps at " + startTime);
+                }
+            }
+        }
+    }
+
+    // FIXED: Private method for Rule 3 (<5 lines)
+    private void checkHours(LocalTime startTime, LocalTime endTime, Restaurant restaurant) {
+        if (startTime.isBefore(restaurant.getOpeningStart()) || endTime.isAfter(restaurant.getOpeningEnd())) {
+            throw new InvalidReservationException("Outside hours: " + restaurant.getOpeningStart() + " - " + restaurant.getOpeningEnd());
+        }
     }
 
     public void cancelReservation(Long id) {
