@@ -3,7 +3,7 @@ package com.restaurant.reservation_api.dto.response;
 import java.time.LocalDateTime;
 
 public class ErrorResponse {
-    private LocalDateTime timestamp;
+    private LocalDateTime timestamp = LocalDateTime.now();
     private int status;
     private String error;
     private String message;
@@ -14,7 +14,6 @@ public class ErrorResponse {
         this.error = error;
         this.message = message;
         this.path = path;
-        this.timestamp = LocalDateTime.now();
     }
 
     public LocalDateTime getTimestamp() {
