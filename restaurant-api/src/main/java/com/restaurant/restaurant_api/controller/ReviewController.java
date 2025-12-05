@@ -1,6 +1,7 @@
 package com.restaurant.restaurant_api.controller;
 
 import com.restaurant.restaurant_api.dto.CreateReviewRequest;
+import com.restaurant.restaurant_api.dto.ReviewResponse;
 import com.restaurant.restaurant_api.service.ReviewService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,5 +21,10 @@ public class ReviewController {
     public ResponseEntity<Void> addReview(@Valid @RequestBody CreateReviewRequest request) {
         reviewService.createReview(request);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}")
+    public ReviewResponse getReview(@PathVariable Long id) {
+        return reviewService.getReviewById(id); // ✅ 使用安全方法
     }
 }

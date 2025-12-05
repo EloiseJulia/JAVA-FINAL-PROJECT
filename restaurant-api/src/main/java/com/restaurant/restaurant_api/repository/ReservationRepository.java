@@ -2,6 +2,8 @@
 package com.restaurant.restaurant_api.repository;
 
 import com.restaurant.restaurant_api.model.Reservation;
+import com.restaurant.restaurant_api.model.ReservationStatus;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,4 +33,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         List<Reservation> findActiveReservationsByRestaurantAndDate(
                         @Param("restaurantId") Long restaurantId,
                         @Param("date") LocalDate date);
+
+        boolean existsByCustomerIdAndRestaurantIdAndStatus(
+                        @Param("customerId") Long customerId,
+                        @Param("restaurantId") Long restaurantId,
+                        @Param("status") ReservationStatus status);
 }

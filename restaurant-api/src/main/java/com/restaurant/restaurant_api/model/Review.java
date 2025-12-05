@@ -35,6 +35,16 @@ public class Review {
     public Review() {
     }
 
+    public Review(Long id, Restaurant restaurant, Customer customer, int rating, String comment,
+            LocalDateTime createdAt) {
+        this.id = id;
+        this.restaurant = restaurant;
+        this.customer = customer;
+        this.rating = rating;
+        this.comment = comment;
+        this.createdAt = createdAt;
+    }
+
     // Getters and Setters
     public Long getId() {
         return id;

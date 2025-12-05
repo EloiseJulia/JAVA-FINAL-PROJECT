@@ -40,6 +40,9 @@ public class Restaurant {
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ReservationTable> tables = new ArrayList<>();
 
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Review> reviews = new ArrayList<>();
+
     public Restaurant() {
     }
 
@@ -49,6 +52,10 @@ public class Restaurant {
         this.phone = phone;
         this.openingTime = openingTime;
         this.closingTime = closingTime;
+    }
+
+    public List<Review> getReviews() {
+        return reviews;
     }
 
     // Getters

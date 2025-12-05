@@ -124,3 +124,6 @@ GET http://localhost:8080/api/reservations/customer/1
 
 ### 🔍 16. Check Availability on a Booked Date (Should Exclude Booked Tables)
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
+
+## 📝 17. get review (Happy Path)
+GET http://localhost:8080/api/reviews/1

@@ -12,4 +12,7 @@ import org.springframework.stereotype.Repository;
 public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
     @EntityGraph(attributePaths = "tables")
     Optional<Restaurant> findWithTablesById(Long id);
+
+    @EntityGraph(attributePaths = { "tables", "reviews", "reviews.customer" })
+    Optional<Restaurant> findWithTablesAndReviewsById(Long id);
 }
