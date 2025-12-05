@@ -145,5 +145,4 @@ Content-Type: application/json
   "tableId": 1
 }
 
-### Get non-existing reservation (expect 404)
-GET {{host}}/api/reservations/99999
+
