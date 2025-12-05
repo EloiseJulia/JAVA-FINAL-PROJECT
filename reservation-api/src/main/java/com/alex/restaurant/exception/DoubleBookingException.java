@@ -1,5 +1,7 @@
 package com.alex.restaurant.exception;
 
-public class DoubleBookingException {
-
+public class DoubleBookingException extends BusinessException {
+    public DoubleBookingException(String message) {
+        super(message);
+    }
 }
