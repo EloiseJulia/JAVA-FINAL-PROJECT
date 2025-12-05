@@ -11,6 +11,7 @@ import com.restaurant.reservation_api.constant.BusinessConstants;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.enums.ReservationStatus;
+import com.restaurant.reservation_api.enums.Role;
 import com.restaurant.reservation_api.exception.BadRequestException;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
@@ -61,19 +62,19 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Current user not found"));
 
         boolean isOwner = reservation.getCustomer().getEmail().equals(currentUserEmail);
-        boolean isAdmin = currentUser.getRole() == com.restaurant.reservation_api.enums.Role.ADMIN;
+        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
 
         if (!isOwner && !isAdmin) {
             throw new org.springframework.security.access.AccessDeniedException(
                     "You do not have permission to cancel this reservation");
         }
 
-        if (reservation.getStatus() == com.restaurant.reservation_api.enums.ReservationStatus.CANCELLED ||
-                reservation.getStatus() == com.restaurant.reservation_api.enums.ReservationStatus.COMPLETED) {
+        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
+                reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException("Cannot cancel a reservation that is already cancelled or completed");
         }
 
-        reservation.setStatus(com.restaurant.reservation_api.enums.ReservationStatus.CANCELLED);
+        reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
     }
 
