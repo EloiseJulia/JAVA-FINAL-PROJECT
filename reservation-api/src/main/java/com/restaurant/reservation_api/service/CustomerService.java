@@ -1,10 +1,14 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
+import com.restaurant.reservation_api.dto.request.LoginRequest;
+import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
+import com.restaurant.reservation_api.security.JwtUtil;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,9 +19,13 @@ public class CustomerService {
     private static final String MSG_CUSTOMER_NOT_FOUND = "Customer not found";
 
     private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
-    public CustomerService(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+    public CustomerService(CustomerRepository c, PasswordEncoder p, JwtUtil j) {
+        this.customerRepository = c;
+        this.passwordEncoder = p;
+        this.jwtUtil = j;
     }
 
     public Customer registerCustomer(CreateCustomerRequest request) {
@@ -29,7 +37,19 @@ public class CustomerService {
         customer.setLastName(request.lastName());
         customer.setEmail(request.email());
         customer.setPhoneNumber(request.phoneNumber());
+        customer.setPassword(passwordEncoder.encode(request.password()));
+        customer.setRole("ROLE_USER");
         return customerRepository.save(customer);
+    }
+
+    public String login(LoginRequest request) {
+        Customer customer = customerRepository.findByEmail(request.email())
+                .orElseThrow(() -> new BusinessException("Invalid credentials"));
+
+        if (!passwordEncoder.matches(request.password(), customer.getPassword())) {
+            throw new BusinessException("Invalid credentials");
+        }
+        return jwtUtil.generateToken(customer.getEmail(), customer.getRole());
     }
 
     @Transactional(readOnly = true)

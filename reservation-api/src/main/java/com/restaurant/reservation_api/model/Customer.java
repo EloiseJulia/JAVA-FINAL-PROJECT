@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +24,13 @@ public class Customer {
 
     @NotNull
     private String phoneNumber;
+
+    @NotNull
+    @JsonIgnore
+    private String password;
+
+    @NotNull
+    private String role;
 
     public Long getId() {
         return id;
@@ -64,4 +72,19 @@ public class Customer {
         this.phoneNumber = phoneNumber;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
 }
