@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
+import com.restaurant.reservation_api.dto.response.TableResponse;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
@@ -35,6 +36,13 @@ public class RestaurantService {
     }
 
     private RestaurantResponse mapToResponse(Restaurant restaurant) {
+        List<TableResponse> tables = restaurant.getTables().stream()
+                .map(table -> new TableResponse(
+                        table.getId(),
+                        table.getTableName(),
+                        table.getCapacity()))
+                .collect(Collectors.toList());
+
         return new RestaurantResponse(
                 restaurant.getId(),
                 restaurant.getName(),
@@ -42,6 +50,7 @@ public class RestaurantService {
                 restaurant.getPhoneNumber(),
                 restaurant.getDescription(),
                 restaurant.getOpeningTime(),
-                restaurant.getClosingTime());
+                restaurant.getClosingTime(),
+                tables);
     }
 }

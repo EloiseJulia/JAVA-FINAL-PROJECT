@@ -1,6 +1,8 @@
 package com.restaurant.reservation_api.dto.response;
 
 import java.time.LocalTime;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 public class RestaurantResponse {
@@ -17,11 +19,14 @@ public class RestaurantResponse {
     @JsonFormat(pattern = "HH:mm")
     private LocalTime closingTime;
 
+    private List<TableResponse> tables;
+
     public RestaurantResponse() {
     }
 
     public RestaurantResponse(Long id, String name, String address, String phoneNumber,
-            String description, LocalTime openingTime, LocalTime closingTime) {
+            String description, LocalTime openingTime, LocalTime closingTime,
+            List<TableResponse> tables) {
         this.id = id;
         this.name = name;
         this.address = address;
@@ -29,6 +34,7 @@ public class RestaurantResponse {
         this.description = description;
         this.openingTime = openingTime;
         this.closingTime = closingTime;
+        this.tables = tables;
     }
 
     public Long getId() {
@@ -86,4 +92,13 @@ public class RestaurantResponse {
     public void setClosingTime(LocalTime closingTime) {
         this.closingTime = closingTime;
     }
+
+    public List<TableResponse> getTables() {
+        return tables;
+    }
+
+    public void setTables(List<TableResponse> tables) {
+        this.tables = tables;
+    }
+
 }
