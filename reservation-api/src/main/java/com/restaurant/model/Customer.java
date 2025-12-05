@@ -3,8 +3,6 @@ package com.restaurant.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import java.util.List;
 
 @Entity
