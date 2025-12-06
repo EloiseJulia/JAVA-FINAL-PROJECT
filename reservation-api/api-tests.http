@@ -94,6 +94,21 @@ DELETE {{baseUrl}}/api/reservations/2
 Authorization: Bearer {{userLogin.response.body.token}}
 
 ### 11) Error: double-booking same table/time (should 409)
+# Note: First try might succeed if Table 2 is available.
+# We repeat the request to ensure ALL tables are exhausted for this slot.
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.token}}
+
+{
+  "restaurantId": 1,
+  "customerId": 1,
+  "date": "{{reservationDate}}",
+  "time": "{{reservationTime}}",
+  "guestCount": 2
+}
+
+### 11-B) Error: double-booking (Retry to exhaust capacity - 409 Expected)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 Authorization: Bearer {{userLogin.response.body.token}}
