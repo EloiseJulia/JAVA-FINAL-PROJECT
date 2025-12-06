@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Restaurant Reservation API - Console</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px
+        }
+
+        input,
+        button,
+        select,
+        textarea {
+            margin: 4px 0;
+            padding: 6px;
+            width: 100%
+        }
+
+        .row {
+            display: flex;
+            gap: 12px
+        }
+
+        .col {
+            flex: 1
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px
+        }
+
+        pre {
+            background: #f8f8f8;
+            padding: 10px;
+            max-height: 360px;
+            overflow: auto
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Restaurant Reservation API - Console</h1>
+
+    <div class="card">
+        <h3>List restaurants</h3>
+        <button id="btnList">GET /api/restaurants</button>
+    </div>
+
+    <div class="card">
+        <h3>Get restaurant detail</h3>
+        <input id="restId" placeholder="restaurant id (e.g. 1)" />
+        <button id="btnDetail">GET /api/restaurants/{id}</button>
+    </div>
+
+    <div class="card">
+        <h3>Check availability</h3>
+        <div class="row">
+            <div class="col"><input id="availRestId" placeholder="restaurant id" /></div>
+            <div class="col"><input id="availStart" placeholder="start (ISO, e.g. 2025-12-04T18:00:00)" /></div>
+        </div>
+        <button id="btnAvail">GET /api/restaurants/{id}/availability</button>
+    </div>
+
+    <div class="card">
+        <h3>Create restaurant</h3>
+        <textarea id="createRestaurantJson" rows="6">{
+  "name": "New Restaurant",
+  "address": "123 Main St",
+  "phone": "010-0000",
+  "openTime": "10:00:00",
+  "closeTime": "22:00:00",
+  "tables": [ { "name": "T1", "capacity": 4 } ]
+}</textarea>
+        <button id="btnCreateRestaurant">POST /api/restaurants</button>
+    </div>
+
+    <div class="card">
+        <h3>Create customer</h3>
+        <textarea id="createCustomerJson"
+            rows="4">{ "name": "Alice", "email": "alice@example.com", "phone": "123456" }</textarea>
+        <button id="btnCreateCustomer">POST /api/customers</button>
+    </div>
+
+    <div class="card">
+        <h3>Create reservation</h3>
+        <textarea id="createReservationJson" rows="6">{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "guests": 2,
+  "startTime": "2025-12-04T18:00:00"
+}</textarea>
+        <button id="btnCreateReservation">POST /api/reservations</button>
+    </div>
+
+    <div class="card">
+        <h3>Cancel reservation</h3>
+        <input id="cancelId" placeholder="reservation id" />
+        <button id="btnCancel">POST /api/reservations/{id}/cancel</button>
+    </div>
+
+    <div class="card">
+        <h3>Get customer reservations</h3>
+        <input id="customerId" placeholder="customer id" />
+        <button id="btnCustRes">GET /api/customers/{id}/reservations</button>
+    </div>
+
+    <h3>Response</h3>
+    <pre id="output">Ready</pre>
+
+    <script>
+        const out = id => document.getElementById('output').textContent = id;
+        const jsonOut = async r => {
+            const text = await r.text();
+            try { return JSON.stringify(JSON.parse(text), null, 2); } catch (e) { return text; }
+        }
+
+        document.getElementById('btnList').onclick = async () => {
+            try { const r = await fetch('/api/restaurants'); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnDetail').onclick = async () => {
+            const id = document.getElementById('restId').value.trim(); if (!id) { out('enter id'); return }
+            try { const r = await fetch('/api/restaurants/' + id); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnAvail').onclick = async () => {
+            const id = document.getElementById('availRestId').value.trim(); const start = document.getElementById('availStart').value.trim(); if (!id || !start) { out('enter id and start'); return }
+            try { const r = await fetch('/api/restaurants/' + id + '/availability?start=' + encodeURIComponent(start)); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnCreateRestaurant').onclick = async () => {
+            try { const body = document.getElementById('createRestaurantJson').value; const r = await fetch('/api/restaurants', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnCreateCustomer').onclick = async () => {
+            try { const body = document.getElementById('createCustomerJson').value; const r = await fetch('/api/customers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnCreateReservation').onclick = async () => {
+            try { const body = document.getElementById('createReservationJson').value; const r = await fetch('/api/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnCancel').onclick = async () => {
+            const id = document.getElementById('cancelId').value.trim(); if (!id) { out('enter id'); return }
+            try { const r = await fetch('/api/reservations/' + id + '/cancel', { method: 'POST' }); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+        document.getElementById('btnCustRes').onclick = async () => {
+            const id = document.getElementById('customerId').value.trim(); if (!id) { out('enter id'); return }
+            try { const r = await fetch('/api/customers/' + id + '/reservations'); out(await jsonOut(r)); } catch (e) { out(e) }
+        }
+    </script>
+</body>
+
+</html>
