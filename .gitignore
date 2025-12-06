@@ -1,11 +1,20 @@
-HELP.md
+# --- Maven / Java ---
 target/
-.mvn/wrapper/maven-wrapper.jar
-reservation-api/.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+*.class
 
-### STS ###
+# --- IntelliJ IDEA ---
+.idea
+*.iws
+*.iml
+*.ipr
+
+# --- VS Code ---
+.vscode/
+
+# --- Eclipse / STS ---
 .apt_generated
 .classpath
 .factorypath
@@ -14,21 +23,42 @@ reservation-api/.mvn/wrapper/maven-wrapper.jar
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
+# --- NetBeans ---
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
 build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### VS Code ###
-.vscode/
+# --- Node.js / Frontend ---
+node_modules/
+reservation-frontend/node_modules/
+reservation-frontend/dist/
+reservation-frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Database Data ---
+reservation-api/data/
+*.db
+*.mv.db
+*.trace.db
+
+# --- Logs & Crash Dumps ---
+*.log
+hs_err_pid*
+replay_pid*
+
+# --- Metabase ---
+metabase_app/
+metabase.jar
+metabase.db*
+
+# --- Original Docs Exclusions ---
+REQUIREMENTS_FULL_CN.md
+subject.md
+subject_zh.md
+ressources/ # Exclude entire ressources folder
+DEVELOPMENT.md # Original DEVELOPMENT.md in root
