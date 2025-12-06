@@ -57,7 +57,6 @@ public class ReservationService {
 
     public Reservation updateStatus(Long id, String statusStr) {
         Reservation reservation = getReservationById(id);
-
         ReservationStatus newStatus;
         try {
             newStatus = ReservationStatus.valueOf(statusStr.toUpperCase());
@@ -66,6 +65,7 @@ public class ReservationService {
         }
 
         ReservationStatus current = reservation.getStatus();
+
         boolean allowed = switch (current) {
             case PENDING -> newStatus == ReservationStatus.CONFIRMED || newStatus == ReservationStatus.CANCELLED;
             case CONFIRMED -> newStatus == ReservationStatus.COMPLETED || newStatus == ReservationStatus.CANCELLED;
@@ -82,13 +82,13 @@ public class ReservationService {
 
     public void cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
-
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
                 reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new ConflictException(MSG_CANNOT_CANCEL);
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);
+        reservation.setCancelledAt(LocalDateTime.now());
         reservationRepository.save(reservation);
     }
 
@@ -119,6 +119,7 @@ public class ReservationService {
 
         LocalDateTime newStart = request.dateTime();
         LocalDateTime newEnd = newStart.plusHours(Reservation.DINING_DURATION_HOURS);
+
         LocalDateTime searchStart = newStart.minusHours(Reservation.DINING_DURATION_HOURS);
         LocalDateTime searchEnd = newEnd.plusHours(Reservation.DINING_DURATION_HOURS);
 
