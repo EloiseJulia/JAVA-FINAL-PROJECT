@@ -2,7 +2,9 @@
 
 ## 👤 Author
 
-* **Name:** [LEO 周逸朗]  * **Student ID:** [2023905934] * **Course:** Java Programming (OOP) - Spring Boot
+* **Name:** [LEO 周逸朗]  
+* **Student ID:** [2023905934] 
+*  **Course:** Java Programming (OOP) - Spring Boot
 
 ---
 
@@ -56,12 +58,12 @@ The system allows customers to browse restaurants, register accounts, and make t
     ```
 
 4.  **Access the application:**
-    * **API Base URL:** `http://localhost:8080`
+    * **API Base URL:** `http://localhost:8080/api`
+    * **Swagger UI (Interactive Docs):** `http://localhost:8080/swagger-ui/index.html`
     * **H2 Database Console:** `http://localhost:8080/h2-console`
         * *JDBC URL:* `jdbc:h2:mem:restaurantdb`
         * *User:* `sa`
         * *Password:* (leave empty)
-
 ---
 
 ## 🔌 API Endpoints
