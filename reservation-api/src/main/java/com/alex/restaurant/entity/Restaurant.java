@@ -34,7 +34,7 @@ public class Restaurant {
 
     @NotNull(message = "Opening end time is required")
     private LocalTime openingEnd;
-
+    @Builder.Default
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Table> tables = new ArrayList<>(); // FIXED: Initialize to avoid null; mappedBy = "restaurant" (exact
                                                     // match Table field)

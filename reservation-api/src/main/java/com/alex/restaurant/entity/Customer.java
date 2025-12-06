@@ -33,7 +33,7 @@ public class Customer {
     private String email;
 
     private String phone;
-
+    @Builder.Default
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Reservation> reservations = new ArrayList<>();
 }

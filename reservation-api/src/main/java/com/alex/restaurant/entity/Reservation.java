@@ -34,12 +34,12 @@ public class Reservation {
 
     @NotNull
     private LocalTime startTime;
-
+    @Builder.Default
     private int durationMinutes = 120; // Default
 
     @Min(1)
     private int guests;
-
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     private ReservationStatus status = ReservationStatus.PENDING;
 }
