@@ -25,4 +25,9 @@ public class RestaurantService {
         return restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
     }
+
+    @Transactional(readOnly = true)
+    public java.util.List<Restaurant> getAll() {
+        return restaurantRepository.findAll();
+    }
 }

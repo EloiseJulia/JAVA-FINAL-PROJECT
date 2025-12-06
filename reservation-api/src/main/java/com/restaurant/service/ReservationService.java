@@ -55,6 +55,15 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
     }
 
+    public void cancel(Long id) {
+        Reservation reservation = getById(id);
+        if (reservation.getStatus() == com.restaurant.model.ReservationStatus.CANCELLED) {
+            throw new BusinessException("Reservation already cancelled");
+        }
+        reservation.setStatus(com.restaurant.model.ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+    }
+
     private TableEntity findTable(Long id) {
         return tableRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
