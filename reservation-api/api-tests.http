@@ -1,0 +1,112 @@
+### 1. Create Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "phone": "13900139000",
+  "email": "john.doe@example.com"
+}
+
+### 2. Create Restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Haidi Lao Hot Pot",
+  "address": "Huangpu District, Shanghai",
+  "phone": "021-12345678",
+  "openingTime": "11:00",
+  "closingTime": "22:00"
+}
+
+### 3. Add Table (Restaurant ID = 1)
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 101,
+  "capacity": 6
+}
+
+### 4. Check Restaurant Availability (2025-12-20)
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-20
+
+### 5. Successful Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-20T19:00:00",
+  "guests": 4
+}
+
+### 6. Double Booking → Should return 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-20T19:30:00",
+  "guests": 4
+}
+
+### 7. Exceed Table Capacity → Should return 400 Bad Request
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-20T18:00:00",
+  "guests": 8
+}
+
+### 8. Cancel Reservation (ID = 1)
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### 9. Get Customer's Reservation History
+GET http://localhost:8080/api/reservations/customer/1
+
+
+### 10. Reservation Outside Opening Hours (e.g., 10:00 AM) → 400
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-20T10:00:00",
+  "guests": 2
+}
+
+> {%
+client.test("Rejects reservation before opening time", () => client.assert(response.status === 400));
+%}
+
+
+### 11. Reservation After Closing Time (e.g., 23:00) → 400
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-20T23:00:00",
+  "guests": 2
+}
+
+> {%
+client.test("Rejects reservation after closing time", () => client.assert(response.status === 400));
+%}
+
+
+### 12. Cancel Non-existent Reservation → 404 Not Found
+PUT http://localhost:8080/api/reservations/999999/cancel
+
+> {%
+client.test("Returns 404 for non-existent reservation", () => client.assert(response.status === 404));
+%}
