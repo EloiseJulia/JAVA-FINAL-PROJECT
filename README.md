@@ -126,7 +126,7 @@ Changing a reservation (e.g., modifying guest count or time) effectively require
 If a customer wishes to change their booking, the standard workflow is:
 1.  **Cancel** the existing reservation (releasing the table immediately).
 2.  **Create** a new reservation with the desired details.
-This simplifies the backend logic and reduces the risk of allocation errors.
+This approach significantly simplifies backend complexity and eliminates the risk of allocation errors during updates.
 
 ### 5. Availability Checking Strategy & Time Slots
 I consciously chose **not** to implement a "List Available Time Slots" endpoint (`GET /slots`).
@@ -159,12 +159,13 @@ This approach adheres to the **Fail-Fast** principle.
 
 ## 🏆 Bonus Features & Achievements
 
-I have successfully implemented **3 major bonus categories**, demonstrating professional-grade development practices including security, testing, and algorithmic logic.
+I have successfully implemented **4 major bonus categories**, creating a full-stack experience with complex business logic, security, and testing.
 
 | Bonus Category | Status | Implementation Details |
 | :--- | :---: | :--- |
-| **Bonus 1: Unit Tests (JUnit 5)** | ✅ **Done** | • **Service Layer Testing**: Implemented comprehensive tests for `ReservationService`.<br>• **Mockito**: Used Mockito to isolate dependencies and mock Repository behaviors.<br>• **Scenarios**: Covered 5+ test cases including success paths, capacity limit errors, and double-booking conflicts. |
-| **Bonus 2: JWT Authentication** | ✅ **Done** | • **Security Architecture**: Integrated **Spring Security 6** with stateless **JWT** (JSON Web Token) authentication.<br>• **RBAC**: Implemented Role-Based Access Control. Differentiated between `USER` (can only see own data) and `ADMIN` (can access dashboard data).<br>• **Protection**: Secured endpoints using `@PreAuthorize` and `JwtAuthenticationFilter`. |
-| **Bonus 4: Advanced Features** | ✅ **Done** | • **Smart Table Assignment**: Designed a "Best-Fit" algorithm that automatically selects the most efficient table based on party size and time slots, eliminating manual errors.<br>• **Swagger/OpenAPI**: Integrated `springdoc-openapi` to generate interactive API documentation (`/swagger-ui.html`), supporting direct JWT authorization in the browser. |
+| **Bonus 1: Unit Tests (JUnit 5)** | ✅ **Done** | • **Service Layer Testing**: Implemented comprehensive tests for `ReservationService` and `ReviewService`.<br>• **Mockito**: Used Mockito to isolate dependencies.<br>• **Scenarios**: Covered success paths, capacity conflicts, permission checks, and review validation rules. |
+| **Bonus 2: JWT Authentication** | ✅ **Done** | • **Security Architecture**: Integrated **Spring Security 6** with stateless **JWT** authentication.<br>• **RBAC**: Implemented Role-Based Access Control (`USER` vs `ADMIN`).<br>• **Protection**: Secured endpoints using `@PreAuthorize` and custom filters. |
+| **Bonus 3: Review System** | ✅ **Done** | • **Business Logic**: Enforced strict rules so **only customers with a `COMPLETED` reservation** can leave a review.<br>• **Entities**: Designed `Review` entity related to `Customer` and `Restaurant`.<br>• **Admin Feature**: Added capability for Admins to mark reservations as completed to enable the review flow. |
+| **Bonus 4: Advanced Features** | ✅ **Done** | • **Smart Table Assignment**: Designed a "Best-Fit" algorithm that automatically selects the most efficient table based on party size.<br>• **Swagger/OpenAPI**: Integrated `springdoc-openapi` to generate interactive API documentation (`/swagger-ui.html`) with JWT support. |
 
 ---
