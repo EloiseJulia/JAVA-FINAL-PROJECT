@@ -39,6 +39,9 @@ public class RestaurantController {
             // 回退为 HH:mm:ss 之外格式时的提示
             throw new IllegalArgumentException("Invalid time format, expected HH:mm:ss", e);
         }
+        if (!open.isBefore(close)) {
+            throw new IllegalArgumentException("openTime must be before closeTime");
+        }
         return ResponseEntity
                 .ok(restaurantService.create(req.getName(), req.getAddress(), req.getPhone(), open, close));
     }
