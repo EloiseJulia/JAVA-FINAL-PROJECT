@@ -87,7 +87,8 @@ The data model follows these relationships:
 
 4. Access points:
    - API Base URL: `http://localhost:8080/api`
-   - Swagger UI: `http://localhost:8080/swagger-ui.html`
+   - Swagger UI: `http://localhost:8080/swagger-ui/index.html` or `http://localhost:8080/swagger-ui.html`
+   - OpenAPI Spec: `http://localhost:8080/v3/api-docs`
    - H2 Console: `http://localhost:8080/h2-console`
      - JDBC URL: `jdbc:h2:mem:restaurantdb`
      - Username: `sa`
@@ -366,11 +367,15 @@ On application startup, sample data is automatically created via `DataInitialize
   - Each restaurant has multiple tables with varying capacities (2, 4, 6, 8 guests)
   - Different opening/closing times for testing operating hours validation
 - **2 Sample Customers** with valid contact information
-- **1 Admin User**:
-  - Username: `admin`
-  - Password: `admin123`
-  - Role: `ADMIN`
-- **Sample Reservations** (optional, for testing)
+- **2 Sample Users**:
+  - Admin User:
+    - Username: `admin`
+    - Password: `admin123`
+    - Role: `ADMIN`
+  - Regular User:
+    - Username: `user`
+    - Password: `user123`
+    - Role: `USER`
 
 ## Implementation Highlights
 
@@ -395,7 +400,7 @@ On application startup, sample data is automatically created via `DataInitialize
 ## API Documentation
 
 Interactive API documentation is available via Swagger UI:
-- **URL**: `http://localhost:8080/swagger-ui.html`
+- **URL**: `http://localhost:8080/swagger-ui/index.html` or `http://localhost:8080/swagger-ui.html`
 - **OpenAPI Spec**: `http://localhost:8080/v3/api-docs`
 
 The Swagger UI provides:
