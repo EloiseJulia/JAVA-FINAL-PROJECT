@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import com.restaurant.exception.InvalidReservationException;
 import com.restaurant.model.Customer;
 import com.restaurant.repository.CustomerRepository;
 
@@ -18,12 +19,12 @@ public class CustomerService {
     public Customer createCustomer(Customer customer) {
         // 检查邮箱是否已存在
         if (customer.getEmail() != null && customerRepository.findByEmail(customer.getEmail()).isPresent()) {
-            throw new RuntimeException("Customer with email " + customer.getEmail() + " already exists");
+            throw new InvalidReservationException("Customer with email " + customer.getEmail() + " already exists");
         }
 
         // 检查电话是否已存在
         if (customer.getPhone() != null && customerRepository.findByPhone(customer.getPhone()).isPresent()) {
-            throw new RuntimeException("Customer with phone " + customer.getPhone() + " already exists");
+            throw new InvalidReservationException("Customer with phone " + customer.getPhone() + " already exists");
         }
 
         return customerRepository.save(customer);
