@@ -1,0 +1,20 @@
+### 1. 创建一家餐厅 (POST /api/v1/restaurants)
+# 这是一个创建新餐厅的请求，用于验证你的API功能。
+
+POST http://localhost:8080/api/v1/restaurants
+Content-Type: application/json
+
+{
+  "name": "香格里拉大酒店",
+  "address": "上海市浦东区世纪大道88号",
+  "phone": "021-12345678",
+  "openingTime": "10:00:00",
+  "closingTime": "22:00:00",
+  "tables": []
+}
+
+### 2. 获取所有餐厅 (GET /api/v1/restaurants)
+# 发送完上一个请求后，可以运行这个来查看数据是否已保存。
+
+GET http://localhost:8080/api/v1/restaurants
+Accept: application/json

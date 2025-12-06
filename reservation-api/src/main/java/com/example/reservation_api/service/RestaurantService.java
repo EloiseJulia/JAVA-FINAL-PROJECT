@@ -13,5 +13,11 @@ public interface RestaurantService {
 
     RestaurantResponse getRestaurantById(Long id);
 
-    // 我们暂时只实现创建和查询，更新/删除留到后面
+        @param 
+        @return
+     
+    List<TableResponse> getTablesByRestaurantId(Long restaurantId); 
+
+
+
 }
