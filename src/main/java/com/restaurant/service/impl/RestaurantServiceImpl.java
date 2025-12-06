@@ -3,11 +3,10 @@ package com.restaurant.service.impl;
 import com.restaurant.model.Restaurant;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.service.RestaurantService;
+import com.restaurant.service.DtoMapper;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.dto.response.RestaurantResponse;
 import com.restaurant.dto.response.TableSummaryResponse;
-
-import com.restaurant.model.RestaurantTable;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -20,14 +19,6 @@ public class RestaurantServiceImpl implements RestaurantService {
 
     public RestaurantServiceImpl(RestaurantRepository restaurantRepository) {
         this.restaurantRepository = restaurantRepository;
-    }
-
-    private TableSummaryResponse mapTableToSummaryDto(RestaurantTable table) {
-        TableSummaryResponse dto = new TableSummaryResponse();
-        dto.setId(table.getId());
-        dto.setTableNumber(table.getTableNumber());
-        dto.setCapacity(table.getCapacity());
-        return dto;
     }
 
     @Override
@@ -43,7 +34,7 @@ public class RestaurantServiceImpl implements RestaurantService {
         response.setClosingTime(restaurant.getClosingTime());
 
         List<TableSummaryResponse> tables = restaurant.getTables().stream()
-                .map(this::mapTableToSummaryDto)
+                .map(DtoMapper::mapToTableSummary) // <-- 调用 DtoMapper
                 .collect(Collectors.toList());
         response.setTables(tables);
 

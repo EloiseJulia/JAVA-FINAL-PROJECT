@@ -6,7 +6,9 @@ import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.model.Customer;
 import com.restaurant.repository.CustomerRepository;
 import com.restaurant.service.CustomerService;
+import com.restaurant.service.DtoMapper;
 import com.restaurant.exception.ResourceNotFoundException;
+import com.restaurant.service.ReservationService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,13 +20,15 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository) {
+    private final ReservationService reservationService;
+
+    public CustomerServiceImpl(CustomerRepository customerRepository, ReservationService reservationService) {
         this.customerRepository = customerRepository;
+        this.reservationService = reservationService;
     }
 
     @Override
     public CustomerSummaryResponse registerCustomer(CreateCustomerRequest request) {
-
         Customer customer = new Customer();
         customer.setName(request.getName());
         customer.setEmail(request.getEmail());
@@ -32,12 +36,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         Customer savedCustomer = customerRepository.save(customer);
 
-        CustomerSummaryResponse response = new CustomerSummaryResponse();
-        response.setId(savedCustomer.getId());
-        response.setName(savedCustomer.getName());
-        response.setEmail(savedCustomer.getEmail());
-
-        return response;
+        return DtoMapper.mapToCustomerSummary(savedCustomer);
     }
 
     @Override
@@ -45,23 +44,15 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "id", customerId));
 
-        CustomerSummaryResponse response = new CustomerSummaryResponse();
-        response.setId(customer.getId());
-        response.setName(customer.getName());
-        response.setEmail(customer.getEmail());
-
-        return response;
+        return DtoMapper.mapToCustomerSummary(customer);
     }
 
     @Override
     public List<ReservationResponse> getCustomerReservationHistory(Long customerId) {
 
-        if (!customerRepository.existsById(customerId)) {
-            throw new ResourceNotFoundException("Customer", "id", customerId);
-        }
+        customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "id", customerId));
 
-        // TODO: Call ReservationService/Repository to get history
-
-        return List.of();
+        return reservationService.findReservationsByCustomerId(customerId);
     }
 }

@@ -7,7 +7,10 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 @Entity
-@Table(name = "customer")
+// 关键改进：在 @Table 中添加 uniqueConstraints 来确保邮箱唯一性
+@Table(name = "customer", uniqueConstraints = {
+        @UniqueConstraint(columnNames = "email", name = "uk_customer_email")
+})
 public class Customer {
 
     @Id
@@ -16,15 +19,17 @@ public class Customer {
 
     @NotBlank(message = "Name is required")
     @Size(max = 100)
+    @Column(name = "name", nullable = false, length = 100) // 确保不可空且长度受限
     private String name;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
-    @Column(unique = true)
+    @Column(name = "email", nullable = false, unique = true, length = 100) // 确保不可空、唯一且长度受限
     private String email;
 
     @NotBlank(message = "Phone number is required")
     @Size(min = 8, max = 20, message = "Phone number must be between 8 and 20 characters")
+    @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 
     // Relationship: One Customer can have many Reservations
@@ -36,45 +41,43 @@ public class Customer {
     }
 
     // -----------------------------------------------------------------
-    // 解决方案：添加完整的 GETTERS 和 SETTERS (Setters 解决了您的错误)
+    // Getters and Setters
     // -----------------------------------------------------------------
 
-    // Getters
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getName() {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getEmail() {
         return email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public List<Reservation> getReservations() {
-        return reservations;
-    }
-
-    // Setters (解决 setName(String) is undefined 的错误)
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setName(String name) { // <-- 必须有这个方法
-        this.name = name;
     }
 
     public void setEmail(String email) {
         this.email = email;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public List<Reservation> getReservations() {
+        return reservations;
     }
 
     public void setReservations(List<Reservation> reservations) {
