@@ -1,0 +1,107 @@
+### 环境变量配置
+@baseUrl = http://localhost:8080/api
+@contentType = application/json
+
+# ==========================================
+# 🟢 Happy Path Scenarios (正常流程测试)
+# ==========================================
+
+### 1. 获取所有餐厅信息
+# 预期结果: 200 OK, 返回餐厅列表
+GET {{baseUrl}}/restaurants
+
+### 2. 获取特定餐厅的桌子信息 (用于查看可用桌子ID)
+# 预期结果: 200 OK, 返回 Restaurant 1 (Sunshine BBQ) 的桌子
+GET {{baseUrl}}/restaurants/1/tables
+
+### 3. 创建一个成功的预订 (Happy Path)
+# 场景: Alice (ID 1) 预订 Table 2 (容量4人)
+# 时间: 明年的 12月12日 中午 12:00 (确保是未来时间且在营业时间内)
+# 预期结果: 201 Created
+# 注意: 请记下返回的 reservation id，后续测试可能用到
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2026-12-12T12:00:00",
+  "numberOfGuests": 2
+}
+
+### 4. 查看刚刚创建的预订
+# 假设刚刚生成的 ID 是 3 (因为 data.sql 里已经有 1 和 2 了)
+# 预期结果: 200 OK
+GET {{baseUrl}}/reservations/3
+
+### 5. 取消预订 (Happy Path)
+# 场景: 取消刚刚创建的 ID 为 3 的预订
+# 预期结果: 200 OK, 状态变为 CANCELLED
+PUT {{baseUrl}}/reservations/3/cancel
+
+
+# ==========================================
+# 🔴 Error Scenarios (业务规则与异常测试)
+# ==========================================
+
+### 6. 测试重复预订 (Double Booking) - 409 Conflict
+# 场景: 尝试预订 Table 1，时间是 2025-12-10T18:30:00
+# 原因: data.sql 中 ID 为 1 的预订已经占用了这个时间段
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "customerId": 2,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T18:30:00",
+  "numberOfGuests": 2
+}
+
+### 7. 测试预订过去的时间 (Past Date) - 409 Conflict
+# 场景: 尝试预订 2020 年
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2020-01-01T12:00:00",
+  "numberOfGuests": 2
+}
+
+### 8. 测试非营业时间预订 (Outside Opening Hours) - 409 Conflict
+# 场景: Sunshine BBQ (ID 1) 营业时间是 10:00 - 22:00
+# 测试: 尝试预订早上 09:00
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2026-12-12T09:00:00",
+  "numberOfGuests": 2
+}
+
+### 9. 测试超过桌子容量 (Exceed Capacity) - 409 Conflict
+# 场景: Table 1 的容量是 2 人
+# 测试: 尝试预订 4 人
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationTime": "2026-12-12T14:00:00",
+  "numberOfGuests": 4
+}
+
+### 10. 测试无效输入 (Validation Error) - 400 Bad Request
+# 场景: 缺少必要字段 (customer_id) 或人数为负数
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "tableId": 1,
+  "reservationTime": "2026-12-12T14:00:00",
+  "numberOfGuests": -1
+}
