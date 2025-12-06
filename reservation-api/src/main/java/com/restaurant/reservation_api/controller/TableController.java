@@ -9,18 +9,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/tables")
+@RequestMapping("/api")
 public class TableController {
 
     @Autowired
     private TableService tableService;
 
-    @PostMapping
+    // 创建餐桌：POST /api/tables
+    @PostMapping("/tables")
     public ResponseEntity<TableEntityResponseDto> createTable(@Valid @RequestBody TableEntityRequestDto dto) {
         TableEntityResponseDto response = tableService.createTable(dto);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    // TODO: 添加GET /restaurants/{restaurantId}/tables列表餐桌（可调整路径为嵌套资源）
+    // 获取某餐厅的所有餐桌：GET /api/restaurants/{restaurantId}/tables
+    @GetMapping("/restaurants/{restaurantId}/tables")
+    public ResponseEntity<List<TableEntityResponseDto>> getTablesByRestaurant(
+            @PathVariable Long restaurantId) {
+        List<TableEntityResponseDto> tables = tableService.getTablesByRestaurantId(restaurantId);
+        return ResponseEntity.ok(tables);
+    }
 }

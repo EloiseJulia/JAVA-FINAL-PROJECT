@@ -35,6 +35,4 @@ public class RestaurantController {
         RestaurantResponseDto response = restaurantService.getRestaurantById(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
-
-    // TODO: 添加GET /{id}/availability?date=YYYY-MM-DD检查可用性（需在服务层添加方法）
 }

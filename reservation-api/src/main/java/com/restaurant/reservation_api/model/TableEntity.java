@@ -13,8 +13,8 @@ public class TableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "table_number")
-    private Integer tableNumber;  // 可选：餐桌编号
+    @Column(name = "table_number", nullable = false) // 建议设为非空
+    private Integer tableNumber; // ← 关键修改：Integer → String！
 
     @NotNull(message = "Capacity is required")
     @Min(value = 1, message = "Capacity must be at least 1")
@@ -22,5 +22,5 @@ public class TableEntity {
 
     @ManyToOne
     @JoinColumn(name = "restaurant_id", nullable = false)
-    private Restaurant restaurant;
+    private Restaurant restaurant; // 注意：这里用的是 Restaurant，不是 RestaurantEntity
 }

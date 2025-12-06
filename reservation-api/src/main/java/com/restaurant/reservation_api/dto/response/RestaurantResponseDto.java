@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.dto.response;
 
 import lombok.Data;
 import java.time.LocalTime;
+import java.util.List;
 
 @Data
 public class RestaurantResponseDto {
@@ -10,5 +11,5 @@ public class RestaurantResponseDto {
     private String address;
     private LocalTime openingTime;
     private LocalTime closingTime;
-    // 可添加列表如tables，但使用嵌套DTO避免深层暴露
+    private List<TableEntityResponseDto> tables; // 新增字段
 }
