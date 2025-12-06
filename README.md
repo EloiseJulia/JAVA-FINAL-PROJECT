@@ -126,8 +126,7 @@ I adopted a strict Controller-Service-Repository pattern to ensure separation of
 - Global Exception Handling (@RestControllerAdvice) provides consistent and meaningful JSON error responses.
 
 2. **Availability Checking Logic**  
-To prevent Double-Booking, I implemented a custom conflict detection algorithm in ReservationService. Instead of fixed time slots, I check for time overlaps dynamically:
-
+To prevent Double-Booking, I implemented a custom conflict detection algorithm in ReservationService. Instead of fixed time slots, I check for time overlaps dynamically:  
 A table is occupied if: (newStart < existingEnd) AND (newEnd > existingStart)
 
 3. **Security Architecture (Bonus)**  
