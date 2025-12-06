@@ -6,9 +6,15 @@ import java.time.LocalTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.restaurant.dto.request.CreateReservationRequest;
+import com.restaurant.exception.CustomerNotFoundException;
+import com.restaurant.exception.InvalidReservationException;
+import com.restaurant.exception.ReservationConflictException;
+import com.restaurant.exception.ReservationNotFoundException;
+import com.restaurant.exception.TableNotFoundException;
 import com.restaurant.model.Customer;
 import com.restaurant.model.Reservation;
 import com.restaurant.model.ReservationStatus;
@@ -30,20 +36,20 @@ public class ReservationService {
 
     public Reservation createReservation(CreateReservationRequest request) {
         if (request.getNumberOfGuests() <= 0) {
-            throw new RuntimeException("Invalid number of guests");
+            throw new InvalidReservationException("Invalid number of guests");
         }
 
         Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new CustomerNotFoundException());
         RestaurantTable table = tableRepository.findById(request.getTableId())
-                .orElseThrow(() -> new RuntimeException("Table not found"));
+                .orElseThrow(() -> new TableNotFoundException());
 
         if (request.getReservationDate().isBefore(LocalDate.now())) {
-            throw new RuntimeException("Cannot book for past dates");
+            throw new InvalidReservationException("Cannot book for past dates");
         }
 
         if (request.getNumberOfGuests() > table.getCapacity()) {
-            throw new RuntimeException("Number of guests exceeds table capacity");
+            throw new InvalidReservationException("Number of guests exceeds table capacity");
         }
 
         if (table.getRestaurant() != null) {
@@ -51,7 +57,7 @@ public class ReservationService {
             LocalTime closingTime = table.getRestaurant().getClosingTime();
 
             if (request.getStartTime().isBefore(openingTime) || request.getEndTime().isAfter(closingTime)) {
-                throw new RuntimeException("Reservation time is outside restaurant operating hours");
+                throw new InvalidReservationException("Reservation time is outside restaurant operating hours");
             }
         }
 
@@ -61,7 +67,7 @@ public class ReservationService {
         for (Reservation existing : existingReservations) {
             if (!(request.getEndTime().isBefore(existing.getStartTime()) ||
                     request.getStartTime().isAfter(existing.getEndTime()))) {
-                throw new RuntimeException("Table is already booked for this time slot");
+                throw new ReservationConflictException("Table is already booked for this time slot");
             }
         }
 
@@ -84,7 +90,7 @@ public class ReservationService {
 
     public Reservation getReservationById(Long id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reservation not found"));
+                .orElseThrow(() -> new ReservationNotFoundException());
     }
 
     public List<Reservation> getReservationsByCustomerId(Long customerId) {
@@ -97,7 +103,7 @@ public class ReservationService {
         // 检查预订状态，只能取消PENDING或CONFIRMED状态的预订
         if (reservation.getStatus() != ReservationStatus.PENDING &&
                 reservation.getStatus() != ReservationStatus.CONFIRMED) {
-            throw new RuntimeException("Can only cancel PENDING or CONFIRMED reservations");
+            throw new InvalidReservationException("Can only cancel PENDING or CONFIRMED reservations");
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);
