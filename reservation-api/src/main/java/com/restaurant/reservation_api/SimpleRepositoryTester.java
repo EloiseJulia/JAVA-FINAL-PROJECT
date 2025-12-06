@@ -4,13 +4,16 @@ package com.restaurant.reservation_api;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.DayOfWeek;
 
 @Component
+@ConditionalOnProperty(name = "app.runRepositoryTester", havingValue = "true", matchIfMissing = false)
 public class SimpleRepositoryTester implements CommandLineRunner {
 
     private final CustomerRepository customerRepository;
@@ -33,6 +36,7 @@ public class SimpleRepositoryTester implements CommandLineRunner {
     }
 
     @Override
+    @Transactional
     public void run(String... args) throws Exception {
         System.out.println("\n=== Repository Layer Basic Test ===");
         System.out.println("Testing without pre-loaded data...\n");
