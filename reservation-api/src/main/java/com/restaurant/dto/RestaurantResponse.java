@@ -1,20 +1,35 @@
 package com.restaurant.dto;
 
 import com.restaurant.model.Restaurant;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalTime;
 
 /**
  * DTO for restaurant responses.
  * Does not expose internal relationships like tables list.
  */
+@Schema(description = "Restaurant information")
 public class RestaurantResponse {
 
+    @Schema(description = "Restaurant ID", example = "1")
     private Long id;
+    
+    @Schema(description = "Restaurant name", example = "Le Gourmet")
     private String name;
+    
+    @Schema(description = "Restaurant address", example = "123 Main Street, Paris")
     private String address;
+    
+    @Schema(description = "Phone number", example = "+33-1-23-45-67-89")
     private String phoneNumber;
+    
+    @Schema(description = "Opening time", example = "12:00:00")
     private LocalTime openingTime;
+    
+    @Schema(description = "Closing time", example = "22:00:00")
     private LocalTime closingTime;
+    
+    @Schema(description = "Number of tables", example = "5")
     private int tableCount;
 
     public RestaurantResponse() {

@@ -1,5 +1,6 @@
 package com.restaurant.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
@@ -7,18 +8,24 @@ import java.time.LocalTime;
 /**
  * DTO for creating a new restaurant.
  */
+@Schema(description = "Request to create a new restaurant")
 public class CreateRestaurantRequest {
 
+    @Schema(description = "Restaurant name", example = "Le Gourmet", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "Restaurant name is required")
     private String name;
 
+    @Schema(description = "Restaurant address", example = "123 Main Street, Paris")
     private String address;
 
+    @Schema(description = "Phone number", example = "+33-1-23-45-67-89")
     private String phoneNumber;
 
+    @Schema(description = "Opening time (HH:mm:ss)", example = "12:00:00", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "Opening time is required")
     private LocalTime openingTime;
 
+    @Schema(description = "Closing time (HH:mm:ss)", example = "22:00:00", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
 

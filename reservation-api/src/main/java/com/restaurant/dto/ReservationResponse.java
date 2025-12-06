@@ -2,6 +2,7 @@ package com.restaurant.dto;
 
 import com.restaurant.model.Reservation;
 import com.restaurant.model.ReservationStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -9,21 +10,49 @@ import java.time.LocalTime;
  * DTO for reservation responses.
  * Includes related entity information without exposing internal relationships.
  */
+@Schema(description = "Reservation information with related customer, table, and restaurant details")
 public class ReservationResponse {
 
+    @Schema(description = "Reservation ID", example = "1")
     private Long id;
+    
+    @Schema(description = "Customer ID", example = "1")
     private Long customerId;
+    
+    @Schema(description = "Customer name", example = "John Doe")
     private String customerName;
+    
+    @Schema(description = "Customer email", example = "john@example.com")
     private String customerEmail;
+    
+    @Schema(description = "Table ID", example = "1")
     private Long tableId;
+    
+    @Schema(description = "Table number", example = "T1")
     private String tableNumber;
+    
+    @Schema(description = "Table capacity", example = "4")
     private Integer tableCapacity;
+    
+    @Schema(description = "Restaurant ID", example = "1")
     private Long restaurantId;
+    
+    @Schema(description = "Restaurant name", example = "Le Gourmet")
     private String restaurantName;
+    
+    @Schema(description = "Reservation date", example = "2025-12-25")
     private LocalDate reservationDate;
+    
+    @Schema(description = "Reservation time", example = "18:00:00")
     private LocalTime reservationTime;
+    
+    @Schema(description = "Number of guests", example = "2")
     private Integer numberOfGuests;
+    
+    @Schema(description = "Reservation status", example = "PENDING")
     private ReservationStatus status;
+    
+    @Schema(description = "Special requests", example = "Window seat preferred")
     private String specialRequests;
 
     public ReservationResponse() {
