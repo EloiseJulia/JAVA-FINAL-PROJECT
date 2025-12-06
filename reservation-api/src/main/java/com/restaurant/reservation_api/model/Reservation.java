@@ -7,6 +7,8 @@ import lombok.Data;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import static com.restaurant.reservation_api.util.ValidationConstants.*;
+
 @Data
 @Entity
 @Table(name = "reservations")
@@ -25,7 +27,7 @@ public class Reservation {
     private LocalTime reservationTime; 
 
     @NotNull(message = "Guest count is required")
-    @Min(value = 1, message = "Guest count must be at least 1")
+    @Min(value = MIN_GUEST_COUNT, message = "Guest count must be at least " + MIN_GUEST_COUNT)
     @Column(nullable = false)
     private Integer guestCount;
 

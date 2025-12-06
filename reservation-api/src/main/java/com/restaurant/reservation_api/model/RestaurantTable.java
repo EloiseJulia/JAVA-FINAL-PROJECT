@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import static com.restaurant.reservation_api.util.ValidationConstants.*;
+
 @Data
 @Entity
 @Table(name = "restaurant_tables")
@@ -17,12 +19,12 @@ public class RestaurantTable {
     private Long id;
 
     @NotBlank(message = "Table number is required")
-    @Size(max = 10, message = "Table number cannot exceed 10 characters")
+    @Size(max = MAX_TABLE_NUMBER_LENGTH, message = "Table number cannot exceed " + MAX_TABLE_NUMBER_LENGTH + " characters")
     @Column(nullable = false, unique = true)
     private String tableNumber;
 
     @NotNull(message = "Table capacity is required")
-    @Min(value = 1, message = "Table capacity must be at least 1")
+    @Min(value = MIN_TABLE_CAPACITY, message = "Table capacity must be at least " + MIN_TABLE_CAPACITY)
     @Column(nullable = false)
     private Integer capacity;
 
