@@ -1,11 +1,13 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateReviewRequest;
+import com.restaurant.reservation_api.dto.response.ReviewResponse;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.ReviewRepository;
+import com.restaurant.reservation_api.util.MessageConstants;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +26,16 @@ public class ReviewService {
         this.reservationRepository = rs;
     }
 
-    public void createReview(CreateReviewRequest request) {
+    public Review createReview(CreateReviewRequest request) {
         Reservation reservation = reservationRepository.findById(request.reservationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.RESERVATION_NOT_FOUND));
 
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
-            throw new ConflictException("Only completed reservations can be reviewed");
+            throw new ConflictException(MessageConstants.REVIEW_ONLY_COMPLETED);
+        }
+
+        if (reviewRepository.existsByReservation_Id(reservation.getId())) {
+            throw new ConflictException(MessageConstants.REVIEW_ALREADY_EXISTS);
         }
 
         Review review = new Review();
@@ -37,12 +43,21 @@ public class ReviewService {
         review.setComment(request.comment());
         review.setReservation(reservation);
         review.setRestaurant(reservation.getTable().getRestaurant());
-        reviewRepository.save(review);
+
+        return reviewRepository.save(review);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReviewResponse> getReviewsByRestaurant(Long restaurantId) {
+        return reviewRepository.findByRestaurant_Id(restaurantId).stream()
+                .map(ReviewResponse::fromEntity)
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public Double getAverageRating(Long restaurantId) {
-        return reviewRepository.getAverageRatingByRestaurant(restaurantId);
+        Double avg = reviewRepository.getAverageRatingByRestaurant(restaurantId);
+        return avg != null ? avg : 0.0;
     }
 
     @Transactional(readOnly = true)
@@ -50,7 +65,13 @@ public class ReviewService {
         List<Object[]> results = reviewRepository.findAllAverageRatings();
         return results.stream()
                 .collect(Collectors.toMap(
-                        row -> (Long) row[0],
-                        row -> (Double) row[1]));
+                        row -> ((Number) row[0]).longValue(),
+                        row -> {
+                            Object val = row[1];
+                            if (val == null)
+                                return 0.0;
+                            return ((Number) val).doubleValue();
+                        },
+                        (v1, v2) -> v1));
     }
 }

@@ -31,8 +31,11 @@ class ReviewServiceTest {
         Reservation res = new Reservation();
         res.setStatus(ReservationStatus.COMPLETED);
         res.setTable(t);
+        res.setId(1L);
 
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(res));
+
+        when(reviewRepository.existsByReservation_Id(1L)).thenReturn(false);
 
         reviewService.createReview(new CreateReviewRequest(1L, 5, "Great!"));
         verify(reviewRepository).save(any(Review.class));
@@ -46,5 +49,19 @@ class ReviewServiceTest {
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(res));
 
         assertThrows(ConflictException.class, () -> reviewService.createReview(new CreateReviewRequest(1L, 5, "Bad")));
+    }
+
+    @Test
+    void createReview_AlreadyReviewed_ThrowsConflict() {
+        Reservation res = new Reservation();
+        res.setStatus(ReservationStatus.COMPLETED);
+        res.setId(1L);
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(res));
+
+        when(reviewRepository.existsByReservation_Id(1L)).thenReturn(true);
+
+        assertThrows(ConflictException.class,
+                () -> reviewService.createReview(new CreateReviewRequest(1L, 5, "Duplicate")));
     }
 }

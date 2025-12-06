@@ -7,13 +7,17 @@ import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class Review {
+
+    public static final int MIN_RATING = 1;
+    public static final int MAX_RATING = 5;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotNull
-    @Min(1)
-    @Max(5)
+    @Min(MIN_RATING)
+    @Max(MAX_RATING)
     private Integer rating;
 
     private String comment;

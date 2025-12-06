@@ -1,19 +1,22 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
+import com.restaurant.reservation_api.dto.request.CreateRestaurantTableRequest;
+import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
-import com.restaurant.reservation_api.model.Reservation;
-import com.restaurant.reservation_api.model.ReservationStatus;
-import com.restaurant.reservation_api.model.Restaurant;
-import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.exception.ValidationException;
+import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
+import com.restaurant.reservation_api.util.MessageConstants;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,6 +24,9 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class RestaurantService {
+
+    @Value("${restaurant.dining.duration-hours:2}")
+    private int diningDurationHours;
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
 
@@ -30,6 +36,20 @@ public class RestaurantService {
     }
 
     public Restaurant createRestaurant(CreateRestaurantRequest request) {
+
+        if (request.closingTime().isBefore(request.openingTime())) {
+            throw new ValidationException(MessageConstants.INVALID_TIME_RANGE);
+        }
+
+        if (request.tables() != null) {
+            Set<Integer> tableNumbers = new HashSet<>();
+            for (CreateRestaurantTableRequest t : request.tables()) {
+                if (!tableNumbers.add(t.tableNumber())) {
+                    throw new ConflictException(MessageConstants.DUPLICATE_TABLE_NUMBER);
+                }
+            }
+        }
+
         Restaurant restaurant = new Restaurant();
         restaurant.setName(request.name());
         restaurant.setAddress(request.address());
@@ -52,13 +72,13 @@ public class RestaurantService {
 
     @Transactional(readOnly = true)
     public List<Restaurant> getAllRestaurants() {
-        return restaurantRepository.findAll();
+        return restaurantRepository.findAllWithTables();
     }
 
     @Transactional(readOnly = true)
     public Restaurant getRestaurantById(Long id) {
-        return restaurantRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+        return restaurantRepository.findByIdWithTables(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.RESTAURANT_NOT_FOUND));
     }
 
     @Transactional(readOnly = true)
@@ -66,9 +86,10 @@ public class RestaurantService {
         Restaurant restaurant = getRestaurantById(restaurantId);
 
         LocalDateTime requestStart = LocalDateTime.of(date, time);
-        LocalDateTime requestEnd = requestStart.plusHours(Reservation.DINING_DURATION_HOURS);
-        LocalDateTime searchStart = requestStart.minusHours(Reservation.DINING_DURATION_HOURS);
-        LocalDateTime searchEnd = requestEnd.plusHours(Reservation.DINING_DURATION_HOURS);
+        LocalDateTime requestEnd = requestStart.plusHours(diningDurationHours);
+
+        LocalDateTime searchStart = requestStart.minusHours(diningDurationHours);
+        LocalDateTime searchEnd = requestEnd;
 
         List<Reservation> existingReservations = reservationRepository.findPotentialConflictsForRestaurant(
                 restaurantId,
@@ -79,7 +100,7 @@ public class RestaurantService {
         Set<Long> bookedTableIds = existingReservations.stream()
                 .filter(res -> {
                     LocalDateTime existingStart = res.getReservationTime();
-                    LocalDateTime existingEnd = existingStart.plusHours(Reservation.DINING_DURATION_HOURS);
+                    LocalDateTime existingEnd = existingStart.plusHours(diningDurationHours);
                     return existingStart.isBefore(requestEnd) && existingEnd.isAfter(requestStart);
                 })
                 .map(res -> res.getTable().getId())

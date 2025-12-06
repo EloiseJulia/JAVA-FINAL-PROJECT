@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -40,5 +41,16 @@ public class GlobalExceptionHandler {
             errors.put(fieldName, errorMessage);
         });
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException e) {
+        String message = "Data integrity violation";
+
+        if (e.getMostSpecificCause() != null
+                && e.getMostSpecificCause().getMessage().toLowerCase().contains("unique")) {
+            message = "Resource conflict: unique constraint violated";
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", message));
     }
 }
