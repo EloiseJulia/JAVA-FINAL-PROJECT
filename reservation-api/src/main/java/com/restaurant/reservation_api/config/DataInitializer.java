@@ -60,5 +60,16 @@ public class DataInitializer implements CommandLineRunner {
             customerRepository.save(admin);
             System.out.println("✅ Data initialized: Admin user created (admin@restaurant.com / admin123).");
         }
+
+        if (customerRepository.findByEmail("test@student.com").isEmpty()) {
+            Customer customer = new Customer();
+            customer.setUserName("Test Customer");
+            customer.setEmail("test@student.com");
+            customer.setPassword(passwordEncoder.encode("password123"));
+            customer.setRole(Role.CUSTOMER);
+
+            customerRepository.save(customer);
+            System.out.println("✅ Data initialized: Customer user created (test@student.com / password123).");
+        }
     }
 }

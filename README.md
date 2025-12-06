@@ -37,6 +37,22 @@ The system solves the problem of table management and double-booking by implemen
      - **JDBC URL**: `jdbc:h2:mem:restaurantdb`
      - **User**: `sa` / **Password**: (empty)
    - **Swagger UI**: `http://localhost:8080/swagger-ui.html` (Interactive Documentation)
+   - **Test Accounts (Pre-seeded):**
+     - **User**: `email: test@student.com` / `password: password123` (For regular booking flows)
+     - **Admin**: `email: admin@restaurant.com` / `password: admin123` (For testing RBAC / Admin Dashboard)
+
+   > **💡 Tip 1: How to test Secured Endpoints in Swagger**
+   > 1. Go to `AuthController` -> `/login` -> Execute with the Admin or User credentials above.
+   > 2. Copy the `token` string from the response body.
+   > 3. Click the green **Authorize** button at the top right of the page.
+   > 4. Enter `<your_token>` (e.g., `eyJhbG...`) and click **Authorize**.
+   > 5. Close the modal. Now you can successfully execute protected endpoints like `/api/reservations`.
+   >
+   > **⚠️ Tip 2: Date Format Requirement**
+   > When testing `POST /api/reservations`, you MUST strictly follow the format **`"yyyy-MM-dd HH:mm:ss"`** (Space separator, no 'T' or 'Z').
+   > - ❌ **Wrong (Swagger Default):** `"2025-12-25T18:00:00.000Z"`
+   > - ✅ **Correct:** `"2025-12-25 18:00:00"`
+   ---
 
 ## API Endpoints
 
@@ -100,6 +116,31 @@ I used a Java `Enum` to manage reservation statuses:
 - `CANCELLED`: When a user deletes their reservation.
 - `CONFIRMED`: System confirmed status.
 
+### 4. Reservation Modification Strategy (Immutable Records)
+I intentionally **omitted the UPDATE (PUT)** endpoint for reservations.
+
+**Reasoning:**
+Changing a reservation (e.g., modifying guest count or time) effectively requires a complete re-calculation of table availability and allocation logic. To ensure **data integrity** and prevent race conditions (e.g., double-booking during a modification transaction), I adopted an **"Immutable Reservation" pattern**.
+
+**User Workflow:**
+If a customer wishes to change their booking, the standard workflow is:
+1.  **Cancel** the existing reservation (releasing the table immediately).
+2.  **Create** a new reservation with the desired details.
+This simplifies the backend logic and reduces the risk of allocation errors.
+
+### 5. Availability Checking Strategy & Time Slots
+I consciously chose **not** to implement a "List Available Time Slots" endpoint (`GET /slots`).
+
+**Reasoning:**
+In the context of the **"Smart Table Assignment" algorithm** (my chosen Bonus feature), the system dynamically optimizes capacity in real-time. Pre-calculating a list of all available slots for all table combinations is computationally expensive and redundant for this API architecture.
+
+**How it works instead:**
+- The client acts optimistically and sends the desired time (e.g., "19:00").
+- The system checks availability instantly during the `POST` request.
+- **Feedback Loop**:
+  - ✅ **Success**: Reservation created (201).
+  - ❌ **Conflict**: Returns `409 Conflict` immediately. The client can then suggest a different time (e.g., +30 mins) to the user.
+This approach adheres to the **Fail-Fast** principle.
 ---
 
 ## Challenges & Solutions
