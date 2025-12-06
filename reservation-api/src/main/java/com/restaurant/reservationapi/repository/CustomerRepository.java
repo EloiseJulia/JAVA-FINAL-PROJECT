@@ -9,10 +9,11 @@ import java.util.Optional;
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     /**
-     * 根据邮箱查找客户，用于注册时检查邮箱是否已被注册。
+     * Find a customer by email address, used to check if the email is already
+     * registered during customer registration.
      * 
-     * @param email 客户邮箱
-     * @return 包含客户的 Optional
+     * @param email Customer's email address
+     * @return Optional containing the customer if found, empty otherwise
      */
     Optional<Customer> findByEmail(String email);
 }
