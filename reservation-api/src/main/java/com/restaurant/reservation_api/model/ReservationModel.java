@@ -30,7 +30,7 @@ public class ReservationModel {
     private String timeSegment; // time
 
     @Column(nullable = false)
-    private Integer dinerCount; // How many people?
+    private Integer dinnerCount; // How many people?
 
     // the current state
     @Column(nullable = false)
