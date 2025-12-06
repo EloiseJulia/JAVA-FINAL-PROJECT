@@ -20,8 +20,8 @@ This is a restaurant reservation system API based on Spring Boot, which realizes
 2. Navigate to project folder
 
    ```bash
+   cd java-final-project
    git checkout 2023902791
-   # No need to use the cd, it is already in the project folder.
    ```
 
 3. Run: `mvn spring-boot:run`
