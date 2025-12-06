@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +25,7 @@ public class TableController {
     private TableService tableService;
 
     @PostMapping
-    public ResponseEntity<TableResponse> createTable(@RequestBody CreateTableRequest request) {
+    public ResponseEntity<TableResponse> createTable(@RequestBody @Valid CreateTableRequest request) {
         RestaurantTable table = tableService.createTable(request);
         TableResponse response = new TableResponse(table);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import com.restaurant.dto.request.*;
 import com.restaurant.dto.response.*;
@@ -24,7 +25,7 @@ public class RestaurantController {
     private RestaurantService restaurantService;
 
     @PostMapping
-    public ResponseEntity<RestaurantResponse> createRestaurant(@RequestBody CreateRestaurantRequest request) {
+    public ResponseEntity<RestaurantResponse> createRestaurant(@RequestBody @Valid CreateRestaurantRequest request) {
         Restaurant restaurant = restaurantService.createRestaurant(request);
         RestaurantResponse response = new RestaurantResponse(restaurant);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
