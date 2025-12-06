@@ -434,3 +434,99 @@ Content-Type: application/json
   "reservationTime": "2024-12-01T12:00:00",
   "numberOfGuests": 2
 }
+
+
+### ========================================
+### OPENING HOURS VALIDATION TESTS
+### ========================================
+
+### 39. Outside Opening Hours - Try to book before restaurant opens (Fail - 400)
+# Restaurant 1 opens at 10:00, trying to book at 08:00 should fail
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-07-20T08:00:00",
+  "numberOfGuests": 2
+}
+
+### 40. Outside Opening Hours - Try to book after restaurant closes (Fail - 400)
+# Restaurant 1 closes at 22:00, reservation at 21:00 would end at 23:00 (after closing)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-07-20T21:00:00",
+  "numberOfGuests": 2
+}
+
+### 41. Outside Opening Hours - Try to book exactly at closing time (Fail - 400)
+# Booking at 22:00 would end at 00:00, which is after closing
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-07-20T22:00:00",
+  "numberOfGuests": 2
+}
+
+
+### ========================================
+### 404 NOT FOUND TESTS
+### ========================================
+
+### 42. Restaurant Not Found - Try to get non-existent restaurant (Fail - 404)
+GET {{baseUrl}}/restaurants/99999
+
+### 43. Restaurant Details Not Found - Try to get details of non-existent restaurant (Fail - 404)
+GET {{baseUrl}}/restaurants/99999/details
+
+### 44. Reservation Not Found - Try to get non-existent reservation (Fail - 404)
+GET {{baseUrl}}/reservations/99999
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 45. Customer Not Found - Try to get non-existent customer (Fail - 404)
+GET {{baseUrl}}/customers/99999
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 46. Create Reservation with Non-existent Restaurant (Fail - 404)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 99999,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationTime": "2026-08-15T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 47. Create Reservation with Non-existent Table (Fail - 404)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 99999,
+  "customerId": 1,
+  "reservationTime": "2026-08-15T18:00:00",
+  "numberOfGuests": 2
+}
+
+### 48. Cancel Non-existent Reservation (Fail - 404)
+DELETE {{baseUrl}}/reservations/99999
+Authorization: Bearer {{loginAdmin.response.body.token}}
