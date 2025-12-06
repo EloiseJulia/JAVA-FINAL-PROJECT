@@ -51,9 +51,9 @@ It is designed to handle complex business rules such as table capacity checks, o
 
 ### Steps
 1. Clone the repository.
-2. Navigate to the project folder.
+2. Navigate to the project folder (cd reservation-api).
 3. Run: `mvn spring-boot:run`
-4. The API will start at: `http://localhost:8080`(even you can try )
+4. The API will start at: `http://localhost:8080`
 
 ### 💾 Test Data (Data Initializer)
 On startup, the application automatically loads:
@@ -70,6 +70,15 @@ Use these accounts to obtain a JWT Token via `/api/auth/login`:
 
 *(Note: You can also register new users via `POST /api/customers`)*
 
+### 🗄️ Database Inspection (H2 Console)
+You can inspect the in-memory database tables and data directly via the browser:
+
+1. Navigate to: `http://localhost:8080/h2-console`
+2. **Driver Class:** `org.h2.Driver`
+3. **JDBC URL:** `jdbc:h2:mem:restaurantdb` (⚠️ Important: Change `testdb` to `restaurantdb`)
+4. **User Name:** `sa`
+5. **Password:** (Leave empty)
+6. Click **Connect** to view tables like `RESERVATIONS`, `CUSTOMERS`, etc.
 ---
 
 ## 📡 API Endpoints
