@@ -166,4 +166,16 @@ public class ReservationService {
 
         throw new ConflictException("All tables are booked for this time slot");
     }
+
+    public void completeReservation(Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Cannot complete a cancelled reservation");
+        }
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        reservationRepository.save(reservation);
+    }
 }

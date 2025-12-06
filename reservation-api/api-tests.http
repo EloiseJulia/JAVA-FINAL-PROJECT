@@ -194,3 +194,67 @@ Authorization: Bearer {{tokenA}}
     "reservationTime": "2025-12-28 18:00:00",
     "guestCount": 20
 }
+
+### ============================================================================
+### 5. REVIEW SYSTEM (Bonus 3: Verify "Completed Visit" Logic)
+### ============================================================================
+
+### 5.1 Setup: Alice creates a new reservation to review later
+# @name createResForReview
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{tokenA}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-30 18:00:00",
+    "guestCount": 2
+}
+
+### Capture ID
+@resId_Review = {{createResForReview.response.body.id}}
+
+### 5.2 [Rule Check] Try to review BEFORE dining
+# Expect: 409 Conflict
+# Logic: Status is PENDING. User hasn't visited yet, so review should be rejected.
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{tokenA}}
+
+{
+    "restaurantId": 1,
+    "rating": 5,
+    "comment": "I haven't eaten here yet but I love it!"
+}
+
+### 5.3 [Admin Action] Mark Reservation as COMPLETED
+# Expect: 200 OK
+# Logic: Admin confirms Alice has finished dining.
+PUT {{baseUrl}}/reservations/{{resId_Review}}/complete
+Authorization: Bearer {{adminToken}}
+
+### 5.4 [Success Path] Submit Review AFTER dining
+# Expect: 201 Created
+# Logic: Status is now COMPLETED. Review should be accepted.
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{tokenA}}
+
+{
+    "restaurantId": 1,
+    "rating": 5,
+    "comment": "The pasta was amazing! Best Italian food in town."
+}
+
+### 5.5 [Rule Check] Bob tries to review without a completed visit
+# Expect: 409 Conflict
+# Logic: Bob cancelled his only reservation earlier. He has no COMPLETED history.
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{tokenB}}
+
+{
+    "restaurantId": 1,
+    "rating": 1,
+    "comment": "Never ate here, but I want to complain."
+}
