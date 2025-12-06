@@ -12,6 +12,8 @@ import com.restaurant.dto.request.AvailabilityRequest;
 import com.restaurant.dto.request.CreateRestaurantRequest;
 import com.restaurant.dto.request.UpdateRestaurantRequest;
 import com.restaurant.dto.response.AvailabilityResponse;
+import com.restaurant.exception.InvalidReservationException;
+import com.restaurant.exception.RestaurantNotFoundException;
 import com.restaurant.model.RestaurantTable;
 import com.restaurant.model.Reservation;
 import com.restaurant.model.restaurant.Restaurant;
@@ -40,13 +42,13 @@ public class RestaurantService {
 
     public Restaurant getRestaurantById(Long id) {
         return restaurantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Restaurant not found"));
+                .orElseThrow(() -> new RestaurantNotFoundException());
     }
 
     public Restaurant createRestaurant(CreateRestaurantRequest request) {
         // Validate that a restaurant with the same name doesn't already exist
         if (restaurantRepository.findByName(request.getName()).isPresent()) {
-            throw new RuntimeException("Restaurant with name " + request.getName() + " already exists");
+            throw new InvalidReservationException("Restaurant with name " + request.getName() + " already exists");
         }
 
         // Parse times
@@ -93,7 +95,7 @@ public class RestaurantService {
 
     public void deleteRestaurant(Long id) {
         if (!restaurantRepository.existsById(id)) {
-            throw new RuntimeException("Restaurant not found");
+            throw new RestaurantNotFoundException();
         }
         restaurantRepository.deleteById(id);
     }
@@ -104,12 +106,12 @@ public class RestaurantService {
         // Check if the restaurant is open during the requested time
         if (request.getStartTime().isBefore(restaurant.getOpeningTime()) ||
                 request.getEndTime().isAfter(restaurant.getClosingTime())) {
-            throw new RuntimeException("Requested time is outside restaurant operating hours");
+            throw new InvalidReservationException("Requested time is outside restaurant operating hours");
         }
 
         // Check if the date is in the past
         if (request.getReservationDate().isBefore(LocalDate.now())) {
-            throw new RuntimeException("Cannot book for past dates");
+            throw new InvalidReservationException("Cannot book for past dates");
         }
 
         // Get all tables for this restaurant
