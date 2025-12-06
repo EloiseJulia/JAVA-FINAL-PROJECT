@@ -4,6 +4,7 @@ import com.restaurant.exception.*;
 import com.restaurant.model.Customer;
 import com.restaurant.model.Reservation;
 import com.restaurant.model.ReservationStatus;
+import com.restaurant.model.Restaurant;
 import com.restaurant.model.TableEntity;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.TableRepository;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -45,19 +47,39 @@ public class ReservationService {
 
         // 3) Check capacity
         if (table.getCapacity() < guests) {
-            throw new ValidationException("Table capacity is not enough");
+            throw new ValidationException(
+                    String.format("Table capacity (%d) is not enough for %d guests", table.getCapacity(), guests));
         }
 
-        // 4) Check time conflict
-        LocalDateTime start = time.minusMinutes(59);
-        LocalDateTime end = time.plusMinutes(59);
+        // 4) Check if reservation time is in the past
+        if (time.isBefore(LocalDateTime.now())) {
+            throw new PastReservationException(time);
+        }
+
+        // 5) Check if reservation time is within restaurant operating hours
+        Restaurant restaurant = table.getRestaurant();
+        LocalTime reservationTime = time.toLocalTime();
+        if (reservationTime.isBefore(restaurant.getOpeningTime()) ||
+                reservationTime.isAfter(restaurant.getClosingTime())) {
+            throw new OutsideOperatingHoursException(restaurant.getOpeningTime(), restaurant.getClosingTime());
+        }
+
+        // 6) Check time conflict based on standard meal duration (2 hours)
+        final int MEAL_DURATION_MINUTES = 120;
+        LocalDateTime start = time.minusMinutes(MEAL_DURATION_MINUTES - 1);
+        LocalDateTime end = time.plusMinutes(MEAL_DURATION_MINUTES - 1);
         List<Reservation> conflicts = reservationRepository.findByTableIdAndReservationTimeBetween(tableId, start, end);
 
-        if (!conflicts.isEmpty()) {
+        // Filter out cancelled reservations from conflicts
+        List<Reservation> activeConflicts = conflicts.stream()
+                .filter(r -> r.getStatus() != ReservationStatus.CANCELLED)
+                .toList();
+
+        if (!activeConflicts.isEmpty()) {
             throw new ConflictException("Table is already reserved at this time");
         }
 
-        // 5) Create reservation
+        // 7) Create reservation
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setTable(table);
@@ -79,7 +101,7 @@ public class ReservationService {
         }
 
         if (reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ValidationException("Cannot cancel a completed reservation");
+            throw new InvalidReservationStatusException(reservation.getStatus(), "cancel");
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);
@@ -102,10 +124,20 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new InvalidReservationStatusException(reservation.getStatus(), "complete");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new ValidationException("Cannot complete a cancelled reservation");
         }
 
         reservation.setStatus(ReservationStatus.COMPLETED);
         reservationRepository.save(reservation);
+    }
+
+    /** Get reservation by ID */
+    public Reservation getReservationById(Long reservationId) {
+        return reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
     }
 }
