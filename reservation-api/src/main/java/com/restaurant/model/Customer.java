@@ -26,16 +26,21 @@ public class Customer {
 
     private String phone;
 
+    @Column(nullable = false)
+    private int loyaltyPoints; // New field for fidelity points
+
     @OneToMany(mappedBy = "customer")
     private List<Reservation> reservations = new ArrayList<>();
 
     public Customer() {
+        this.loyaltyPoints = 0; // Default points for new customers
     }
 
     public Customer(String name, String email, String phone) {
         this.name = name;
         this.email = email;
         this.phone = phone;
+        this.loyaltyPoints = 0; // Initialize points
     }
 
     public Long getId() {
@@ -64,6 +69,14 @@ public class Customer {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public int getLoyaltyPoints() {
+        return loyaltyPoints;
+    }
+
+    public void setLoyaltyPoints(int loyaltyPoints) {
+        this.loyaltyPoints = loyaltyPoints;
     }
 
     public List<Reservation> getReservations() {

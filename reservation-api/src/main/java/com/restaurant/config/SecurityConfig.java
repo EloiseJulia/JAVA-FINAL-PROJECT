@@ -44,9 +44,11 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/h2-console/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
-                        // Only ADMIN can create restaurants
+                        .requestMatchers(HttpMethod.GET, "/api/customers").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/customers/**").hasRole("ADMIN")
+                        .requestMatchers("/api/reports/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/restaurants").hasRole("ADMIN")
-                        // All other requests require authentication
                         .anyRequest().authenticated())
                 // Allow H2 console to run in a frame
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))

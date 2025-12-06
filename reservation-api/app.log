@@ -629,3 +629,123 @@ Hibernate:
         restaurant_tables te1_0 
     where
         te1_0.id=?
+Hibernate: 
+    select
+        ua1_0.id,
+        ua1_0.customer_id,
+        ua1_0.email,
+        ua1_0.password,
+        ua1_0.role 
+    from
+        user_accounts ua1_0 
+    where
+        ua1_0.email=?
+Hibernate: 
+    select
+        ua1_0.id,
+        ua1_0.customer_id,
+        ua1_0.email,
+        ua1_0.password,
+        ua1_0.role 
+    from
+        user_accounts ua1_0 
+    where
+        ua1_0.email=?
+Hibernate: 
+    insert 
+    into
+        restaurants
+        (address, closing_time, name, opening_time, phone, id) 
+    values
+        (?, ?, ?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        restaurant_tables
+        (capacity, name, restaurant_id, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        restaurant_tables
+        (capacity, name, restaurant_id, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    select
+        ua1_0.id,
+        ua1_0.customer_id,
+        ua1_0.email,
+        ua1_0.password,
+        ua1_0.role 
+    from
+        user_accounts ua1_0 
+    where
+        ua1_0.email=?
+Hibernate: 
+    insert 
+    into
+        restaurants
+        (address, closing_time, name, opening_time, phone, id) 
+    values
+        (?, ?, ?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        restaurant_tables
+        (capacity, name, restaurant_id, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        restaurant_tables
+        (capacity, name, restaurant_id, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    select
+        ua1_0.id,
+        ua1_0.customer_id,
+        ua1_0.email,
+        ua1_0.password,
+        ua1_0.role 
+    from
+        user_accounts ua1_0 
+    where
+        ua1_0.email=?
+Hibernate: 
+    insert 
+    into
+        restaurants
+        (address, closing_time, name, opening_time, phone, id) 
+    values
+        (?, ?, ?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        restaurant_tables
+        (capacity, name, restaurant_id, id) 
+    values
+        (?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        restaurant_tables
+        (capacity, name, restaurant_id, id) 
+    values
+        (?, ?, ?, default)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:08 h
+[INFO] Finished at: 2025-12-06T16:26:53+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.3.5:run (default-cli) on project reservation-api: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

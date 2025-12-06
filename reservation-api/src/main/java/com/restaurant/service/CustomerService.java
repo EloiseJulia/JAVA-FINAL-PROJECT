@@ -8,23 +8,28 @@ import com.restaurant.model.Customer;
 import com.restaurant.model.UserAccount;
 import com.restaurant.model.UserRole;
 import com.restaurant.repository.CustomerRepository;
+import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.UserAccountRepository;
+import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final UserAccountRepository userAccountRepository;
+    private final ReservationRepository reservationRepository;
     private final PasswordEncoder passwordEncoder;
 
     public CustomerService(CustomerRepository customerRepository,
                            UserAccountRepository userAccountRepository,
+                           ReservationRepository reservationRepository,
                            PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.userAccountRepository = userAccountRepository;
+        this.reservationRepository = reservationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -52,6 +57,30 @@ public class CustomerService {
     }
 
     @Transactional(readOnly = true)
+    public List<CustomerResponse> getAllCustomers() {
+        return customerRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public void deleteCustomer(Long id) {
+        Customer customer = getCustomerEntity(id);
+        
+        // 1. Delete User Account (found by email)
+        userAccountRepository.findByEmail(customer.getEmail())
+                .ifPresent(userAccountRepository::delete);
+                
+        // 2. Delete Reservations (manual cascade)
+        reservationRepository.findByCustomerIdOrderByStartTimeDesc(id)
+                .forEach(reservationRepository::delete);
+
+        // 3. Delete Customer
+        customerRepository.delete(customer);
+    }
+
+    @Transactional(readOnly = true)
     public Customer getCustomerEntity(Long id) {
         return customerRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Customer %d not found".formatted(id)));
@@ -62,7 +91,8 @@ public class CustomerService {
                 customer.getId(),
                 customer.getName(),
                 customer.getEmail(),
-                customer.getPhone()
+                customer.getPhone(),
+                customer.getLoyaltyPoints() // Include loyalty points
         );
     }
 }

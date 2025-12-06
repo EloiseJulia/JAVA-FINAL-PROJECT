@@ -41,6 +41,17 @@ public class CustomerController {
         return customerService.getCustomer(id);
     }
 
+    @GetMapping
+    public List<CustomerResponse> getAllCustomers() {
+        return customerService.getAllCustomers();
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCustomer(@PathVariable Long id) {
+        customerService.deleteCustomer(id);
+    }
+
     @GetMapping("/{id}/reservations")
     public List<ReservationResponse> getCustomerReservations(@PathVariable Long id) {
         return reservationService.getCustomerReservations(id);

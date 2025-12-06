@@ -1,6 +1,7 @@
 package com.restaurant.service;
 
 import com.restaurant.dto.request.CreateReservationRequest;
+import com.restaurant.dto.response.MonthlyReportResponse;
 import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.exception.BadRequestException;
 import com.restaurant.exception.ConflictException;
@@ -31,6 +32,18 @@ public class ReservationService {
         this.reservationRepository = reservationRepository;
         this.tableService = tableService;
         this.customerService = customerService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<MonthlyReportResponse> getMonthlyReport() {
+        return reservationRepository.getMonthlyReportRaw()
+                .stream()
+                .map(row -> new MonthlyReportResponse(
+                        (String) row[0],
+                        (String) row[1],
+                        ((Number) row[2]).longValue()
+                ))
+                .toList();
     }
 
     @Transactional
@@ -106,6 +119,14 @@ public class ReservationService {
             throw new ConflictException("Only confirmed reservations can be completed");
         }
         reservation.setStatus(ReservationStatus.COMPLETED);
+        
+        // --- Fidelity Point Logic ---
+        Customer customer = reservation.getCustomer();
+        int pointsAwarded = 10; // Award 10 points for a completed reservation
+        customer.setLoyaltyPoints(customer.getLoyaltyPoints() + pointsAwarded);
+        // No need to explicitly save customer, as it's part of the same transaction
+        // --- End Fidelity Point Logic ---
+
         return toResponse(reservation);
     }
 
@@ -166,7 +187,8 @@ public class ReservationService {
                 reservation.getStartTime(),
                 reservation.getEndTime(),
                 reservation.getPartySize(),
-                reservation.getStatus()
+                reservation.getStatus(),
+                reservation.getCustomer().getLoyaltyPoints() // Include loyalty points
         );
     }
 }

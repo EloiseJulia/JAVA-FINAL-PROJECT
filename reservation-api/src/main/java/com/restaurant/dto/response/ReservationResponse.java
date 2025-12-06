@@ -11,6 +11,7 @@ public record ReservationResponse(
         LocalDateTime startTime,
         LocalDateTime endTime,
         int partySize,
-        ReservationStatus status
+        ReservationStatus status,
+        int customerLoyaltyPoints // Add customer's loyalty points to the response
 ) {
 }
