@@ -3,6 +3,8 @@ package com.restaurant.reservation_api.controller;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.service.ReservationService;
+import com.restaurant.reservation_api.repository.CustomerRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,9 +20,11 @@ import java.util.List;
 public class ReservationController {
 
     private final ReservationService reservationService;
+    private final CustomerRepository customerRepository;
 
-    public ReservationController(ReservationService reservationService) {
+    public ReservationController(ReservationService reservationService, CustomerRepository customerRepository) {
         this.reservationService = reservationService;
+        this.customerRepository = customerRepository;
     }
 
     /**
@@ -36,7 +40,23 @@ public class ReservationController {
      *                                      time and guest count
      */
     @PostMapping
-    public ResponseEntity<ReservationResponse> createReservation(@RequestBody CreateReservationRequest request) {
+    public ResponseEntity<ReservationResponse> createReservation(HttpServletRequest servletRequest,
+            @RequestBody CreateReservationRequest request) {
+        // Ensure the user is authenticated via JwtFilter
+        Object emailAttr = servletRequest.getAttribute("userEmail");
+        if (emailAttr == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String email = emailAttr.toString();
+        // Map authenticated user email to a Customer and override customerId for safety
+        var customerOpt = customerRepository.findByEmail(email);
+        if (customerOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        request.setCustomerId(customerOpt.get().getId());
+
         ReservationResponse response = reservationService.createReservation(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
