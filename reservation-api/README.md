@@ -2,6 +2,7 @@
 
 ## Author Information
 
+- Name: Terry
 - Student ID: 2023900899
 
 ## Project Description
@@ -22,7 +23,7 @@ This is a REST API for a restaurant reservation system developed using Spring Bo
 4. **No Past Reservations** - Cannot book for dates/times in the past
 5. **Reservation Status Management** - Only PENDING or CONFIRMED reservations can be cancelled
 
-### Bonus Features (加分项)
+### Bonus Features
 - ✅ **Swagger Documentation** - Interactive API documentation at `/swagger-ui/index.html`
 - ✅ **JUnit Unit Tests** - Comprehensive unit tests for core business logic
 - ✅ **Review/Rating System** - Customers can rate and review restaurants (1-5 stars)
@@ -41,6 +42,23 @@ This is a REST API for a restaurant reservation system developed using Spring Bo
 - **Build Tool:** Maven
 
 ## How to Run
+# Environment Variables & Configuration
+
+The main configuration file is `src/main/resources/application.properties`. Key configuration items:
+
+| Property                | Description                                  | Example Value                |
+|-------------------------|----------------------------------------------|------------------------------|
+| `spring.datasource.url` | H2 database connection URL                   | `jdbc:h2:mem:restaurantdb`   |
+| `spring.datasource.username` | Database username                        | `sa`                         |
+| `spring.datasource.password` | Database password                        | *(empty)*                    |
+| `spring.jpa.hibernate.ddl-auto` | Schema generation strategy             | `update`                     |
+| `jwt.secret`            | JWT signing secret (custom property)         | `your_jwt_secret_key`        |
+| `jwt.expiration`        | JWT token expiration in ms (custom property) | `86400000`                   |
+
+**Note:**
+- For security, do not hardcode sensitive values (e.g., the JWT secret) into a public repository. Use environment variables or CI/CD secret injection.
+- To customize the JWT secret, set `jwt.secret=your_secret_key` in `src/main/resources/application.properties` or provide it through an environment variable.
+- For more configuration options, refer to the official Spring Boot documentation.
 
 ### Prerequisites
 - Java 21 or higher
@@ -101,6 +119,63 @@ Visit `http://localhost:8080/swagger-ui/index.html` to access the interactive AP
 
 ### Test Suite
 Detailed API tests are available in the `api-tests.http` file which serves as both documentation and executable tests.
+
+# API Request & Response Examples
+
+Below are typical request and response JSON examples for key endpoints:
+
+**Register Customer**
+Request:
+```json
+{
+  "name": "Alice Johnson",
+  "email": "alice@example.com",
+  "phoneNumber": "1234567890",
+  "password": "password123"
+}
+```
+Response:
+```json
+{
+  "token": "eyJhbGciOi...",
+  "email": "alice@example.com",
+  "name": "Alice Johnson",
+  "role": "CUSTOMER"
+}
+```
+
+**Create Reservation**
+Request:
+```json
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-10T18:30:00",
+  "numberOfGuests": 4
+}
+```
+Response:
+```json
+{
+  "id": 10,
+  "customerId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-10T18:30:00",
+  "numberOfGuests": 4,
+  "status": "PENDING"
+}
+```
+
+**Error Response (Validation Failed)**
+```json
+{
+  "timestamp": "2025-12-07T12:00:00.000+08:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Number of guests exceeds table capacity",
+  "path": "/api/reservations"
+}
+```
 
 ## API Endpoints
 
@@ -295,4 +370,4 @@ The test suite covers:
 
 ---
 
-**Last Updated:** December 5, 2025
+**Last Updated:** December 7, 2025
