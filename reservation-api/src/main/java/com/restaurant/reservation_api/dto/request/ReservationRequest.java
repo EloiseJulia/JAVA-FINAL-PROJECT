@@ -8,23 +8,27 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import com.restaurant.reservation_api.util.ValidationConstants;
+
 @Data
 public class ReservationRequest {
 
-    @NotNull(message = "customerId is required") 
+    @NotNull(message = "Customer ID is required") 
     private Long customerId;
     
-    @NotNull(message = "restaurantId is required")
+    @NotNull(message = "Restaurant ID is required")
     private Long restaurantId;
 
-    @Future(message = "date must be in the future") 
-    @NotNull(message = "date is required")
+    @Future(message = "Reservation date must be in the future") 
+    @NotNull(message = "Reservation date is required")
     private LocalDate date;
 
-    @NotNull(message = "time is required")
+    @NotNull(message = "Reservation time is required")
     private LocalTime time;
 
-    @Min(value = 1, message = "guestCount must be greater than 0") 
+    @NotNull(message = "Guest count is required")
+    @Min(value = ValidationConstants.MIN_GUEST_COUNT, 
+         message = "Guest count must be at least " + ValidationConstants.MIN_GUEST_COUNT) 
     private Integer guestCount;
 }
 

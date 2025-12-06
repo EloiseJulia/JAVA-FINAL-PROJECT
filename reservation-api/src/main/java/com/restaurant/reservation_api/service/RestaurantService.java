@@ -1,7 +1,6 @@
 package com.restaurant.reservation_api.service;
 
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -11,12 +10,12 @@ import org.springframework.stereotype.Service;
 import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
-import com.restaurant.reservation_api.model.ReservationStatus;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+import com.restaurant.reservation_api.util.ReservationConstants;
 
 @Service
 public class RestaurantService {
@@ -43,40 +42,42 @@ public class RestaurantService {
     }
     
     public AvailabilityResponse checkAvailability(Long restaurantId, LocalDate date) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-            .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
-        
-        // Get all tables for this restaurant
+        Restaurant restaurant = findRestaurant(restaurantId);
         List<RestaurantTable> allTables = tableRepository.findByRestaurantId(restaurantId);
+        List<Long> bookedTableIds = getBookedTableIds(restaurantId, date);
         
-        // Get booked table IDs for this date and restaurant (only check PENDING and CONFIRMED statuses)
-        // Note: This only checks the date, not specific time, as availability queries are typically
-        // used to see which tables are available on a given day
-        // Time-specific checks should be done when creating a reservation
-        List<ReservationStatus> activeStatuses = Arrays.asList(
-            ReservationStatus.PENDING,
-            ReservationStatus.CONFIRMED
-        );
-        
-        List<Long> bookedTableIds = reservationRepository.findByReservationDateAndRestaurantId(date, restaurantId)
-            .stream()
-            .filter(r -> activeStatuses.contains(r.getStatus())) // Only consider active reservations
-            .map(r -> r.getTable().getId())
-            .distinct()
-            .collect(Collectors.toList());
-        
-        // Filter out available tables
         List<AvailabilityResponse.AvailableTable> availableTables = allTables.stream()
             .filter(table -> !bookedTableIds.contains(table.getId()))
             .map(this::toAvailableTable)
             .collect(Collectors.toList());
         
+        return buildAvailabilityResponse(restaurant, date, availableTables);
+    }
+    
+    private Restaurant findRestaurant(Long restaurantId) {
+        return restaurantRepository.findById(restaurantId)
+            .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
+    }
+    
+    private List<Long> getBookedTableIds(Long restaurantId, LocalDate date) {
+        // Note: This only checks the date, not specific time, as availability queries are typically
+        // used to see which tables are available on a given day
+        // Time-specific checks should be done when creating a reservation
+        return reservationRepository.findByReservationDateAndRestaurantId(date, restaurantId)
+            .stream()
+            .filter(r -> ReservationConstants.ACTIVE_RESERVATION_STATUSES.contains(r.getStatus()))
+            .map(r -> r.getTable().getId())
+            .distinct()
+            .collect(Collectors.toList());
+    }
+    
+    private AvailabilityResponse buildAvailabilityResponse(Restaurant restaurant, LocalDate date,
+                                                          List<AvailabilityResponse.AvailableTable> availableTables) {
         AvailabilityResponse response = new AvailabilityResponse();
         response.setRestaurantId(restaurant.getId());
         response.setRestaurantName(restaurant.getName());
         response.setDate(date.toString());
         response.setAvailableTables(availableTables);
-        
         return response;
     }
     

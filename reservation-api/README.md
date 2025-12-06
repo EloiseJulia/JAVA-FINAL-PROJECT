@@ -219,7 +219,7 @@ com.restaurant.reservation_api/
 ### Challenge 3: Opening Hours Validation
 **Problem**: Need to handle restaurants that might have opening hours spanning midnight (e.g., 22:00 to 02:00).
 
-**Solution**: Added logic in `isWithinOpeningHours()` method to handle both normal hours (opening < closing) and overnight hours (opening > closing).
+**Solution**: Added logic in `validateOpeningHours()` method in `ReservationService` to handle both normal hours (opening < closing) and overnight hours (opening > closing).
 
 ## Testing
 

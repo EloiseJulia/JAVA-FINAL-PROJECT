@@ -28,9 +28,7 @@ public class ReservationController {
     
     @PostMapping
     public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request) {
-        ReservationResponse response = reservationService.toResponse(
-            reservationService.createReservation(request)
-        );
+        ReservationResponse response = reservationService.createReservation(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
     

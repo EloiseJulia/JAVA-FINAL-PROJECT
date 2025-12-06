@@ -115,6 +115,24 @@ Content-Type: application/json
 ### 16. Try to Cancel Already Cancelled Reservation (Should return 409 Conflict)
 DELETE {{baseUrl}}/api/reservations/1
 
+### 16b. Try to Book Outside Opening Hours (Should return 400 Bad Request)
+### Note: This assumes restaurant opens at 10:00 and closes at 22:00
+### Adjust time based on actual restaurant opening hours
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-20",
+  "time": "08:00",
+  "guestCount": 2
+}
+
+### 16c. Try to Cancel Completed Reservation (Should return 409 Conflict)
+### Note: First need to create and complete a reservation, then try to cancel it
+DELETE {{baseUrl}}/api/reservations/2
+
 ### ============================================
 ### ERROR SCENARIOS - Validation Errors
 ### ============================================
@@ -239,4 +257,30 @@ Content-Type: application/json
 
 ### 30. Get All Reservations for Customer
 GET {{baseUrl}}/api/reservations/customer/1
+
+### 31. Try to Book Outside Opening Hours - Late Night (Should return 400 Bad Request)
+### Note: This assumes restaurant closes at 22:00, adjust based on actual opening hours
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-20",
+  "time": "23:00",
+  "guestCount": 2
+}
+
+### 32. Try to Book Outside Opening Hours - Early Morning (Should return 400 Bad Request)
+### Note: This assumes restaurant opens at 10:00, adjust based on actual opening hours
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-20",
+  "time": "09:00",
+  "guestCount": 2
+}
 

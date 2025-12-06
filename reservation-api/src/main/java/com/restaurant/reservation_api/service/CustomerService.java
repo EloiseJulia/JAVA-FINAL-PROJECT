@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.restaurant.reservation_api.dto.request.CustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 
@@ -33,7 +34,7 @@ public class CustomerService {
     
     public CustomerResponse getCustomerById(Long id) {
         Customer customer = customerRepository.findById(id)
-            .orElseThrow(() -> new com.restaurant.reservation_api.exception.ResourceNotFoundException("Customer", id));
+            .orElseThrow(() -> new ResourceNotFoundException("Customer", id));
         return toResponse(customer);
     }
     

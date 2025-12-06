@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
@@ -16,6 +17,7 @@ public class RestaurantTable {
     private Long id;
 
     @NotBlank(message = "Table number is required")
+    @Size(max = 10, message = "Table number cannot exceed 10 characters")
     @Column(nullable = false, unique = true)
     private String tableNumber;
 
