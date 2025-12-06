@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.config;
+package com.restaurant.reservation_api.security;
 
 import com.restaurant.reservation_api.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
@@ -34,9 +34,6 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
                                 "/auth/**",
                                 "/restaurants/**",
                                 "/customers/**")
@@ -46,7 +43,6 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
         return http.build();
     }
 

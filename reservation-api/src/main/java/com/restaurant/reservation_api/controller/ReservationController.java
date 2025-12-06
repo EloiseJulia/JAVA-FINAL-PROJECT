@@ -29,6 +29,11 @@ public class ReservationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.getReservationById(id));
+    }
+
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<ReservationResponse>> getReservationsByCustomer(
             @PathVariable Long customerId) {

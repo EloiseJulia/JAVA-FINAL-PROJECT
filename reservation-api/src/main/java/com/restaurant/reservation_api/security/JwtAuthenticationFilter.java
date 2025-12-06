@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.config;
+package com.restaurant.reservation_api.security;
 
 import com.restaurant.reservation_api.service.CustomUserDetailsService;
 import com.restaurant.reservation_api.util.JwtUtil;

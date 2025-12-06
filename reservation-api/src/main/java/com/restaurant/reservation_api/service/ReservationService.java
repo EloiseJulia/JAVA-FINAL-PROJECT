@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,6 +59,36 @@ public class ReservationService {
         Reservation saved = reservationRepository.save(reservation);
 
         return mapToResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found: " + id));
+        return mapToResponse(reservation);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean checkAvailability(Long restaurantId, LocalDate date, LocalTime time, Integer guestCount) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        AppConstants.RESTAURANT_NOT_FOUND + restaurantId));
+
+        if (time.isBefore(restaurant.getOpeningTime()) || time.isAfter(restaurant.getClosingTime())) {
+            return false;
+        }
+
+        ReservationCreateRequest dummyRequest = new ReservationCreateRequest();
+        dummyRequest.setReservationDate(date);
+        dummyRequest.setStartTime(time);
+        dummyRequest.setGuestCount(guestCount);
+
+        try {
+            findAvailableTable(restaurant, dummyRequest);
+            return true;
+        } catch (ConflictException e) {
+            return false;
+        }
     }
 
     private void validateRestaurantHours(Restaurant restaurant, LocalTime reqTime) {
@@ -142,6 +173,7 @@ public class ReservationService {
         response.setCustomerName(r.getCustomer().getFirstName() + " " + r.getCustomer().getLastName());
         response.setRestaurantName(r.getTable().getRestaurant().getName());
         response.setTableNumber(r.getTable().getTableNumber());
+        response.setTableName(r.getTable().getTableNumber());
         response.setReservationDate(r.getReservationDate());
         response.setStartTime(r.getStartTime());
         response.setGuestCount(r.getGuestCount());

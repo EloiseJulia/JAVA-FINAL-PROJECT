@@ -12,9 +12,12 @@ import java.util.List;
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
+    private final com.restaurant.reservation_api.service.ReservationService reservationService;
 
-    public RestaurantController(RestaurantService restaurantService) {
+    public RestaurantController(RestaurantService restaurantService,
+            com.restaurant.reservation_api.service.ReservationService reservationService) {
         this.restaurantService = restaurantService;
+        this.reservationService = reservationService;
     }
 
     @GetMapping
@@ -25,5 +28,16 @@ public class RestaurantController {
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
         return ResponseEntity.ok(restaurantService.getRestaurantById(id));
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<Boolean> checkAvailability(
+            @PathVariable Long id,
+            @RequestParam java.time.LocalDate date,
+            @RequestParam java.time.LocalTime time,
+            @RequestParam Integer guests) {
+
+        boolean isAvailable = reservationService.checkAvailability(id, date, time, guests);
+        return ResponseEntity.ok(isAvailable);
     }
 }
