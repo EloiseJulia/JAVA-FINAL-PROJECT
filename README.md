@@ -57,26 +57,37 @@ The system solves the problem of table management and double-booking by implemen
 ## API Endpoints
 
 ### Authentication
-| Method | Endpoint              | Description         |
-| ------ | ----------------      | ------------------- |
-| POST    | /api/auth/register      | Register a new customer account |
-| POST    | /api/auth/login | Login to receive a JWT Bearer Token |
+| Method | Endpoint              | Description                                      | Access |
+| :----- | :-------------------- | :----------------------------------------------- | :----- |
+| POST   | `/api/auth/register`  | Register a new customer account                  | Public |
+| POST   | `/api/auth/login`     | Login to receive a JWT Bearer Token              | Public |
+
+### Customers
+| Method | Endpoint              | Description                                      | Access |
+| :----- | :-------------------- | :----------------------------------------------- | :----- |
+| GET    | `/api/customers/me`   | Get profile details of the currently logged-in user | User   |
 
 ### Restaurants
-
-| Method | Endpoint              | Description         |
-| ------ | ----------------      | ------------------- |
-| GET    | /api/restaurants      | Get all restaurants |
-| GET    | /api/restaurants/{id} | Get detailed information of a specific restaurant |
+| Method | Endpoint              | Description                                      | Access |
+| :----- | :-------------------- | :----------------------------------------------- | :----- |
+| GET    | `/api/restaurants`    | Get a list of all restaurants                    | Public |
+| GET    | `/api/restaurants/{id}`| Get detailed information of a specific restaurant| Public |
 
 ### Reservations
+| Method | Endpoint              | Description                                      | Access |
+| :----- | :-------------------- | :----------------------------------------------- | :----- |
+| GET    | `/api/reservations`   | Get reservation history for the **current user** | User   |
+| GET    | `/api/reservations/all`| Get **ALL** system reservations (Admin Dashboard)| **Admin**|
+| POST   | `/api/reservations`   | Create a new reservation (Auto-assign table)     | User   |
+| PUT    | `/api/reservations/{id}/complete` | Mark a reservation as **COMPLETED** (Enables review) | **Admin** |
+| DELETE | `/api/reservations/{id}`| Cancel a specific reservation                    | Owner/Admin |
 
-| Method | Endpoint          | Description        |
-| ------ | ----------------- | ------------------ |
-| GET   | /api/reservations | Get reservation history for the current user |
-| GET    | /api/reservations/all | Get ALL system reservations (Admin Dashboard) |
-| POST   | /api/reservations | Create a new reservation (Auto-assign table)|
-| DELETE | /api/reservations/{id} | Cancel a specific reservation |
+### Reviews (Bonus)
+| Method | Endpoint              | Description                                      | Access |
+| :----- | :-------------------- | :----------------------------------------------- | :----- |
+| GET    | `/api/reviews?restaurantId={id}` | View all reviews for a specific restaurant | Public |
+| POST   | `/api/reviews`        | Submit a review (Requires a `COMPLETED` reservation) | User   |
+| DELETE | `/api/reviews/{id}`   | Delete a review                                  | Owner/Admin |
 
 ## Project Structure
 
