@@ -37,6 +37,7 @@ public class Reservation {
     private RestaurantTable restaurantTable;
 
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public Reservation() {
 
@@ -122,6 +123,14 @@ public class Reservation {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
 }
