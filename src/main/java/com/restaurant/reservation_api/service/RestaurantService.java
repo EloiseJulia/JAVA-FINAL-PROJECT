@@ -27,6 +27,8 @@ import java.util.stream.Collectors;
 public class RestaurantService {
     
     private static final int TIME_SLOT_DURATION_HOURS = 2;
+    private static final int SLOT_INCREMENT_HOURS = 1;
+    private static final int BOUNDARY_ADJUSTMENT_SECONDS = 1;
     
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
@@ -73,7 +75,7 @@ public class RestaurantService {
         LocalDateTime currentSlot = date.atTime(openingTime);
         LocalDateTime endOfDay = date.atTime(closingTime);
         
-        while (currentSlot.plusHours(TIME_SLOT_DURATION_HOURS).isBefore(endOfDay.plusSeconds(1))) {
+        while (currentSlot.plusHours(TIME_SLOT_DURATION_HOURS).isBefore(endOfDay.plusSeconds(BOUNDARY_ADJUSTMENT_SECONDS))) {
             LocalDateTime slotEnd = currentSlot.plusHours(TIME_SLOT_DURATION_HOURS);
             int availableTables = countAvailableTables(restaurant.getId(), currentSlot);
             
@@ -81,7 +83,7 @@ public class RestaurantService {
                 slots.add(new TimeSlotDTO(currentSlot, slotEnd, availableTables));
             }
             
-            currentSlot = currentSlot.plusHours(1);
+            currentSlot = currentSlot.plusHours(SLOT_INCREMENT_HOURS);
         }
         
         return slots;

@@ -134,30 +134,9 @@ public class ReservationService {
     }
     
     private ReservationDTO convertToDTO(Reservation reservation) {
-        CustomerDTO customerDTO = new CustomerDTO(
-            reservation.getCustomer().getId(),
-            reservation.getCustomer().getFirstName(),
-            reservation.getCustomer().getLastName(),
-            reservation.getCustomer().getEmail(),
-            reservation.getCustomer().getPhone()
-        );
-        
-        Restaurant restaurant = reservation.getTable().getRestaurant();
-        RestaurantDTO restaurantDTO = new RestaurantDTO(
-            restaurant.getId(),
-            restaurant.getName(),
-            restaurant.getAddress(),
-            restaurant.getPhone(),
-            restaurant.getOpeningTime(),
-            restaurant.getClosingTime(),
-            null
-        );
-        
-        TableDTO tableDTO = new TableDTO(
-            reservation.getTable().getId(),
-            reservation.getTable().getTableNumber(),
-            reservation.getTable().getCapacity()
-        );
+        CustomerDTO customerDTO = convertCustomerToDTO(reservation.getCustomer());
+        RestaurantDTO restaurantDTO = convertRestaurantToDTO(reservation.getTable().getRestaurant());
+        TableDTO tableDTO = convertTableToDTO(reservation.getTable());
         
         return new ReservationDTO(
             reservation.getId(),
@@ -168,6 +147,36 @@ public class ReservationService {
             reservation.getNumberOfGuests(),
             reservation.getStatus(),
             reservation.getSpecialRequests()
+        );
+    }
+    
+    private CustomerDTO convertCustomerToDTO(Customer customer) {
+        return new CustomerDTO(
+            customer.getId(),
+            customer.getFirstName(),
+            customer.getLastName(),
+            customer.getEmail(),
+            customer.getPhone()
+        );
+    }
+    
+    private RestaurantDTO convertRestaurantToDTO(Restaurant restaurant) {
+        return new RestaurantDTO(
+            restaurant.getId(),
+            restaurant.getName(),
+            restaurant.getAddress(),
+            restaurant.getPhone(),
+            restaurant.getOpeningTime(),
+            restaurant.getClosingTime(),
+            null
+        );
+    }
+    
+    private TableDTO convertTableToDTO(RestaurantTable table) {
+        return new TableDTO(
+            table.getId(),
+            table.getTableNumber(),
+            table.getCapacity()
         );
     }
 }
