@@ -1,0 +1,69 @@
+### 1. Create a new customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "13800138002"
+}
+
+### 2. Get all restaurants (1 restaurant exists by default)
+GET http://localhost:8080/api/restaurants
+
+### 3. Get restaurant details with tables
+GET http://localhost:8080/api/restaurants/1
+
+### 4. Check availability for 2025-12-20
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-20
+
+### 5. Create a successful reservation (table 3, slot 2 = 16:00-18:00)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 3,
+  "reservationDate": "2025-12-20",
+  "timeSlot": 2,
+  "guestCount": 2
+}
+
+### 6. Double booking → should return 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 3,
+  "reservationDate": "2025-12-20",
+  "timeSlot": 2,
+  "guestCount": 2
+}
+
+### 7. Exceed table capacity (table 4 has 8 seats) → 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 4,
+  "reservationDate": "2025-12-20",
+  "timeSlot": 0,
+  "guestCount": 9
+}
+
+### 8. Book a past date → 400 Bad Request
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2024-01-01",
+  "timeSlot": 0,
+  "guestCount": 2
+}
+
+### 9. Cancel the reservation we just made
+DELETE http://localhost:8080/api/reservations/1
