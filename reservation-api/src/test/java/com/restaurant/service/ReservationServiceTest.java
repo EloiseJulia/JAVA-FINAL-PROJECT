@@ -2,6 +2,7 @@ package com.restaurant.service;
 
 import com.restaurant.dto.CreateReservationRequest;
 import com.restaurant.dto.ReservationResponse;
+import com.restaurant.dto.UpdateReservationRequest;
 import com.restaurant.exception.ConflictException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.exception.ValidationException;
@@ -303,5 +304,212 @@ class ReservationServiceTest {
         // Then
         assertEquals(ReservationStatus.CONFIRMED, response.getStatus());
         verify(reservationRepository).save(reservation);
+    }
+    
+    @Test
+    @DisplayName("Should update reservation successfully with valid data")
+    void updateReservation_ValidData_Success() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setReservationDate(LocalDate.now().plusDays(2));
+        updateRequest.setReservationTime(LocalTime.of(19, 0));
+        updateRequest.setNumberOfGuests(3);
+        updateRequest.setSpecialRequests("Updated special requests");
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        when(reservationRepository.existsConflictingActiveReservationExcluding(anyLong(), any(), any(), anyLong()))
+                .thenReturn(false);
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        
+        // When
+        ReservationResponse response = reservationService.updateReservation(1L, updateRequest);
+        
+        // Then
+        assertNotNull(response);
+        assertEquals(updateRequest.getReservationDate(), response.getReservationDate());
+        assertEquals(updateRequest.getReservationTime(), response.getReservationTime());
+        assertEquals(updateRequest.getNumberOfGuests(), response.getNumberOfGuests());
+        verify(reservationRepository).save(any(Reservation.class));
+    }
+    
+    @Test
+    @DisplayName("Should update reservation table successfully")
+    void updateReservation_ChangeTable_Success() {
+        // Given
+        RestaurantTable newTable = new RestaurantTable("T2", 6);
+        newTable.setId(2L);
+        newTable.setRestaurant(testRestaurant);
+        
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setTableId(2L);
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(tableRepository.findById(2L)).thenReturn(Optional.of(newTable));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        when(reservationRepository.existsConflictingActiveReservationExcluding(anyLong(), any(), any(), anyLong()))
+                .thenReturn(false);
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        
+        // When
+        ReservationResponse response = reservationService.updateReservation(1L, updateRequest);
+        
+        // Then
+        assertNotNull(response);
+        assertEquals("T2", response.getTableNumber());
+        verify(reservationRepository).save(any(Reservation.class));
+    }
+    
+    @Test
+    @DisplayName("Should throw ConflictException when updating to conflicting time slot")
+    void updateReservation_ConflictingTimeSlot_ThrowsConflictException() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setReservationTime(LocalTime.of(19, 0));
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        when(reservationRepository.existsConflictingActiveReservationExcluding(anyLong(), any(), any(), anyLong()))
+                .thenReturn(true);
+        
+        // When & Then
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> reservationService.updateReservation(1L, updateRequest));
+        
+        assertEquals("This time slot is already booked for the table", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+    
+    @Test
+    @DisplayName("Should throw ValidationException when updating to past date")
+    void updateReservation_PastDate_ThrowsValidationException() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setReservationDate(LocalDate.now().minusDays(1));
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        
+        // When & Then
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> reservationService.updateReservation(1L, updateRequest));
+        
+        assertEquals("Cannot book a past time slot", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+    
+    @Test
+    @DisplayName("Should throw ValidationException when updating exceeds table capacity")
+    void updateReservation_ExceedsCapacity_ThrowsValidationException() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setNumberOfGuests(6); // Table capacity is 4
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        
+        // When & Then
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> reservationService.updateReservation(1L, updateRequest));
+        
+        assertEquals("Number of guests exceeds table capacity", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+    
+    @Test
+    @DisplayName("Should throw ValidationException when updating to time outside opening hours")
+    void updateReservation_OutsideOpeningHours_ThrowsValidationException() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setReservationTime(LocalTime.of(23, 0)); // Restaurant closes at 22:00
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        
+        // When & Then
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> reservationService.updateReservation(1L, updateRequest));
+        
+        assertEquals("Reservation time is outside opening hours", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+    
+    @Test
+    @DisplayName("Should update reservation status transition successfully")
+    void updateReservation_StatusTransition_Success() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setStatus(ReservationStatus.CONFIRMED);
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        when(reservationRepository.existsConflictingActiveReservationExcluding(anyLong(), any(), any(), anyLong()))
+                .thenReturn(false);
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        
+        // When
+        ReservationResponse response = reservationService.updateReservation(1L, updateRequest);
+        
+        // Then
+        assertEquals(ReservationStatus.CONFIRMED, response.getStatus());
+        verify(reservationRepository).save(any(Reservation.class));
+    }
+    
+    @Test
+    @DisplayName("Should throw ConflictException when invalid status transition")
+    void updateReservation_InvalidStatusTransition_ThrowsConflictException() {
+        // Given
+        Reservation reservation = new Reservation(testCustomer, testTable, 
+                LocalDate.now().plusDays(1), LocalTime.of(18, 0), 2);
+        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.PENDING);
+        
+        UpdateReservationRequest updateRequest = new UpdateReservationRequest();
+        updateRequest.setStatus(ReservationStatus.COMPLETED); // Cannot go from PENDING to COMPLETED
+        
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(testRestaurant));
+        when(reservationRepository.existsConflictingActiveReservationExcluding(anyLong(), any(), any(), anyLong()))
+                .thenReturn(false);
+        
+        // When & Then
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> reservationService.updateReservation(1L, updateRequest));
+        
+        assertEquals("Invalid status transition", exception.getMessage());
     }
 }
