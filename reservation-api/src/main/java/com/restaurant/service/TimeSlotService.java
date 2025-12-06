@@ -17,12 +17,13 @@ import java.util.List;
 public class TimeSlotService {
     private static final int SLOT_DURATION_MINUTES = 30; // 30-minute time slots
     private static final int MEAL_DURATION_HOURS = 2; // Standard 2-hour meal duration
+    private static final int MINUTES_IN_HOUR = 60;
 
     /**
-     * Generate available time slots for a restaurant on a given date.
+     * Generate all possible time slots for a restaurant based on opening hours.
      */
-    public List<LocalTime> generateAvailableTimeSlots(Restaurant restaurant, LocalDate date, int partySize) {
-        List<LocalTime> availableSlots = new ArrayList<>();
+    public List<LocalTime> generateAllTimeSlots(Restaurant restaurant) {
+        List<LocalTime> allSlots = new ArrayList<>();
 
         LocalTime currentTime = restaurant.getOpeningTime();
         LocalTime closingTime = restaurant.getClosingTime();
@@ -30,32 +31,81 @@ public class TimeSlotService {
         // Generate slots from opening to closing time
         while (currentTime.plusHours(MEAL_DURATION_HOURS).isBefore(closingTime) ||
                 currentTime.plusHours(MEAL_DURATION_HOURS).equals(closingTime)) {
-            availableSlots.add(currentTime);
+            allSlots.add(currentTime);
             currentTime = currentTime.plusMinutes(SLOT_DURATION_MINUTES);
+        }
+
+        return allSlots;
+    }
+
+    /**
+     * Generate available time slots for a specific date and party size.
+     */
+    public List<LocalTime> generateAvailableTimeSlots(Restaurant restaurant,
+            LocalDate date,
+            int partySize,
+            ReservationService reservationService) {
+        List<LocalTime> allSlots = generateAllTimeSlots(restaurant);
+        List<LocalTime> availableSlots = new ArrayList<>();
+
+        // For each time slot, check if there's any table available
+        for (LocalTime slotTime : allSlots) {
+            LocalDateTime slotDateTime = LocalDateTime.of(date, slotTime);
+
+            // Use the existing checkAvailability method from ReservationService
+            List<TableEntity> availableTables = reservationService.checkAvailability(
+                    restaurant.getId(), slotDateTime, partySize);
+
+            if (!availableTables.isEmpty()) {
+                availableSlots.add(slotTime);
+            }
         }
 
         return availableSlots;
     }
 
     /**
-     * Check if a table is available for a given time slot.
+     * Get the next available time slot for immediate booking.
      */
-    public boolean isTableAvailable(TableEntity table, LocalDateTime reservationTime,
+    public LocalTime getNextAvailableSlot(Restaurant restaurant,
+            LocalDate date,
+            int partySize,
             ReservationService reservationService) {
-        // Check if there are any active reservations for this table at this time
-        final int MEAL_DURATION_MINUTES = MEAL_DURATION_HOURS * 60;
-        LocalDateTime start = reservationTime.minusMinutes(MEAL_DURATION_MINUTES - 1);
-        LocalDateTime end = reservationTime.plusMinutes(MEAL_DURATION_MINUTES - 1);
+        List<LocalTime> availableSlots = generateAvailableTimeSlots(
+                restaurant, date, partySize, reservationService);
 
-        // This would need access to reservation repository
-        // For now, we'll rely on the existing conflict check in ReservationService
-        return true; // Placeholder - actual implementation would query reservations
+        if (availableSlots.isEmpty()) {
+            return null;
+        }
+
+        // Return the earliest available slot
+        return availableSlots.get(0);
     }
 
     /**
-     * Calculate end time based on reservation time.
+     * Check if a specific time slot is available.
+     */
+    public boolean isTimeSlotAvailable(Restaurant restaurant,
+            LocalDateTime requestedTime,
+            int partySize,
+            ReservationService reservationService) {
+        List<TableEntity> availableTables = reservationService.checkAvailability(
+                restaurant.getId(), requestedTime, partySize);
+
+        return !availableTables.isEmpty();
+    }
+
+    /**
+     * Calculate the end time of a reservation based on start time.
      */
     public LocalDateTime calculateEndTime(LocalDateTime startTime) {
         return startTime.plusHours(MEAL_DURATION_HOURS);
+    }
+
+    /**
+     * Get the duration of a meal in minutes.
+     */
+    public int getMealDurationMinutes() {
+        return MEAL_DURATION_HOURS * MINUTES_IN_HOUR;
     }
 }
