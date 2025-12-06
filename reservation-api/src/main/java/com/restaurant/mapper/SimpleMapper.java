@@ -24,7 +24,9 @@ public final class SimpleMapper {
     }
 
     public static ReservationResponse toReservationResponse(Reservation r) {
+        Long tableId = (r.getTable() == null) ? null : r.getTable().getId();
+        Long customerId = (r.getCustomer() == null) ? null : r.getCustomer().getId();
         return new ReservationResponse(r.getId(), r.getDate(), r.getTime(), r.getNumGuests(), r.getDurationMinutes(),
-                r.getStatus(), r.getTable().getId(), r.getCustomer().getId());
+                r.getStatus(), tableId, customerId);
     }
 }
