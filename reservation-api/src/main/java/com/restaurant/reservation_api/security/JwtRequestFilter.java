@@ -39,7 +39,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             try {
                 email = jwtUtil.getEmail(jwt);
             } catch (Exception e) {
-
+                System.err.println("JWT Verification failed: " + e.getMessage());
             }
         }
 
