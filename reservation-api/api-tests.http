@@ -1,17 +1,20 @@
 ### Restaurant Reservation API Tests
 @baseUrl = http://localhost:8080
 
-### Variables
+### IMPORTANT: Update these variables after running tests 1-3 and 5
 @restaurantId = 1
 @tableId = 1
 @customerId = 1
-@reservationId = 1
+@reservationId = 5
 @futureDate = 2025-12-25
 @futureTime = 18:00:00
 
-# 1. SETUP
+##########################################
+### STEP 1: SETUP - Create Base Data
+##########################################
 
-### 1. Create Restaurant
+### 1. Create a Restaurant (Expected: 201 Created)
+### IMPORTANT: Update @restaurantId with the returned id from test 1
 POST {{baseUrl}}/api/restaurants
 Content-Type: application/json
 
@@ -23,7 +26,8 @@ Content-Type: application/json
   "closingTime": "22:00:00"
 }
 
-### 2. Create Table
+### 2. Create a Table for the Restaurant (Expected: 201 Created)
+### IMPORTANT: Update @tableId with the returned id from test 2
 POST {{baseUrl}}/api/restaurants/{{restaurantId}}/tables
 Content-Type: application/json
 
@@ -32,7 +36,8 @@ Content-Type: application/json
   "capacity": 4
 }
 
-### 3. Create Customer
+### 3. Register a Customer (Expected: 201 Created)
+### IMPORTANT: Update @customerId with the returned id from test 3
 POST {{baseUrl}}/api/customers
 Content-Type: application/json
 
@@ -42,12 +47,15 @@ Content-Type: application/json
   "phoneNumber": "+33-6-12-34-56-78"
 }
 
-# 2. HAPPY PATH
+##########################################
+### STEP 2: HAPPY PATH SCENARIOS
+##########################################
 
-### 4. Check Availability
+### 4. Check Restaurant Availability (Expected: 200 OK)
 GET {{baseUrl}}/api/restaurants/{{restaurantId}}/availability?date={{futureDate}}
 
-### 5. Create Reservation (update @reservationId after running)
+### 5. Create a Reservation (Expected: 201 Created)
+### IMPORTANT: Update @reservationId with the returned id from test 5
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -60,24 +68,27 @@ Content-Type: application/json
   "specialRequests": "Window seat preferred"
 }
 
-### 6. Get Reservation
+### 6. View Reservation Details (Expected: 200 OK)
 GET {{baseUrl}}/api/reservations/{{reservationId}}
 
-### 7. Get Customer Reservations
+### 7. View Customer's Reservation History (Expected: 200 OK)
 GET {{baseUrl}}/api/customers/{{customerId}}/reservations
 
-### 8. Get Restaurants
+### 8. Get All Restaurants (Expected: 200 OK)
 GET {{baseUrl}}/api/restaurants
 
-### 9. Get Restaurant
+### 9. Get Restaurant Details (Expected: 200 OK)
 GET {{baseUrl}}/api/restaurants/{{restaurantId}}
 
-### 10. Get Tables
+### 10. Get All Tables for a Restaurant (Expected: 200 OK)
 GET {{baseUrl}}/api/restaurants/{{restaurantId}}/tables
 
-# 3. BUSINESS RULE VIOLATIONS
+##########################################
+### STEP 3: BUSINESS RULE VIOLATIONS
+##########################################
 
-### 11. Double-Book Table (409)
+### 11. Try to Double-Book a Table (Expected: 409 Conflict)
+### Same table, date, and time as test 5
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -89,7 +100,7 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 12. Book in Past (400)
+### 12. Try to Book in the Past (Expected: 400 Bad Request)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -101,7 +112,8 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 13. Book Outside Hours (400)
+### 13. Try to Book Outside Opening Hours (Expected: 400 Bad Request)
+### Restaurant hours: 12:00-22:00, attempting 23:00
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -113,7 +125,8 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 14. Exceed Capacity (400)
+### 14. Try to Exceed Table Capacity (Expected: 400 Bad Request)
+### Table capacity: 4, attempting 10 guests
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -125,47 +138,9 @@ Content-Type: application/json
   "numberOfGuests": 10
 }
 
-### 15. Duplicate Restaurant (409)
-POST {{baseUrl}}/api/restaurants
-Content-Type: application/json
-
-{
-  "name": "Le Gourmet",
-  "address": "456 Another Street, Paris",
-  "phoneNumber": "+33-1-23-45-67-90",
-  "openingTime": "12:00:00",
-  "closingTime": "22:00:00"
-}
-
-### 16. Duplicate Customer (409)
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "name": "Another John",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+33-6-12-34-56-81"
-}
-
-### 17. Duplicate Table (409)
-POST {{baseUrl}}/api/restaurants/{{restaurantId}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": "T1",
-  "capacity": 6
-}
-
-# 4. STATUS OPERATIONS
-
-### 18. Confirm Reservation
-PUT {{baseUrl}}/api/reservations/{{reservationId}}/confirm
-
-### 19. Cancel Reservation
-PUT {{baseUrl}}/api/reservations/{{reservationId}}/cancel
-
-### 20. Cancel Completed Reservation (409)
-### Step 1: Create new reservation
+### 15. Try to Cancel Completed Reservation (Expected: 409 Conflict)
+### Step 1: Create reservation
+### IMPORTANT: Update @reservationId with the returned id from Step 1
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -177,102 +152,22 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 21. Confirm reservation
+### Step 2: Confirm reservation (Expected: 200 OK)
 PUT {{baseUrl}}/api/reservations/{{reservationId}}/confirm
 
-### 22. Complete the reservation
+### Step 3: Complete reservation (Expected: 200 OK)
 PUT {{baseUrl}}/api/reservations/{{reservationId}}/complete
 
-### 23. Try to cancel (should fail)
+### Step 4: Try to cancel completed reservation (Expected: 409 Conflict)
 PUT {{baseUrl}}/api/reservations/{{reservationId}}/cancel
 
-### 24. Create reservation for status test
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
+##########################################
+### STEP 4: RESERVATION STATUS OPERATIONS
+##########################################
 
-{
-  "customerId": {{customerId}},
-  "tableId": {{tableId}},
-  "reservationDate": "{{futureDate}}",
-  "reservationTime": "20:00:00",
-  "numberOfGuests": 2
-}
-
-### 25. Cancel the reservation
-PUT {{baseUrl}}/api/reservations/{{reservationId}}/cancel
-
-### 26. Try to confirm cancelled reservation (should fail 409)
-PUT {{baseUrl}}/api/reservations/{{reservationId}}/confirm
-
-# 5. VALIDATION ERRORS
-
-### 27. Missing Fields (400)
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": {{customerId}}
-}
-
-### 28. Invalid Email (400)
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "name": "Jane Doe",
-  "email": "invalid-email",
-  "phoneNumber": "+33-6-12-34-56-79"
-}
-
-### 29. Empty Fields (400)
-POST {{baseUrl}}/api/customers
-Content-Type: application/json
-
-{
-  "name": "",
-  "email": "test@example.com",
-  "phoneNumber": "+33-6-12-34-56-80"
-}
-
-### 30. Invalid Date (400)
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": {{customerId}},
-  "tableId": {{tableId}},
-  "reservationDate": "invalid-date",
-  "reservationTime": "{{futureTime}}",
-  "numberOfGuests": 2
-}
-
-### 31. Negative Values (400)
-POST {{baseUrl}}/api/restaurants/{{restaurantId}}/tables
-Content-Type: application/json
-
-{
-  "tableNumber": "T2",
-  "capacity": -1
-}
-
-# 6. NOT FOUND ERRORS (404)
-
-### 32. Get Non-existent Restaurant
-GET {{baseUrl}}/api/restaurants/999
-
-### 33. Get Non-existent Reservation
-GET {{baseUrl}}/api/reservations/999
-
-### 34. Get Non-existent Customer
-GET {{baseUrl}}/api/customers/999
-
-### 35. Get Non-existent Table
-GET {{baseUrl}}/api/tables/999
-
-# 7. UPDATE OPERATIONS
-
-### 36. Create Reservation for Update Test
-### Step 1: Create reservation for testing
+### 16. Cancel a Reservation (Expected: 200 OK)
+### Step 1: Create reservation
+### IMPORTANT: Update @reservationId with the returned id from Step 1
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
@@ -284,7 +179,41 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 37. Update Reservation
+### Step 2: Cancel reservation (Expected: 200 OK)
+PUT {{baseUrl}}/api/reservations/{{reservationId}}/cancel
+
+### 17. Confirm Reservation (Expected: 200 OK)
+### Step 1: Create reservation
+### IMPORTANT: Update @reservationId with the returned id from Step 1
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDate": "{{futureDate}}",
+  "reservationTime": "20:00:00",
+  "numberOfGuests": 2
+}
+
+### Step 2: Confirm reservation (Expected: 200 OK)
+PUT {{baseUrl}}/api/reservations/{{reservationId}}/confirm
+
+### 18. Update Reservation (Expected: 200 OK)
+### Step 1: Create reservation
+### IMPORTANT: Update @reservationId with the returned id from Step 1
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationDate": "{{futureDate}}",
+  "reservationTime": "17:00:00",
+  "numberOfGuests": 2
+}
+
+### Step 2: Update reservation (Expected: 200 OK)
 PUT {{baseUrl}}/api/reservations/{{reservationId}}
 Content-Type: application/json
 
@@ -294,62 +223,106 @@ Content-Type: application/json
   "numberOfGuests": 3
 }
 
-# 8. ADDITIONAL EDGE CASES
+##########################################
+### STEP 5: VALIDATION ERRORS
+##########################################
 
-### 38. Update Restaurant Details
-PUT {{baseUrl}}/api/restaurants/{{restaurantId}}
-Content-Type: application/json
-
-{
-  "name": "Le Gourmet Updated",
-  "address": "123 Main Street, Paris",
-  "phoneNumber": "+33-1-23-45-67-89",
-  "openingTime": "11:00:00",
-  "closingTime": "23:00:00"
-}
-
-### 39. Update Customer Profile
-PUT {{baseUrl}}/api/customers/{{customerId}}
-Content-Type: application/json
-
-{
-  "name": "John Doe Updated",
-  "email": "john.doe.updated@example.com",
-  "phoneNumber": "+33-6-12-34-56-78"
-}
-
-### 40. Get Tables for Non-existent Restaurant (should return 404)
-GET {{baseUrl}}/api/restaurants/999/tables
-
-### 41. Create table for non-existent restaurant (should return 404)
-POST {{baseUrl}}/api/restaurants/999/tables
-Content-Type: application/json
-
-{
-  "tableNumber": "T99",
-  "capacity": 4
-}
-
-### 42. Create reservation with invalid customer ID (404)
+### 19. Missing Required Fields (Expected: 400 Bad Request)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
 {
-  "customerId": 999,
-  "tableId": {{tableId}},
-  "reservationDate": "{{futureDate}}",
-  "reservationTime": "{{futureTime}}",
-  "numberOfGuests": 2
+  "customerId": {{customerId}}
 }
 
-### 43. Create reservation with invalid table ID (404)
+### 20. Invalid Email Format (Expected: 400 Bad Request)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Doe",
+  "email": "invalid-email",
+  "phoneNumber": "+33-6-12-34-56-79"
+}
+
+### 21. Invalid Date Format (Expected: 400 Bad Request)
 POST {{baseUrl}}/api/reservations
 Content-Type: application/json
 
 {
   "customerId": {{customerId}},
-  "tableId": 999,
-  "reservationDate": "{{futureDate}}",
+  "tableId": {{tableId}},
+  "reservationDate": "invalid-date",
   "reservationTime": "{{futureTime}}",
   "numberOfGuests": 2
+}
+
+### 22. Negative Values (Expected: 400 Bad Request)
+POST {{baseUrl}}/api/restaurants/{{restaurantId}}/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T2",
+  "capacity": -1
+}
+
+### 23. Empty Required Fields (Expected: 400 Bad Request)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "test@example.com",
+  "phoneNumber": "+33-6-12-34-56-80"
+}
+
+##########################################
+### STEP 6: NOT FOUND ERRORS (404)
+##########################################
+
+### 24. Restaurant Not Found (Expected: 404 Not Found)
+GET {{baseUrl}}/api/restaurants/999
+
+### 25. Reservation Not Found (Expected: 404 Not Found)
+GET {{baseUrl}}/api/reservations/999
+
+### 26. Customer Not Found (Expected: 404 Not Found)
+GET {{baseUrl}}/api/customers/999
+
+### 27. Table Not Found (Expected: 404 Not Found)
+GET {{baseUrl}}/api/tables/999
+
+##########################################
+### STEP 7: DUPLICATE CONFLICTS (409)
+##########################################
+
+### 28. Duplicate Restaurant Name (Expected: 409 Conflict)
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Le Gourmet",
+  "address": "456 Another Street, Paris",
+  "phoneNumber": "+33-1-23-45-67-90",
+  "openingTime": "12:00:00",
+  "closingTime": "22:00:00"
+}
+
+### 29. Duplicate Customer Email (Expected: 409 Conflict)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Another John",
+  "email": "john.doe@example.com",
+  "phoneNumber": "+33-6-12-34-56-81"
+}
+
+### 30. Duplicate Table Number in Same Restaurant (Expected: 409 Conflict)
+POST {{baseUrl}}/api/restaurants/{{restaurantId}}/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T1",
+  "capacity": 6
 }
