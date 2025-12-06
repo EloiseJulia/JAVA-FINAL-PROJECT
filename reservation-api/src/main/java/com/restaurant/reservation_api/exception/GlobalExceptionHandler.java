@@ -11,6 +11,10 @@ import org.springframework.web.context.request.WebRequest;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
 
 /**
  * Global exception handler for the entire application.
@@ -100,6 +104,30 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handle Jakarta Validation ConstraintViolationException (400 Bad Request)
+     * This covers validation failures that occur during JPA persist/merge (bean
+     * validation)
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ValidationErrorResponse> handleConstraintViolation(ConstraintViolationException ex,
+            WebRequest request) {
+        Map<String, String> fieldErrors = ex.getConstraintViolations().stream()
+                .collect(Collectors.toMap(
+                        (ConstraintViolation<?> v) -> v.getPropertyPath().toString(),
+                        ConstraintViolation::getMessage,
+                        (a, b) -> a // in case of duplicate keys, keep first
+                ));
+
+        ValidationErrorResponse error = new ValidationErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Input Validation Failed",
+                fieldErrors,
+                LocalDateTime.now(),
+                request.getDescription(false).replace("uri=", ""));
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
      * Handle generic IllegalArgumentException (400 Bad Request)
      */
     @ExceptionHandler(IllegalArgumentException.class)
@@ -111,6 +139,32 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now(),
                 request.getDescription(false).replace("uri=", ""));
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Handle DataIntegrityViolationException (409 Conflict)
+     * This covers unique constraint violations and similar database integrity
+     * issues
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
+            WebRequest request) {
+        String message = "Data integrity constraint violated. Possibly duplicate email or unique field.";
+        if (ex.getCause() != null && ex.getCause().getMessage() != null) {
+            String causeMsg = ex.getCause().getMessage();
+            if (causeMsg.contains("email")) {
+                message = "Email already exists. Please use a different email address.";
+            } else if (causeMsg.contains("unique") || causeMsg.contains("Unique")) {
+                message = "Duplicate value for a unique field. Please check your input.";
+            }
+        }
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Data Integrity Violation",
+                message,
+                LocalDateTime.now(),
+                request.getDescription(false).replace("uri=", ""));
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
     /**

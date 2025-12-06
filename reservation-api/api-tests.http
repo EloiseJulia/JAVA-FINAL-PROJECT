@@ -5,7 +5,7 @@ Content-Type: application/json
 {
   "name": "Alice Example",
   "email": "alice@example.com",
-  "phoneNumber": "+1-555-0100"
+  "phoneNumber": "+15550100100"
 }
 
 ### Get Customer by ID
@@ -24,7 +24,7 @@ Content-Type: application/json
 {
   "name": "Alice Updated",
   "email": "alice.updated@example.com",
-  "phoneNumber": "+1-555-0101"
+  "phoneNumber": "+15550100101"
 }
 
 ### Delete Customer
@@ -37,7 +37,7 @@ Content-Type: application/json
 {
   "name": "The Example Bistro",
   "address": "123 Main St",
-  "phoneNumber": "+1-555-0200",
+  "phoneNumber": "+15550200200",
   "description": "Cozy place for examples"
 }
 
