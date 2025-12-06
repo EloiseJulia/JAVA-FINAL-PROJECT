@@ -1,11 +1,13 @@
+// src/main/java/com/example/reservation_api/service/RestaurantService.java
 
 package com.example.reservation_api.service;
 
 import java.util.List;
 
 import com.example.reservation_api.dto.request.RestaurantRequest;
+import com.example.reservation_api.dto.request.TableRequest; // <<< 新增导入
 import com.example.reservation_api.dto.response.RestaurantResponse;
-import com.example.reservation_api.dto.response.TableResponse; // <<< 确保这个导入存在
+import com.example.reservation_api.dto.response.TableResponse; // <<< 新增导入
 
 public interface RestaurantService {
 
@@ -15,14 +17,8 @@ public interface RestaurantService {
 
     RestaurantResponse getRestaurantById(Long id);
 
-    // 新增功能: 餐厅桌子管理
-    
-    /**
-     * 根据餐厅ID查询该餐厅下的所有桌子
-     * @param restaurantId 餐厅ID
-     * @return 该餐厅下的所有桌子列表
-     */
-    List<TableResponse> getTablesByRestaurantId(Long restaurantId); // <<< 确保这行是正确的
+    List<TableResponse> getTablesByRestaurantId(Long restaurantId);
 
-    // 我们暂时只实现创建和查询，更新/删除留到后面
+    // <<< 核心修复：新增 createTable 方法的定义
+    TableResponse createTable(Long restaurantId, TableRequest request);
 }

@@ -1,29 +1,3 @@
-### 1. 创建一家带桌子的餐厅 (POST /api/v1/restaurants)
-POST http://localhost:8080/api/v1/restaurants
+### D. 取消预订 (PATCH /api/v1/reservations/1/cancel)
+PATCH http://localhost:8080/api/v1/reservations/1/cancel
 Content-Type: application/json
-
-{
-  "name": "静安小馆",
-  "address": "上海市静安区延安路1号",
-  "phone": "021-98765432",
-  "openingTime": "11:00:00",
-  "closingTime": "23:00:00",
-  "tables": [
-    {
-      "tableNumber": 1,
-      "capacity": 2
-    },
-    {
-      "tableNumber": 2,
-      "capacity": 4
-    },
-    {
-      "tableNumber": 3,
-      "capacity": 8
-    }
-  ]
-}
-
-### 2. 查询餐厅的桌子 (GET /api/v1/restaurants/1/tables)
-GET http://localhost:8080/api/v1/restaurants/1/tables
-Accept: application/json

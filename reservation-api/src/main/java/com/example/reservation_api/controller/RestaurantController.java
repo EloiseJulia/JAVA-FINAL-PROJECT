@@ -14,8 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.reservation_api.dto.request.RestaurantRequest;
+import com.example.reservation_api.dto.request.TableRequest; // <<< 确保导入 TableRequest
 import com.example.reservation_api.dto.response.RestaurantResponse;
-import com.example.reservation_api.dto.response.TableResponse; // <<< 新增导入
+import com.example.reservation_api.dto.response.TableResponse;
 import com.example.reservation_api.service.RestaurantService;
 
 import jakarta.validation.Valid;
@@ -47,21 +48,25 @@ public class RestaurantController {
     // GET /api/v1/restaurants/{id} - 查询单个餐厅详情
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
+        // GlobalExceptionHandler 会处理 NoSuchElementException 并返回 404
         RestaurantResponse response = restaurantService.getRestaurantById(id);
-
-        // 暂时手动处理 404，后续通过 GlobalExceptionHandler 统一处理
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(response);
     }
     
-    // <<< 新增功能：查询特定餐厅的所有桌子
+    // GET /api/v1/restaurants/{restaurantId}/tables - 查询特定餐厅的所有桌子
     @GetMapping("/{restaurantId}/tables")
     public ResponseEntity<List<TableResponse>> getRestaurantTables(@PathVariable Long restaurantId) {
         List<TableResponse> tables = restaurantService.getTablesByRestaurantId(restaurantId);
-        
-        // Service 层会处理餐厅不存在的情况，这里只需要返回查询到的桌子列表
         return ResponseEntity.ok(tables);
+    }
+
+    // <<< 核心修复：POST /api/v1/restaurants/{restaurantId}/tables - 创建桌子
+    @PostMapping("/{restaurantId}/tables")
+    public ResponseEntity<TableResponse> createTable(
+            @PathVariable Long restaurantId,
+            @Valid @RequestBody TableRequest request) { 
+        
+        TableResponse response = restaurantService.createTable(restaurantId, request);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 }

@@ -1,5 +1,3 @@
-// src/main/java/com/example/reservation_api/controller/CustomerController.java
-
 package com.example.reservation_api.controller;
 
 import java.util.List;

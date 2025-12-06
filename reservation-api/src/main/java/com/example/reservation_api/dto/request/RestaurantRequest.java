@@ -1,3 +1,5 @@
+// src/main/java/com/example/reservation_api/dto/request/RestaurantRequest.java
+
 package com.example.reservation_api.dto.request;
 
 import java.time.LocalTime;
@@ -30,5 +32,6 @@ public class RestaurantRequest {
 
     @Valid 
     @NotNull
-    private List<TableCreationRequest> tables;
+    // 修复：将 TableCreationRequest 替换为 TableRequest
+    private List<TableRequest> tables; // <<< 修复：使用 TableRequest
 }

@@ -7,6 +7,10 @@ import lombok.Data;
 @Builder
 public class TableResponse {
     private Long id;
-    private Integer tableNumber;
+    
+    private String name; 
+    
     private Integer capacity;
+    
+    private Long restaurantId; 
 }
