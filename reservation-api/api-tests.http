@@ -41,7 +41,7 @@ Content-Type: application/json
 ### 3.2 Create reservation (protected, use Bearer token from login; Bonus 4: optional tableId for auto assignment)
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 {
   "restaurantId": 1,
@@ -56,9 +56,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 ### 3.3 Error: Double booking
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
-
-{
+Authorization: Bearer <paste bearer here>
   "restaurantId": 1,
   "tableId": 1,
   "reservationTime": "2025-12-15T19:00:00",
@@ -71,8 +69,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 ### 3.4 Error: Past time
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
-
+Authorization: Bearer <paste bearer here>
 {
   "restaurantId": 1,
   "tableId": 1,
@@ -85,10 +82,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 ### 3.5 Error: Exceed capacity
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
-
-{
-  "restaurantId": 1,
+Authorization: Bearer <paste bearer here>
   "tableId": 2,
   "reservationTime": "2025-12-15T19:00:00",
   "guests": 5,
@@ -99,10 +93,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 ### 3.6 Error: Outside hours
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
-
-{
-  "restaurantId": 1,
+Authorization: Bearer <paste bearer here>
   "tableId": 2,
   "reservationTime": "2025-12-15T17:00:00",
   "guests": 4,
@@ -112,21 +103,21 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 
 ### 3.7 View reservation
 GET http://localhost:8080/reservations/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 ### 3.8 Cancel reservation
 DELETE http://localhost:8080/reservations/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 ### 3.9 View customer reservations
 GET http://localhost:8080/customers/1/reservations
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 ### 4 Bonus 4 Review)
 ### 4.1 Review without completed reservation (should fail)
 POST http://localhost:8080/reviews
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 {
   "restaurantId": 1,
@@ -137,7 +128,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 ### 4.2 Reservation a new order id:2 (Bonus 3: protected, only after completed reservation)
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 {
   "restaurantId": 1,
@@ -150,12 +141,12 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 
 ### 4.3. Confiremd the order id:2 (PENDING → CONFIRMED)
 PATCH http://localhost:8080/reservations/2/confirm
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 ### 4.4 Compelted the order id:2 (CONFIRMED → Completed)
 @patchId = {{$random.int 1_999}}
 PATCH http://localhost:8080/reservations/2/complete
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 GET http://localhost:8080/reservations/2
 Authorization: Bearer eyJ...
@@ -163,7 +154,7 @@ Authorization: Bearer eyJ...
 ### 4.5 First review（201）
 POST http://localhost:8080/reviews
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 {
   "restaurantId": 1,
@@ -174,7 +165,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c
 ### 4.6 Second review
 POST http://localhost:8080/reviews
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODE0MDc3LCJleHAiOjE3NjQ5MDA0Nzd9.Tsa9RU66YFR5Pv4LN-Ld1HgsFriq0L3OeC_Aui2zulM
+Authorization: Bearer <paste bearer here>
 
 {
   "restaurantId": 1,
@@ -194,8 +185,7 @@ GET http://localhost:8080/h2-console
 ### 7.1 Invalid input
 POST http://localhost:8080/reservations
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6InRlc3R1c2VyIiwiaWF0IjoxNzY0ODEwMjE0LCJleHAiOjE3NjQ4OTY2MTR9.EVjJ3HNzC1ynAmgywm4zPqjlE1N3eS9QhnucFYeEsPc
-
+Authorization: Bearer <paste bearer here>
 {
   "restaurantId": 1,
   "tableId": 1,

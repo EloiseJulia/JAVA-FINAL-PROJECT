@@ -58,7 +58,6 @@ Persistence: JPA/Hibernate with H2 in-memory DB (data resets on restart; configu
 
 ### Focus: Service layer (business logic). Mockito for mocks, JUnit for assertions.
 ### Coverage: Happy paths, exceptions (conflicts, validations), edge cases (e.g., exactly at closing).
-### Why not more? Unit-focused; integration tests could be added.
 
 ## Documentation & Advanced (Bonus 4)
 
