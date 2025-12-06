@@ -15,6 +15,7 @@ import java.util.List;
 
 @Service
 public class ReservationService {
+
     @Autowired
     private ReservationRepository reservationRepository;
 
@@ -59,15 +60,49 @@ public class ReservationService {
                 .customerName(customer.getFirstName() + " " + customer.getLastName())
                 .build();
     }
+    public ReservationResponse getById(Long id) {
+        Reservation res = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found ID: " + id));
+        Table table = res.getTable();
+        Customer customer = res.getCustomer();
+        return ReservationResponse.builder()
+                .id(res.getId())
+                .date(res.getDate())
+                .startTime(res.getStartTime())
+                .status(res.getStatus())
+                .guests(res.getGuests())
+                .tableNumber(table.getTableNumber())
+                .customerName(customer.getFirstName() + " " + customer.getLastName())
+                .build();
+    }
+    public List<ReservationResponse> getByCustomerId(Long customerId) {
+        customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found ID: " + customerId));
 
-    // FIXED: Private method for Rule 2 (<5 lines)
+        return reservationRepository.findAllByCustomerIdOrderByDateDescStartTimeDesc(customerId)
+                .stream()
+                .map(res -> {
+                    Table table = res.getTable();
+                    Customer customer = res.getCustomer();
+                    return ReservationResponse.builder()
+                            .id(res.getId())
+                            .date(res.getDate())
+                            .startTime(res.getStartTime())
+                            .status(res.getStatus())
+                            .guests(res.getGuests())
+                            .tableNumber(table.getTableNumber())
+                            .customerName(customer.getFirstName() + " " + customer.getLastName())
+                            .build();
+                })
+                .toList();
+    }
+
     private void checkCapacity(int guests, int capacity) {
         if (guests > capacity) {
             throw new InvalidReservationException("Guests (" + guests + ") exceed table capacity (" + capacity + ")");
         }
     }
 
-    // FIXED: Private method for Rule 4 (<5 lines)
     private void checkPast(LocalDate date, LocalTime startTime) {
         LocalDateTime startDt = LocalDateTime.of(date, startTime);
         if (startDt.isBefore(LocalDateTime.now())) {
@@ -75,7 +110,6 @@ public class ReservationService {
         }
     }
 
-    // FIXED: Private method for Rule 1 (<15 lines, Java filter)
     private void checkOverlap(Long tableId, LocalDate date, LocalTime startTime, LocalTime endTime) {
         List<Reservation> existingReservations = reservationRepository.findAllByTableIdAndDate(tableId, date);
         for (Reservation existing : existingReservations) {
@@ -88,9 +122,10 @@ public class ReservationService {
         }
     }
 
-    // FIXED: Private method for Rule 3 (<5 lines)
     private void checkHours(LocalTime startTime, LocalTime endTime, Restaurant restaurant) {
-        if (startTime.isBefore(restaurant.getOpeningStart()) || endTime.isAfter(restaurant.getOpeningEnd())) {
+        if (startTime.isBefore(restaurant.getOpeningStart()) ||
+            startTime.isAfter(restaurant.getOpeningEnd()) ||
+            endTime.isAfter(restaurant.getOpeningEnd())) {
             throw new InvalidReservationException("Outside hours: " + restaurant.getOpeningStart() + " - " + restaurant.getOpeningEnd());
         }
     }

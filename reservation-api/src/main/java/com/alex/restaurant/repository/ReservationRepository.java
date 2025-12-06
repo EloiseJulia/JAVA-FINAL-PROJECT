@@ -7,7 +7,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
-        // FIXED: Simple method - Spring Data auto-generates JPQL for by-table/date; no
-        // custom syntax issues
-        List<Reservation> findAllByTableIdAndDate(Long tableId, LocalDate date);
+
+    List<Reservation> findAllByTableIdAndDate(Long tableId, LocalDate date);
+
+    List<Reservation> findAllByCustomerIdOrderByDateDescStartTimeDesc(Long customerId);
 }
