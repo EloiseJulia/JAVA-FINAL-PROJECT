@@ -10,7 +10,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class RestaurantRequest {
+public class CreateRestaurantRequest {
     // Name is optional in update
     @NotBlank(message = "Name is required")
     private String name;
@@ -27,5 +27,5 @@ public class RestaurantRequest {
     @NotNull(message = "Closetime is required")
     private LocalTime closeTime;
 
-    private List<TableRequest> tables;
+    private List<CreateTableRequest> tables;
 }

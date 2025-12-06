@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.restaurant.reservation_api.dto.request.RestaurantRequest;
+import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
 import com.restaurant.reservation_api.dto.response.AvailableTableResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.model.RestaurantModel;
@@ -49,7 +49,7 @@ public class RestaurantController {
     // Create new restaurant - POST /api/restaurants
     @PostMapping
     public ResponseEntity<RestaurantResponse> createRestaurant(
-            @Valid @RequestBody RestaurantRequest request) {
+            @Valid @RequestBody CreateRestaurantRequest request) {
         RestaurantResponse created = restaurantService.CreateRestaurant(request);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }

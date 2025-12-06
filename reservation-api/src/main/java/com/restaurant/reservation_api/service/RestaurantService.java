@@ -7,8 +7,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.restaurant.reservation_api.dto.request.RestaurantRequest;
-import com.restaurant.reservation_api.dto.request.TableRequest;
+import com.restaurant.reservation_api.dto.request.CreateRestaurantRequest;
+import com.restaurant.reservation_api.dto.request.CreateTableRequest;
 import com.restaurant.reservation_api.dto.response.AvailableTableResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.TableResponse;
@@ -48,7 +48,7 @@ public class RestaurantService {
     }
 
     // Create new restaurant with table
-    public RestaurantResponse CreateRestaurant(RestaurantRequest request) {
+    public RestaurantResponse CreateRestaurant(CreateRestaurantRequest request) {
         // Convert Request DTO to Entity
         RestaurantModel restaurant = new RestaurantModel();
         restaurant.setName(request.getName());

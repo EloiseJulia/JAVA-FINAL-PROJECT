@@ -16,7 +16,7 @@ public interface ReservationRepository extends JpaRepository<ReservationModel, L
 
     List<ReservationModel> findByDate(LocalDate date);
 
-    List<ReservationModel> findByTimeSegment(LocalTime timeSegment);
+    List<ReservationModel> findByTimeSegment(LocalTime time);
 
     List<ReservationModel> findByDinnerCount(Integer guestCount);
 

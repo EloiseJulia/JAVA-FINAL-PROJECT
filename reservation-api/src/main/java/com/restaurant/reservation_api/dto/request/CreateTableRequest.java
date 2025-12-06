@@ -7,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class TableRequest {
+public class CreateTableRequest {
     // Tablenumber is optional in update
     @NotBlank(message = "Tablenumber is required")
     private String tableNumber;

@@ -31,7 +31,7 @@ public class ReservationModel {
     private LocalDate date; // date
 
     @Column(nullable = false)
-    private LocalTime timeSegment; // time
+    private LocalTime time; // time
 
     @Column(nullable = false)
     private Integer guestCount; // How many people?
@@ -51,6 +51,7 @@ public class ReservationModel {
     @JoinColumn(name = "table_id", nullable = false)
     private TableModel table;
 
+    // Reservation Status
     public enum ReservationStatus {
         PENDING, CONFIRMED, CANCELLED, COMPLETED
     }
