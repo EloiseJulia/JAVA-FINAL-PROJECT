@@ -68,7 +68,7 @@ Authorization: Bearer {{adminToken}}
 ### 3. RESERVATION FLOW (Happy Path)
 ### ============================================================================
 
-### 3.1 Check Table Availability
+### 3.1 Check Table Availability (For pre-loaded Italian Bistro ID:1)
 GET {{baseUrl}}/restaurants/1/availability?date=2026-12-05&time=12:00
 
 ### 3.2 Make a Valid Reservation (Table 1, 2 people)
@@ -134,7 +134,7 @@ Authorization: Bearer {{userToken}}
 }
 
 ### 5.2 Over Capacity
-# Should return 409 Conflict
+# Should return 400 Bad Request (Per hints.md requirement)
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{userToken}}

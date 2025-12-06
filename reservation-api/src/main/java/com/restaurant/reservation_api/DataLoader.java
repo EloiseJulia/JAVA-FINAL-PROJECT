@@ -2,6 +2,7 @@ package com.restaurant.reservation_api;
 
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,9 @@ public class DataLoader implements CommandLineRunner {
     private final RestaurantRepository restaurantRepository;
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.admin.password:password123}")
+    private String adminPassword;
 
     public DataLoader(RestaurantRepository r, CustomerRepository c, PasswordEncoder p) {
         this.restaurantRepository = r;
@@ -34,7 +38,6 @@ public class DataLoader implements CommandLineRunner {
             t1.setTableNumber(1);
             t1.setCapacity(2);
             t1.setRestaurant(r1);
-
             RestaurantTable t2 = new RestaurantTable();
             t2.setTableNumber(2);
             t2.setCapacity(4);
@@ -47,7 +50,7 @@ public class DataLoader implements CommandLineRunner {
             c1.setLastName("Doe");
             c1.setEmail("john@test.com");
             c1.setPhoneNumber("555-0000");
-            c1.setPassword(passwordEncoder.encode("password123"));
+            c1.setPassword(passwordEncoder.encode(adminPassword));
             c1.setRole(UserRole.ROLE_ADMIN.name());
             customerRepository.save(c1);
         }
