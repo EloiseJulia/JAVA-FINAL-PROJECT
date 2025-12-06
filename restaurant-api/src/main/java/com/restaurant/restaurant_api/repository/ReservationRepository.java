@@ -1,7 +1,12 @@
 package com.restaurant.restaurant_api.repository;
 
+import com.restaurant.restaurant_api.model.entity.Customer;
 import com.restaurant.restaurant_api.model.entity.Reservation;
+import com.restaurant.restaurant_api.model.entity.Restaurant;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
@@ -10,4 +15,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findByCustomerId(Long customerId);
 
     List<Reservation> findByCustomerIdAndRestaurantId(Long customerId, Long restaurantId);
+
+    List<Reservation> findByRestaurantAndDateTime(Restaurant restaurant, LocalDateTime dateTime);
+
+    List<Reservation> findByRestaurant(Restaurant restaurant);
+
+    List<Reservation> findByCustomer(Customer customer);
+
 }

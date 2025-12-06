@@ -10,4 +10,6 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
     List<Restaurant> findByAddressContaining(String address);
 
     List<Restaurant> findByPhoneContaining(String phone);
+
+    boolean existsByName(String name);
 }

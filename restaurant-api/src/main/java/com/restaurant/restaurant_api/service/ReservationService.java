@@ -1,30 +1,23 @@
 package com.restaurant.restaurant_api.service;
 
 import com.restaurant.restaurant_api.model.entity.Reservation;
-import com.restaurant.restaurant_api.repository.ReservationRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import com.restaurant.restaurant_api.model.entity.Customer;
+import com.restaurant.restaurant_api.model.entity.Restaurant;
 
-@Service
-public class ReservationService {
+import java.util.List;
+import java.util.Optional;
 
-    private final ReservationRepository reservationRepository;
+public interface ReservationService {
 
-    @Autowired
-    public ReservationService(ReservationRepository reservationRepository) {
-        this.reservationRepository = reservationRepository;
-    }
+    Reservation createReservation(Reservation reservation);
 
-    public Reservation createReservation(Reservation reservation) {
-        // 业务验证待添加
+    void cancelReservation(Long reservationId);
 
-        return reservationRepository.save(reservation);
-    }
+    List<Reservation> getAllReservations();
 
-    public void cancelReservation(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new RuntimeException("Reservation not found"));
+    List<Reservation> getReservationsByRestaurant(Restaurant restaurant);
 
-        reservationRepository.delete(reservation);
-    }
+    List<Reservation> getReservationsByCustomer(Customer customer);
+
+    Optional<Reservation> getReservationById(Long reservationId);
 }

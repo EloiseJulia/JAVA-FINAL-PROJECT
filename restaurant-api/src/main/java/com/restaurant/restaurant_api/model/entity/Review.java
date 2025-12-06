@@ -1,6 +1,7 @@
 package com.restaurant.restaurant_api.model.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "reviews")
@@ -27,12 +28,20 @@ public class Review {
     @JoinColumn(name = "reservation_id")
     private Reservation reservation;
 
+    @Column(name = "review_date")
+    private LocalDate reviewDate;
+
     public Review() {
     }
 
-    public Review(Integer rating, String comment) {
+    public Review(Integer rating, String comment, Customer customer, Restaurant restaurant, Reservation reservation,
+            LocalDate reviewDate) {
         this.rating = rating;
         this.comment = comment;
+        this.customer = customer;
+        this.restaurant = restaurant;
+        this.reservation = reservation;
+        this.reviewDate = reviewDate;
     }
 
     public Long getId() {
@@ -77,5 +86,13 @@ public class Review {
 
     public void setReservation(Reservation reservation) {
         this.reservation = reservation;
+    }
+
+    public LocalDate getReviewDate() {
+        return reviewDate;
+    }
+
+    public void setReviewDate(LocalDate reviewDate) {
+        this.reviewDate = reviewDate;
     }
 }
