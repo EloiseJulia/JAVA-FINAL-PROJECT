@@ -1,8 +1,8 @@
 // controller/TableController.java
 package com.restaurant.controller;
 
-import com.restaurant.dto.ApiResponse;
-import com.restaurant.dto.TableResponse;
+import com.restaurant.dto.response.ApiResponse;
+import com.restaurant.dto.response.TableResponse;
 import com.restaurant.service.TableService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

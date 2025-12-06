@@ -1,11 +1,11 @@
 // controller/ReservationController.java
 package com.restaurant.controller;
 
-import com.restaurant.dto.CreateReservationRequest;
-import com.restaurant.dto.UpdateReservationRequest;
-import com.restaurant.dto.ApiResponse;
-import com.restaurant.dto.AvailabilityResponse;
-import com.restaurant.dto.ReservationResponse;
+import com.restaurant.dto.request.CreateReservationRequest;
+import com.restaurant.dto.request.UpdateReservationRequest;
+import com.restaurant.dto.response.ApiResponse;
+import com.restaurant.dto.response.AvailabilityResponse;
+import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;

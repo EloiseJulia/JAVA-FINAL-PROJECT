@@ -1,9 +1,9 @@
 // controller/CustomerController.java
 package com.restaurant.controller;
 
-import com.restaurant.dto.CreateCustomerRequest;
-import com.restaurant.dto.ApiResponse;
-import com.restaurant.dto.CustomerResponse;
+import com.restaurant.dto.request.CreateCustomerRequest;
+import com.restaurant.dto.response.ApiResponse;
+import com.restaurant.dto.response.CustomerResponse;
 import com.restaurant.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
