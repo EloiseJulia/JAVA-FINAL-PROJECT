@@ -1,5 +1,7 @@
 package com.restaurant.reservation_api.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,6 +25,12 @@ public class ReviewController {
         this.reviewService = reviewService;
     }
 
+    @GetMapping
+    public ResponseEntity<List<ReviewResponse>> getRestaurantReviews(
+            @RequestParam Long restaurantId) {
+        return ResponseEntity.ok(reviewService.getReviewsByRestaurant(restaurantId));
+    }
+
     @PostMapping
     public ResponseEntity<ReviewResponse> addReview(
             @RequestBody @Valid ReviewRequest request,
@@ -30,5 +38,14 @@ public class ReviewController {
 
         ReviewResponse response = reviewService.createReview(request, userDetails.getUsername());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteReview(
+            @PathVariable Long id,
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails userDetails) {
+
+        reviewService.deleteReview(id, userDetails.getUsername());
+        return ResponseEntity.noContent().build();
     }
 }

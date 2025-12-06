@@ -258,3 +258,20 @@ Authorization: Bearer {{tokenB}}
     "rating": 1,
     "comment": "Never ate here, but I want to complain."
 }
+
+### 5.6 View Reviews for the Restaurant
+# Expect: 200 OK
+# Logic: Should show the review Alice just wrote
+GET {{baseUrl}}/reviews?restaurantId=1
+Authorization: Bearer {{tokenA}}
+
+### 5.7 [Security Check] Bob tries to delete Alice's review
+# Expect: 403 Forbidden
+# Logic: Bob is not the owner nor admin
+DELETE {{baseUrl}}/reviews/1
+Authorization: Bearer {{tokenB}}
+
+### 5.8 [Success] Alice deletes her own review
+# Expect: 204 No Content
+DELETE {{baseUrl}}/reviews/1
+Authorization: Bearer {{tokenA}}
