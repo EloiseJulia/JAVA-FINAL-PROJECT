@@ -3,6 +3,7 @@ package com.restaurant.reservation_api.service;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.model.*;
 import com.restaurant.reservation_api.repository.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,16 +87,17 @@ class ReservationServiceTest {
     }
 
     @Test
-    void createReservation_CapacityExceeded_ThrowsConflict() {
+    void createReservation_CapacityExceeded_ThrowsValidation() {
         CreateReservationRequest request = new CreateReservationRequest(
                 CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
 
         when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
-        assertThrows(ConflictException.class, () -> {
+        assertThrows(ValidationException.class, () -> {
             reservationService.createReservation(request);
         });
+
         verify(reservationRepository, never()).findPotentialConflictsForTable(any(), any(), any(), any());
     }
 
