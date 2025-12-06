@@ -1,60 +1,79 @@
 ### Configuration
 @baseUrl = http://localhost:8080/api
-@email = student_{{$randomInt}}@university.com
-@password = securePass123!
 
 ### ============================================================================
-### AUTHENTICATION (Customer Service)
+### 1. SETUP ACTORS (Admin, User A, User B)
 ### ============================================================================
 
-### 1. Register New Customer
-# Expect: 201 Created
-POST {{baseUrl}}/auth/register
-Content-Type: application/json
-
-{
-    "userName": "Test Student",
-    "email": "{{email}}",
-    "password": "{{password}}"
-}
-
-### 2. Login User (Get Token)
-# Expect: 200 OK
-# Note: The token will be automatically captured in the @authToken variable below
-# @name login
+### 1.1 Login Admin (Pre-seeded in DataInitializer)
+# @name adminLogin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "email": "{{email}}",
-    "password": "{{password}}"
+    "email": "admin@restaurant.com",
+    "password": "admin123"
 }
 
-### 3. Capture Token
-@authToken = {{login.response.body.token}}
+### Capture Admin Token
+@adminToken = {{adminLogin.response.body.token}}
+
+### 1.2 Register User A (Alice)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "userName": "Alice",
+    "email": "alice@test.com",
+    "password": "password123"
+}
+
+### 1.3 Login User A
+# @name loginA
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "alice@test.com",
+    "password": "password123"
+}
+
+### Capture Token A
+@tokenA = {{loginA.response.body.token}}
+
+### 1.4 Register User B (Bob)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "userName": "Bob",
+    "email": "bob@test.com",
+    "password": "password123"
+}
+
+### 1.5 Login User B
+# @name loginB
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "bob@test.com",
+    "password": "password123"
+}
+
+### Capture Token B
+@tokenB = {{loginB.response.body.token}}
 
 
 ### ============================================================================
-### RESTAURANTS (Restaurant Service)
+### 2. RESERVATION FLOWS & SECURITY CHECKS
 ### ============================================================================
 
-### 4. Get All Restaurants
-# Expect: 200 OK
-# Should return list including "Pasta Palace"
-GET {{baseUrl}}/restaurants
-Authorization: Bearer {{authToken}}
-
-
-### ============================================================================
-### RESERVATIONS (Reservation Service)
-### ============================================================================
-
-### 5. Create Reservation - Happy Path (Small Table)
-# Expect: 201 Created
-# Logic: Should automatically assign a 2-seater table (e.g., A1)
+### 2.1 User A Creates a Reservation
+# @name createResA
 POST {{baseUrl}}/reservations
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{tokenA}}
 
 {
     "restaurantId": 1,
@@ -62,55 +81,88 @@ Authorization: Bearer {{authToken}}
     "guestCount": 2
 }
 
-### 6. Get My Reservations
-# Expect: 200 OK
-# Should return the reservation created above
-GET {{baseUrl}}/reservations
-Authorization: Bearer {{authToken}}
+### Capture Reservation ID A
+@resId_A = {{createResA.response.body.id}}
 
-### 7. Test Automatic Table Assignment (Conflict Resolution)
-# Expect: 201 Created
-# Logic: Since A1 is taken at this time, system should automatically assign A2
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-Authorization: Bearer {{authToken}}
+### 2.2 [Security Check] User B tries to Cancel User A's Reservation
+# Expect: 403 Forbidden (AccessDeniedException)
+# Logic: Bob cannot cancel Alice's reservation
+DELETE {{baseUrl}}/reservations/{{resId_A}}
+Authorization: Bearer {{tokenB}}
 
-{
-    "restaurantId": 1,
-    "reservationTime": "2025-12-25 18:00:00",
-    "guestCount": 2
-}
-
-### 8. Test Larger Party Size (Capacity Check)
-# Expect: 201 Created
-# Logic: 5 people don't fit in A1/A2, system should assign the 6-seater table (e.g., B1)
-POST {{baseUrl}}/reservations
-Content-Type: application/json
-Authorization: Bearer {{authToken}}
-
-{
-    "restaurantId": 1,
-    "reservationTime": "2025-12-25 18:00:00",
-    "guestCount": 5
-}
-
-### 9. Cancel Reservation
+### 2.3 [Security Check] Admin Cancels User A's Reservation
 # Expect: 204 No Content
-# Note: Replace '1' with a real ID from step 6 if needed
-DELETE {{baseUrl}}/reservations/1
-Authorization: Bearer {{authToken}}
+# Logic: Admin has SUPER privileges and can cancel ANY reservation
+DELETE {{baseUrl}}/reservations/{{resId_A}}
+Authorization: Bearer {{adminToken}}
 
-
-### ============================================================================
-### ERROR SCENARIOS (Validation & Business Rules)
-### ============================================================================
-
-### 10. Test Past Date Validation
-# Expect: 400 Bad Request
-# Logic: @Future validation should fail
+### 2.4 User B Creates a Reservation
+# @name createResB
 POST {{baseUrl}}/reservations
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{tokenB}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-26 19:00:00",
+    "guestCount": 4
+}
+
+### Capture Reservation ID B
+@resId_B = {{createResB.response.body.id}}
+
+### 2.5 User B Cancels their OWN Reservation
+# Expect: 204 No Content
+# Logic: Users can always cancel their own pending reservations
+DELETE {{baseUrl}}/reservations/{{resId_B}}
+Authorization: Bearer {{tokenB}}
+
+
+### ============================================================================
+### 3. ADMIN DASHBOARD & DATA VISIBILITY
+### ============================================================================
+
+### 3.1 [RBAC] Admin View ALL Reservations
+# Expect: 200 OK
+# Logic: Should return list of ALL reservations (Alice's cancelled one and Bob's cancelled one)
+GET {{baseUrl}}/reservations/all
+Authorization: Bearer {{adminToken}}
+
+### 3.2 [RBAC] User A Try to View ALL Reservations
+# Expect: 403 Forbidden
+# Logic: Regular users cannot access the admin dashboard
+GET {{baseUrl}}/reservations/all
+Authorization: Bearer {{tokenA}}
+
+### 3.3 User A View OWN Reservations
+# Expect: 200 OK
+# Logic: Alice should see her history (including the one cancelled by Admin)
+GET {{baseUrl}}/reservations
+Authorization: Bearer {{tokenA}}
+
+
+### ============================================================================
+### 4. BUSINESS RULES & ERROR HANDLING
+### ============================================================================
+
+### 4.1 Test Opening Hours (Closed Time)
+# Expect: 400 Bad Request
+# Logic: 03:00 AM is outside operating hours
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{tokenA}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-25 03:00:00",
+    "guestCount": 2
+}
+
+### 4.2 Test Past Date
+# Expect: 400 Bad Request
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{tokenA}}
 
 {
     "restaurantId": 1,
@@ -118,25 +170,27 @@ Authorization: Bearer {{authToken}}
     "guestCount": 2
 }
 
-### 11. Test Invalid Login
-# Expect: 400 Bad Request or 401 Unauthorized
-POST {{baseUrl}}/auth/login
-Content-Type: application/json
-
-{
-    "email": "{{email}}",
-    "password": "wrongpassword"
-}
-
-### 12. Test Capacity Exceeded (Optional Bonus Test)
-# Expect: 409 Conflict
-# Logic: Asking for 20 people when max table size is 6
+### 4.3 Test Capacity Limit (Auto-assign Logic)
+# Expect: 201 Created (Should assign the largest table B1)
 POST {{baseUrl}}/reservations
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{tokenA}}
 
 {
     "restaurantId": 1,
-    "reservationTime": "2025-12-25 18:00:00",
+    "reservationTime": "2025-12-28 18:00:00",
+    "guestCount": 6
+}
+
+### 4.4 Test Exceeding Capacity
+# Expect: 409 Conflict
+# Logic: 20 people -> No table fits -> Error
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{tokenA}}
+
+{
+    "restaurantId": 1,
+    "reservationTime": "2025-12-28 18:00:00",
     "guestCount": 20
 }
