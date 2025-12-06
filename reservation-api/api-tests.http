@@ -1,5 +1,5 @@
 ### [C8.1] Create a New Restaurant (Success)
-# POST http://localhost:8080/api/restaurants
+# 创建 ID=1 的餐厅，包含容量为 2, 4, 6 的桌子
 POST http://localhost:8080/api/restaurants
 Content-Type: application/json
 
@@ -25,10 +25,80 @@ Content-Type: application/json
   ]
 }
 
+---
+
 ### [C8.2] Get All Restaurants
-# GET http://localhost:8080/api/restaurants
+# 验证 C8.1 创建的餐厅是否存在
 GET http://localhost:8080/api/restaurants
 
+---
+
 ### [C8.3] Get Single Restaurant by ID (Use the ID from C8.1 Response)
-# Replace {id} with the actual ID returned from C8.1
+# 假设餐厅 ID=1
 GET http://localhost:8080/api/restaurants/1
+
+---
+
+### [C10.1] Create a New Customer
+# 创建 ID=1 的客户
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phone": "555-888-9999"
+}
+
+---
+
+### [C10.2] Get Customer by ID
+# 验证 C10.1 创建的客户是否存在
+GET http://localhost:8080/api/customers/1
+
+---
+
+### [C10.3] Create Initial Reservation (Table 2 - 4 guests)
+# 创建第一次预订：客户 1，餐厅 1，预订 4 位客人。
+# 目标：应该分配给 Table 2 (容量 4)。
+# 注意: `{{$datetime iso8601 'PT1H'}}` 会自动生成当前时间后一小时的 ISO 8601 格式时间。
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationTime": "{{$datetime iso8601 'PT1H'}}", 
+  "numberOfGuests": 4
+}
+
+---
+
+### [C10.4] Create Conflicting Reservation (Table 2 - 2 guests, same time)
+# 创建第二次预订：客户 1，餐厅 1，预订 2 位客人，时间与 C10.3 冲突。
+# 目标：Table 2 (容量 4) 在冲突时段被占用，系统应选择 Table 1 (容量 2)。
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationTime": "{{$datetime iso8601 'PT1H'}}",
+  "numberOfGuests": 2
+}
+
+---
+
+### [C10.5] Create Reservation for large party (Table 3 - 6 guests, non-conflicting time)
+# 创建第三次预订：预订 6 位客人。
+# 目标：应该分配给 Table 3 (容量 6)。时间设置为当前时间后 3 小时，确保不冲突。
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationTime": "{{$datetime iso8601 'PT3H'}}", 
+  "numberOfGuests": 6
+}

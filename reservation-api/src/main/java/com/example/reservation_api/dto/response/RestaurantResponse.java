@@ -1,9 +1,10 @@
 package com.example.reservation_api.dto.response;
 
-import lombok.Builder; 
-import lombok.Data;
 import java.time.LocalTime;
 import java.util.List;
+
+import lombok.Builder;
+import lombok.Data;
 
 @Data
 @Builder // Builder 模式简化了创建 Response 对象的过程
