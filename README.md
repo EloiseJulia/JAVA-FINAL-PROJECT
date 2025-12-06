@@ -89,7 +89,7 @@ This project demonstrates enterprise-level application development, featuring se
 
 The application follows a strict **N-Tier Architecture** to ensure separation of concerns and maintainability.
 
-![Architecture Diagram](docs/images/image1.png)
+![](C:\Users\ELVIS\Desktop\java-final-project\docs\image.png)
 
 ### Key Design Patterns
 
@@ -113,12 +113,15 @@ The application follows a strict **N-Tier Architecture** to ensure separation of
 We provide a PowerShell script to automate the entire startup process, including cleaning old data, seeding fresh restaurant data, and launching both servers.
 
 1. Open PowerShell in the project root.
+
 2. Run the script:
    
    ```powershell
    ./start_project.ps1
    ```
+
 3. The script will:
+   
    - Reset the database.
    - Start the Backend (Spring Boot).
    - Seed initial data (3 Restaurants, Admin Account).

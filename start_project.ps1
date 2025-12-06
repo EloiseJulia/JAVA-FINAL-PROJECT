@@ -3,8 +3,6 @@
 Write-Host "🚀 Starting Reservation System..." -ForegroundColor Cyan
 
 # 0. Pre-flight Cleanup (Kill previous instances if running)
-# This is a simple attempt to free up resources. 
-# If ports are occupied by other apps, this might not be enough, but it helps.
 Write-Host "--> Checking for existing processes..." -ForegroundColor Gray
 Get-Process -Name "java", "node" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "" } | Stop-Process -Force -ErrorAction SilentlyContinue
 
@@ -25,7 +23,6 @@ $backendProcess = Start-Process -FilePath "mvn.cmd" -ArgumentList "spring-boot:r
 
 # 3. Wait for Backend to be ready & Run Seed Data
 Write-Host "--> Waiting for Backend to Initialize..." -ForegroundColor Gray
-# We use the seed script to wait, as it has a built-in check loop
 Write-Host "--> Seeding Data (Creating Restaurants)..." -ForegroundColor Yellow
 try {
     # Run init_data.ps1. It waits for port 8080 then creates data.
