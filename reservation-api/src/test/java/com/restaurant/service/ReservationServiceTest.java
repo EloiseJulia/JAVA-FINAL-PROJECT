@@ -75,6 +75,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationSuccess() {
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
@@ -95,6 +96,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationWhenCapacityExceeded() {
         validRequest.numGuests = 999;
 
@@ -107,6 +109,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationWhenTimeOverlaps() {
         Reservation existingReservation = new Reservation();
         existingReservation.setId(1L);
@@ -126,6 +129,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationInThePast() {
         validRequest.date = LocalDate.now().minusDays(1);
 
@@ -138,6 +142,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationOutsideOpeningHoursBefore() {
         validRequest.time = LocalTime.of(9, 0); // Before 11:00 opening
 
@@ -150,6 +155,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationOutsideOpeningHoursAfter() {
         validRequest.time = LocalTime.of(23, 0);
         validRequest.durationMinutes = 120; // Ends at 01:00 (after 23:00 close)
@@ -163,6 +169,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationWhenRestaurantNotFound() {
         when(restaurantRepository.findById(1L)).thenReturn(Optional.empty());
 
@@ -171,6 +178,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationWithNullCustomerId() {
         validRequest.customerId = null;
 
@@ -179,6 +187,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testFindByIdNotFound() {
         when(reservationRepository.findById(9999L)).thenReturn(Optional.empty());
 
@@ -187,6 +196,7 @@ public class ReservationServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCancelReservationSuccess() {
         Reservation reservation = new Reservation();
         reservation.setId(1L);
