@@ -1,6 +1,6 @@
 package com.restaurant.service;
 
-import com.restaurant.DTO.request.CreateReservationRequest;
+import com.restaurant.DTO.request.ReservationRequest;
 import com.restaurant.DTO.response.CustomerResponse;
 import com.restaurant.DTO.response.ReservationResponse;
 import com.restaurant.DTO.response.RestaurantSummary;
@@ -38,7 +38,7 @@ public class ReservationService {
     }
 
     @Transactional
-    public ReservationResponse createReservation(CreateReservationRequest request) {
+    public ReservationResponse createReservation(ReservationRequest request) {
         // 1. Validate reservation time
         validateReservationTime(request.getReservationTime());
 

@@ -1,6 +1,6 @@
 package com.restaurant.service;
 
-import com.restaurant.DTO.request.CreateCustomerRequest;
+import com.restaurant.DTO.request.CustomerRequest;
 import com.restaurant.DTO.response.CustomerResponse;
 import com.restaurant.exception.ConflictException;
 import com.restaurant.exception.ResourceNotFoundException;
@@ -22,7 +22,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerResponse createCustomer(CreateCustomerRequest request) {
+    public CustomerResponse createCustomer(CustomerRequest request) {
         if (customerRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new ConflictException("Customer with email '" + request.getEmail() + "' already exists");
         }
@@ -53,7 +53,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerResponse updateCustomer(Long id, CreateCustomerRequest request) {
+    public CustomerResponse updateCustomer(Long id, CustomerRequest request) {
         Customer existingCustomer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
 

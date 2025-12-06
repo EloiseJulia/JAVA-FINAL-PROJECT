@@ -1,6 +1,6 @@
 package com.restaurant.service;
 
-import com.restaurant.DTO.request.CreateRestaurantRequest;
+import com.restaurant.DTO.request.RestaurantRequest;
 import com.restaurant.DTO.response.RestaurantResponse;
 import com.restaurant.DTO.response.TableSummary;
 import com.restaurant.exception.ConflictException;
@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class RestaurantService {
-
     private final RestaurantRepo restaurantRepository;
     private final TableRepo tableRepository;
 
@@ -27,7 +26,7 @@ public class RestaurantService {
     }
 
     @Transactional
-    public RestaurantResponse createRestaurant(CreateRestaurantRequest request) {
+    public RestaurantResponse createRestaurant(RestaurantRequest request) {
         if (restaurantRepository.findByNameIgnoreCase(request.getName()).isPresent()) {
             throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists");
         }
@@ -71,7 +70,7 @@ public class RestaurantService {
     }
 
     @Transactional
-    public RestaurantResponse updateRestaurant(Long id, CreateRestaurantRequest request) {
+    public RestaurantResponse updateRestaurant(Long id, RestaurantRequest request) {
         Restaurant existingRestaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + id));
 
