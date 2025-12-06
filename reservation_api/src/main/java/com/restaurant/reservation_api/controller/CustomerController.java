@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.model.dto.CustomerResponseDTO;
 import com.restaurant.reservation_api.model.entity.Customer;
 import com.restaurant.reservation_api.model.entity.Reservation;
 import com.restaurant.reservation_api.service.CustomerService;
@@ -29,9 +30,13 @@ public class CustomerController {
         return new ResponseEntity<>(newCustomer, HttpStatus.CREATED);
     }
 
+// CustomerController.java
+
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomer(@PathVariable Long id) {
-        return ResponseEntity.ok(customerService.getCustomerById(id));
+    public ResponseEntity<CustomerResponseDTO> getCustomer(@PathVariable Long id) {
+        Customer customer = customerService.getCustomerById(id);
+        // 转换 Entity -> DTO
+        return ResponseEntity.ok(new CustomerResponseDTO(customer)); 
     }
 
     // 获取客户的历史预订
