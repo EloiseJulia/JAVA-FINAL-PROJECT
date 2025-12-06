@@ -7,10 +7,13 @@ import com.restaurant.model.Reservation;
 import com.restaurant.service.ReservationService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -20,9 +23,9 @@ public class ReservationController {
     private ReservationService reservationService;
 
     @PostMapping
-    public ResponseEntity<ReservationResponse> createReservation(@RequestBody CreateReservationRequest request) {
+    public ResponseEntity<ReservationResponse> createReservation(@RequestBody @Valid CreateReservationRequest request) {
         Reservation reservation = reservationService.createReservation(request);
-        return ResponseEntity.ok(new ReservationResponse(reservation));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ReservationResponse(reservation));
     }
 
     @GetMapping("/{id}")
@@ -32,11 +35,14 @@ public class ReservationController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Reservation>> getReservationsByCustomer(
+    public ResponseEntity<List<ReservationResponse>> getReservationsByCustomer(
             @RequestParam(required = false) Long customerId) {
         if (customerId != null) {
             List<Reservation> reservations = reservationService.getReservationsByCustomerId(customerId);
-            return ResponseEntity.ok(reservations);
+            List<ReservationResponse> responses = reservations.stream()
+                    .map(ReservationResponse::new)
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(responses);
         }
         throw new InvalidReservationException("Customer ID is required");
     }

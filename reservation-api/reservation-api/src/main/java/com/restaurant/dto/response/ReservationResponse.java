@@ -77,12 +77,12 @@ public class ReservationResponse {
         this.reservationDate = reservationDate;
     }
 
-    public LocalTime getStarTime() {
+    public LocalTime getStartTime() {
         return startTime;
     }
 
-    public void setStarTime(LocalTime starTime) {
-        this.startTime = starTime;
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
     }
 
     public LocalTime getEndTime() {
@@ -157,11 +157,11 @@ public class ReservationResponse {
         this.specialRequests = specialRequests;
     }
 
-    public String getCancellationReson() {
+    public String getCancellationReason() {
         return cancellationReason;
     }
 
-    public void setCancellationReson(String cancellationReson) {
-        this.cancellationReason = cancellationReson;
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
     }
 }
