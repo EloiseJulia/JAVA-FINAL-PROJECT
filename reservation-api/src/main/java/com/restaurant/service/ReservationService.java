@@ -44,9 +44,18 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse createReservation(ReservationRequest request) {
-        Restaurant restaurant = restaurantRepository.findById(request.restaurantId())
+        Long restaurantId = request.restaurantId();
+        if (restaurantId == null) {
+            throw new BadRequestException("Restaurant ID is required");
+        }
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
-        Customer customer = customerRepository.findById(request.customerId())
+
+        Long customerId = request.customerId();
+        if (customerId == null) {
+            throw new BadRequestException("Customer ID is required");
+        }
+        Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
         validateOpeningHours(request.date(), request.time(), restaurant);
@@ -61,11 +70,15 @@ public class ReservationService {
         reservation.setCustomer(customer);
         reservation.setTable(table);
 
-        return mapToResponse(reservationRepository.save(reservation));
+        Reservation savedReservation = reservationRepository.save(reservation);
+        return mapToResponse(savedReservation);
     }
 
     @Transactional
     public void cancelReservation(Long id) {
+        if (id == null) {
+            throw new BadRequestException("Reservation ID required");
+        }
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
@@ -80,10 +93,20 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse updateStatus(Long id, ReservationStatus status) {
+        if (id == null) {
+             throw new BadRequestException("Reservation ID required");
+        }
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
-        ReservationStatus current = reservation.getStatus();
+        validateStatusTransition(reservation.getStatus(), status);
+
+        reservation.setStatus(status);
+        Reservation savedReservation = reservationRepository.save(reservation);
+        return mapToResponse(savedReservation);
+    }
+
+    private void validateStatusTransition(ReservationStatus current, ReservationStatus status) {
         if (current == ReservationStatus.CANCELLED) {
             throw new ConflictException("Cannot update a cancelled reservation");
         }
@@ -99,12 +122,12 @@ public class ReservationService {
         if (status == ReservationStatus.COMPLETED && current != ReservationStatus.CONFIRMED) {
             throw new ConflictException("Only confirmed reservations can be completed");
         }
-
-        reservation.setStatus(status);
-        return mapToResponse(reservationRepository.save(reservation));
     }
 
     public List<ReservationResponse> getReservationsByCustomer(Long customerId) {
+        if (customerId == null) {
+            throw new BadRequestException("Customer ID required");
+        }
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found");
         }
@@ -114,6 +137,9 @@ public class ReservationService {
     }
 
     public ReservationResponse getReservationById(Long id) {
+        if (id == null) {
+            throw new BadRequestException("Reservation ID required");
+        }
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
         return mapToResponse(reservation);
@@ -131,7 +157,11 @@ public class ReservationService {
     }
 
     private RestaurantTable findAvailableTable(Restaurant restaurant, LocalDate date, LocalTime time, Integer guests) {
-        return tableRepository.findByRestaurantId(restaurant.getId()).stream()
+        Long restaurantId = restaurant.getId();
+        if (restaurantId == null) {
+             throw new ResourceNotFoundException("Restaurant ID cannot be null");
+        }
+        return tableRepository.findByRestaurantId(restaurantId).stream()
                 .filter(table -> table.getCapacity() >= guests)
                 .filter(table -> isTableFree(table, date, time))
                 .findFirst()
@@ -139,7 +169,11 @@ public class ReservationService {
     }
 
     private boolean isTableFree(RestaurantTable table, LocalDate date, LocalTime time) {
-        List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(table.getId(), date);
+        Long tableId = table.getId();
+        if (tableId == null) {
+            return false; // Or throw exception
+        }
+        List<Reservation> existingReservations = reservationRepository.findByTableIdAndReservationDate(tableId, date);
 
         for (Reservation res : existingReservations) {
             if (res.getStatus() == ReservationStatus.CANCELLED) {
@@ -156,13 +190,17 @@ public class ReservationService {
     }
 
     private ReservationResponse mapToResponse(Reservation res) {
+        RestaurantTable table = res.getTable();
+        Customer customer = res.getCustomer();
+        Restaurant restaurant = table.getRestaurant();
+        
         return new ReservationResponse(
                 res.getId(),
-                res.getTable().getRestaurant().getId(),
-                res.getTable().getRestaurant().getName(),
-                res.getCustomer().getId(),
-                res.getCustomer().getFirstName(),
-                res.getTable().getTableNumber(),
+                restaurant.getId(),
+                restaurant.getName(),
+                customer.getId(),
+                customer.getFirstName(),
+                table.getTableNumber(),
                 res.getReservationDate(),
                 res.getReservationTime(),
                 res.getGuestCount(),

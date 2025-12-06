@@ -18,7 +18,8 @@ import java.util.function.Function;
 public class JwtService {
 
     private static final String SECRET_KEY = "6B58703273357638792F423F4528482B4D6251655468576D5A7134743777217A";
-    private static final long EXPIRATION_MS = 1000 * 60 * 60 * 24;
+    private static final long ONE_DAY_MS = 1000 * 60 * 60 * 24;
+    private static final long EXPIRATION_MS = ONE_DAY_MS;
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);

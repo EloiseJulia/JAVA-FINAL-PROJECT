@@ -30,6 +30,8 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
+    private static final int TIME_SLOT_INTERVAL = 1;
+
     public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository) {
         this.restaurantRepository = restaurantRepository;
         this.reservationRepository = reservationRepository;
@@ -102,7 +104,7 @@ public class RestaurantService {
         LocalTime cursor = open;
         while (!cursor.plusHours(DINING_DURATION_HOURS).isAfter(close)) {
             slots.add(cursor);
-            cursor = cursor.plusHours(1);
+            cursor = cursor.plusHours(TIME_SLOT_INTERVAL);
         }
         return slots;
     }
