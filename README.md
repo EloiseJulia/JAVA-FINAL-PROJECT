@@ -85,11 +85,11 @@ This project demonstrates enterprise-level application development, featuring se
 
 ---
 
-## Architecture（Backend Structure)
+## Architecture
 
 The application follows a strict **N-Tier Architecture** to ensure separation of concerns and maintainability.
 
-<img src="file:///C:/Users/ELVIS/Desktop/java-final-project/docs/image.png" title="" alt="" data-align="left">
+<img src="./docs/images/image1.png" alt="Architecture Diagram" width="800" />
 
 ### Key Design Patterns
 
