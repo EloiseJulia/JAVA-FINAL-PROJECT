@@ -2,7 +2,6 @@ package com.restaurant.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.restaurant.dto.request.CreateReservationRequest;
-import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.model.*;
 import com.restaurant.service.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -33,7 +31,6 @@ class ReservationControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
     private ReservationService reservationService;
 
     private CreateReservationRequest validRequest;
@@ -41,6 +38,7 @@ class ReservationControllerTest {
 
     @BeforeEach
     void setUp() {
+        reservationService = mock(ReservationService.class);
         validRequest = new CreateReservationRequest();
         validRequest.restaurantId = 1L;
         validRequest.tableId = 1L;
@@ -59,6 +57,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationSuccess() throws Exception {
         when(reservationService.create(any(CreateReservationRequest.class))).thenReturn(mockReservation);
 
@@ -72,6 +71,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationWithNullCustomerId() throws Exception {
         validRequest.customerId = null;
 
@@ -83,6 +83,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateReservationWithNegativeGuests() throws Exception {
         validRequest.numGuests = -5;
 
@@ -122,6 +123,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testGetCustomerReservationHistory() throws Exception {
         Reservation res2 = new Reservation();
         res2.setId(2L);
@@ -137,6 +139,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testGetRestaurantAvailability() throws Exception {
         when(reservationService.findRestaurantAvailability(1L, LocalDate.now().plusDays(1)))
                 .thenReturn(List.of(mockReservation));
