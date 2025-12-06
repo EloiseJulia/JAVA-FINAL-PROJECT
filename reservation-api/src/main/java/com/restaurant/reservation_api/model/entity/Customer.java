@@ -27,6 +27,8 @@ public class Customer {
     private String email;
 
     @NotBlank(message = "Phone is required")
+    // Pattern matches Constants.PHONE_PATTERN (MIN_PHONE_LENGTH=10, MAX_PHONE_LENGTH=15)
+    // Cannot use constant directly due to Java annotation compile-time constant requirement
     @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Invalid phone number format")
     @Column(nullable = false)
     private String phone;
