@@ -135,7 +135,7 @@ public class ReservationService {
     }
 
     private boolean intervalsOverlap(LocalDateTime start1, LocalDateTime end1, LocalDateTime start2, LocalDateTime end2) {
-        // overlap exists if start1 < end2 && start2 < end1
+        // Check if two time intervals overlap: start1 < end2 && start2 < end1
         return start1.isBefore(end2) && start2.isBefore(end1);
     }
 }
