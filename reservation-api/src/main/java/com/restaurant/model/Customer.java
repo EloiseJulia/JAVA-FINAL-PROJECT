@@ -3,28 +3,34 @@ package com.restaurant.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "customers")
+@Table(name = "customers", uniqueConstraints = {@UniqueConstraint(columnNames = "email")})
 public class Customer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank
+    @Size(min = 1, max = 100)
+    @Column(nullable = false, length = 100)
     private String fullName;
 
     @Email
     @NotBlank
-    @Column(unique = true)
+    @Size(min = 5, max = 255)
+    @Column(nullable = false, unique = true, length = 255)
     private String email;
 
+    @Size(max = 20)
+    @Column(length = 20)
     private String phone;
 
-    @OneToMany(mappedBy = "customer")
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     private Set<Reservation> reservations = new HashSet<>();
 
     public Customer() {}

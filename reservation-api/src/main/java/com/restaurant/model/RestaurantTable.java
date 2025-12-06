@@ -8,20 +8,25 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "restaurant_tables")
+@Table(name = "restaurant_tables", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"restaurant_id", "tableNumber"})
+})
 public class RestaurantTable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotNull
+    @Column(nullable = false)
     private Integer tableNumber;
 
+    @NotNull
     @Min(1)
+    @Column(nullable = false)
     private Integer capacity;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "restaurant_id")
+    @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
 
     @OneToMany(mappedBy = "table", cascade = CascadeType.ALL, orphanRemoval = true)

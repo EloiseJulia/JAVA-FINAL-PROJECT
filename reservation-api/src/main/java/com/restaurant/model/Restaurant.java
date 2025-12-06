@@ -2,6 +2,8 @@ package com.restaurant.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalTime;
 import java.util.HashSet;
@@ -15,13 +17,24 @@ public class Restaurant {
     private Long id;
 
     @NotBlank
+    @Size(min = 1, max = 100)
+    @Column(nullable = false, length = 100)
     private String name;
 
+    @Size(max = 255)
+    @Column(length = 255)
     private String address;
 
+    @Size(max = 20)
+    @Column(length = 20)
     private String phone;
 
+    @NotNull
+    @Column(nullable = false)
     private LocalTime openTime;
+
+    @NotNull
+    @Column(nullable = false)
     private LocalTime closeTime;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
