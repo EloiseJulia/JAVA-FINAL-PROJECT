@@ -1,6 +1,7 @@
 package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.request.CreateCustomerRequest;
+import com.restaurant.reservationapi.dto.request.UpdateCustomerRequest;
 import com.restaurant.reservationapi.dto.response.CustomerResponse;
 import com.restaurant.reservationapi.exception.ConflictException;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
@@ -40,6 +41,21 @@ public class CustomerService {
         return customerRepository.findAllOrderByName().stream()
                 .map(dtoConverter::toCustomerResponse)
                 .collect(Collectors.toList());
+    }
+
+    public CustomerResponse updateCustomer(Long id, UpdateCustomerRequest request) {
+        Customer customer = findCustomerById(id);
+
+        if (!customer.getEmail().equals(request.getEmail())) {
+            validateEmailUniqueness(request.getEmail());
+        }
+
+        customer.setName(request.getName());
+        customer.setEmail(request.getEmail());
+        customer.setPhoneNumber(request.getPhoneNumber());
+
+        Customer updatedCustomer = customerRepository.save(customer);
+        return dtoConverter.toCustomerResponse(updatedCustomer);
     }
 
     private void validateEmailUniqueness(String email) {

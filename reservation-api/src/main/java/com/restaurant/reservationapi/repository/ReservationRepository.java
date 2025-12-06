@@ -27,4 +27,20 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                                   @Param("startTime") LocalDateTime startTime,
                                                   @Param("endTime") LocalDateTime endTime,
                                                   @Param("statuses") List<ReservationStatus> statuses);
+
+    @Query("""
+        SELECT r FROM Reservation r WHERE r.table.id = :tableId
+          AND r.status IN :statuses
+          AND r.reservationTime < :endTime
+          AND r.endTime > :startTime
+        ORDER BY r.reservationTime ASC
+    """)
+
+    List<Reservation> findReservationsWithinTimeRange(
+            @Param("tableId") Long tableId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime,
+            @Param("statuses") List<ReservationStatus> statuses
+    );
+
 }

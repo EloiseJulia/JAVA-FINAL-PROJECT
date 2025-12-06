@@ -1,9 +1,13 @@
 package com.restaurant.reservationapi.controller;
 
+import com.restaurant.reservationapi.dto.request.CreateRestaurantRequest;
+import com.restaurant.reservationapi.dto.request.UpdateRestaurantRequest;
 import com.restaurant.reservationapi.dto.response.RestaurantResponse;
 import com.restaurant.reservationapi.dto.response.TableResponse;
 import com.restaurant.reservationapi.service.RestaurantService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +22,14 @@ public class RestaurantController {
     @Autowired
     public RestaurantController(RestaurantService restaurantService) {
         this.restaurantService = restaurantService;
+    }
+
+    @PostMapping
+    public ResponseEntity<RestaurantResponse> createRestaurant(
+            @Valid @RequestBody CreateRestaurantRequest request) {
+
+        RestaurantResponse response = restaurantService.createRestaurant(request);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @GetMapping
@@ -36,5 +48,14 @@ public class RestaurantController {
     public ResponseEntity<List<TableResponse>> getRestaurantTables(@PathVariable Long id) {
         List<TableResponse> responses = restaurantService.getRestaurantTables(id);
         return ResponseEntity.ok(responses);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<RestaurantResponse> updateRestaurant(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateRestaurantRequest request) {
+
+        RestaurantResponse response = restaurantService.updateRestaurant(id, request);
+        return ResponseEntity.ok(response);
     }
 }

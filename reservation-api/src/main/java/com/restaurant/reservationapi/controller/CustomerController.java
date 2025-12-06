@@ -1,6 +1,7 @@
 package com.restaurant.reservationapi.controller;
 
 import com.restaurant.reservationapi.dto.request.CreateCustomerRequest;
+import com.restaurant.reservationapi.dto.request.UpdateCustomerRequest;
 import com.restaurant.reservationapi.dto.response.CustomerResponse;
 import com.restaurant.reservationapi.service.CustomerService;
 import jakarta.validation.Valid;
@@ -39,4 +40,14 @@ public class CustomerController {
         List<CustomerResponse> responses = customerService.getAllCustomers();
         return ResponseEntity.ok(responses);
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CustomerResponse> updateCustomer(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateCustomerRequest request) {
+
+        CustomerResponse response = customerService.updateCustomer(id, request);
+        return ResponseEntity.ok(response);
+    }
+
 }

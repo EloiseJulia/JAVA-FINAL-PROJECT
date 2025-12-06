@@ -7,22 +7,20 @@ import com.restaurant.reservationapi.dto.response.TableAvailability;
 import com.restaurant.reservationapi.dto.response.TimeSlot;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.exception.ValidationException;
-import com.restaurant.reservationapi.model.Restaurant;
 import com.restaurant.reservationapi.model.DiningTable;
 import com.restaurant.reservationapi.model.Reservation;
 import com.restaurant.reservationapi.model.ReservationStatus;
+import com.restaurant.reservationapi.model.Restaurant;
 import com.restaurant.reservationapi.repository.RestaurantRepository;
 import com.restaurant.reservationapi.repository.TableRepository;
 import com.restaurant.reservationapi.util.DtoConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.*;
 
 @Service
 public class AvailabilityService {
@@ -41,10 +39,12 @@ public class AvailabilityService {
 
     public AvailabilityResponse checkAvailability(AvailabilityRequest request) {
         validateRequest(request);
+
         Restaurant restaurant = getRestaurantById(request.getRestaurantId());
-        List<DiningTable> tables = getRestaurantTables(request.getRestaurantId());
+        List<DiningTable> tables = tableRepository.findByRestaurantId(request.getRestaurantId());
 
         List<TableAvailability> tableAvailabilities = calculateTableAvailabilities(tables, request.getDate());
+
         return new AvailabilityResponse(request.getRestaurantId(), request.getDate(), tableAvailabilities);
     }
 
@@ -54,74 +54,64 @@ public class AvailabilityService {
         }
     }
 
-    private Restaurant getRestaurantById(Long restaurantId) {
-        return restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found, ID: " + restaurantId));
+    private Restaurant getRestaurantById(Long id) {
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found: " + id));
     }
 
-    private List<DiningTable> getRestaurantTables(Long restaurantId) {
-        return tableRepository.findByRestaurantId(restaurantId);
-    }
-
-    private List<TableAvailability> calculateTableAvailabilities(List<DiningTable> tables, LocalDateTime queryTime) {
-        return tables.stream()
-                .map(table -> calculateAvailableSlotsForTable(table, queryTime))
-                .collect(Collectors.toList());
-    }
-
-    private TableAvailability calculateAvailableSlotsForTable(DiningTable table, LocalDateTime queryTime) {
-        Restaurant restaurant = table.getRestaurant();
-        LocalDateTime startTime = determineStartTime(queryTime, restaurant.getOpeningTime());
-
-        List<TimeSlot> allSlots = generateTimeSlots(startTime, restaurant.getClosingTime());
-        List<TimeSlot> availableSlots = filterAvailableSlots(table, allSlots);
-
-        return new TableAvailability(dtoConverter.toTableResponse(table), availableSlots);
-    }
-
-    private LocalDateTime determineStartTime(LocalDateTime queryTime, LocalTime openingTime) {
-        LocalDateTime todayOpening = queryTime.toLocalDate().atTime(openingTime);
-        return queryTime.isBefore(todayOpening) ? todayOpening : roundToNearest30Minutes(queryTime);
-    }
-
-    private LocalDateTime roundToNearest30Minutes(LocalDateTime time) {
-        int minute = time.getMinute();
-        int roundedMinute = (minute / AppConstraints.MINUTES_IN_HALF_HOUR) * AppConstraints.MINUTES_IN_HALF_HOUR;
-        return time.withMinute(roundedMinute).withSecond(0).withNano(0);
-    }
-
-    private List<TimeSlot> generateTimeSlots(LocalDateTime startTime, LocalTime closingTime) {
-        List<TimeSlot> slots = new ArrayList<>();
-        LocalDateTime currentSlotStart = startTime;
-        LocalDateTime dayEnd = startTime.toLocalDate().atTime(closingTime);
-
-        while (currentSlotStart.isBefore(dayEnd)) {
-            LocalDateTime slotEnd = currentSlotStart.plusHours(AppConstraints.SLOT_DURATION_HOURS);
-
-            if (slotEnd.isAfter(dayEnd)) break;
-            if (currentSlotStart.isAfter(LocalDateTime.now())) {
-                slots.add(new TimeSlot(currentSlotStart, slotEnd));
-            }
-
-            currentSlotStart = currentSlotStart.plusMinutes(AppConstraints.TIME_SLOT_INTERVAL_MINUTES);
+    private List<TableAvailability> calculateTableAvailabilities(List<DiningTable> tables, LocalDateTime queryDate) {
+        List<TableAvailability> result = new ArrayList<>();
+        for (DiningTable table : tables) {
+            List<TimeSlot> freeSlots = calculateFreeIntervals(table, queryDate);
+            result.add(new TableAvailability(dtoConverter.toTableResponse(table), freeSlots));
         }
-
-        return slots;
+        return result;
     }
 
-    private List<TimeSlot> filterAvailableSlots(DiningTable table, List<TimeSlot> slots) {
-        return slots.stream()
-                .filter(slot -> isSlotAvailable(table, slot))
-                .collect(Collectors.toList());
-    }
+    private List<TimeSlot> calculateFreeIntervals(DiningTable table, LocalDateTime queryDateTime) {
+        Restaurant restaurant = table.getRestaurant();
+        LocalDateTime dayStart = getEffectiveStartTime(queryDateTime, restaurant.getOpeningTime());
+        LocalDateTime dayEnd = queryDateTime.toLocalDate().atTime(restaurant.getClosingTime());
 
-    private boolean isSlotAvailable(DiningTable table, TimeSlot slot) {
-        List<Reservation> conflicts = reservationService.findConflictingReservations(
+        List<Reservation> reservations = reservationService.findReservationsForTable(
                 table.getId(),
-                slot.getStartTime(),
-                slot.getEndTime(),
+                dayStart,
+                dayEnd,
                 Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED)
         );
-        return conflicts.isEmpty();
+        reservations.sort(Comparator.comparing(Reservation::getReservationTime));
+
+        List<TimeSlot> freeSlots = buildFreeSlots(dayStart, dayEnd, reservations);
+
+        freeSlots.removeIf(slot ->
+                Duration.between(slot.getStartTime(), slot.getEndTime()).toHours() < AppConstraints.RESERVATION_DURATION_HOURS
+        );
+
+        return freeSlots;
+    }
+
+    private LocalDateTime getEffectiveStartTime(LocalDateTime queryDateTime, LocalTime openingTime) {
+        LocalDateTime dayStart = queryDateTime.toLocalDate().atTime(openingTime);
+        return queryDateTime.isAfter(dayStart) ? queryDateTime : dayStart;
+    }
+
+    private List<TimeSlot> buildFreeSlots(LocalDateTime dayStart, LocalDateTime dayEnd, List<Reservation> reservations) {
+        List<TimeSlot> freeSlots = new ArrayList<>();
+        LocalDateTime pointer = dayStart;
+
+        for (Reservation r : reservations) {
+            if (pointer.isBefore(r.getReservationTime())) {
+                freeSlots.add(new TimeSlot(pointer, r.getReservationTime()));
+            }
+            if (r.getEndTime().isAfter(pointer)) {
+                pointer = r.getEndTime();
+            }
+        }
+
+        if (pointer.isBefore(dayEnd)) {
+            freeSlots.add(new TimeSlot(pointer, dayEnd));
+        }
+
+        return freeSlots;
     }
 }

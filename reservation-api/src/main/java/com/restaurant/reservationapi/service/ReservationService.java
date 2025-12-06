@@ -180,4 +180,19 @@ public class ReservationService {
             throw new ResourceNotFoundException("Customer not found, ID: " + customerId);
         }
     }
+
+    public List<Reservation> findReservationsForTable(
+            Long tableId,
+            LocalDateTime start,
+            LocalDateTime end,
+            List<ReservationStatus> statuses
+    ) {
+        return reservationRepository.findReservationsWithinTimeRange(
+                tableId,
+                start,
+                end,
+                statuses
+        );
+    }
+
 }
