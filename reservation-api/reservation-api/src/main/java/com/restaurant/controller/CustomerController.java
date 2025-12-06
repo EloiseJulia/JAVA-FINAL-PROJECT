@@ -6,8 +6,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.restaurant.exception.InvalidReservationException;
 import com.restaurant.model.Customer;
 import com.restaurant.service.CustomerService;
+import com.restaurant.dto.response.CustomerResponse;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,21 +28,23 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<Customer> createCustomer(@RequestBody Customer customer) {
+    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody Customer customer) {
         Customer savedCustomer = customerService.createCustomer(customer);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedCustomer);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new CustomerResponse(savedCustomer));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
+    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
         return customerService.getCustomerById(id)
-                .map(ResponseEntity::ok)
+                .map(c -> ResponseEntity.ok(new CustomerResponse(c)))
                 .orElseThrow(() -> new InvalidReservationException("Customer not found", HttpStatus.NOT_FOUND));
     }
 
     @GetMapping
-    public ResponseEntity<List<Customer>> getAllCustomers() {
-        List<Customer> customers = customerService.getAllCustomers();
+    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
+        List<CustomerResponse> customers = customerService.getAllCustomers().stream()
+                .map(CustomerResponse::new)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(customers);
     }
 

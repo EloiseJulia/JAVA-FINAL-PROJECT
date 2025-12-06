@@ -82,4 +82,23 @@ public class CustomerResponse {
     public void setTotalSeats(Integer totalSeats) {
         this.totalSeats = totalSeats;
     }
+
+    private String email;
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public CustomerResponse(com.restaurant.model.Customer customer) {
+        if (customer != null) {
+            this.id = customer.getId();
+            this.name = customer.getName();
+            this.email = customer.getEmail();
+            this.phone = customer.getPhone();
+        }
+    }
 }
