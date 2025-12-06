@@ -58,20 +58,25 @@ public class ReservationController {
         return ResponseEntity.ok(list);
     }
 
-    // Cancel -> POST /{id}/cancel (幂等)，返回 200 OK + body
+    // Cancel -> PUT /{id}/cancel
     @PutMapping("/{id}/cancel")
     public ResponseEntity<ReservationResponse> cancel(@PathVariable Long id) {
         Reservation r = reservationService.cancelReservation(id);
         return ResponseEntity.ok(toResponseDTO(r));
     }
 
-    // Mapper
+    // Mapper 方法：将 Entity 转换为 DTO
     private ReservationResponse toResponseDTO(Reservation r) {
         ReservationResponse dto = new ReservationResponse();
         dto.setId(r.getId());
         dto.setCustomerId(r.getCustomer() != null ? r.getCustomer().getId() : null);
         dto.setTableId(r.getTable() != null ? r.getTable().getId() : null);
-        dto.setRestaurantId(r.getTable() != null && r.getTable().getRestaurant() != null ? r.getTable().getRestaurant().getId() : null);
+        
+        // 注意：这里多级 get 可能会产生 NullPointerException，建议简单判空
+        if (r.getTable() != null && r.getTable().getRestaurant() != null) {
+            dto.setRestaurantId(r.getTable().getRestaurant().getId());
+        }
+        
         dto.setReservationTime(r.getReservationTime());
         dto.setPartySize(r.getNumberOfGuests());
         dto.setStatus(r.getStatus());

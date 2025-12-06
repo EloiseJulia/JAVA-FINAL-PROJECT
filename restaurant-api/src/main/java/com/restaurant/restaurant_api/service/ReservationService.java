@@ -6,7 +6,6 @@ import com.restaurant.restaurant_api.model.*;
 import com.restaurant.restaurant_api.repository.CustomerRepository;
 import com.restaurant.restaurant_api.repository.ReservationRepository;
 import com.restaurant.restaurant_api.repository.TableRepository;
-import com.restaurant.restaurant_api.repository.RestaurantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,94 +17,38 @@ import java.util.List;
 @Transactional
 public class ReservationService {
 
-    private static final long RESERVATION_DURATION_MINUTES = 120; // 2 hours
+    private static final int DINING_DURATION_MINUTES = 120; 
 
     private final ReservationRepository reservationRepository;
     private final TableRepository tableRepository;
     private final CustomerRepository customerRepository;
-    private final RestaurantRepository restaurantRepository;
 
     public ReservationService(ReservationRepository reservationRepository,
                               TableRepository tableRepository,
-                              CustomerRepository customerRepository,
-                              RestaurantRepository restaurantRepository) {
+                              CustomerRepository customerRepository) {
         this.reservationRepository = reservationRepository;
         this.tableRepository = tableRepository;
         this.customerRepository = customerRepository;
-        this.restaurantRepository = restaurantRepository;
     }
 
-    /**
-     * 创建预订
-     */
     public Reservation createReservation(Long customerId, Long tableId, LocalDateTime reservationTime, int numberOfGuests) {
-        if (reservationTime == null) {
-            throw new IllegalArgumentException("reservationTime is required");
-        }
-        if (numberOfGuests <= 0) {
-            throw new IllegalArgumentException("numberOfGuests must be positive");
+        // 1. 基础校验
+        if (reservationTime.isBefore(LocalDateTime.now())) {
+            throw new ConflictException("Cannot book in the past");
         }
 
-        var customer = customerRepository.findById(customerId)
+        // 2. 获取实体
+        Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new NotFoundException("Customer not found: " + customerId));
-        var table = tableRepository.findById(tableId)
+        DiningTable table = tableRepository.findById(tableId)
                 .orElseThrow(() -> new NotFoundException("Table not found: " + tableId));
 
-        // 时间不得为过去或当前时刻
-        LocalDateTime now = LocalDateTime.now();
-        if (!reservationTime.isAfter(now)) {
-            throw new ConflictException("Cannot create reservation in the past or at current time");
-        }
+        // 3. 业务规则校验
+        validateCapacity(table, numberOfGuests);
+        validateRestaurantHours(table.getRestaurant(), reservationTime);
+        checkAvailability(table.getId(), reservationTime);
 
-        // 容量检查
-        if (numberOfGuests > table.getCapacity()) {
-            throw new ConflictException("Number of guests exceeds table capacity: " + table.getCapacity());
-        }
-
-        // 获取餐厅（必须存在）
-        Restaurant restaurant = table.getRestaurant();
-        if (restaurant == null || restaurant.getId() == null) {
-            throw new NotFoundException("Restaurant not found for table: " + tableId);
-        }
-
-        LocalTime opening = restaurant.getOpeningTime();
-        LocalTime closing = restaurant.getClosingTime();
-
-        LocalTime startLocal = reservationTime.toLocalTime();
-        LocalTime endLocal = reservationTime.plusMinutes(RESERVATION_DURATION_MINUTES).toLocalTime();
-
-        boolean crossesMidnight = closing.isBefore(opening);
-        boolean withinHours;
-        if (crossesMidnight) {
-            // opening .. 23:59 and 00:00 .. closing
-            withinHours = !startLocal.isBefore(opening) || !endLocal.isAfter(closing);
-        } else {
-            withinHours = !startLocal.isBefore(opening) && !endLocal.isAfter(closing);
-        }
-        if (!withinHours) {
-            throw new ConflictException("Reservation time must be within restaurant opening hours: " + opening + " - " + closing);
-        }
-
-        // 查询可能冲突的预订（基于窗口），并在 Java 中精确判断重叠
-        LocalDateTime windowStart = reservationTime.minusMinutes(RESERVATION_DURATION_MINUTES);
-        LocalDateTime windowEnd = reservationTime.plusMinutes(RESERVATION_DURATION_MINUTES);
-        List<Reservation> nearby = reservationRepository.findByTableIdAndReservationTimeBetween(tableId, windowStart, windowEnd);
-
-        long newStart = reservationTime.atZone(java.time.ZoneId.systemDefault()).toEpochSecond();
-        long newEnd = reservationTime.plusMinutes(RESERVATION_DURATION_MINUTES).atZone(java.time.ZoneId.systemDefault()).toEpochSecond();
-
-        boolean conflict = nearby.stream().anyMatch(existing -> {
-            if (existing.getReservationTime() == null) return false;
-            long existStart = existing.getReservationTime().atZone(java.time.ZoneId.systemDefault()).toEpochSecond();
-            long existEnd = existing.getReservationTime().plusMinutes(RESERVATION_DURATION_MINUTES).atZone(java.time.ZoneId.systemDefault()).toEpochSecond();
-            boolean overlap = existStart < newEnd && newStart < existEnd;
-            return overlap && existing.getStatus() != ReservationStatus.CANCELLED;
-        });
-
-        if (conflict) {
-            throw new ConflictException("Table is already booked for the requested time");
-        }
-
+        // 4. 保存
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setTable(table);
@@ -113,30 +56,79 @@ public class ReservationService {
         reservation.setNumberOfGuests(numberOfGuests);
         reservation.setStatus(ReservationStatus.PENDING);
 
-        // 保存（createdAt / updatedAt 由 Hibernate 自动维护）
         return reservationRepository.save(reservation);
     }
 
-    @Transactional(readOnly = true)
-    public Reservation findById(Long reservationId) {
-        return reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new NotFoundException("Reservation not found: " + reservationId));
+    // --- 辅助私有方法 ---
+
+    private void validateCapacity(DiningTable table, int guests) {
+        if (guests > table.getCapacity()) {
+            throw new ConflictException("Table capacity exceeded. Max: " + table.getCapacity());
+        }
     }
 
-    /**
-     * 取消预订（幂等）
-     */
-    public Reservation cancelReservation(Long reservationId) {
-        Reservation r = findById(reservationId);
+    private void validateRestaurantHours(Restaurant restaurant, LocalDateTime reservationTime) {
+        LocalTime opening = restaurant.getOpeningTime();
+        LocalTime closing = restaurant.getClosingTime();
+        
+        LocalTime bookingTime = reservationTime.toLocalTime();
+        LocalTime endTime = bookingTime.plusMinutes(DINING_DURATION_MINUTES);
 
-        if (r.getStatus() == ReservationStatus.CANCELLED) {
-            return r; // 幂等
+        boolean isCrossMidnight = closing.isBefore(opening); 
+        boolean isValid;
+
+        if (isCrossMidnight) {
+            boolean inEvening = !bookingTime.isBefore(opening);
+            boolean inMorning = !bookingTime.isAfter(closing) && !endTime.isAfter(closing);
+            isValid = inEvening || inMorning;
+        } else {
+            isValid = !bookingTime.isBefore(opening) && !endTime.isAfter(closing);
         }
+
+        if (!isValid) {
+            throw new ConflictException("Restaurant is closed at selected time");
+        }
+    }
+
+    private void checkAvailability(Long tableId, LocalDateTime startTime) {
+        // 计算时间窗口：
+        // 如果新预订是 14:00 - 16:00
+        // 那么任何开始时间在 12:00 (14:00-120m) 到 16:00 (14:00+120m) 之间的已有预订都会冲突
+        LocalDateTime endTime = startTime.plusMinutes(DINING_DURATION_MINUTES);
+        LocalDateTime earliestStartTime = startTime.minusMinutes(DINING_DURATION_MINUTES);
+        
+        int conflictCount = reservationRepository.countConflictingReservations(tableId, earliestStartTime, endTime);
+        
+        if (conflictCount > 0) {
+            throw new ConflictException("Table is already fully booked for this time slot");
+        }
+    }
+
+
+    @Transactional(readOnly = true)
+    public Reservation findById(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Reservation not found: " + id));
+    }
+
+    public Reservation cancelReservation(Long id) {
+        Reservation r = findById(id);
+        
+        if (r.getStatus() == ReservationStatus.CANCELLED) {
+            return r; 
+        }
+        
         if (r.getStatus() != ReservationStatus.PENDING && r.getStatus() != ReservationStatus.CONFIRMED) {
             throw new ConflictException("Only PENDING or CONFIRMED reservations can be cancelled");
         }
+        
         r.setStatus(ReservationStatus.CANCELLED);
         return reservationRepository.save(r);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Reservation> findAll() {
+        return reservationRepository.findAll();
     }
 
     @Transactional(readOnly = true)
@@ -146,12 +138,7 @@ public class ReservationService {
         }
         return reservationRepository.findByCustomerId(customerId);
     }
-
-    @Transactional(readOnly = true)
-    public List<Reservation> findAll() {
-        return reservationRepository.findAll();
-    }
-
+    
     public Reservation changeStatus(Long reservationId, ReservationStatus newStatus) {
         Reservation r = findById(reservationId);
         if (r.getStatus() == ReservationStatus.COMPLETED || r.getStatus() == ReservationStatus.CANCELLED) {
