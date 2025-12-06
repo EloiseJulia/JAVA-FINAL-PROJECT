@@ -42,6 +42,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
     }
 
+    // Handle past reservation exceptions
+    @ExceptionHandler(PastReservationException.class)
+    public ResponseEntity<ErrorResponse> handlePastReservationException(PastReservationException ex) {
+        ErrorResponse err = new ErrorResponse("Invalid Reservation Time", ex.getMessage(),
+                HttpStatus.BAD_REQUEST.value());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+    }
+
+    // Handle outside operating hours exceptions
+    @ExceptionHandler(OutsideOperatingHoursException.class)
+    public ResponseEntity<ErrorResponse> handleOutsideOperatingHoursException(OutsideOperatingHoursException ex) {
+        ErrorResponse err = new ErrorResponse("Outside Operating Hours", ex.getMessage(),
+                HttpStatus.BAD_REQUEST.value());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+    }
+
+    // Handle invalid reservation status exceptions
+    @ExceptionHandler(InvalidReservationStatusException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidReservationStatusException(InvalidReservationStatusException ex) {
+        ErrorResponse err = new ErrorResponse("Invalid Reservation Status", ex.getMessage(),
+                HttpStatus.BAD_REQUEST.value());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+    }
+
     // Handle resource / argument related errors (bad request)
     @ExceptionHandler({ IllegalArgumentException.class, MethodArgumentTypeMismatchException.class })
     public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
@@ -76,12 +100,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
     }
 
-    // Generic fallback
+    // Handle all other exceptions
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleAll(Exception ex) {
-        // Log the exception (not shown here) in real app
-        ErrorResponse err = new ErrorResponse("Internal Server Error", ex.getMessage(),
-                HttpStatus.INTERNAL_SERVER_ERROR.value());
+    public ResponseEntity<ErrorResponse> handleAllExceptions(Exception ex) {
+        // In a real application, you should log this exception
+        ex.printStackTrace(); // For debugging
+        ErrorResponse err = new ErrorResponse("Internal Server Error",
+                "An unexpected error occurred. Please try again later.", HttpStatus.INTERNAL_SERVER_ERROR.value());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(err);
     }
 }
