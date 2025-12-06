@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Reservation API 测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .endpoint {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+        }
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        .get { background: #4CAF50; color: white; }
+        .post { background: #2196F3; color: white; }
+        .delete { background: #f44336; color: white; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 100px;
+            font-family: monospace;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success { border-left-color: #4CAF50; }
+        .error { border-left-color: #f44336; }
+        .url-link {
+            color: #2196F3;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+        .url-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>🍽️ Restaurant Reservation API 测试页面</h1>
+    <p style="text-align: center; color: #666;">启动应用后，直接在这个页面测试所有API端点</p>
+
+    <!-- Restaurants -->
+    <div class="container">
+        <h2>餐厅 (Restaurants)</h2>
+        
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>获取所有餐厅</strong>
+            <a href="http://localhost:8080/api/restaurants" target="_blank" class="url-link">直接打开</a>
+            <button onclick="testGet('/api/restaurants')">测试</button>
+            <div id="result-restaurants" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>获取特定餐厅</strong>
+            <input type="number" id="restaurant-id" placeholder="餐厅ID (例如: 1)" value="1">
+            <button onclick="testGet('/api/restaurants/' + document.getElementById('restaurant-id').value)">测试</button>
+            <div id="result-restaurant" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>检查可用性</strong>
+            <input type="number" id="availability-restaurant-id" placeholder="餐厅ID" value="1">
+            <input type="date" id="availability-date" value="2025-12-15">
+            <button onclick="testGet('/api/restaurants/' + document.getElementById('availability-restaurant-id').value + '/availability?date=' + document.getElementById('availability-date').value)">测试</button>
+            <div id="result-availability" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- Customers -->
+    <div class="container">
+        <h2>客户 (Customers)</h2>
+        
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <strong>创建客户</strong>
+            <input type="text" id="customer-name" placeholder="姓名" value="John Doe">
+            <input type="text" id="customer-phone" placeholder="电话号码" value="1234567890">
+            <button onclick="testPost('/api/customers', {
+                name: document.getElementById('customer-name').value,
+                phoneNumber: document.getElementById('customer-phone').value
+            }, 'result-customer-create')">测试</button>
+            <div id="result-customer-create" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>获取客户信息</strong>
+            <input type="number" id="customer-id" placeholder="客户ID" value="1">
+            <button onclick="testGet('/api/customers/' + document.getElementById('customer-id').value)">测试</button>
+            <div id="result-customer" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- Reservations -->
+    <div class="container">
+        <h2>预订 (Reservations)</h2>
+        
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <strong>创建预订</strong>
+            <input type="number" id="reservation-customer-id" placeholder="客户ID" value="1">
+            <input type="number" id="reservation-restaurant-id" placeholder="餐厅ID" value="1">
+            <input type="date" id="reservation-date" value="2025-12-15">
+            <input type="time" id="reservation-time" value="19:00">
+            <input type="number" id="reservation-guests" placeholder="客人数" value="4">
+            <button onclick="testPost('/api/reservations', {
+                customerId: parseInt(document.getElementById('reservation-customer-id').value),
+                restaurantId: parseInt(document.getElementById('reservation-restaurant-id').value),
+                date: document.getElementById('reservation-date').value,
+                time: document.getElementById('reservation-time').value,
+                guestCount: parseInt(document.getElementById('reservation-guests').value)
+            }, 'result-reservation-create')">测试</button>
+            <div id="result-reservation-create" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>获取预订信息</strong>
+            <input type="number" id="reservation-id" placeholder="预订ID" value="1">
+            <button onclick="testGet('/api/reservations/' + document.getElementById('reservation-id').value)">测试</button>
+            <div id="result-reservation" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>获取客户预订历史</strong>
+            <input type="number" id="customer-reservations-id" placeholder="客户ID" value="1">
+            <button onclick="testGet('/api/reservations/customer/' + document.getElementById('customer-reservations-id').value)">测试</button>
+            <div id="result-customer-reservations" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method delete">DELETE</span>
+            <strong>取消预订</strong>
+            <input type="number" id="cancel-reservation-id" placeholder="预订ID" value="1">
+            <button onclick="testDelete('/api/reservations/' + document.getElementById('cancel-reservation-id').value)">测试</button>
+            <div id="result-cancel-reservation" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = 'http://localhost:8080';
+
+        function displayResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result ' + (isError ? 'error' : 'success');
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testGet(url) {
+            const elementId = 'result-' + url.replace(/\//g, '-').replace(/[^a-z0-9-]/gi, '').replace(/^-+|-+$/g, '');
+            try {
+                const response = await fetch(baseUrl + url);
+                const data = await response.json();
+                displayResult(elementId, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    data: data
+                }, !response.ok);
+            } catch (error) {
+                displayResult(elementId, {
+                    error: error.message
+                }, true);
+            }
+        }
+
+        async function testPost(url, body, elementId) {
+            try {
+                const response = await fetch(baseUrl + url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                displayResult(elementId, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    data: data
+                }, !response.ok);
+            } catch (error) {
+                displayResult(elementId, {
+                    error: error.message
+                }, true);
+            }
+        }
+
+        async function testDelete(url) {
+            const elementId = 'result-cancel-reservation';
+            try {
+                const response = await fetch(baseUrl + url, {
+                    method: 'DELETE'
+                });
+                let data = null;
+                if (response.status === 204) {
+                    data = { message: 'No Content (成功删除)' };
+                } else {
+                    data = await response.json();
+                }
+                displayResult(elementId, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    data: data
+                }, !response.ok);
+            } catch (error) {
+                displayResult(elementId, {
+                    error: error.message
+                }, true);
+            }
+        }
+    </script>
+</body>
+</html>
+
