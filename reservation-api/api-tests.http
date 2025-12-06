@@ -1,0 +1,334 @@
+### Restaurant Reservation API Tests
+### Use this file with VS Code REST Client extension or IntelliJ HTTP Client
+
+### =====================================================
+### RESTAURANT ENDPOINTS
+### =====================================================
+
+### Get all restaurants
+GET http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+###
+
+### Get restaurant by ID (with tables)
+GET http://localhost:8080/api/restaurants/1
+Content-Type: application/json
+
+###
+
+### Create a new restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Sushi Paradise",
+  "address": "100 Ocean Drive, Seaside",
+  "phone": "021-99998888",
+  "description": "Fresh sushi and Japanese cuisine",
+  "openingTime": "11:00",
+  "closingTime": "22:00"
+}
+
+###
+
+### Get restaurant tables
+GET http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+###
+
+### Add a table to restaurant
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T99",
+  "capacity": 6
+}
+
+###
+
+### Check restaurant availability for a date
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
+Content-Type: application/json
+
+###
+
+### Check availability with party size filter
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10&partySize=4
+Content-Type: application/json
+
+###
+
+### =====================================================
+### CUSTOMER ENDPOINTS
+### =====================================================
+
+### Get all customers
+GET http://localhost:8080/api/customers
+Content-Type: application/json
+
+###
+
+### Get customer by ID
+GET http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+###
+
+### Register a new customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "phone": "13900139001"
+}
+
+###
+
+### Get customer's reservation history
+GET http://localhost:8080/api/customers/1/reservations
+Content-Type: application/json
+
+###
+
+### =====================================================
+### RESERVATION ENDPOINTS - HAPPY PATH
+### =====================================================
+
+### Create a reservation successfully
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-10",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Window seat preferred"
+}
+
+###
+
+### Get reservation by ID
+GET http://localhost:8080/api/reservations/1
+Content-Type: application/json
+
+###
+
+### Confirm a reservation
+POST http://localhost:8080/api/reservations/1/confirm
+Content-Type: application/json
+
+###
+
+### Complete a reservation
+POST http://localhost:8080/api/reservations/1/complete
+Content-Type: application/json
+
+###
+
+### Cancel a reservation
+POST http://localhost:8080/api/reservations/2/cancel
+Content-Type: application/json
+
+###
+
+### Get restaurant reservations by date
+GET http://localhost:8080/api/reservations/restaurant/1?date=2025-12-10
+Content-Type: application/json
+
+###
+
+### =====================================================
+### ERROR SCENARIOS - BUSINESS RULE VIOLATIONS
+### =====================================================
+
+### ERROR: Try to double-book a table (same table, same time)
+### First create a reservation, then try to book the same slot again
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "tableId": 1,
+  "reservationDate": "2025-12-10",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### ERROR: Try to book in the past
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 2,
+  "reservationDate": "2020-01-01",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### ERROR: Try to book outside opening hours (too early)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-15",
+  "reservationTime": "08:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### ERROR: Try to book outside opening hours (too late - would extend past closing)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-15",
+  "reservationTime": "21:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### ERROR: Try to exceed table capacity
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-16",
+  "reservationTime": "18:00",
+  "numberOfGuests": 10
+}
+
+###
+
+### ERROR: Try to cancel a completed reservation
+### (First complete reservation 1, then try to cancel it)
+POST http://localhost:8080/api/reservations/1/cancel
+Content-Type: application/json
+
+###
+
+### =====================================================
+### VALIDATION ERRORS
+### =====================================================
+
+### ERROR: Missing required fields
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1
+}
+
+###
+
+### ERROR: Invalid email format
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "invalid-email",
+  "phone": "12345678"
+}
+
+###
+
+### ERROR: Number of guests must be at least 1
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "reservationDate": "2025-12-20",
+  "reservationTime": "18:00",
+  "numberOfGuests": 0
+}
+
+###
+
+### ERROR: Name too short
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "test@example.com",
+  "phone": "12345678"
+}
+
+###
+
+### =====================================================
+### NOT FOUND ERRORS
+### =====================================================
+
+### ERROR: Restaurant not found
+GET http://localhost:8080/api/restaurants/9999
+Content-Type: application/json
+
+###
+
+### ERROR: Customer not found
+GET http://localhost:8080/api/customers/9999
+Content-Type: application/json
+
+###
+
+### ERROR: Reservation not found
+GET http://localhost:8080/api/reservations/9999
+Content-Type: application/json
+
+###
+
+### ERROR: Check availability for past date
+GET http://localhost:8080/api/restaurants/1/availability?date=2020-01-01
+Content-Type: application/json
+
+###
+
+### =====================================================
+### CONFLICT ERRORS
+### =====================================================
+
+### ERROR: Register customer with duplicate email
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Duplicate User",
+  "email": "john.smith@example.com",
+  "phone": "99999999"
+}
+
+###
+
+### ERROR: Add table with duplicate number
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T01",
+  "capacity": 4
+}
+
+###
