@@ -3,7 +3,6 @@ package com.restaurant.controller;
 import com.restaurant.dto.ReservationRequest;
 import com.restaurant.dto.ReservationResponse;
 import com.restaurant.model.Reservation;
-import com.restaurant.service.CustomerService;
 import com.restaurant.service.ReservationService;
 import com.restaurant.service.RestaurantService;
 import jakarta.validation.Valid;
