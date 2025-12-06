@@ -93,10 +93,10 @@ The system solves the problem of table management and double-booking by implemen
 | PUT    | `/api/reservations/{id}/complete` | Mark a reservation as **COMPLETED** (Enables review) | **Admin** |
 | DELETE | `/api/reservations/{id}`| Cancel a specific reservation                    | Owner/Admin |
 
-### Reviews (Bonus)
+### Reviews
 | Method | Endpoint              | Description                                      | Access |
 | :----- | :-------------------- | :----------------------------------------------- | :----- |
-| GET    | `/api/reviews?restaurantId={id}` | View all reviews for a specific restaurant | Public |
+| GET    | `/api/reviews/restaurantId/{id}` | View all reviews for a specific restaurant | Public |
 | POST   | `/api/reviews`        | Submit a review (Requires a `COMPLETED` reservation) | User   |
 | DELETE | `/api/reviews/{id}`   | Delete a review                                  | Owner/Admin |
 
