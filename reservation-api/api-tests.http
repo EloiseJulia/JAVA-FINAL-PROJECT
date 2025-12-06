@@ -1,0 +1,173 @@
+### Test 1: Create a new restaurant
+POST http://localhost:8080/restaurants
+Content-Type: application/json
+
+{
+  "name": "Le Gourmet",
+  "address": "123 Main Street, Paris",
+  "phone": "0123456789",
+  "openingTime": "11:00",
+  "closingTime": "23:00"
+}
+
+### Test 2: Get all restaurants
+GET http://localhost:8080/restaurants
+
+### Test 3: Create tables for the restaurant
+POST http://localhost:8080/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "A1",
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+###
+POST http://localhost:8080/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "A2",
+  "capacity": 6,
+  "restaurantId": 1
+}
+
+###
+POST http://localhost:8080/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "B1",
+  "capacity": 2,
+  "restaurantId": 1
+}
+
+### Test 4: Register a customer
+POST http://localhost:8080/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "0601020304"
+}
+
+### Test 5: Create a reservation (happy path)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+
+{
+  "customerName": "John Doe",
+  "phoneSuffix": "0304",
+  "tableId": 1,
+  "reservationTime": "2025-12-15T19:00:00",
+  "numberOfGuests": 3
+}
+
+### Test 6: Try to create a conflicting reservation (should fail)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+
+{
+  "customerName": "John Doe",
+  "phoneSuffix": "0304",
+  "tableId": 1,
+  "reservationTime": "2025-12-15T19:30:00",
+  "numberOfGuests": 2
+}
+
+### Test 7: Try to create a reservation in the past (should fail)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+
+{
+  "customerName": "John Doe",
+  "phoneSuffix": "0304",
+  "tableId": 1,
+  "reservationTime": "2023-01-01T12:00:00",
+  "numberOfGuests": 2
+}
+
+### Test 8: Try to exceed table capacity (should fail)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+
+{
+  "customerName": "John Doe",
+  "phoneSuffix": "0304",
+  "tableId": 3,
+  "reservationTime": "2025-12-15T20:00:00",
+  "numberOfGuests": 5
+}
+
+### Test 9: Check availability for restaurant
+GET http://localhost:8080/availability/restaurant/1?time=2025-12-15T20:00:00&guests=4
+
+### Test 10: Get customer's reservations
+GET http://localhost:8080/reservations/customer/1
+
+### Test 11: Cancel a reservation
+DELETE http://localhost:8080/reservations/1
+
+### Test 12: Try to cancel a non-existent reservation (should fail)
+DELETE http://localhost:8080/reservations/999
+
+### Test 13: Get reservations by status
+GET http://localhost:8080/reservations/status?status=CONFIRMED
+
+### Test 14: Mark reservation as completed
+PUT http://localhost:8080/reservations/complete/2
+
+### Test 15: Create another customer
+POST http://localhost:8080/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "jane.smith@example.com",
+  "phone": "0702030405"
+}
+
+### Test 16: Test validation - missing required fields (should fail)
+POST http://localhost:8080/reservations
+Content-Type: application/json
+
+{
+  "customerName": "",
+  "phoneSuffix": "123",
+  "tableId": null,
+  "reservationTime": "2025-12-15T10:00:00",
+  "numberOfGuests": 0
+}
+
+### Test 17: Test validation - invalid email (should fail)
+POST http://localhost:8080/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "invalid-email",
+  "phone": "1234567890"
+}
+
+### Test 18: Get restaurant by ID
+GET http://localhost:8080/restaurants/1
+
+### Test 19: Search restaurants by name
+GET http://localhost:8080/restaurants/search/name?keyword=gourmet
+
+### Test 20: Get all tables
+GET http://localhost:8080/tables
+
+### Test 21: Get available time slots for a restaurant
+GET http://localhost:8080/availability/restaurant/1/slots?date=2025-12-15&guests=4
+
+### Test 22: Check if a specific time slot is available
+GET http://localhost:8080/availability/restaurant/1/check?time=2025-12-15T20:00:00&guests=4
+
+### Test 23: Get the next available time slot
+GET http://localhost:8080/availability/restaurant/1/next?date=2025-12-15&guests=4
+
+### Test 24: Check table availability at specific time
+GET http://localhost:8080/availability/restaurant/1?time=2025-12-15T20:00:00&guests=4
