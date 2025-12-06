@@ -144,7 +144,6 @@ public class ReservationServiceTest {
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(reservationRepository.findByTableAndDateAndStatusIn(eq(table), any(), anyList())).thenReturn(List.of());
 
         ConflictException exception = assertThrows(ConflictException.class, () -> service.create(validRequest));
         assertEquals("Booking outside opening hours", exception.getMessage());
@@ -158,7 +157,6 @@ public class ReservationServiceTest {
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(reservationRepository.findByTableAndDateAndStatusIn(eq(table), any(), anyList())).thenReturn(List.of());
 
         ConflictException exception = assertThrows(ConflictException.class, () -> service.create(validRequest));
         assertEquals("Booking outside opening hours", exception.getMessage());
