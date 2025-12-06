@@ -15,11 +15,14 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
+    @NotBlank(message = "Customer name is required")
     private String name;
-    @Email
-    @NotBlank
+
+    @Email(message = "Email should be valid")
+    @NotBlank(message = "Email is required")
     private String email;
+
+    @NotBlank(message = "Phone number is required")
     private String phone;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
