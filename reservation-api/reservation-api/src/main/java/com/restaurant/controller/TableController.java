@@ -3,6 +3,8 @@ package com.restaurant.controller;
 import com.restaurant.dto.request.CreateTableRequest;
 import com.restaurant.dto.request.UpdateTableRequest;
 import com.restaurant.dto.response.TableResponse;
+import com.restaurant.exception.InvalidReservationException;
+import com.restaurant.exception.TableNotFoundException;
 import com.restaurant.model.RestaurantTable;
 import com.restaurant.service.TableService;
 
@@ -23,23 +25,17 @@ public class TableController {
 
     @PostMapping
     public ResponseEntity<TableResponse> createTable(@RequestBody CreateTableRequest request) {
-        try {
-            RestaurantTable table = tableService.createTable(request);
-            TableResponse response = new TableResponse(table);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        RestaurantTable table = tableService.createTable(request);
+        TableResponse response = new TableResponse(table);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TableResponse> getTableById(@PathVariable Long id) {
-        return tableService.getTableById(id)
-                .map(table -> {
-                    TableResponse response = new TableResponse(table);
-                    return ResponseEntity.ok(response);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        RestaurantTable table = tableService.getTableById(id)
+                .orElseThrow(() -> new TableNotFoundException());
+        TableResponse response = new TableResponse(table);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping
@@ -68,22 +64,14 @@ public class TableController {
 
     @PutMapping("/{id}")
     public ResponseEntity<TableResponse> updateTable(@PathVariable Long id, @RequestBody UpdateTableRequest request) {
-        try {
-            RestaurantTable table = tableService.updateTable(id, request);
-            TableResponse response = new TableResponse(table);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        RestaurantTable table = tableService.updateTable(id, request);
+        TableResponse response = new TableResponse(table);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTable(@PathVariable Long id) {
-        try {
-            tableService.deleteTable(id);
-            return ResponseEntity.noContent().build();
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        tableService.deleteTable(id);
+        return ResponseEntity.noContent().build();
     }
 }

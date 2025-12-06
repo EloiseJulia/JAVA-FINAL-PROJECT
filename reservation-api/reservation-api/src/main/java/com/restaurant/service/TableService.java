@@ -2,6 +2,9 @@ package com.restaurant.service;
 
 import com.restaurant.dto.request.CreateTableRequest;
 import com.restaurant.dto.request.UpdateTableRequest;
+import com.restaurant.exception.InvalidReservationException;
+import com.restaurant.exception.RestaurantNotFoundException;
+import com.restaurant.exception.TableNotFoundException;
 import com.restaurant.model.RestaurantTable;
 import com.restaurant.model.restaurant.Restaurant;
 import com.restaurant.repository.TableRepository;
@@ -25,12 +28,12 @@ public class TableService {
     public RestaurantTable createTable(CreateTableRequest request) {
         // Check if restaurant exists
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
-                .orElseThrow(() -> new RuntimeException("Restaurant not found"));
+                .orElseThrow(() -> new RestaurantNotFoundException());
 
         // Check if table number already exists in this restaurant
         if (tableRepository.findByRestaurantIdAndTableNumber(request.getRestaurantId(), request.getTableNumber())
                 .isPresent()) {
-            throw new RuntimeException("Table number already exists in this restaurant");
+            throw new InvalidReservationException("Table number already exists in this restaurant");
         }
 
         // Create new table
@@ -60,11 +63,11 @@ public class TableService {
 
     public RestaurantTable updateTable(Long id, UpdateTableRequest request) {
         RestaurantTable table = tableRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Table not found"));
+                .orElseThrow(() -> new TableNotFoundException());
 
         // Check if restaurant exists
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
-                .orElseThrow(() -> new RuntimeException("Restaurant not found"));
+                .orElseThrow(() -> new RestaurantNotFoundException());
 
         // Update table properties
         table.setTableNumber(request.getTableNumber());
@@ -76,7 +79,7 @@ public class TableService {
 
     public void deleteTable(Long id) {
         if (!tableRepository.existsById(id)) {
-            throw new RuntimeException("Table not found");
+            throw new TableNotFoundException();
         }
         tableRepository.deleteById(id);
     }
