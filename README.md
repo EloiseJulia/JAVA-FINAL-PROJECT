@@ -5,48 +5,68 @@
 - **Student ID:** 2023905932
 
 ## Project Description
-A Spring Boot REST API for a restaurant reservation system. It manages restaurants, tables, customers, and bookings, enforcing business rules like capacity checks and opening hours.
+A professional-grade Spring Boot REST API for a restaurant reservation system. This system allows customers to browse restaurants, check availability in real-time, and make reservations. It features secure JWT authentication, a review system, and strict business rule enforcement (capacity, operating hours, and conflict detection).
 
 ## How to Run
 1. Clone the repository.
 2. Run `mvn spring-boot:run` in the terminal.
 3. The server starts at `http://localhost:8080`.
-4. H2 Database Console: `http://localhost:8080/h2-console` 
-   - JDBC URL: `jdbc:h2:mem:restaurantdb`
-   - User: `sa`
-   - Password: (blank)
+4. **Test Data**: The system pre-loads an Admin user (`john@test.com` / `password123`) and a sample Restaurant.
+5. **API Documentation**: Swagger UI is available at `http://localhost:8080/swagger-ui/index.html`
+
+## Implemented Bonus Features 🌟
+- **JWT Authentication**: Secure login/registration with Role-Based Access Control (Admin/User).
+- **Review System**: Customers can rate restaurants (1-5 stars) after completing a reservation.
+- **Unit Tests**: Comprehensive JUnit 5 tests with Mockito for the Service layer.
 
 ## API Endpoints
 
-### Restaurants
-- `GET /api/restaurants` - List all restaurants
-- `GET /api/restaurants/{id}` - Get details
-- `POST /api/restaurants` - Create restaurant
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/login` | Login to receive JWT Bearer token |
 
-### Customers
-- `POST /api/customers` - Register customer
-- `GET /api/customers/{id}` - Get profile
+### Restaurants
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/restaurants` | List all restaurants (with average ratings) |
+| GET | `/api/restaurants/{id}` | Get specific restaurant details |
+| POST | `/api/restaurants` | Create restaurant (Admin only) |
+| GET | `/api/restaurants/{id}/availability` | Check available tables for a specific slot |
 
 ### Reservations
-- `POST /api/reservations` - Make a reservation
-- `GET /api/reservations/{id}` - View details
-- `DELETE /api/reservations/{id}` - Cancel reservation
-- `GET /api/reservations/customer/{id}` - View history
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/reservations` | Create a new reservation |
+| GET | `/api/reservations/{id}` | View reservation details |
+| PUT | `/api/reservations/{id}/status` | Update status (PENDING -> CONFIRMED -> COMPLETED) |
+| DELETE | `/api/reservations/{id}` | Cancel a reservation |
+| GET | `/api/reservations/customer/{id}` | View customer history |
 
-## Business Rules Implemented
-1. **No Double Booking**: Checks if table is already reserved at that time (overlap check).
-2. **Capacity Check**: Guest count cannot exceed table capacity.
-3. **Opening Hours**: Reservations (including dining duration) must be within open/close times.
-4. **Validation**: Cannot book in the past; Email must be unique.
+### Reviews
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/reviews` | Submit a review (Only for COMPLETED reservations) |
 
-## Design Decisions
-- **Architecture**: Followed the Controller-Service-Repository pattern for strict separation of concerns.
-- **DTO Pattern**: Used Java Records for DTOs to ensure immutability and prevent exposing Entity internal structures.
-- **Availability Logic**: Implemented a dynamic time-window check (reservation time ± 2 hours) in the Repository layer to detect conflicts efficiently.
-- **Clean Code**: All magic numbers and string literals were extracted to constants; methods are kept short.
+## Design Decisions 📝
+
+### 1. Architecture & DTO Pattern
+I followed a strict layered architecture (Controller -> Service -> Repository). Entities are never exposed directly to the API clients. Instead, I used Java `Records` for DTOs (Data Transfer Objects) to ensure immutability and precise control over the JSON structure.
+
+### 2. Denormalization in Review Entity (Performance Optimization) [Important]
+In the `Review` entity, I explicitly added a direct relationship to `Restaurant`, even though it could technically be derived via `Review -> Reservation -> Table -> Restaurant`. 
+**Reasoning:** This is a deliberate denormalization choice. Calculating the average rating for a restaurant list (`/api/restaurants`) happens frequently. By storing the `restaurant_id` directly on the `Review`, I can execute a simple `GROUP BY` query without performing expensive three-level joins for every request, significantly improving read performance.
+
+### 3. Availability Logic
+Instead of fixed time slots, I implemented a flexible availability check. The system calculates a time window (Reservation Time ± 2 hours) and queries the database for any overlapping bookings using custom JPQL. This prevents double-booking regardless of when the reservation starts.
 
 ## Challenges & Solutions
-- **Challenge**: preventing bookings that start before closing time but extend beyond it.
-- **Solution**: I implemented a check in `checkOpeningHours` that validates if `bookingTime + 2 hours` exceeds the restaurant's `closingTime`.
-- **Challenge**: Testing conflicting reservations properly.
-- **Solution**: I wrote comprehensive scenarios in `api-tests.http` and unit tests in JUnit to verify that the system rejects overlapping time slots.
+
+**Challenge:** Handling Status Transitions safely.
+**Solution:** I implemented a State Machine logic in `ReservationService`. The system validates transitions (e.g., you cannot go from `CANCELLED` back to `PENDING`). I used strict Enums (`ReservationStatus`) to prevent invalid states.
+
+**Challenge:** Preventing "Time Squeeze" bookings.
+**Solution:** A common edge case is booking a table 1 hour before closing time when the dining duration is 2 hours. I added a validation rule in the Service layer that checks if `Reservation Time + Duration` exceeds the restaurant's `Closing Time`.
+
+**Challenge:** Security & Role Management.
+**Solution:** I implemented Spring Security with a JWT filter. I created a custom `UserRole` enum to manage permissions, ensuring only Admins can create restaurants while Customers can only manage their own data.
