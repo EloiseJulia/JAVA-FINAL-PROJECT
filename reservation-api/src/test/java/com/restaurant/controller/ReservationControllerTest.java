@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,6 +32,7 @@ class ReservationControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @org.springframework.boot.test.mock.mockito.MockBean
     private ReservationService reservationService;
 
     private CreateReservationRequest validRequest;
@@ -38,7 +40,6 @@ class ReservationControllerTest {
 
     @BeforeEach
     void setUp() {
-        reservationService = mock(ReservationService.class);
         validRequest = new CreateReservationRequest();
         validRequest.restaurantId = 1L;
         validRequest.tableId = 1L;
