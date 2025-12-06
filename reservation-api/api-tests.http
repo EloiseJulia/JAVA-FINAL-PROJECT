@@ -1,0 +1,88 @@
+### Create Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Example",
+  "email": "alice@example.com",
+  "phoneNumber": "+1-555-0100"
+}
+
+### Get Customer by ID
+GET http://localhost:8080/api/customers/1
+
+### Get Customer by Email
+GET http://localhost:8080/api/customers/email/alice@example.com
+
+### Search Customers by Name
+GET http://localhost:8080/api/customers/search?name=Alice
+
+### Update Customer
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "Alice Updated",
+  "email": "alice.updated@example.com",
+  "phoneNumber": "+1-555-0101"
+}
+
+### Delete Customer
+DELETE http://localhost:8080/api/customers/1
+
+### Create Restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "The Example Bistro",
+  "address": "123 Main St",
+  "phoneNumber": "+1-555-0200",
+  "description": "Cozy place for examples"
+}
+
+### Get Restaurant by ID
+GET http://localhost:8080/api/restaurants/1
+
+### Search Restaurants by Name
+GET http://localhost:8080/api/restaurants/search?name=Bistro
+
+### List Restaurant Tables
+GET http://localhost:8080/api/restaurants/1/tables
+
+### Add Table to Restaurant
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T1",
+  "capacity": 4
+}
+
+### Create Reservation
+# Adjust the startTime and endTime to a valid ISO-8601 datetime range (e.g., 2025-12-07T19:00:00)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "startTime": "2025-12-07T19:00:00",
+  "endTime": "2025-12-07T20:30:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Window seat, please"
+}
+
+### List Reservations By Customer
+GET http://localhost:8080/api/reservations/customer/1
+
+### List Reservations By Restaurant
+GET http://localhost:8080/api/reservations/restaurant/1
+
+### Cancel Reservation
+PUT http://localhost:8080/api/reservations/1/cancel
+
+# Notes:
+# - These requests assume the application is running on localhost:8080.
+# - Use the VS Code REST Client extension or `curl` to run these requests.
+# - Adjust IDs and datetime values according to your local data and timezone.
