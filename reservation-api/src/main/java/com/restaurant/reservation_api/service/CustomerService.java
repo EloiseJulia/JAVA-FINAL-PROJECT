@@ -53,6 +53,11 @@ public class CustomerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Customer with id " + id + " not found"));
     }
 
+    @Transactional(readOnly = true)
+    public java.util.Optional<Customer> getCustomerByEmail(String email) {
+        return customerRepository.findByEmail(email);
+    }
+
     private CustomerResponse mapToResponse(Customer customer) {
         return new CustomerResponse(
                 customer.getId(),

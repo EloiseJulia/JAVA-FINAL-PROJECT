@@ -23,7 +23,7 @@ This is a real-world scenario system similar to what exists in production at com
 - **Database**: H2 (in-memory)
 - **ORM**: Spring Data JPA
 - **Security**: Spring Security with JWT
-- **Documentation**: SpringDoc OpenAPI (Swagger)
+- **Documentation**: SpringDoc OpenAPI 2.8.0 (Swagger)
 - **Testing**: JUnit 5, Mockito
 
 ## Project Structure
@@ -285,9 +285,9 @@ mvn test
 
 **Test Coverage:**
 
-The project includes comprehensive unit tests using JUnit 5 and Mockito:
+The project includes comprehensive unit tests using JUnit 5 and Mockito (47 tests total):
 
-1. **ReservationServiceTest** (`ReservationServiceTest.java`)
+1. **ReservationServiceTest** (`ReservationServiceTest.java`) - 7 tests
    - Tests business logic for reservation creation
    - Validates double-booking prevention
    - Tests capacity validation
@@ -295,17 +295,32 @@ The project includes comprehensive unit tests using JUnit 5 and Mockito:
    - Tests cancellation rules
    - Tests past reservation prevention
 
-2. **ReviewServiceTest** (`ReviewServiceTest.java`)
+2. **ReviewServiceTest** (`ReviewServiceTest.java`) - 5 tests
    - Tests review creation validation
    - Validates that only completed reservations can be reviewed
    - Tests duplicate review prevention
    - Tests rating range validation
 
-3. **AuthServiceTest** (`AuthServiceTest.java`)
+3. **AuthServiceTest** (`AuthServiceTest.java`) - 4 tests
    - Tests user registration
    - Tests login authentication
    - Tests JWT token generation
    - Tests password encryption
+
+4. **TableServiceTest** (`TableServiceTest.java`) - 8 tests
+   - Tests table creation and retrieval
+   - Tests table capacity validation
+   - Tests restaurant-table relationships
+
+5. **RestaurantServiceTest** (`RestaurantServiceTest.java`) - 11 tests
+   - Tests restaurant CRUD operations
+   - Tests restaurant validation
+   - Tests restaurant existence checks
+
+6. **AvailabilityServiceTest** (`AvailabilityServiceTest.java`) - 11 tests
+   - Tests time slot generation
+   - Tests availability calculation
+   - Tests conflict detection logic
 
 **Test Structure:**
 - Uses `@ExtendWith(MockitoExtension.class)` for Mockito integration
@@ -313,6 +328,8 @@ The project includes comprehensive unit tests using JUnit 5 and Mockito:
 - Injects mocks into service using `@InjectMocks`
 - Follows Given-When-Then pattern for test readability
 - Tests both success cases and error cases
+
+**Total Test Count:** 47 tests (46 service layer tests + 1 application context test)
 
 ## Database Schema
 
@@ -358,6 +375,7 @@ The application uses an in-memory H2 database with the following entities:
 - **DDL Mode**: `create-drop` (schema recreated on each startup)
 - **Console**: Enabled at `/h2-console`
 - **Connection**: JDBC URL `jdbc:h2:mem:restaurantdb`, Username `sa`, Password (empty)
+- **Time Zone**: UTC (configured in `application.properties`)
 
 ## Sample Data
 

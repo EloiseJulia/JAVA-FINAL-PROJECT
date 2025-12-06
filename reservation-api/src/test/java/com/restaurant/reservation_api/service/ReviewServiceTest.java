@@ -62,7 +62,7 @@ class ReviewServiceTest {
         reservation.setTable(table);
         reservation.setStatus(ReservationStatus.COMPLETED);
 
-        request = new CreateReviewRequest(1L, 1L, 5, "Great experience!");
+        request = new CreateReviewRequest(1L, 5, "Great experience!");
     }
 
     @Test
