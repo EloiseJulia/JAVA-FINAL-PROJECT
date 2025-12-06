@@ -1,6 +1,5 @@
 package com.restaurant.reservation_api.controller;
 
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.repository.CustomerRepository;
@@ -40,8 +39,7 @@ public class CustomerController {
     // 兼容脚本：GET /api/customers/{id}/reservations
     @GetMapping("/{id}/reservations")
     public ResponseEntity<List<Reservation>> history(@PathVariable Long id) {
-        Customer c = customerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        Customer c = customerRepository.findById(id).orElseThrow();
         return ResponseEntity.ok(reservationRepository.findByCustomerOrderByReservationTimeDesc(c));
     }
 

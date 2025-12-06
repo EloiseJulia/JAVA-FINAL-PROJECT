@@ -53,16 +53,10 @@ public class RestaurantService {
 
     public List<DiningTable> findAvailableTables(Long restaurantId, LocalDate date, LocalTime desiredStart,
             int slotHours) {
-        if (slotHours < 1) {
-            throw new IllegalArgumentException("slotHours must be at least 1");
-        }
         Restaurant r = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
         LocalDateTime newStart = LocalDateTime.of(date, desiredStart);
         LocalDateTime newEnd = newStart.plusHours(slotHours);
-        if (desiredStart.isBefore(r.getOpenTime()) || newEnd.toLocalTime().isAfter(r.getCloseTime())) {
-            throw new IllegalArgumentException("outside opening hours");
-        }
         List<ReservationStatus> active = Arrays.asList(ReservationStatus.PENDING, ReservationStatus.CONFIRMED);
 
         return r.getTables().stream().filter(t -> {

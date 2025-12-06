@@ -1,6 +1,5 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,6 @@ public class CustomerService {
     }
 
     public Customer getById(long id) {
-        return customerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        return customerRepository.findById(id).orElseThrow(() -> new RuntimeException("Customer not found"));
     }
 }
