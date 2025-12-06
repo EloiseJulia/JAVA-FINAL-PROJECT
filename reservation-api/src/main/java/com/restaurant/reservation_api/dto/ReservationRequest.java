@@ -26,8 +26,6 @@ public class ReservationRequest {
     @Min(value = 1, message = "Must have at least 1 guest")
     private Integer guestCount;
 
-    // --- 必须提供 Getter 和 Setter，否则 Spring 无法读取或写入数据 ---
-
     public Long getCustomerId() {
         return customerId;
     }
