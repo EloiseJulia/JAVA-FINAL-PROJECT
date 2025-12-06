@@ -16,7 +16,16 @@ public class CustomerService {
     }
 
     public Customer createCustomer(Customer customer) {
-        // 可以添加一个验证逻辑，现在还没写
+        // 检查邮箱是否已存在
+        if (customer.getEmail() != null && customerRepository.findByEmail(customer.getEmail()).isPresent()) {
+            throw new RuntimeException("Customer with email " + customer.getEmail() + " already exists");
+        }
+
+        // 检查电话是否已存在
+        if (customer.getPhone() != null && customerRepository.findByPhone(customer.getPhone()).isPresent()) {
+            throw new RuntimeException("Customer with phone " + customer.getPhone() + " already exists");
+        }
+
         return customerRepository.save(customer);
     }
 
