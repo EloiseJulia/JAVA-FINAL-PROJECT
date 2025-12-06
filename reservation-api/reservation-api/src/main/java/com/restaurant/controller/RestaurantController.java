@@ -49,7 +49,7 @@ public class RestaurantController {
 
     @PutMapping("/{id}")
     public ResponseEntity<RestaurantResponse> updateRestaurant(@PathVariable Long id,
-            @RequestBody UpdateRestaurantRequest request) {
+            @RequestBody @Valid UpdateRestaurantRequest request) {
         Restaurant restaurant = restaurantService.updateRestaurant(id, request);
         RestaurantResponse response = new RestaurantResponse(restaurant);
         return ResponseEntity.ok(response);

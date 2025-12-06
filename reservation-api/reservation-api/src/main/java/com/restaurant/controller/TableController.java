@@ -64,7 +64,8 @@ public class TableController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TableResponse> updateTable(@PathVariable Long id, @RequestBody UpdateTableRequest request) {
+    public ResponseEntity<TableResponse> updateTable(@PathVariable Long id,
+            @RequestBody @Valid UpdateTableRequest request) {
         RestaurantTable table = tableService.updateTable(id, request);
         TableResponse response = new TableResponse(table);
         return ResponseEntity.ok(response);
