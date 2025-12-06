@@ -75,7 +75,9 @@ public class ReservationService {
         reservation.setCustomer(customer);
         reservation.setRestaurantTable(table);
 
-        reservation.setCreatedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        reservation.setCreatedAt(now);
+        reservation.setUpdatedAt(now);
 
         return reservationRepository.save(reservation);
     }
