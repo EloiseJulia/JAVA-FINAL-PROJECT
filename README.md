@@ -89,7 +89,7 @@ This project demonstrates enterprise-level application development, featuring se
 
 The application follows a strict **N-Tier Architecture** to ensure separation of concerns and maintainability.
 
-![](C:\Users\ELVIS\Desktop\java-final-project\docs\image.png)
+<img src="file:///C:/Users/ELVIS/Desktop/java-final-project/docs/image.png" title="" alt="" data-align="left">
 
 ### Key Design Patterns
 
