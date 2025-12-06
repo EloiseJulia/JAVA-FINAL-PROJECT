@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantOpeningHours;
 import com.restaurant.reservation_api.model.RestaurantTable;
@@ -52,7 +53,7 @@ public class RestaurantService {
     @Transactional
     public RestaurantResponse.TableInfo addTable(Long restaurantId, RestaurantTable table) {
         Restaurant r = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found: " + restaurantId));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + restaurantId));
         table.setRestaurant(r);
         RestaurantTable saved = tableRepository.save(table);
         return new RestaurantResponse.TableInfo(saved.getId(), saved.getTableNumber(), saved.getCapacity());

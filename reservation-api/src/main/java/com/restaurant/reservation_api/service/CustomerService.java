@@ -2,6 +2,8 @@ package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.repository.CustomerRepository;
@@ -52,7 +54,7 @@ public class CustomerService {
             c.setPhoneNumber(req.getPhoneNumber());
             Customer updated = customerRepository.save(c);
             return toDto(updated);
-        }).orElseThrow(() -> new IllegalArgumentException("Customer not found: " + id));
+        }).orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
     }
 
     @Transactional

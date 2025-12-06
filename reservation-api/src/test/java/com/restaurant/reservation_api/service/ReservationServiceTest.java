@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
+import com.restaurant.reservation_api.exception.ReservationConflictException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.Restaurant;
@@ -100,7 +101,7 @@ public class ReservationServiceTest {
         when(availabilityService.findAvailableTables(restaurant.getId(), start, end)).thenReturn(new ArrayList<>());
         when(availabilityService.pickTablesForGuests(new ArrayList<>(), 6)).thenReturn(new ArrayList<>());
 
-        assertThrows(IllegalStateException.class, () -> reservationService.createReservation(req));
+        assertThrows(ReservationConflictException.class, () -> reservationService.createReservation(req));
     }
 
     @Test

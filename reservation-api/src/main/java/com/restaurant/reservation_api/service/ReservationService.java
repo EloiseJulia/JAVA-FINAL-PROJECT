@@ -1,11 +1,14 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
+import com.restaurant.reservation_api.dto.response.ReservationResponse;
+import com.restaurant.reservation_api.exception.ReservationConflictException;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
-import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
@@ -36,14 +39,15 @@ public class ReservationService {
     @Transactional
     public ReservationResponse createReservation(CreateReservationRequest req) {
         if (!req.isValidDuration()) {
-            throw new IllegalArgumentException("Invalid reservation duration");
+            throw new ValidationException("Reservation duration must be at least 30 minutes");
         }
 
         Customer customer = customerRepository.findById(req.getCustomerId())
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found: " + req.getCustomerId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + req.getCustomerId()));
 
         Restaurant restaurant = restaurantRepository.findById(req.getRestaurantId())
-                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found: " + req.getRestaurantId()));
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Restaurant not found with ID: " + req.getRestaurantId()));
 
         // find available tables for the requested time window
         List<RestaurantTable> available = availabilityService.findAvailableTables(restaurant.getId(),
@@ -51,7 +55,8 @@ public class ReservationService {
         List<RestaurantTable> chosen = availabilityService.pickTablesForGuests(available, req.getNumberOfGuests());
 
         if (chosen.isEmpty()) {
-            throw new IllegalStateException("No available table combination for requested number of guests");
+            throw new ReservationConflictException(
+                    "No available tables for " + req.getNumberOfGuests() + " guests during the requested time");
         }
 
         Reservation reservation = new Reservation();
@@ -84,9 +89,9 @@ public class ReservationService {
     @Transactional
     public ReservationResponse cancelReservation(Long reservationId) {
         Reservation r = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new IllegalArgumentException("Reservation not found: " + reservationId));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + reservationId));
         if (!r.cancel()) {
-            throw new IllegalStateException("Reservation cannot be cancelled in current state");
+            throw new ValidationException("Reservation cannot be cancelled in its current state");
         }
         Reservation saved = reservationRepository.save(r);
         return toDto(saved);

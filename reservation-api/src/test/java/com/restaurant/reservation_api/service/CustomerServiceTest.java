@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.repository.CustomerRepository;
@@ -73,7 +74,7 @@ public class CustomerServiceTest {
     void updateCustomer_notFound_throws() {
         when(customerRepository.findById(999L)).thenReturn(Optional.empty());
         CreateCustomerRequest req = new CreateCustomerRequest("X", "x@example.com", "+1");
-        assertThrows(IllegalArgumentException.class, () -> customerService.updateCustomer(999L, req));
+        assertThrows(ResourceNotFoundException.class, () -> customerService.updateCustomer(999L, req));
     }
 
     @Test
