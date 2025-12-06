@@ -116,8 +116,9 @@ public class ReservationService {
 
     public ReservationResponse cancelReservation(Long id) {
         Reservation reservation = findReservation(id);
-        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Completed reservation cannot be cancelled");
+        ReservationStatus status = reservation.getStatus();
+        if (status != ReservationStatus.PENDING && status != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only PENDING or CONFIRMED reservations can be cancelled");
         }
         reservation.setStatus(ReservationStatus.CANCELLED);
         Reservation saved = reservationRepository.save(reservation);

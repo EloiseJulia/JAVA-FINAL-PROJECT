@@ -5,6 +5,7 @@ import com.restaurant.dto.TableResponse;
 import com.restaurant.dto.UpdateTableRequest;
 import com.restaurant.exception.ConflictException;
 import com.restaurant.exception.ResourceNotFoundException;
+import com.restaurant.exception.ValidationException;
 import com.restaurant.model.RestaurantTable;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.RestaurantTableRepository;
@@ -41,6 +42,7 @@ public class RestaurantTableService {
             throw new ConflictException("Table number already exists in this restaurant");
         }
 
+        validateCapacity(request.getCapacity());
         RestaurantTable table = new RestaurantTable(request.getTableNumber(), request.getCapacity());
         table.setRestaurant(restaurant);
         RestaurantTable saved = tableRepository.save(table);
@@ -89,11 +91,18 @@ public class RestaurantTableService {
         return Objects.requireNonNull(table);
     }
 
+    private void validateCapacity(Integer capacity) {
+        if (capacity != null && capacity < 1) {
+            throw new ValidationException("Capacity must be at least 1");
+        }
+    }
+
     private void applyUpdates(RestaurantTable table, UpdateTableRequest request) {
         if (request.getTableNumber() != null) {
             table.setTableNumber(request.getTableNumber());
         }
         if (request.getCapacity() != null) {
+            validateCapacity(request.getCapacity());
             table.setCapacity(request.getCapacity());
         }
     }
