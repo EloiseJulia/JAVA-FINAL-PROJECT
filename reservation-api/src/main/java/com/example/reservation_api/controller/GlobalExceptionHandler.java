@@ -1,6 +1,11 @@
+// src/main/java/com/example/reservation_api/controller/GlobalExceptionHandler.java
+
 package com.example.reservation_api.controller;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -8,34 +13,49 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-@ControllerAdvice
+@ControllerAdvice // 标记这是一个用于所有 Controller 的异常处理类
 public class GlobalExceptionHandler {
 
-    // 捕获 JSR-303 (Jakarta Validation) 验证失败，返回 400 Bad Request
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<String> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        // 这里我们简化处理，只返回第一个错误信息
-        String errorMessage = ex.getBindingResult().getFieldError().getDefaultMessage();
-        return new ResponseEntity<>(errorMessage, HttpStatus.BAD_REQUEST);
-    }
-
-    // 捕获 NoSuchElementException，用于查找不存在的实体，返回 404 Not Found
+    // 1. 处理 NoSuchElementException (资源未找到) -> 404 NOT FOUND
     @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<String> handleNotFoundException(NoSuchElementException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    public ResponseEntity<Object> handleNoSuchElementException(NoSuchElementException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", new java.util.Date());
+        body.put("status", HttpStatus.NOT_FOUND.value());
+        body.put("error", "Not Found");
+        body.put("message", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
 
-    // 捕获 IllegalStateException，用于业务逻辑失败（如：桌子不可用、邮箱已注册、已取消的订单），返回 400 Bad Request
+    // 2. 处理 IllegalStateException (业务冲突，例如邮箱已注册) -> 409 CONFLICT
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<String> handleIllegalStateException(IllegalStateException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
+    public ResponseEntity<Object> handleIllegalStateException(IllegalStateException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", new java.util.Date());
+        body.put("status", HttpStatus.CONFLICT.value());
+        body.put("error", "Conflict");
+        body.put("message", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
+    
+    // 3. 处理 MethodArgumentNotValidException (@Valid 校验失败) -> 400 BAD REQUEST
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Object> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        
+        // 收集所有验证失败的字段和对应的错误消息
+        Map<String, String> errors = ex.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(
+                        error -> error.getField(), // 字段名
+                        error -> error.getDefaultMessage() // 错误信息
+                ));
 
-    // 捕获所有其他未预期的异常，返回 500 Internal Server Error
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> handleGenericException(Exception ex) {
-        // 在生产环境中应记录日志
-        System.err.println("Internal Server Error: " + ex.getMessage());
-        return new ResponseEntity<>("An unexpected error occurred: " + ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", new java.util.Date());
+        body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("error", "Bad Request");
+        body.put("message", "Validation failed for request body.");
+        body.put("validationErrors", errors); // 包含所有详细错误
+        
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 }
