@@ -58,14 +58,15 @@ public class ReservationService {
     }
 
     private RestaurantTable findAvailableTable(ReservationRequest request) {
-        
-        restaurantRepo.findById(request.getRestaurantId())
+        Restaurant restaurant = restaurantRepo.findById(request.getRestaurantId())
             .orElseThrow(() -> new ResourceNotFoundException("Restaurant", request.getRestaurantId()));
         
+        // Validate opening hours before searching for tables
+        validateOpeningHours(restaurant, request.getTime());
         
         List<RestaurantTable> allTables = tableRepo.findByRestaurantId(request.getRestaurantId());
         
-        
+        // Sort tables by capacity difference (prefer tables that match guest count closely)
         allTables.sort((t1, t2) -> {
             int diff1 = t1.getCapacity() - request.getGuestCount();
             int diff2 = t2.getCapacity() - request.getGuestCount();
@@ -86,23 +87,37 @@ public class ReservationService {
     }
 
     private boolean isTableSuitable(ReservationRequest request, RestaurantTable table) {
-        return hasEnoughCapacity(table, request.getGuestCount())
-            && isWithinOpeningHours(table.getRestaurant(), request.getTime())
-            && !isTableBooked(table, request.getDate(), request.getTime());
+        validateTableCapacity(table, request.getGuestCount());
+        return !isTableBooked(table, request.getDate(), request.getTime());
     }
 
-    private boolean hasEnoughCapacity(RestaurantTable table, Integer guestCount) {
-        return table.getCapacity() >= guestCount;
+    private void validateTableCapacity(RestaurantTable table, Integer guestCount) {
+        if (table.getCapacity() < guestCount) {
+            throw new ValidationException(
+                String.format("Table capacity (%d) is less than requested guest count (%d)", 
+                    table.getCapacity(), guestCount)
+            );
+        }
     }
 
-    private boolean isWithinOpeningHours(Restaurant restaurant, LocalTime reservationTime) {
+    private void validateOpeningHours(Restaurant restaurant, LocalTime reservationTime) {
         LocalTime opening = restaurant.getOpeningTime();
         LocalTime closing = restaurant.getClosingTime();
         
+        boolean withinHours;
         if (opening.isBefore(closing)) {
-            return !reservationTime.isBefore(opening) && !reservationTime.isAfter(closing);
+            // Normal hours (e.g., 10:00 - 22:00)
+            withinHours = !reservationTime.isBefore(opening) && !reservationTime.isAfter(closing);
         } else {
-            return !reservationTime.isBefore(opening) || !reservationTime.isAfter(closing);
+            // Overnight hours (e.g., 22:00 - 02:00)
+            withinHours = !reservationTime.isBefore(opening) || !reservationTime.isAfter(closing);
+        }
+        
+        if (!withinHours) {
+            throw new ValidationException(
+                String.format("Reservation time %s is outside restaurant opening hours (%s - %s)", 
+                    reservationTime, opening, closing)
+            );
         }
     }
 

@@ -46,12 +46,13 @@ public class RestaurantService {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
             .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
         
-        // 获取该餐厅的所有桌子
+        // Get all tables for this restaurant
         List<RestaurantTable> allTables = tableRepository.findByRestaurantId(restaurantId);
         
-        // 获取该日期该餐厅已预订的桌子ID（只检查PENDING和CONFIRMED状态）
-        // 注意：这里只检查日期，不检查具体时间，因为可用性查询通常用于查看某一天有哪些桌子可用
-        // 如果需要检查特定时间，应该在创建预订时检查
+        // Get booked table IDs for this date and restaurant (only check PENDING and CONFIRMED statuses)
+        // Note: This only checks the date, not specific time, as availability queries are typically
+        // used to see which tables are available on a given day
+        // Time-specific checks should be done when creating a reservation
         List<ReservationStatus> activeStatuses = Arrays.asList(
             ReservationStatus.PENDING,
             ReservationStatus.CONFIRMED
@@ -59,12 +60,12 @@ public class RestaurantService {
         
         List<Long> bookedTableIds = reservationRepository.findByReservationDateAndRestaurantId(date, restaurantId)
             .stream()
-            .filter(r -> activeStatuses.contains(r.getStatus())) // 只考虑活跃状态的预订
+            .filter(r -> activeStatuses.contains(r.getStatus())) // Only consider active reservations
             .map(r -> r.getTable().getId())
             .distinct()
             .collect(Collectors.toList());
         
-        // 过滤出可用的桌子
+        // Filter out available tables
         List<AvailabilityResponse.AvailableTable> availableTables = allTables.stream()
             .filter(table -> !bookedTableIds.contains(table.getId()))
             .map(this::toAvailableTable)
@@ -88,7 +89,7 @@ public class RestaurantService {
         response.setOpeningTime(restaurant.getOpeningTime());
         response.setClosingTime(restaurant.getClosingTime());
         
-        // 转换桌子列表
+        // Convert table list
         List<RestaurantResponse.TableInfo> tableInfos = restaurant.getTables().stream()
             .map(this::toTableInfo)
             .collect(Collectors.toList());
