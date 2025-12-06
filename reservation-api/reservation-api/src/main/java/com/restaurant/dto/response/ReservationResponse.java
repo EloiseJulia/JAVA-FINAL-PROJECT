@@ -11,7 +11,7 @@ public class ReservationResponse {
     private LocalDate reservationDate;
 
     @JsonFormat(pattern = "HH:mm")
-    private LocalTime starTime;
+    private LocalTime startTime;
 
     @JsonFormat(pattern = "HH:mm")
     private LocalTime endTime;
@@ -30,7 +30,7 @@ public class ReservationResponse {
     private LocalDateTime updatedAt;
 
     private String specialRequests;
-    private String cancellationReson;
+    private String cancellationReason;
 
     public ReservationResponse() {
     }
@@ -39,7 +39,7 @@ public class ReservationResponse {
         if (reservation != null) {
             this.id = reservation.getId();
             this.reservationDate = reservation.getReservationDate();
-            this.starTime = reservation.getStartTime();
+            this.startTime = reservation.getStartTime();
             this.endTime = reservation.getEndTime();
             this.numberOfGuests = reservation.getNumberOfGuests();
             this.status = reservation.getStatus() != null ? reservation.getStatus().toString() : null;
@@ -78,11 +78,11 @@ public class ReservationResponse {
     }
 
     public LocalTime getStarTime() {
-        return starTime;
+        return startTime;
     }
 
     public void setStarTime(LocalTime starTime) {
-        this.starTime = starTime;
+        this.startTime = starTime;
     }
 
     public LocalTime getEndTime() {
@@ -158,10 +158,10 @@ public class ReservationResponse {
     }
 
     public String getCancellationReson() {
-        return cancellationReson;
+        return cancellationReason;
     }
 
     public void setCancellationReson(String cancellationReson) {
-        this.cancellationReson = cancellationReson;
+        this.cancellationReason = cancellationReson;
     }
 }
