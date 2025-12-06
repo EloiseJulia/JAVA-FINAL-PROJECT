@@ -1,0 +1,28 @@
+# 统一行尾符配置
+* text=auto
+
+# Java源代码文件使用LF
+*.java text eol=lf
+*.properties text eol=lf
+*.xml text eol=lf
+*.md text eol=lf
+*.http text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Windows批处理文件使用CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Maven wrapper脚本使用LF（跨平台）
+mvnw text eol=lf
+
+# 二进制文件
+*.class binary
+*.jar binary
+*.war binary
+*.ear binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary

@@ -1,0 +1,203 @@
+### Restaurant Reservation API Tests
+### 使用 REST Client 扩展在 VSCode 中运行这些测试
+
+@baseUrl = http://localhost:8080
+@token = 
+
+### ============================================
+### 1. 认证相关测试
+### ============================================
+
+### 用户注册
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "password": "password123",
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phone": "1234567890"
+}
+
+### 用户登录
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "password": "password123"
+}
+
+### ============================================
+### 2. 餐厅管理测试
+### ============================================
+
+### 获取所有餐厅
+GET {{baseUrl}}/api/restaurants
+
+### 获取餐厅详情（ID=1）
+GET {{baseUrl}}/api/restaurants/1
+
+### 检查餐厅可用性（2024-12-10）
+GET {{baseUrl}}/api/restaurants/1/availability?date=2024-12-10
+
+### ============================================
+### 3. 客户管理测试
+### ============================================
+
+### 注册新客户
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "jane.smith@example.com",
+  "phone": "0987654321"
+}
+
+### 获取客户详情（ID=1）
+GET {{baseUrl}}/api/customers/1
+
+### ============================================
+### 4. 预订管理测试 - 成功场景
+### ============================================
+
+### 创建预订（需要认证）
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDateTime": "2024-12-10T19:00:00",
+  "numberOfGuests": 4,
+  "specialRequests": "Window seat preferred"
+}
+
+### 获取预订详情（ID=1）
+GET {{baseUrl}}/api/reservations/1
+Authorization: Bearer {{token}}
+
+### 获取客户预订历史
+GET {{baseUrl}}/api/reservations/customer/1
+Authorization: Bearer {{token}}
+
+### 取消预订
+PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{token}}
+
+### ============================================
+### 5. 错误场景测试
+### ============================================
+
+### 尝试重复预订同一时间（应该失败）
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDateTime": "2024-12-10T19:00:00",
+  "numberOfGuests": 2
+}
+
+### 尝试预订过去的时间（应该失败）
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDateTime": "2023-01-01T12:00:00",
+  "numberOfGuests": 2
+}
+
+### 尝试超出桌子容量的预订（应该失败）
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDateTime": "2024-12-10T20:00:00",
+  "numberOfGuests": 20
+}
+
+### 尝试在营业时间外预订（应该失败）
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDateTime": "2024-12-10T06:00:00",
+  "numberOfGuests": 2
+}
+
+### 尝试取消已取消的预订（应该失败）
+PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{token}}
+
+### 无效输入验证测试
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "customerId": null,
+  "restaurantId": 1,
+  "reservationDateTime": "2024-12-10T19:00:00",
+  "numberOfGuests": -1
+}
+
+### ============================================
+### 6. 评价系统测试
+### ============================================
+
+### 创建评价（需要认证，且必须完成过预订）
+POST {{baseUrl}}/api/reviews/customer/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "rating": 5,
+  "comment": "Excellent food and service!"
+}
+
+### 获取餐厅评价
+GET {{baseUrl}}/api/reviews/restaurant/1
+
+### 尝试未完成预订就评价（应该失败）
+POST {{baseUrl}}/api/reviews/customer/2
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "rating": 4,
+  "comment": "Good experience"
+}
+
+### ============================================
+### 7. 资源不存在测试
+### ============================================
+
+### 获取不存在的餐厅
+GET {{baseUrl}}/api/restaurants/999
+
+### 获取不存在的客户
+GET {{baseUrl}}/api/customers/999
+
+### 获取不存在的预订
+GET {{baseUrl}}/api/reservations/999
+Authorization: Bearer {{token}}
+
