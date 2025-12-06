@@ -34,18 +34,24 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
+                // Use stateless session; no session is stored on server
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Public endpoints: Auth, Swagger UI, H2 Console, Customer Registration
                         .requestMatchers("/api/auth/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/h2-console/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
+                        // Only ADMIN can create restaurants
                         .requestMatchers(HttpMethod.POST, "/api/restaurants").hasRole("ADMIN")
+                        // All other requests require authentication
                         .anyRequest().authenticated())
+                // Allow H2 console to run in a frame
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authenticationProvider(authenticationProvider())
+                // Add JWT filter before standard Username/Password filter
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

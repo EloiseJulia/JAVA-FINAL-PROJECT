@@ -39,6 +39,8 @@ public class ReservationService {
         Customer customer = customerService.getCustomerEntity(request.customerId());
         LocalDateTime start = request.startTime();
         LocalDateTime end = request.endTime();
+
+        // Validate business rules before creation
         validateTimeRange(start, end);
         ensureFuture(start);
         ensureSameDay(start, end);
@@ -68,6 +70,7 @@ public class ReservationService {
     public ReservationResponse cancelReservation(Long id) {
         Reservation reservation = getReservationEntity(id);
         ReservationStatus status = reservation.getStatus();
+        // Rule: Only future/active reservations (PENDING/CONFIRMED) can be cancelled
         if (status != ReservationStatus.PENDING && status != ReservationStatus.CONFIRMED) {
             throw new ConflictException("Only pending or confirmed reservations can be cancelled");
         }
@@ -87,6 +90,7 @@ public class ReservationService {
     @Transactional
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = getReservationEntity(id);
+        // State transition: PENDING -> CONFIRMED
         if (reservation.getStatus() != ReservationStatus.PENDING) {
             throw new ConflictException("Only pending reservations can be confirmed");
         }
@@ -97,6 +101,7 @@ public class ReservationService {
     @Transactional
     public ReservationResponse completeReservation(Long id) {
         Reservation reservation = getReservationEntity(id);
+        // State transition: CONFIRMED -> COMPLETED
         if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
             throw new ConflictException("Only confirmed reservations can be completed");
         }

@@ -69,6 +69,8 @@ public class RestaurantService {
                                                LocalDateTime endTime,
                                                int partySize) {
         Restaurant restaurant = getRestaurantEntity(restaurantId);
+        
+        // Validate request parameters against basic rules
         validateTimeRange(startTime, endTime);
         ensureFuture(startTime);
         ensureSameDay(startTime, endTime);
@@ -76,6 +78,8 @@ public class RestaurantService {
         if (partySize <= 0) {
             throw new BadRequestException("Party size must be positive");
         }
+
+        // Filter tables: must hold the party size AND have no conflicting reservations
         return restaurant.getTables().stream()
                 .filter(table -> table.getCapacity() >= partySize)
                 .filter(table -> reservationRepository.findConflicts(table, startTime, endTime).isEmpty())
