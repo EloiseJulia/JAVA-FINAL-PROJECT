@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import com.restaurant.dto.request.*;
 import com.restaurant.dto.response.*;
+import com.restaurant.exception.InvalidReservationException;
+import com.restaurant.exception.RestaurantNotFoundException;
 import com.restaurant.model.restaurant.Restaurant;
 import com.restaurant.service.RestaurantService;
 
@@ -22,14 +24,10 @@ public class RestaurantController {
     private RestaurantService restaurantService;
 
     @PostMapping
-    public ResponseEntity<?> createRestaurant(@RequestBody CreateRestaurantRequest request) {
-        try {
-            Restaurant restaurant = restaurantService.createRestaurant(request);
-            RestaurantResponse response = new RestaurantResponse(restaurant);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
-        }
+    public ResponseEntity<RestaurantResponse> createRestaurant(@RequestBody CreateRestaurantRequest request) {
+        Restaurant restaurant = restaurantService.createRestaurant(request);
+        RestaurantResponse response = new RestaurantResponse(restaurant);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -39,55 +37,40 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getRestaurantById(@PathVariable Long id) {
-        try {
-            Restaurant restaurant = restaurantService.getRestaurantById(id);
-            RestaurantResponse response = new RestaurantResponse(restaurant);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
+        Restaurant restaurant = restaurantService.getRestaurantById(id);
+        RestaurantResponse response = new RestaurantResponse(restaurant);
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRestaurant(@PathVariable Long id, @RequestBody UpdateRestaurantRequest request) {
-        try {
-            Restaurant restaurant = restaurantService.updateRestaurant(id, request);
-            RestaurantResponse response = new RestaurantResponse(restaurant);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<RestaurantResponse> updateRestaurant(@PathVariable Long id,
+            @RequestBody UpdateRestaurantRequest request) {
+        Restaurant restaurant = restaurantService.updateRestaurant(id, request);
+        RestaurantResponse response = new RestaurantResponse(restaurant);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteRestaurant(@PathVariable Long id) {
-        try {
-            restaurantService.deleteRestaurant(id);
-            return ResponseEntity.noContent().build();
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Void> deleteRestaurant(@PathVariable Long id) {
+        restaurantService.deleteRestaurant(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/availability")
-    public ResponseEntity<?> checkAvailability(
+    public ResponseEntity<AvailabilityResponse> checkAvailability(
             @PathVariable Long id,
             @RequestParam String date,
             @RequestParam String startTime,
             @RequestParam String endTime,
             @RequestParam Integer guests) {
-        try {
-            AvailabilityRequest request = new AvailabilityRequest();
-            request.setReservationDate(LocalDate.parse(date));
-            request.setStartTime(LocalTime.parse(startTime));
-            request.setEndTime(LocalTime.parse(endTime));
-            request.setNumberOfGuests(guests);
+        AvailabilityRequest request = new AvailabilityRequest();
+        request.setReservationDate(LocalDate.parse(date));
+        request.setStartTime(LocalTime.parse(startTime));
+        request.setEndTime(LocalTime.parse(endTime));
+        request.setNumberOfGuests(guests);
 
-            AvailabilityResponse response = restaurantService.checkAvailability(id, request);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
-        }
+        AvailabilityResponse response = restaurantService.checkAvailability(id, request);
+        return ResponseEntity.ok(response);
     }
 }
