@@ -41,6 +41,13 @@ public class RestaurantController {
         return ResponseEntity.ok(dtos);
     }
 
+    /** Get restaurant by ID */
+    @GetMapping("/{id}")
+    public ResponseEntity<RestaurantResponseDTO> getRestaurantById(@PathVariable Long id) {
+        Restaurant restaurant = restaurantService.getRestaurantById(id);
+        return ResponseEntity.ok(RestaurantMapper.toDTO(restaurant));
+    }
+
     /** Search restaurants by name */
     @GetMapping("/search/name")
     public ResponseEntity<List<RestaurantResponseDTO>> searchByName(@RequestParam String keyword) {
@@ -59,6 +66,16 @@ public class RestaurantController {
                 .map(RestaurantMapper::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
+    }
+
+    /** Update restaurant */
+    @PutMapping("/{id}")
+    public ResponseEntity<RestaurantResponseDTO> updateRestaurant(
+            @PathVariable Long id,
+            @Valid @RequestBody RestaurantRequestDTO dto) {
+        Restaurant updated = RestaurantMapper.toEntity(dto);
+        Restaurant saved = restaurantService.updateRestaurant(id, updated);
+        return ResponseEntity.ok(RestaurantMapper.toDTO(saved));
     }
 
     /** Delete restaurant by ID */
