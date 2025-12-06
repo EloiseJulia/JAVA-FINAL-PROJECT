@@ -73,7 +73,7 @@ public class RestaurantService {
         resp.setCreatedAt(r.getCreatedAt());
         resp.setUpdatedAt(r.getUpdatedAt());
 
-        List<RestaurantResponse.TableInfo> tables = r.getTables().stream()
+        List<RestaurantResponse.TableInfo> tables = tableRepository.findByRestaurantId(r.getId()).stream()
                 .map(t -> new RestaurantResponse.TableInfo(t.getId(), t.getTableNumber(), t.getCapacity()))
                 .collect(Collectors.toList());
         resp.setTables(tables);
