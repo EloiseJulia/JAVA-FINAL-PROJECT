@@ -1,2 +1,37 @@
-### 健康检查
-GET http://localhost:8080/h2-console
+### 1. Restaurant Management
+### View all restaurants
+GET http://localhost:8080/api/restaurants
+Content-Type: application/json
+### View restaurant details(including tables)
+GET http://localhost:8080/api/restaurants/1
+### Check restaurant availability for a specific date
+GET http://localhost:8080/api/restaurants/1/available-tables?date=2025-12-25&guestCount=4
+
+### 2. Reservation Management
+### Create a new reservation
+### View reservation details
+### Cancel a reservation
+### View customer's reservation history
+
+### 3. Customer Management
+### Register a new customer
+### View customer profile
+
+### Scenarios to Test:
+### Happy Paths:
+###Create restaurant with tables
+POST http://localhost:8080/api/restaurants
+### Register customer
+### Check availability (available)
+### Make reservation successfully
+### View reservation details
+### Cancel reservation
+### View customer history
+
+### No double-booking: A table cannot be reserved twice for the same time slot -> 409 Conflict
+### Capacity check: Number of guests must not exceed table capacity -> 400 Bad Request
+### Opening hours: Reservations only during restaurant opening hours -> 400 Bad Request
+### No past reservations: Cannot book for dates/times in the past -> 400 Bad Request
+
+### Cancellation rules: Can only cancel PENDING or CONFIRMED reservations
+### Cancel
