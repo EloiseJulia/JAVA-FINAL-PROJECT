@@ -1,6 +1,5 @@
 package com.restaurant.restaurant_api.dto.request;
 
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
@@ -15,13 +14,12 @@ public class CreateReservationRequest {
     private Long tableId;
 
     @NotNull(message = "Reservation time is required")
-    @Future(message = "Reservation time must be in the future")
     private LocalDateTime reservationTime;
 
     @Min(value = 1, message = "Number of guests must be at least 1")
     private int numberOfGuests;
 
-    // Getters & Setters
+    // Getters & setters
     public Long getCustomerId() { return customerId; }
     public void setCustomerId(Long customerId) { this.customerId = customerId; }
 

@@ -3,9 +3,10 @@ package com.restaurant.restaurant_api.controller;
 import com.restaurant.restaurant_api.dto.request.CreateReservationRequest;
 import com.restaurant.restaurant_api.dto.response.ReservationResponse;
 import com.restaurant.restaurant_api.model.Reservation;
-import com.restaurant.restaurant_api.model.ReservationStatus;
 import com.restaurant.restaurant_api.service.ReservationService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,48 +22,61 @@ public class ReservationController {
         this.reservationService = reservationService;
     }
 
-    // 创建预订
+    // Create -> 201 Created
     @PostMapping
-    public ReservationResponse createReservation(@Valid @RequestBody CreateReservationRequest request) {
+    public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody CreateReservationRequest req) {
         Reservation r = reservationService.createReservation(
-                request.getCustomerId(),
-                request.getTableId(),
-                request.getReservationTime(),
-                request.getNumberOfGuests()
+                req.getCustomerId(),
+                req.getTableId(),
+                req.getReservationTime(),
+                req.getNumberOfGuests()
         );
-        return toResponseDTO(r);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponseDTO(r));
     }
 
-    // 根据 ID 查询
-    @GetMapping("/{id}")
-    public ReservationResponse getReservation(@PathVariable Long id) {
-        return toResponseDTO(reservationService.findById(id));
-    }
-
-    // 取消预订
-    @PostMapping("/{id}/cancel")
-    public ReservationResponse cancelReservation(@PathVariable Long id) {
-        Reservation r = reservationService.cancelReservation(id);
-        return toResponseDTO(r);
-    }
-
-    // 获取某个客户的所有预订
-    @GetMapping("/customer/{customerId}")
-    public List<ReservationResponse> getReservationsByCustomer(@PathVariable Long customerId) {
-        return reservationService.findByCustomer(customerId).stream()
+    // List all -> 200 OK
+    @GetMapping
+    public ResponseEntity<List<ReservationResponse>> getAll() {
+        List<ReservationResponse> list = reservationService.findAll().stream()
                 .map(this::toResponseDTO)
                 .collect(Collectors.toList());
+        return ResponseEntity.ok(list);
     }
 
-    // DTO 转换
+    // Get by id
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(toResponseDTO(reservationService.findById(id)));
+    }
+
+    // Get by customer
+    @GetMapping("/customer/{customerId}")
+    public ResponseEntity<List<ReservationResponse>> getByCustomer(@PathVariable Long customerId) {
+        List<ReservationResponse> list = reservationService.findByCustomer(customerId).stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(list);
+    }
+
+    // Cancel -> POST /{id}/cancel (幂等)，返回 200 OK + body
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<ReservationResponse> cancel(@PathVariable Long id) {
+        Reservation r = reservationService.cancelReservation(id);
+        return ResponseEntity.ok(toResponseDTO(r));
+    }
+
+    // Mapper
     private ReservationResponse toResponseDTO(Reservation r) {
         ReservationResponse dto = new ReservationResponse();
         dto.setId(r.getId());
-        dto.setCustomerId(r.getCustomer().getId());
-        dto.setTableId(r.getTable().getId());
+        dto.setCustomerId(r.getCustomer() != null ? r.getCustomer().getId() : null);
+        dto.setTableId(r.getTable() != null ? r.getTable().getId() : null);
+        dto.setRestaurantId(r.getTable() != null && r.getTable().getRestaurant() != null ? r.getTable().getRestaurant().getId() : null);
         dto.setReservationTime(r.getReservationTime());
-        dto.setNumberOfGuests(r.getNumberOfGuests());
+        dto.setPartySize(r.getNumberOfGuests());
         dto.setStatus(r.getStatus());
+        dto.setCreatedAt(r.getCreatedAt());
+        dto.setUpdatedAt(r.getUpdatedAt());
         return dto;
     }
 }
