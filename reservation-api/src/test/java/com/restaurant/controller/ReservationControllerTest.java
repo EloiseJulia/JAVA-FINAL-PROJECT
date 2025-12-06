@@ -9,7 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(ReservationControllerTestConfig.class)
 class ReservationControllerTest {
 
     @Autowired
@@ -32,7 +35,7 @@ class ReservationControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @org.springframework.boot.test.mock.mockito.MockBean
+    @Autowired
     private ReservationService reservationService;
 
     private CreateReservationRequest validRequest;
@@ -107,7 +110,8 @@ class ReservationControllerTest {
 
     @Test
     void testGetReservationByIdNotFound() throws Exception {
-        when(reservationService.findById(9999L)).thenThrow(new com.restaurant.exception.ResourceNotFoundException("Reservation not found"));
+        when(reservationService.findById(9999L))
+                .thenThrow(new com.restaurant.exception.ResourceNotFoundException("Reservation not found"));
 
         mockMvc.perform(get("/api/reservations/9999"))
                 .andExpect(status().isNotFound())
@@ -149,5 +153,13 @@ class ReservationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", org.hamcrest.Matchers.hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(1));
+    }
+}
+
+@TestConfiguration
+class ReservationControllerTestConfig {
+    @Bean
+    public ReservationService reservationService() {
+        return org.mockito.Mockito.mock(ReservationService.class);
     }
 }
