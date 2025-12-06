@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.restaurant.reservationapi.constants.ReservationConstants.RESERVATION_DURATION_HOURS;
+
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {
@@ -170,30 +172,34 @@ public class RestaurantService {
         List<String> slots = new ArrayList<>();
         LocalTime currentTime = restaurant.getOpeningTime();
         LocalTime closingTime = restaurant.getClosingTime();
-        
-        // Fixed: Use a constant for reservation duration
-        final int SLOT_DURATION_HOURS = 2;
 
-        // Generate slots that can accommodate a full 2-hour reservation
-        // The last valid slot must END by closing time
-        while (!currentTime.plusHours(SLOT_DURATION_HOURS).isAfter(closingTime)) {
-            LocalDateTime slotStart = LocalDateTime.of(date, currentTime);
-            LocalDateTime slotEnd = slotStart.plusHours(SLOT_DURATION_HOURS);
-
-            // Use the fixed conflict detection that properly checks for overlaps
-            List<Reservation> conflicts = reservationRepository
-                    .findConflictingReservations(
-                            table.getId(), slotStart, slotEnd);
-
-            if (conflicts.isEmpty()) {
+        while (isWithinOperatingHours(currentTime, closingTime)) {
+            if (isSlotAvailable(table.getId(), date, currentTime)) {
                 slots.add(currentTime.toString());
             }
-
-            // Move to next slot (2-hour intervals)
-            currentTime = currentTime.plusHours(SLOT_DURATION_HOURS);
+            currentTime = currentTime.plusHours(RESERVATION_DURATION_HOURS);
         }
 
         return slots;
+    }
+
+    private boolean isWithinOperatingHours(
+            LocalTime slotTime, 
+            LocalTime closingTime) {
+        return !slotTime.plusHours(RESERVATION_DURATION_HOURS).isAfter(closingTime);
+    }
+
+    private boolean isSlotAvailable(
+            Long tableId, 
+            LocalDate date, 
+            LocalTime slotTime) {
+        LocalDateTime slotStart = LocalDateTime.of(date, slotTime);
+        LocalDateTime slotEnd = slotStart.plusHours(RESERVATION_DURATION_HOURS);
+
+        List<Reservation> conflicts = reservationRepository
+                .findConflictingReservations(tableId, slotStart, slotEnd);
+
+        return conflicts.isEmpty();
     }
 
     @Transactional(readOnly = true)

@@ -37,42 +37,38 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        // Public endpoints - no authentication required
-                        .requestMatchers(
-                                "/api/auth/login",        // Login
-                                "/api/auth/register",     // Register
-                                "/h2-console/**",         // H2 Database Console
-                                "/v3/api-docs/**",        // OpenAPI docs
-                                "/swagger-ui/**",         // Swagger UI
-                                "/swagger-ui.html"
-                        ).permitAll()
-
-                        // Public read-only access to restaurants and reviews
-                        .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
-
-                        // Admin-only operations on restaurants
-                        .requestMatchers(HttpMethod.POST, "/api/restaurants/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/restaurants/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/restaurants/**").hasRole("ADMIN")
-
-                        // Customer registration is public
-                        .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
-                        
-                        // Protected endpoints - authentication required
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(this::configureAuthorization)
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
-        // Allow H2 console frames
-        http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
-
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+        
         return http.build();
+    }
+
+    private void configureAuthorization(
+            org.springframework.security.config.annotation.web.configurers
+                    .AuthorizeHttpRequestsConfigurer<HttpSecurity>
+                    .AuthorizationManagerRequestMatcherRegistry auth) {
+        auth
+                // Public endpoints
+                .requestMatchers(
+                        "/api/auth/login", "/api/auth/register",
+                        "/h2-console/**", "/v3/api-docs/**",
+                        "/swagger-ui/**", "/swagger-ui.html"
+                ).permitAll()
+                // Public read-only access
+                .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+                // Admin-only operations
+                .requestMatchers(HttpMethod.POST, "/api/restaurants/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/restaurants/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/restaurants/**").hasRole("ADMIN")
+                // Customer registration is public
+                .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
+                // All other requests require authentication
+                .anyRequest().authenticated();
     }
 
     @Bean

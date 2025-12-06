@@ -6,7 +6,9 @@ import com.restaurant.reservationapi.exception.ConflictException;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Customer;
 import com.restaurant.reservationapi.repository.CustomerRepository;
+import com.restaurant.reservationapi.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,40 +24,52 @@ public class CustomerService {
 
     @Transactional
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
-        if (customerRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new ConflictException(
-                    "Customer with email " + request.getEmail() +
-                            " already exists");
-        }
+        validateEmailNotExists(request.getEmail());
 
+        Customer customer = buildCustomerFromRequest(request);
+        linkToAuthenticatedUser(customer);
+
+        Customer saved = customerRepository.save(customer);
+        return mapToResponse(saved);
+    }
+
+    private void validateEmailNotExists(String email) {
+        if (customerRepository.findByEmail(email).isPresent()) {
+            throw new ConflictException(
+                    "Customer with email " + email + " already exists");
+        }
+    }
+
+    private Customer buildCustomerFromRequest(CreateCustomerRequest request) {
         Customer customer = new Customer();
         customer.setFirstName(request.getFirstName());
         customer.setLastName(request.getLastName());
         customer.setEmail(request.getEmail());
         customer.setPhoneNumber(request.getPhoneNumber());
+        return customer;
+    }
 
-        // Link to current user if authenticated
-        org.springframework.security.core.Authentication auth = 
-            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        
-        if (auth != null && auth.isAuthenticated() && 
-            !auth.getName().equals("anonymousUser")) {
-            
-            com.restaurant.reservationapi.model.User user = userRepository.findByUsername(auth.getName())
-                .orElse(null);
-            
-            if (user != null) {
-                // Check if this user already has a customer profile
-                if (customerRepository.findByUserId(user.getId()).isPresent()) {
-                    throw new ConflictException(
-                        "User already has a customer profile. Please update your existing profile instead.");
-                }
-                customer.setUser(user);
-            }
+    private void linkToAuthenticatedUser(Customer customer) {
+        String username = SecurityUtils.getCurrentUsername();
+        if (username == null) {
+            return;
         }
 
-        Customer saved = customerRepository.save(customer);
-        return mapToResponse(saved);
+        com.restaurant.reservationapi.model.User user = 
+                userRepository.findByUsername(username).orElse(null);
+        
+        if (user != null) {
+            validateUserHasNoCustomerProfile(user.getId());
+            customer.setUser(user);
+        }
+    }
+
+    private void validateUserHasNoCustomerProfile(Long userId) {
+        if (customerRepository.findByUserId(userId).isPresent()) {
+            throw new ConflictException(
+                    "User already has a customer profile. " +
+                    "Please update your existing profile instead.");
+        }
     }
 
     @Transactional
@@ -86,20 +100,7 @@ public class CustomerService {
 
     @Transactional(readOnly = true)
     public List<CustomerResponse> getAllCustomers() {
-        // Only admins can view all customers
-        org.springframework.security.core.Authentication auth = 
-            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied");
-        }
-
-        boolean isAdmin = auth.getAuthorities().stream()
-            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        
-        if (!isAdmin) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied: Admin access required");
-        }
+        SecurityUtils.requireAdmin();
 
         return customerRepository.findAll().stream()
                 .map(this::mapToResponse)
@@ -107,24 +108,17 @@ public class CustomerService {
     }
 
     private void checkOwnershipOrAdmin(Customer customer) {
-        org.springframework.security.core.Authentication auth = 
-            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        
-        if (auth == null || !auth.isAuthenticated() || auth.getName().equals("anonymousUser")) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied");
-        }
+        SecurityUtils.requireAuthentication();
 
-        boolean isAdmin = auth.getAuthorities().stream()
-            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        
-        if (isAdmin) {
+        if (SecurityUtils.isAdmin()) {
             return;
         }
 
-        // Check if customer is linked to current user
+        String currentUsername = SecurityUtils.getCurrentUsername();
         if (customer.getUser() == null || 
-            !customer.getUser().getUsername().equals(auth.getName())) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied: You can only access your own profile");
+            !customer.getUser().getUsername().equals(currentUsername)) {
+            throw new AccessDeniedException(
+                    "Access denied: You can only access your own profile");
         }
     }
 

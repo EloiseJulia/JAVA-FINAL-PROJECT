@@ -8,7 +8,9 @@ import com.restaurant.reservationapi.exception.ValidationException;
 import com.restaurant.reservationapi.model.*;
 import com.restaurant.reservationapi.repository.ReservationRepository;
 import com.restaurant.reservationapi.repository.RestaurantTableRepository;
+import com.restaurant.reservationapi.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +19,11 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.restaurant.reservationapi.constants.ReservationConstants.RESERVATION_DURATION_HOURS;
+
 @Service
 @RequiredArgsConstructor
 public class ReservationService {
-
-    private static final int RESERVATION_DURATION_HOURS = 2;
 
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
@@ -104,6 +106,9 @@ public class ReservationService {
     @Transactional
     public ReservationResponse completeReservation(Long id) {
         Reservation reservation = findReservationOrThrow(id);
+        
+        // 权限检查：只有预订所有者或管理员可以完成预订
+        checkOwnershipOrAdmin(reservation);
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new ConflictException(
@@ -123,41 +128,75 @@ public class ReservationService {
     @Transactional
     public ReservationResponse updateReservation(Long id, CreateReservationRequest request) {
         Reservation reservation = findReservationOrThrow(id);
-        
-        // Check ownership or Admin
         checkOwnershipOrAdmin(reservation);
+        validateReservationCanBeUpdated(reservation);
 
+        boolean tableChanged = handleTableOrTimeChange(reservation, request, id);
+        handleGuestCountChange(reservation, request, tableChanged);
+
+        return saveAndReturnResponse(reservation);
+    }
+
+    private void validateReservationCanBeUpdated(Reservation reservation) {
         if (reservation.getStatus() == ReservationStatus.CANCELLED || 
             reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ConflictException("Cannot update a cancelled or completed reservation");
+            throw new ConflictException(
+                    "Cannot update a cancelled or completed reservation");
         }
+    }
 
-        // If table or time changed, re-validate
-        boolean timeChanged = !reservation.getReservationTime().equals(request.getReservationTime());
-        boolean tableChanged = !reservation.getTable().getId().equals(request.getTableId());
+    private boolean handleTableOrTimeChange(
+            Reservation reservation, 
+            CreateReservationRequest request, 
+            Long reservationId) {
+        boolean timeChanged = !reservation.getReservationTime()
+                .equals(request.getReservationTime());
+        boolean tableChanged = !reservation.getTable().getId()
+                .equals(request.getTableId());
 
         if (timeChanged || tableChanged) {
-            RestaurantTable table = tableChanged ? findTableOrThrow(request.getTableId()) : reservation.getTable();
+            RestaurantTable table = tableChanged 
+                    ? findTableOrThrow(request.getTableId()) 
+                    : reservation.getTable();
             
-            if (tableChanged && !table.getRestaurant().getId().equals(request.getRestaurantId())) {
-                throw new ValidationException(
-                    "Table " + request.getTableId() + 
-                    " does not belong to restaurant " + request.getRestaurantId());
-            }
-
+            validateTableBelongsToRestaurant(table, request, tableChanged);
             validateReservationTime(request.getReservationTime());
             validateOpeningHours(table, request.getReservationTime());
-            checkForConflictsExcludingId(table.getId(), request.getReservationTime(), id);
+            checkForConflictsExcludingId(table.getId(), 
+                    request.getReservationTime(), reservationId);
             
             reservation.setTable(table);
             reservation.setReservationTime(request.getReservationTime());
         }
+        return tableChanged;
+    }
 
-        if (!reservation.getNumberOfGuests().equals(request.getNumberOfGuests()) || tableChanged) {
+    private void validateTableBelongsToRestaurant(
+            RestaurantTable table, 
+            CreateReservationRequest request,
+            boolean tableChanged) {
+        if (tableChanged && !table.getRestaurant().getId()
+                .equals(request.getRestaurantId())) {
+            throw new ValidationException(
+                    "Table " + request.getTableId() + 
+                    " does not belong to restaurant " + request.getRestaurantId());
+        }
+    }
+
+    private void handleGuestCountChange(
+            Reservation reservation, 
+            CreateReservationRequest request, 
+            boolean tableChanged) {
+        boolean guestCountChanged = !reservation.getNumberOfGuests()
+                .equals(request.getNumberOfGuests());
+        
+        if (guestCountChanged || tableChanged) {
             validateCapacity(reservation.getTable(), request.getNumberOfGuests());
             reservation.setNumberOfGuests(request.getNumberOfGuests());
         }
+    }
 
+    private ReservationResponse saveAndReturnResponse(Reservation reservation) {
         Reservation saved = reservationRepository.save(reservation);
         return mapToResponse(saved);
     }
@@ -167,24 +206,17 @@ public class ReservationService {
     }
 
     private void checkOwnershipOrAdmin(Customer customer) {
-        org.springframework.security.core.Authentication auth = 
-            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        
-        if (auth == null || !auth.isAuthenticated() || auth.getName().equals("anonymousUser")) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied");
-        }
+        SecurityUtils.requireAuthentication();
 
-        boolean isAdmin = auth.getAuthorities().stream()
-            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        
-        if (isAdmin) {
+        if (SecurityUtils.isAdmin()) {
             return;
         }
 
-        // Check if customer is linked to current user
+        String currentUsername = SecurityUtils.getCurrentUsername();
         if (customer.getUser() == null || 
-            !customer.getUser().getUsername().equals(auth.getName())) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied: You can only access your own reservations");
+            !customer.getUser().getUsername().equals(currentUsername)) {
+            throw new AccessDeniedException(
+                    "Access denied: You can only access your own reservations");
         }
     }
 

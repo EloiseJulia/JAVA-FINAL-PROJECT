@@ -16,6 +16,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+import static com.restaurant.reservationapi.constants.SecurityConstants.*;
+
 /**
  * JWT Authentication Filter
  * Intercepts every HTTP request to validate JWT tokens
@@ -35,18 +37,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
         // Extract JWT token from Authorization header
-        final String authHeader = request.getHeader("Authorization");
+        final String authHeader = request.getHeader(AUTHORIZATION_HEADER);
         final String jwt;
         final String username;
 
         // Check if Authorization header exists and starts with "Bearer "
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
             filterChain.doFilter(request, response);
             return;
         }
 
         // Extract token (remove "Bearer " prefix)
-        jwt = authHeader.substring(7);
+        jwt = authHeader.substring(BEARER_PREFIX_LENGTH);
 
         try {
             // Extract username from JWT
