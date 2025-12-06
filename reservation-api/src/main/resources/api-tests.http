@@ -1,0 +1,454 @@
+### 餐厅预订系统 API 测试文件
+### Student ID: 2023905941
+### 测试前请先启动应用: mvn spring-boot:run
+### Base URL: http://localhost:8080
+
+##############################################
+### 1. 创建测试数据
+##############################################
+
+### 1.1 创建餐厅 - La Maison (Fine Dining)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "La Maison",
+  "address": "123 Oak Avenue, Downtown",
+  "phone": "555-1001",
+  "description": "Fine French cuisine with elegant atmosphere",
+  "openTime": "11:00:00",
+  "closeTime": "22:00:00"
+}
+
+### 1.2 创建餐厅 - Dragon Palace (Chinese Restaurant)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Dragon Palace",
+  "address": "456 Maple Street, Chinatown",
+  "phone": "555-2002",
+  "description": "Authentic Cantonese cuisine",
+  "openTime": "10:00:00",
+  "closeTime": "23:00:00"
+}
+
+### 1.3 创建餐厅 - Pasta Paradise (Italian)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Pasta Paradise",
+  "address": "789 Pine Road, Little Italy",
+  "phone": "555-3003",
+  "description": "Traditional Italian pasta and pizza",
+  "openTime": "12:00:00",
+  "closeTime": "21:00:00"
+}
+
+### 1.4 为 La Maison 创建餐桌 (ID 1)
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 1,
+  "capacity": 2
+}
+
+### 1.5 为 La Maison 创建餐桌 T2
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 2,
+  "capacity": 4
+}
+
+### 1.6 为 La Maison 创建餐桌 T3
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableNumber": 3,
+  "capacity": 6
+}
+
+### 1.7 为 Dragon Palace 创建餐桌
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 2,
+  "tableNumber": 4,
+  "capacity": 4
+}
+
+### 1.8 为 Dragon Palace 创建餐桌
+POST http://localhost:8080/api/tables
+Content-Type: application/json
+
+{
+  "restaurantId": 2,
+  "tableNumber": 5,
+  "capacity": 8
+}
+
+### 1.9 创建客户 - John Doe
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "phone": "555-0001",
+  "email": "john.doe@example.com"
+}
+
+### 1.10 创建客户 - Jane Smith
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "phone": "555-0002",
+  "email": "jane.smith@example.com"
+}
+
+### 1.11 创建客户 - Bob Wilson
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Bob Wilson",
+  "phone": "555-0003",
+  "email": "bob.wilson@example.com"
+}
+
+##############################################
+### 2. Happy Path - 成功场景测试
+##############################################
+
+### 2.1 获取所有餐厅 (Success - 200)
+GET http://localhost:8080/api/restaurants
+
+### 2.2 获取餐厅详情 (Success - 200)
+GET http://localhost:8080/api/restaurants/1
+
+### 2.3 获取所有客户 (Success - 200)
+GET http://localhost:8080/api/customers
+
+### 2.4 创建预订 - 指定餐桌 (Success - 201)
+### 预订日期: 2025-12-10 18:00, 2人, La Maison T1桌
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T18:00:00",
+  "partySize": 2,
+  "specialRequests": "Window seat preferred"
+}
+
+### 2.5 创建预订 - 自动分配餐桌 (Success - 201)
+### 系统将自动选择合适的餐桌
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "restaurantId": 1,
+  "reservationTime": "2025-12-10T20:00:00",
+  "partySize": 4,
+  "specialRequests": "Birthday celebration"
+}
+
+### 2.6 获取预订详情 (Success - 200)
+GET http://localhost:8080/api/reservations/1
+
+### 2.7 获取客户预订历史 (Success - 200)
+GET http://localhost:8080/api/customers/1/reservations
+
+### 2.8 确认预订 (Success - 200)
+### PENDING -> CONFIRMED
+PUT http://localhost:8080/api/reservations/1/confirm
+
+### 2.9 获取餐厅的所有预订 (Success - 200)
+GET http://localhost:8080/api/reservations/restaurant/1
+
+### 2.10 更新预订 (Success - 200)
+### 修改人数和特殊要求
+PUT http://localhost:8080/api/reservations/2
+Content-Type: application/json
+
+{
+  "partySize": 3,
+  "specialRequests": "Birthday cake requested"
+}
+
+### 2.11 完成预订 (Success - 200)
+### CONFIRMED -> COMPLETED
+PUT http://localhost:8080/api/reservations/1/complete
+
+### 2.12 获取餐厅餐桌列表 (Success - 200)
+GET http://localhost:8080/api/restaurants/1/tables
+
+### 2.13 获取可用餐桌 (Success - 200)
+GET http://localhost:8080/api/tables/available?restaurantId=1
+
+### 2.14 更新餐厅信息 (Success - 200)
+PUT http://localhost:8080/api/restaurants/1
+Content-Type: application/json
+
+{
+  "description": "Award-winning French cuisine with Michelin-star chef"
+}
+
+##############################################
+### 3. Error Scenarios - 错误场景测试
+##############################################
+
+### 3.1 重复预订 - 同餐桌同时间 (Error - 409 Conflict)
+### 尝试预订已被预订的T1桌 (2025-12-10 18:00)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 3,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T18:00:00",
+  "partySize": 2
+}
+
+### 3.2 时间冲突 - 预订时段重叠 (Error - 409 Conflict)
+### T1桌已预订18:00-20:00, 尝试预订19:00-21:00
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 3,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-10T19:00:00",
+  "partySize": 2
+}
+
+### 3.3 预订过去时间 (Error - 400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationTime": "2020-01-01T12:00:00",
+  "partySize": 2
+}
+
+### 3.4 超出餐桌容量 (Error - 400 Bad Request)
+### T1桌容量为2人，尝试预订5人
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationTime": "2025-12-15T18:00:00",
+  "partySize": 5
+}
+
+### 3.5 营业时间外预订 (Error - 400 Bad Request)
+### La Maison 营业时间 11:00-22:00，尝试预订23:00
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationTime": "2025-12-10T23:00:00",
+  "partySize": 2
+}
+
+### 3.6 取消已完成的预订 (Error - 409 Conflict)
+### 尝试取消状态为COMPLETED的预订
+DELETE http://localhost:8080/api/reservations/1
+
+### 3.7 重复确认预订 (Error - 409 Conflict)
+### 尝试确认已经是CONFIRMED状态的预订
+PUT http://localhost:8080/api/reservations/2/confirm
+
+### 3.8 查询不存在的资源 (Error - 404 Not Found)
+GET http://localhost:8080/api/restaurants/999
+
+### 3.9 查询不存在的客户 (Error - 404 Not Found)
+GET http://localhost:8080/api/customers/999
+
+### 3.10 查询不存在的预订 (Error - 404 Not Found)
+GET http://localhost:8080/api/reservations/999
+
+### 3.11 缺少必填字段 (Error - 400 Bad Request)
+### name 字段为空
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "",
+  "address": "123 Test St",
+  "phone": "555-9999",
+  "openTime": "10:00:00",
+  "closeTime": "20:00:00"
+}
+
+### 3.12 邮箱格式错误 (Error - 400 Bad Request)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "phone": "555-9999",
+  "email": "invalid-email-format"
+}
+
+### 3.13 重复餐厅名称 (Error - 409 Conflict)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "La Maison",
+  "address": "999 New St",
+  "phone": "555-9999",
+  "description": "Duplicate name test",
+  "openTime": "10:00:00",
+  "closeTime": "20:00:00"
+}
+
+### 3.14 重复客户邮箱 (Error - 409 Conflict)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Duplicate Email Test",
+  "phone": "555-9999",
+  "email": "john.doe@example.com"
+}
+
+### 3.15 删除有餐桌的餐厅 (Error - 409 Conflict)
+DELETE http://localhost:8080/api/restaurants/1
+
+### 3.16 预订人数超过最大限制 (Error - 400 Bad Request)
+### 系统限制单次预订最多20人
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationTime": "2025-12-15T18:00:00",
+  "partySize": 25
+}
+
+##############################################
+### 4. 高级场景测试
+##############################################
+
+### 4.1 搜索餐厅
+GET http://localhost:8080/api/restaurants/search?name=Maison
+
+### 4.2 搜索客户
+GET http://localhost:8080/api/customers/search?name=John
+
+### 4.3 根据邮箱查找客户
+GET http://localhost:8080/api/customers/by-email?email=jane.smith@example.com
+
+### 4.4 根据手机号查找客户
+GET http://localhost:8080/api/customers/by-phone?phone=555-0001
+
+### 4.5 根据容量筛选餐桌
+### 查找能容纳至少4人的餐桌
+GET http://localhost:8080/api/tables/by-capacity?restaurantId=1&minCapacity=4
+
+### 4.6 更新餐桌状态
+PUT http://localhost:8080/api/tables/3/status?status=MAINTENANCE
+
+### 4.7 标记预订为未出现 (NO_SHOW)
+### 首先创建并确认一个新预订
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 3,
+  "restaurantId": 2,
+  "tableId": 4,
+  "reservationTime": "2025-12-12T19:00:00",
+  "partySize": 4
+}
+
+### 4.8 确认上面的预订 (假设ID为3)
+PUT http://localhost:8080/api/reservations/3/confirm
+
+### 4.9 标记为未出现
+PUT http://localhost:8080/api/reservations/3/no-show
+
+### 4.10 取消预订 (创建一个新的待取消)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 2,
+  "reservationTime": "2025-12-15T20:00:00",
+  "partySize": 6
+}
+
+### 4.11 取消上面的预订 (假设ID为4)
+DELETE http://localhost:8080/api/reservations/4
+
+##############################################
+### 5. 清理测试 (谨慎使用!)
+##############################################
+
+### 5.1 删除没有活跃预订的客户
+# DELETE http://localhost:8080/api/customers/3
+
+### 5.2 删除没有活跃预订的餐桌
+# DELETE http://localhost:8080/api/tables/5
+
+### 5.3 更新客户信息
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "phone": "555-0001-UPDATED"
+}
+
+##############################################
+### 测试总结
+##############################################
+### 
+### Happy Path 场景: 14个
+### Error 场景: 16个
+### 高级场景: 11个
+### 总计: 41个测试用例
+### 
+### 测试覆盖:
+### ✅ 所有CRUD操作
+### ✅ 防重复预订机制
+### ✅ 时间冲突检测
+### ✅ 容量验证
+### ✅ 营业时间检查
+### ✅ 状态管理 (PENDING -> CONFIRMED -> COMPLETED/NO_SHOW)
+### ✅ 取消规则
+### ✅ Bean Validation
+### ✅ 异常处理与HTTP状态码
+### ✅ 搜索与查询功能
+### 
+### H2 Console: http://localhost:8080/h2-console
+### JDBC URL: jdbc:h2:mem:restaurantdb
+### Username: sa
+### Password: (空)
