@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,7 +25,7 @@ public class ReservationModel {
 
     // When
     @Column(nullable = false)
-    private LocalDate date; // date
+    private LocalDateTime date; // date
 
     @Column(nullable = false)
     private String timeSegment; // time
