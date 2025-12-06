@@ -84,7 +84,16 @@ public class ReservationService {
 
     public ReservationResponse updateReservation(Long id, UpdateReservationRequest request) {
         Reservation reservation = findReservation(id);
-
+        UpdateContext context = extractUpdateContext(reservation, request);
+        
+        validateUpdateRequest(context, reservation.getId());
+        applyUpdates(reservation, request, context.table(), context.date(), context.time(), context.guests());
+        
+        Reservation saved = reservationRepository.save(reservation);
+        return ReservationResponse.fromEntity(Objects.requireNonNull(saved));
+    }
+    
+    private UpdateContext extractUpdateContext(Reservation reservation, UpdateReservationRequest request) {
         LocalDate date = request.getReservationDate() != null
                 ? request.getReservationDate() : reservation.getReservationDate();
         LocalTime time = request.getReservationTime() != null
@@ -93,16 +102,18 @@ public class ReservationService {
                 ? findTable(request.getTableId()) : reservation.getTable();
         int guests = request.getNumberOfGuests() != null
                 ? request.getNumberOfGuests() : reservation.getNumberOfGuests();
-
-        validateDateTime(date, time);
-        validateOpeningHours(table, time);
-        validateCapacity(table, guests);
-        validateConflict(table.getId(), date, time, reservation.getId());
-
-        applyUpdates(reservation, request, table, date, time, guests);
-        Reservation saved = reservationRepository.save(reservation);
-        return ReservationResponse.fromEntity(Objects.requireNonNull(saved));
+        
+        return new UpdateContext(date, time, table, guests);
     }
+    
+    private void validateUpdateRequest(UpdateContext context, Long reservationId) {
+        validateDateTime(context.date(), context.time());
+        validateOpeningHours(context.table(), context.time());
+        validateCapacity(context.table(), context.guests());
+        validateConflict(context.table().getId(), context.date(), context.time(), reservationId);
+    }
+    
+    private record UpdateContext(LocalDate date, LocalTime time, RestaurantTable table, int guests) {}
 
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = findReservation(id);
