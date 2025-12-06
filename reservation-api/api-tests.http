@@ -1,9 +1,6 @@
 ### Variables
 @baseUrl = http://localhost:8080/api
 
-### ============================================================================
-### 1. AUTHENTICATION & SETUP (REQUIRED for Protected Endpoints)
-### ============================================================================
 
 ### 1.1 Login as Admin (To create restaurants)
 # @name adminLogin
@@ -43,10 +40,6 @@ Content-Type: application/json
 ### Capture User Token
 @userToken = {{userLogin.response.body.token}}
 
-### ============================================================================
-### 2. RESTAURANT MANAGEMENT (Admin Only)
-### ============================================================================
-
 ### 2.1 Create a Restaurant
 POST {{baseUrl}}/restaurants
 Content-Type: application/json
@@ -63,10 +56,6 @@ Authorization: Bearer {{adminToken}}
     {"tableNumber": 2, "capacity": 4}
   ]
 }
-
-### ============================================================================
-### 3. RESERVATION FLOW (Happy Path)
-### ============================================================================
 
 ### 3.1 Check Table Availability (For pre-loaded Italian Bistro ID:1)
 GET {{baseUrl}}/restaurants/1/availability?date=2026-12-05&time=12:00
@@ -98,10 +87,6 @@ Authorization: Bearer {{adminToken}}
 PUT {{baseUrl}}/reservations/{{reservationId}}/status?status=COMPLETED
 Authorization: Bearer {{adminToken}}
 
-### ============================================================================
-### 4. REVIEW SYSTEM (Bonus Feature)
-### ============================================================================
-
 ### 4.1 Create a Review (After Completion)
 POST {{baseUrl}}/reviews
 Content-Type: application/json
@@ -115,10 +100,6 @@ Authorization: Bearer {{userToken}}
 
 ### 4.2 Check Restaurant Rating
 GET {{baseUrl}}/restaurants/1
-
-### ============================================================================
-### 5. ERROR SCENARIOS (Business Rules)
-### ============================================================================
 
 ### 5.1 Double Booking Conflict (Same Table, Same Time)
 # Should return 409 Conflict
