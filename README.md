@@ -133,6 +133,7 @@ We have provided a powerful PowerShell automation script (start_project.ps1) to 
 **Steps:**
 
 1. Open PowerShell in the project root (java-final-project).
+
 2. Run:
    
    ```shell
@@ -198,3 +199,41 @@ The application follows a strict N-Tier Architecture to ensure separation of con
 <img src="./docs/images/image1.png" alt="Architecture Diagram" width="800" />
 
 ---
+
+## 7. Project Structure
+
+```
+java-final-project/
+├── docs/                        # Documentation & Assets
+│   ├── DEVELOPMENT_FULL.md      # Detailed dev logs
+│   └── images/                  # Architecture diagrams
+├── reservation-api/             # [Backend] Spring Boot Application
+│   ├── src/main/java/com/restaurant/
+│   │   ├── config/              # App Config (Security, OpenAPI, H2)
+│   │   ├── controller/          # REST Controllers (API Layer)
+│   │   ├── dto/                 # Data Transfer Objects
+│   │   │   ├── request/         # Input DTOs
+│   │   │   └── response/        # Output DTOs
+│   │   ├── exception/           # Global Exception Handling
+│   │   ├── model/               # JPA Entities (Database Schema)
+│   │   ├── repository/          # Data Access Interfaces
+│   │   ├── security/            # JWT Authentication Filter & Logic
+│   │   └── service/             # Business Logic Layer
+│   └── src/test/java/           # JUnit 5 Integration & Unit Tests
+├── reservation-frontend/        # [Frontend] Vue 3 + Vite Application
+│   ├── src/
+│   │   ├── assets/              # Static assets (CSS, Images)
+│   │   ├── router/              # Vue Router Configuration
+│   │   ├── services/            # Axios API Client
+│   │   ├── views/               # Vue Page Components
+│   │   │   ├── AdminDashboard.vue  # Admin Panel (Users & Reports)
+│   │   │   ├── Login.vue           # Auth Page
+│   │   │   ├── ReservationForm.vue # Booking Wizard
+│   │   │   └── RestaurantList.vue  # Home Page
+│   │   ├── App.vue              # Root Component
+│   │   └── main.js              # App Entry Point
+│   └── vite.config.js           # Vite Config (Proxy Setup)
+├── start_project.ps1            # Automated Startup Script (PowerShell)
+├── api-tests.http               # Manual API Test Scenarios
+└── README.md                    
+```
