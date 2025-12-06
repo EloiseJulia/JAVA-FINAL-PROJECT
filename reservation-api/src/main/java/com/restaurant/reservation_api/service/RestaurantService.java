@@ -1,71 +1,63 @@
 package com.restaurant.reservation_api.service;
 
-import com.restaurant.reservation_api.model.RestaurantModel;
-import com.restaurant.reservation_api.repository.RestaurantRepository;
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
-import com.restaurant.reservation_api.exception.DuplicateResourceException;
+import java.nio.file.OpenOption;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.model.RestaurantModel;
+import com.restaurant.reservation_api.model.TableModel;
+import com.restaurant.reservation_api.repository.RestaurantRepository;
 
 @Service
+
 public class RestaurantService {
 
-    private final RestaurantRepository repository;
+    private final RestaurantRepository restaurantRepository;
 
-    // Constructor injection (recommended)
-    public RestaurantService(RestaurantRepository repository) {
-        this.repository = repository;
+    @Autowired
+    public RestaurantService(RestaurantRepository restaurantRepository) {
+        this.restaurantRepository = restaurantRepository;
+
     }
 
-    public List<Student> getAllStudents() {
-        return repository.findAll();
+    // Get all restaurant in the system
+
+    public List<RestaurantModel> getAllRestaurant() {
+        return restaurantRepository.findAll();
     }
 
-    public Student getStudentById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Student not found with id: " + id));
-    }
+    // Get restaurant details including associated table information by restaurant
+    // ID
+    // If ID is empty return ResourceNotFoundException
 
-    public Student createStudent(Student student) {
-        // Business logic: Check for duplicate email
-        if (repository.findByEmail(student.getEmail()).isPresent()) {
-            throw new DuplicateResourceException(
-                    "Student already exists with email: " + student.getEmail());
+    public RestaurantModel getRestaurantDetailsById(Long id) {
+        Optional<RestaurantModel> restaurant = restaurantRepository.findById(id);
+        if (restaurant.isEmpty()) {
+            throw new ResourceNotFoundException("Restaurant with ID" + id + " not found");
         }
 
-        return repository.save(student);
+        RestaurantModel restaurantModel = restaurant.get();
+        List<TableModel> tables = restaurantModel.getTables();
+        tables.size();
+        return restaurantModel;
     }
 
-    public Student updateStudent(Long id, Student updatedStudent) {
-        // First, check if student exists (throws exception if not found)
-        Student existing = getStudentById(id);
-
-        // Check if new email conflicts with another student
-        if (!existing.getEmail().equals(updatedStudent.getEmail())) {
-            repository.findByEmail(updatedStudent.getEmail())
-                    .ifPresent(student -> {
-                        throw new DuplicateResourceException(
-                                "Email already in use: " + updatedStudent.getEmail());
-                    });
+    // Check if there are available tables for reservation on the target date
+    public boolean checkRestaurantStatus(Long Id, LocalDate targetDate) {
+        Optional<RestaurantModel> restaurant = restaurantRepository.findById(Id);
+        if (restaurant.isEmpty()) {
+            throw new ResourceNotFoundException("Restaurant with ID" + id + "not found");
         }
 
-        // Update fields
-        existing.setName(updatedStudent.getName());
-        existing.setEmail(updatedStudent.getEmail());
-        existing.setAge(updatedStudent.getAge());
+        RestaurantModel restaurantModel = restaurant.get();
+        List<TableModel> tables = restaurantModel.getTables();
+        tables.size();
 
-        return repository.save(existing);
-    }
-
-    public void deleteStudent(Long id) {
-        // Check if exists before deleting
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException(
-                    "Student not found with id: " + id);
-        }
-        repository.deleteById(id);
+        return !tables.isEmpty();
     }
 }

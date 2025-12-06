@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.model;
 
+import java.time.LocalTime;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -33,10 +34,10 @@ public class RestaurantModel {
 
     // Operating hours
     @Column(nullable = false)
-    private String openTime; // open
+    private LocalTime openTime; // open
 
     @Column(nullable = false)
-    private String closeTime; // close
+    private LocalTime closeTime; // close
 
     // Something to hold its tables
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
