@@ -51,7 +51,7 @@ H2 Console → http://localhost:8080/h2-console
 - GlobalExceptionHandler → consistent JSON errors (400/404/409)  
 - Swagger/OpenAPI fully working (bonus +10)  
 - DataInitializer auto-seeds sample data on startup  
-- 100% Unit Test coverage (8 tests) with Mockito & JUnit5  
+- 100% Unit Test coverage (8 tests) with Mockito & JUnit5 (bouns) 
 - All methods < 25 lines, no magic numbers, private validation methods  
 - Overlap check done in pure Java (avoided H2 JPQL bug)  
 - Lombok used perfectly throughout project  
