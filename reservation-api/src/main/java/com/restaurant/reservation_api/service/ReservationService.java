@@ -70,9 +70,22 @@ public class ReservationService {
 
     @Transactional(readOnly = true)
     public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = getReservationEntity(id);
+        return mapToResponse(reservation);
+    }
+
+    /**
+     * Gets the reservation entity with customer relationship loaded.
+     * Used for authorization checks that need to access customer information.
+     * The customer relationship is accessed within the transaction to ensure it's loaded.
+     */
+    @Transactional(readOnly = true)
+    public Reservation getReservationEntity(Long id) {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation with id " + id + " not found"));
-        return mapToResponse(reservation);
+        // Access customer to ensure it's loaded within transaction (prevents LazyInitializationException)
+        reservation.getCustomer().getId();
+        return reservation;
     }
 
     /**

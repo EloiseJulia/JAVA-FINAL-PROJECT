@@ -2,13 +2,11 @@ package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.exception.UnauthorizedException;
 import com.restaurant.reservation_api.model.entity.Customer;
 import com.restaurant.reservation_api.model.entity.Reservation;
 import com.restaurant.reservation_api.model.entity.User;
 import com.restaurant.reservation_api.model.enums.Role;
-import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.service.CustomerService;
 import com.restaurant.reservation_api.service.ReservationService;
 import jakarta.validation.Valid;
@@ -25,14 +23,11 @@ public class ReservationController {
 
     private final ReservationService reservationService;
     private final CustomerService customerService;
-    private final ReservationRepository reservationRepository;
 
     public ReservationController(ReservationService reservationService,
-                                 CustomerService customerService,
-                                 ReservationRepository reservationRepository) {
+                                 CustomerService customerService) {
         this.reservationService = reservationService;
         this.customerService = customerService;
-        this.reservationRepository = reservationRepository;
     }
 
     /**
@@ -56,9 +51,7 @@ public class ReservationController {
     public ResponseEntity<ReservationResponse> getReservationById(
             @PathVariable Long id,
             @AuthenticationPrincipal User currentUser) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Reservation with id " + id + " not found"));
+        Reservation reservation = reservationService.getReservationEntity(id);
         validateCustomerOwnership(reservation.getCustomer().getId(), currentUser);
         ReservationResponse response = reservationService.getReservationById(id);
         return ResponseEntity.ok(response);
@@ -72,9 +65,7 @@ public class ReservationController {
     public ResponseEntity<ReservationResponse> cancelReservation(
             @PathVariable Long id,
             @AuthenticationPrincipal User currentUser) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Reservation with id " + id + " not found"));
+        Reservation reservation = reservationService.getReservationEntity(id);
         validateCustomerOwnership(reservation.getCustomer().getId(), currentUser);
         ReservationResponse response = reservationService.cancelReservation(id);
         return ResponseEntity.ok(response);
