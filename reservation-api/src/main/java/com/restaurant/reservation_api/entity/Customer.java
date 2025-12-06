@@ -26,7 +26,7 @@ public class Customer {
     @OneToMany(mappedBy = "customer")
     private List<Reservation> reservations = new ArrayList<>();
 
-    @JsonIgnore              //To prevent passwords from being leaked when returning user information.
+    @JsonIgnore      // To prevent passwords from being leaked when returning user information.
     @Column(nullable = false)
     private String password;
 

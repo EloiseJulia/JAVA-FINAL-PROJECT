@@ -28,7 +28,7 @@ public class ReviewService {
         this.reservationRepository = reservationRepository;
     }
 
-    // 1.Create a comment
+    // 1.Create a review
     @Transactional
     public Review createReview(CreateReviewRequest request) {
 
@@ -37,11 +37,11 @@ public class ReviewService {
 
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
             throw new BusinessException("You can only review completed reservations.");
-        }    //Only completed appointments can be commented on
+        }    // Only completed appointments can be commented on
 
         if (reviewRepository.existsByReservationId(request.getReservationId())) {
             throw new BusinessException("This reservation has already been reviewed.");
-        }    //Prevent duplicate comments
+        }    // Prevent duplicate comments
 
         Review review = new Review();
         review.setReservation(reservation);
@@ -51,7 +51,7 @@ public class ReviewService {
         return reviewRepository.save(review);
     }
 
-    // 2. Get a summary of reviews
+    // 2. Get reviews summary for restaurant
     public RestaurantReviewSummary getReviewsByRestaurant(Long restaurantId) {
         List<Review> reviews = reviewRepository.findByRestaurantId(restaurantId);
 

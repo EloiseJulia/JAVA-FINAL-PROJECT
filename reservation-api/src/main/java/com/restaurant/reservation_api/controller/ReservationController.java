@@ -26,42 +26,37 @@ public class ReservationController {
     public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody CreateReservationRequest request) {
         Reservation reservation = reservationService.createReservation(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(new ReservationResponse(reservation));
-    }//Create appointment
+    }
 
-    //(GET http://localhost:8080/api/reservations/{id})
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
         Reservation reservation = reservationService.getReservationById(id);
         return ResponseEntity.ok(new ReservationResponse(reservation));
     }
 
-    //(PUT http://localhost:8080/api/reservations/{id}/cancel)
     @PutMapping("/{id}/cancel")
     public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
         Reservation reservation = reservationService.cancelReservation(id);
         return ResponseEntity.ok(new ReservationResponse(reservation));
     }
 
-    //(GET http://localhost:8080/api/reservations/customer/{customerId})
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long customerId) {
         List<Reservation> reservations = reservationService.getCustomerReservations(customerId);
         
         List<ReservationResponse> response = reservations.stream()
             .map(ReservationResponse::new)
-            .collect(Collectors.toList());//Convert Entity List to DTO List
+            .collect(Collectors.toList());
             
         return ResponseEntity.ok(response);
     }
 
-    //(PUT http://localhost:8080/api/reservations/{id}/confirm)
     @PutMapping("/{id}/confirm")
     public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
         Reservation reservation = reservationService.confirmReservation(id);
         return ResponseEntity.ok(new ReservationResponse(reservation));
     }
 
-    //(PUT http://localhost:8080/api/reservations/{id}/complete)
     @PutMapping("/{id}/complete")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
         Reservation reservation = reservationService.completeReservation(id);

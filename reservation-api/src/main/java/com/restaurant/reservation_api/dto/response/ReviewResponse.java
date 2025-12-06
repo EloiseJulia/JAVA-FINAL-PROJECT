@@ -11,20 +11,23 @@ public class ReviewResponse {
     private LocalDateTime createdAt;
 
     public ReviewResponse(Review review) {
-    this.id = review.getId();
-    this.rating = review.getRating();
-    this.comment = review.getComment();
-    this.createdAt = review.getCreatedAt();
-
-    //fix: Show full name
-    if (review.getReservation() != null && review.getReservation().getCustomer() != null) {
-        var customer = review.getReservation().getCustomer();
-        this.customerName = customer.getFirstName() + " " + customer.getLastName();
-    } else {
-        this.customerName = "Anonymous";
-        }
+        this.id = review.getId();
+        this.rating = review.getRating();
+        this.comment = review.getComment();
+        this.createdAt = review.getCreatedAt();
+        this.customerName = extractCustomerName(review);
     }
-    // Getters
+
+    private String extractCustomerName(Review review) {
+        if (review.getReservation() != null && 
+            review.getReservation().getCustomer() != null) {
+            var customer = review.getReservation().getCustomer();
+            return customer.getFirstName() + " " + customer.getLastName();
+        }
+        return "Anonymous";
+    }
+
+    // --- Getters ---
     public Long getId() { return id; }
     public Integer getRating() { return rating; }
     public String getComment() { return comment; }

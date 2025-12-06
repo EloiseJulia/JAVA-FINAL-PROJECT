@@ -8,6 +8,7 @@ import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.security.JwtUtils;
+import com.restaurant.reservation_api.constant.RoleConstants;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -40,11 +41,10 @@ public class CustomerService {
         customer.setPhoneNumber(request.getPhoneNumber());
         
         String role = request.getEmail().toLowerCase().contains("admin") 
-                      ? "ROLE_ADMIN" 
-                      : "ROLE_USER";
+                      ? RoleConstants.ROLE_ADMIN 
+                      : RoleConstants.ROLE_USER;
         customer.setRole(role);
         
-        //Encrypt using the password provided in the request.
         customer.setPassword(passwordEncoder.encode(request.getPassword()));
         
         return customerRepository.save(customer);

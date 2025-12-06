@@ -18,46 +18,30 @@ public class ReservationResponse {
         this.dateTime = reservation.getDateTime();
         this.guestCount = reservation.getGuestCount();
         this.status = reservation.getStatus();
+        this.customerName = extractCustomerName(reservation);
+        this.tableNumber = extractTableNumber(reservation);
+    }
 
-        // fix：Safe handling of null values (Defensive Programming)
-        // Prevent NullPointerException caused by incomplete data
+    private String extractCustomerName(Reservation reservation) {
         if (reservation.getCustomer() != null) {
-            this.customerName = reservation.getCustomer().getFirstName() + " " + 
-                              reservation.getCustomer().getLastName();
-        } else {
-            this.customerName = "Unknown Customer";
+            return reservation.getCustomer().getFirstName() + " " + 
+                   reservation.getCustomer().getLastName();
         }
+        return "Unknown Customer";
+    }
 
+    private Integer extractTableNumber(Reservation reservation) {
         if (reservation.getTable() != null) {
-            this.tableNumber = reservation.getTable().getTableNumber();
-        } else {
-            this.tableNumber = 0; // 0 indicates that no table has been assigned or that the data is abnormal.
+            return reservation.getTable().getTableNumber();
         }
+        return 0;
     }
 
     // --- Getters ---
-
-    public Long getId() {
-        return id;
-    }
-
-    public LocalDateTime getDateTime() {
-        return dateTime;
-    }
-
-    public Integer getGuestCount() {
-        return guestCount;
-    }
-
-    public ReservationStatus getStatus() {
-        return status;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public Integer getTableNumber() {
-        return tableNumber;
-    }
+    public Long getId() { return id; }
+    public LocalDateTime getDateTime() { return dateTime; }
+    public Integer getGuestCount() { return guestCount; }
+    public ReservationStatus getStatus() { return status; }
+    public String getCustomerName() { return customerName; }
+    public Integer getTableNumber() { return tableNumber; }
 }

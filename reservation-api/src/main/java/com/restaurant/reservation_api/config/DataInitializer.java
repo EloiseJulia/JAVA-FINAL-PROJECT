@@ -31,7 +31,7 @@ public class DataInitializer implements CommandLineRunner {
 
             List<RestaurantTable> tables = new ArrayList<>();
 
-            //add 2 small table (4 seats each) - Table ID 1, 2
+            //add 2 small table (2 seats each) - Table ID 1, 2
             tables.add(createTable(1, 2, restaurant));
             tables.add(createTable(2, 2, restaurant));
 

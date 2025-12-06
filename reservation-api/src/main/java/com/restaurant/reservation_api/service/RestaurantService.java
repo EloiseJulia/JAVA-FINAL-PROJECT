@@ -17,6 +17,8 @@ import java.util.*;
 @Service
 public class RestaurantService {
 
+    private static final int CHECK_WINDOW_HOURS = 2;
+
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
     private final ReservationRepository reservationRepository;
@@ -40,11 +42,12 @@ public class RestaurantService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> checkAvailability(Long restaurantId, LocalDateTime dateTime) {
-        getRestaurantById(restaurantId); // check exist
+        getRestaurantById(restaurantId); // check if exit
 
         List<RestaurantTable> allTables = tableRepository.findByRestaurantId(restaurantId);
-        LocalDateTime start = dateTime.minusHours(2);
-        LocalDateTime end = dateTime.plusHours(2);
+        
+        LocalDateTime start = dateTime.minusHours(CHECK_WINDOW_HOURS);
+        LocalDateTime end = dateTime.plusHours(CHECK_WINDOW_HOURS);
 
         List<Map<String, Object>> availableTables = new ArrayList<>();
 

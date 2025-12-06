@@ -17,6 +17,9 @@ import java.util.Objects;
 @Service
 public class ReservationService {
 
+    private static final int RESERVATION_DURATION_HOURS = 2;
+    private static final int CONFLICT_CHECK_BUFFER_HOURS = 2;
+
     private final ReservationRepository reservationRepository;
     private final CustomerRepository customerRepository;
     private final RestaurantTableRepository tableRepository;
@@ -49,6 +52,32 @@ public class ReservationService {
     }
 
     // 3
+    @Transactional
+    public Reservation confirmReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new BusinessException("Only PENDING reservations can be confirmed.");
+        }
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        return reservationRepository.save(reservation);
+    }
+
+    // 4
+    @Transactional
+    public Reservation completeReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only CONFIRMED reservations can be completed.");
+        }
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        return reservationRepository.save(reservation);
+    }
+
+    // 5. delete
     @Transactional
     public Reservation cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
@@ -96,12 +125,14 @@ public class ReservationService {
     }
 
     private void validateNoConflict(Long tableId, LocalDateTime dateTime) {
-        // Check for overlap between the two hours before and after.
         LocalDateTime start = dateTime;
-        LocalDateTime end = dateTime.plusHours(2);
+        LocalDateTime end = dateTime.plusHours(RESERVATION_DURATION_HOURS);
 
         List<Reservation> conflicts = reservationRepository.findConflictingReservations(
-                tableId, start.minusHours(2), end, ReservationStatus.CANCELLED
+                tableId, 
+                start.minusHours(CONFLICT_CHECK_BUFFER_HOURS), 
+                end, 
+                ReservationStatus.CANCELLED
         );
 
         if (!conflicts.isEmpty()) {
@@ -109,31 +140,6 @@ public class ReservationService {
         }
     }
 
-    // PENDING -> CONFIRMED
-    @Transactional
-    public Reservation confirmReservation(Long id) {
-        Reservation reservation = getReservationById(id);
-
-        if (reservation.getStatus() != ReservationStatus.PENDING) {
-            throw new BusinessException("Only PENDING reservations can be confirmed.");
-        }
-
-        reservation.setStatus(ReservationStatus.CONFIRMED);
-        return reservationRepository.save(reservation);
-    }
-
-    @Transactional
-    public Reservation completeReservation(Long id) {
-        Reservation reservation = getReservationById(id);
-
-        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
-            throw new BusinessException("Only CONFIRMED reservations can be completed.");
-        }
-
-        reservation.setStatus(ReservationStatus.COMPLETED);
-        return reservationRepository.save(reservation);
-    }
-    
     private Reservation saveReservation(Customer customer, RestaurantTable table, CreateReservationRequest request) {
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);

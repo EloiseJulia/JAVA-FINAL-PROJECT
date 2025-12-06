@@ -15,6 +15,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @Query("SELECT r FROM Review r WHERE r.reservation.table.restaurant.id = :restaurantId")
     List<Review> findByRestaurantId(@Param("restaurantId") Long restaurantId);
 
-    //Check if the comment already exists (to prevent duplicate comments).
+    // Check if the comment already exists (to prevent duplicate comments).
     boolean existsByReservationId(Long reservationId);
 }
