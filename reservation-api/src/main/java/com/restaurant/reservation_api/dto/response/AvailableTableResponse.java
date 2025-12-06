@@ -1,4 +1,4 @@
-package com.restaurant.reservation_api.dto.request;
+package com.restaurant.reservation_api.dto.response;
 
 import lombok.Getter;
 import lombok.Setter;

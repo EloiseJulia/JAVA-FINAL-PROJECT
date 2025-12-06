@@ -13,6 +13,7 @@ public class RestaurantResponse {
     private Long id;
     private String name;
     private String address;
+    private String phone;
     private LocalTime openTime;
     private LocalTime closeTime;
     private List<TableResponse> table;

@@ -7,9 +7,9 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.restaurant.reservation_api.dto.request.AvailableTableResponse;
 import com.restaurant.reservation_api.dto.request.RestaurantRequest;
 import com.restaurant.reservation_api.dto.request.TableRequest;
+import com.restaurant.reservation_api.dto.response.AvailableTableResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.TableResponse;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
@@ -31,13 +31,15 @@ public class RestaurantService {
         this.tableRepository = tableRepository;
     }
 
-    public List<RestaurantResponse> getAllRestaurant() {
+    // Check all restaurant
+    public List<RestaurantResponse> getAllRestaurants() {
         return restaurantRepository.findAll()
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
     }
 
+    // Check restaurant with ID
     public RestaurantResponse getRestaurantById(Long id) {
         RestaurantModel restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -45,6 +47,7 @@ public class RestaurantService {
         return toResponse(restaurant);
     }
 
+    // Create new restaurant with table
     public RestaurantResponse CreateRestaurant(RestaurantRequest request) {
         // Convert Request DTO to Entity
         RestaurantModel restaurant = new RestaurantModel();
@@ -53,26 +56,30 @@ public class RestaurantService {
         restaurant.setOpenTime(request.getOpenTime());
         restaurant.setCloseTime(request.getCloseTime());
 
+        // Table
         if (request.getTables() != null && !request.getTables().isEmpty()) {
-            List<TableModel> table = request.getTables().stream()
+            List<TableModel> tables = request.getTables()
+                    .stream()
                     .map(TableRequest -> {
                         TableModel table = new TableModel();
                         table.setTableNumber(TableRequest.getTableNumber());
                         table.setCapacity(TableRequest.getCapacity());
-                        table.setRestaurantModel(restaurant);
+                        table.setRestaurantModel(restaurant); // -> Restaurant
                         return table;
                     })
                     .collect(Collectors.toList());
-            restaurant.setTables(table);
+            restaurant.setTables(tables);
         }
 
         RestaurantModel saveRestaurant = restaurantRepository.save(restaurant);
 
+        // Conver Entity to Response DTO
         return toResponse(saveRestaurant);
     }
 
-    private CreateRestaurantResponse toResponse(RestaurantModel restaurant) {
-        CreateRestaurantResponse response = new CreateRestaurantResponse();
+    private RestaurantResponse toResponse(RestaurantModel restaurant) {
+        // Convert Request DTO to Entity
+        RestaurantResponse response = new RestaurantResponse();
         response.setId(restaurant.getId());
         response.setName(restaurant.getName());
         response.setAddress(restaurant.getAddress());
@@ -80,7 +87,8 @@ public class RestaurantService {
         response.setCloseTime(restaurant.getCloseTime());
 
         if (restaurant.getTables() != null && !restaurant.getTables().isEmpty()) {
-            List<TableResponse> tableResponses = restaurant.getTables().stream()
+            List<TableResponse> tableResponses = restaurant.getTables()
+                    .stream()
                     .map(table -> {
                         TableResponse tableResponse = new TableResponse();
                         tableResponse.setId(table.getId());
@@ -89,27 +97,50 @@ public class RestaurantService {
                         return tableResponse;
                     })
                     .collect(Collectors.toList());
-            response.setTable(tableResponse);
+            response.setTable(tableResponses);
         }
-        return request;
+        return response;
     }
 
     public List<AvailableTableResponse> getAvailableTables(
-        Long restaurantId,
-        LocalDate date,
-        Integer guestCount
-    ){
-        if(date == null){
-            throw new ValidationException("not null");
+            Long restaurantId,
+            LocalDate date,
+            Integer guestCount) {
+
+        if (date == null) {
+            throw new ValidationException("Reservation date is required");
         }
-        if(guestCount == null || guestCount <= 0){
-            throw new ValidationException("gue");
+
+        if (guestCount == null || guestCount <= 0) {
+            throw new ValidationException("Guestcount must be positive");
         }
+
+        // Check if reataurant exist
         RestaurantModel restaurant = restaurantRepository.findById(restaurantId)
-            .orElseThrow(()->new ResourceNotFoundException("not "));
-        List<TableModel> allQualifiedTables = tableRepository.findBookedTableIdsByRestaurantAndDate(restaurantId,date);
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + restaurantId));
+
+        // Step 1: Check the restaurant'table which capacity >= guestcount
+        List<TableModel> allQualifiedTables = tableRepository
+                .findByRestaurantIdAndCapacityGreaterThanEqual(restaurantId, guestCount);
+        if (allQualifiedTables.isEmpty()) {
+            throw new ValidationException("Table not found with capacity >= " + guestCount);
+        }
+
+        // Step 2: Check the restaurant'table which CONFIRMED
+        List<Long> bookedTableIds = tableRepository.findBookedTableIdsByRestaurantAndDate(restaurantId, date);
+
+        // Step 3: Convert PENDING DTO to Entity
         return allQualifiedTables.stream()
-            .filter(table->!bookedTableIds.contains)
+                .filter(table -> !bookedTableIds.contains(table.getId()))
+                .map(table -> {
+                    AvailableTableResponse response = new AvailableTableResponse();
+                    response.setTableId(table.getId());
+                    response.setTableNumber(table.getTableNumber());
+                    response.setCapacity(table.getCapacity());
+                    response.setRestaurantName(restaurant.getName());
+                    return response;
+                })
+                .collect(Collectors.toList());
     }
 
 }

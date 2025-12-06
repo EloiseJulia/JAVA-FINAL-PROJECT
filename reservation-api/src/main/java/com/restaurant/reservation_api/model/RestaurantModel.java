@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.model;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -40,6 +41,6 @@ public class RestaurantModel {
     private LocalTime closeTime; // close
 
     // Something to hold its tables
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<TableModel> tables;
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private List<TableModel> tables = new ArrayList<>();
 }

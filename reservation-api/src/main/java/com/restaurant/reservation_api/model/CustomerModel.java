@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -22,13 +23,15 @@ public class CustomerModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String identityInfo; // Identity
-
+    // Identity
     @Column(nullable = false)
-    private String contact; // Contact information
+    private String name;
+
+    // Contact information
+    @Column(nullable = false, unique = true)
+    private String email;
 
     // Something to track their reservations
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<ReservationModel> reservations;
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private List<ReservationModel> reservations = new ArrayList<>();
 }

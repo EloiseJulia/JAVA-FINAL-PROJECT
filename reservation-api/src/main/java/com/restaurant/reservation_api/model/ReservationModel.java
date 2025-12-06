@@ -2,9 +2,12 @@ package com.restaurant.reservation_api.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,17 +28,18 @@ public class ReservationModel {
 
     // When
     @Column(nullable = false)
-    private LocalDateTime date; // date
+    private LocalDate date; // date
 
     @Column(nullable = false)
-    private String timeSegment; // time
+    private LocalTime timeSegment; // time
 
     @Column(nullable = false)
-    private Integer dinnerCount; // How many people?
+    private Integer guestCount; // How many people?
 
     // the current state
     @Column(nullable = false)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status;
 
     // Who -> customer
     @ManyToOne(fetch = FetchType.LAZY)
@@ -46,4 +50,8 @@ public class ReservationModel {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     private TableModel table;
+
+    public enum ReservationStatus {
+        PENDING, CONFIRMED, CANCELLED, COMPLETED
+    }
 }

@@ -3,19 +3,24 @@ package com.restaurant.reservation_api.controller;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.dto.request.RestaurantRequest;
+import com.restaurant.reservation_api.dto.response.AvailableTableResponse;
+import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.model.RestaurantModel;
 import com.restaurant.reservation_api.service.RestaurantService;
 
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
@@ -24,36 +29,41 @@ public class RestaurantController {
 
     private final RestaurantService restaurantService;
 
-    @Autowired
     private RestaurantController(RestaurantService restaurantService) {
         this.restaurantService = restaurantService;
     }
 
-    // View all restaurants
+    // View all restaurants - GET /api/restaurants
     @GetMapping
-    public ResponseEntity<List<RestaurantModel>> getAllRestaurant() {
-        List<RestaurantModel> restaurants = restaurantService.getAllRestaurant();
-        return new ResponseEntity<>(restaurants, HttpStatus.OK);
+    public List<RestaurantResponse> getAllRestaurants() {
+        return restaurantService.getAllRestaurants();
     }
 
-    // View restaurant details(including tables)
+    // View restaurant details(including tables) - GET /api/restaurants/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<RestaurantModel> getRestaurantDetail(@PathVariable Long id) {
-        RestaurantModel restaurant = restaurantService.getRestaurantDetailsById(id);
-        return new ResponseEntity<>(restaurant, HttpStatus.OK);
+    public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
+        RestaurantResponse response = restaurantService.getRestaurantById(id);
+        return ResponseEntity.ok(response);
     }
 
-    // Check restaurant availability for a specific date
-    @GetMapping("/{id}/bookable")
-    public ResponseEntity<Boolean> checkStatus(
-            @PathVariable Long id,
-            @RequestParam LocalDate date) {
-        boolean isBookable = restaurantService.checkRestaurantStatus(id, date);
-        return new ResponseEntity<>(isBookable, HttpStatus.OK);
+    // Create new restaurant - POST /api/restaurants
+    @PostMapping
+    public ResponseEntity<RestaurantResponse> createRestaurant(
+            @Valid @RequestBody RestaurantRequest request) {
+        RestaurantResponse created = restaurantService.CreateRestaurant(request);
+        return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<String> handleResourceNotFoundException(ResourceNotFoundException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    // Check restaurant availability for a specific date - GET
+    // /api/restaurants/1/available-tables?date=2025-12-25&guestCount=4
+    @GetMapping("/{restaurantId}/available-tables")
+    public ResponseEntity<List<AvailableTableResponse>> getAvailableTables(
+            @PathVariable Long restaurantId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam Integer guestCount) {
+        List<AvailableTableResponse> availableTables = restaurantService.getAvailableTables(restaurantId, date,
+                guestCount);
+        return ResponseEntity.ok(availableTables);
     }
+
 }

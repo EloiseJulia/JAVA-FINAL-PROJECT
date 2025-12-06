@@ -18,6 +18,9 @@ public class RestaurantRequest {
     @NotBlank(message = "Address is required")
     private String address;
 
+    @NotBlank(message = "Phone is required")
+    private String phone;
+
     @NotNull(message = "Opentime is required")
     private LocalTime openTime;
 

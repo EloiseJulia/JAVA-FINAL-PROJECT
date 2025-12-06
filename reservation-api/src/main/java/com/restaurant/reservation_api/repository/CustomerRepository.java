@@ -10,7 +10,7 @@ import com.restaurant.reservation_api.model.CustomerModel;
 
 @Repository
 public interface CustomerRepository extends JpaRepository<CustomerModel, Long> {
-    Optional<CustomerModel> findByIdentityInfo(String identityInfo);
+    List<CustomerModel> findByName(String name);
 
-    List<CustomerModel> findByContact(String contact);
+    Optional<CustomerModel> findByEmail(String email);
 }
