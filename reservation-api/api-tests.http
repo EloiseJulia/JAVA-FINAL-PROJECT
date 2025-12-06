@@ -1,0 +1,105 @@
+############################################################
+### HAPPY PATHS
+############################################################
+
+### 1. Create a reservation successfully
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-01-10",
+  "time": "18:00",
+  "numGuests": 2,
+  "durationMinutes": 120
+}
+
+
+### 2. View restaurant availability
+GET http://localhost:8080/api/reservations/availability?restaurantId=1&date=2025-01-10
+
+
+### 3. Cancel a reservation
+POST http://localhost:8080/api/reservations/1/cancel
+Content-Type: application/json
+
+
+
+############################################################
+### ERROR SCENARIOS
+############################################################
+
+### 4. Double-booking the same table (should cause ConflictException)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 2,
+  "date": "2025-01-10",
+  "time": "18:00",
+  "numGuests": 2,
+  "durationMinutes": 120
+}
+
+
+### 5. Booking in the past (should be rejected)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 3,
+  "date": "2020-01-01",
+  "time": "12:00",
+  "numGuests": 2,
+  "durationMinutes": 120
+}
+
+
+### 6. Booking outside restaurant opening hours
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 4,
+  "date": "2025-01-10",
+  "time": "03:00",
+  "numGuests": 2,
+  "durationMinutes": 120
+}
+
+
+### 7. Exceed table capacity (capacity violation)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 5,
+  "date": "2025-01-10",
+  "time": "18:00",
+  "numGuests": 999,
+  "durationMinutes": 120
+}
+
+
+### 8. Invalid input: negative guests + missing fields
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-01-10",
+  "time": "18:00",
+  "numGuests": -5
+}
