@@ -83,6 +83,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void createSampleUsers() {
+        // Create admin user (no corresponding customer needed for admin)
         User admin = new User();
         admin.setUsername("admin");
         admin.setEmail("admin@restaurant.com");
@@ -90,12 +91,22 @@ public class DataInitializer implements CommandLineRunner {
         admin.setRole(Role.ADMIN);
         userRepository.save(admin);
 
-        User user = new User();
-        user.setUsername("user");
-        user.setEmail("user@example.com");
-        user.setPassword(passwordEncoder.encode("user123"));
-        user.setRole(Role.USER);
-        userRepository.save(user);
+        // Create user accounts that match customer emails
+        // User for John Doe customer
+        User johnUser = new User();
+        johnUser.setUsername("johndoe");
+        johnUser.setEmail("john.doe@example.com"); // Matches Customer email
+        johnUser.setPassword(passwordEncoder.encode("user123"));
+        johnUser.setRole(Role.USER);
+        userRepository.save(johnUser);
+
+        // User for Jane Smith customer
+        User janeUser = new User();
+        janeUser.setUsername("janesmith");
+        janeUser.setEmail("jane.smith@example.com"); // Matches Customer email
+        janeUser.setPassword(passwordEncoder.encode("user123"));
+        janeUser.setRole(Role.USER);
+        userRepository.save(janeUser);
     }
 
     private void createTablesForRestaurant(Restaurant restaurant, int[][] tableData) {

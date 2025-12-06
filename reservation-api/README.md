@@ -384,14 +384,23 @@ On application startup, sample data is automatically created via `DataInitialize
 - **3 Sample Restaurants** with different operating hours and table configurations:
   - Each restaurant has multiple tables with varying capacities (2, 4, 6, 8 guests)
   - Different opening/closing times for testing operating hours validation
-- **2 Sample Customers** with valid contact information
-- **2 Sample Users**:
+- **2 Sample Customers** with valid contact information:
+  - John Doe (email: `john.doe@example.com`)
+  - Jane Smith (email: `jane.smith@example.com`)
+- **3 Sample Users** (User emails match Customer emails for review functionality):
   - Admin User:
     - Username: `admin`
+    - Email: `admin@restaurant.com`
     - Password: `admin123`
     - Role: `ADMIN`
-  - Regular User:
-    - Username: `user`
+  - John Doe User (matches John Doe customer):
+    - Username: `johndoe`
+    - Email: `john.doe@example.com`
+    - Password: `user123`
+    - Role: `USER`
+  - Jane Smith User (matches Jane Smith customer):
+    - Username: `janesmith`
+    - Email: `jane.smith@example.com`
     - Password: `user123`
     - Role: `USER`
 
