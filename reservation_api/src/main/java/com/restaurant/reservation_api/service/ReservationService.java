@@ -47,133 +47,146 @@ public class ReservationService {
         this.tableRepository = tableRepository;
     }
 
+
 @Transactional
     public Reservation createReservation(ReservationRequestDTO request) {
-        // 1. 验证客户是否存在
-        Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND));
-
-        // 2. 验证餐厅是否存在
-        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
-                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESTAURANT_NOT_FOUND));
-
-        // 3. 验证营业时间
-        LocalTime requestTime = request.getReservationTime().toLocalTime();
-        if (requestTime.isBefore(restaurant.getOpenTime()) || requestTime.isAfter(restaurant.getCloseTime())) {
-            throw new BusinessException(MSG_OUTSIDE_HOURS + 
-                restaurant.getOpenTime() + " - " + restaurant.getCloseTime() + ")");
-        }
-
-        // 4. 获取所有容量足够的候选桌子
-        List<RestaurantTable> candidates = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
-                restaurant.getId(), request.getGuestCount());
-
-        if (candidates.isEmpty()) {
-            throw new BusinessException(MSG_CAPACITY_EXCEEDED );
-        }
-
-        RestaurantTable selectedTable = null;
+        // 1. 获取并验证实体
+        Restaurant restaurant = getRestaurantOrThrow(request.getRestaurantId());
+        Customer customer = getCustomerOrThrow(request.getCustomerId());
         
-        // 假设每次预订占用 2 小时
+        // 2. 验证业务规则 (营业时间 & 容量)
+        validateReservationRules(restaurant, request);
+
+        // 3. 计算预订时间窗口
         LocalDateTime startTime = request.getReservationTime();
         LocalDateTime endTime = startTime.plusHours(DEFAULT_DINING_DURATION_HOURS);
 
-        // --- 核心逻辑：自动分配 (Best Fit 策略) ---
-        // 遍历所有候选桌子，寻找“可用”且“容量最小”的那一张
+        // 4. 尝试寻找最佳桌子 (Best Fit)
+        RestaurantTable selectedTable = findBestFitTable(restaurant.getId(), request.getGuestCount(), startTime, endTime);
+
+        // 5. 如果没找到，抛出带建议的异常
+        if (selectedTable == null) {
+            throwHandlingNoTableFound(restaurant, request);
+        }
+
+        // 6. 保存并返回
+        return saveNewReservation(customer, selectedTable, request);
+    }
+
+    // --- 👇 下面是提取出来的私有辅助方法 (Private Helper Methods) ---
+
+    private RestaurantTable findBestFitTable(Long restaurantId, int guestCount, LocalDateTime start, LocalDateTime end) {
+        List<RestaurantTable> candidates = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
+                restaurantId, guestCount);
+        if (candidates.isEmpty()) {
+            throw new BusinessException(MSG_CAPACITY_EXCEEDED);
+        }
+        RestaurantTable bestTable = null;
         for (RestaurantTable table : candidates) {
-            
-            // 4.1 检查时间冲突
-            List<Reservation> conflicts = reservationRepository.findConflictingReservations(table.getId(), startTime, endTime);
-            
-            // 如果该桌子在该时段没有冲突
-            if (conflicts.isEmpty()) {
-                
-                // 4.2 择优录取：
-                // 如果是第一张找到的可用桌子 (selectedTable == null)
-                // 或者 当前桌子比之前找到的桌子更小 (更节省资源)
-                if (selectedTable == null || table.getCapacity() < selectedTable.getCapacity()) {
-                    selectedTable = table;
+            if (reservationRepository.findConflictingReservations(table.getId(), start, end).isEmpty()) {
+                if (bestTable == null || table.getCapacity() < bestTable.getCapacity()) {
+                    bestTable = table;
                 }
             }
         }
+        return bestTable;
+    }
 
-        // --- 错误处理：如果没有找到桌子，提供智能建议 ---
-        if (selectedTable == null) {
-            // 调用辅助方法获取建议时间
-            List<LocalTime> suggestions = findAvailableTimeSlots(
-                    restaurant.getId(), 
-                    request.getReservationTime().toLocalDate(), 
-                    request.getGuestCount()
-            );
-            
-            String message = MSG_NO_TABLES_FOUND;
-            if (!suggestions.isEmpty()) {
-                message += MSG_TRY_THESE_TIMES + suggestions.toString();
-            } else {
-                message += MSG_FULLY_BOOKED;
-            }
-            
-            // 抛出异常 (对应 HTTP 409 Conflict)
-            throw new BusinessException(message);
+    private void throwHandlingNoTableFound(Restaurant restaurant, ReservationRequestDTO request) {
+        List<LocalTime> suggestions = findAvailableTimeSlots(
+                restaurant.getId(), 
+                request.getReservationTime().toLocalDate(), 
+                request.getGuestCount()
+        );
+        
+        String msg = MSG_NO_TABLES_FOUND;
+        if (!suggestions.isEmpty()) {
+            msg += MSG_TRY_THESE_TIMES + suggestions.toString();
+        } else {
+            msg += MSG_FULLY_BOOKED;
         }
+        throw new BusinessException(msg);
+    }
 
-        // 5. 保存预订
+    private void validateReservationRules(Restaurant restaurant, ReservationRequestDTO request) {
+        // 验证营业时间
+        LocalTime time = request.getReservationTime().toLocalTime();
+        if (time.isBefore(restaurant.getOpenTime()) || time.isAfter(restaurant.getCloseTime())) {
+            throw new BusinessException(MSG_OUTSIDE_HOURS + 
+                restaurant.getOpenTime() + " - " + restaurant.getCloseTime() + ")");
+        }
+    }
+
+    private Reservation saveNewReservation(Customer customer, RestaurantTable table, ReservationRequestDTO request) {
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
-        reservation.setTable(selectedTable);
+        reservation.setTable(table);
         reservation.setReservationTime(request.getReservationTime());
         reservation.setGuestCount(request.getGuestCount());
         reservation.setStatus(ReservationStatus.PENDING);
-
         return reservationRepository.save(reservation);
     }
 
-    /**
-     * 辅助方法：寻找指定日期当天的所有可用时间段 (步进 30 分钟)
-     */
+    private Restaurant getRestaurantOrThrow(Long id) {
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESTAURANT_NOT_FOUND));
+    }
+
+    private Customer getCustomerOrThrow(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND));
+    }
+
+
     public List<LocalTime> findAvailableTimeSlots(Long restaurantId, LocalDate date, int guestCount) {
-        List<LocalTime> availableSlots = new ArrayList<>();
-        
-        // 获取餐厅信息
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_RESTAURANT_NOT_FOUND));
 
-        // 找出该餐厅所有能容纳客人的桌子
         List<RestaurantTable> suitableTables = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
                 restaurantId, guestCount);
 
         if (suitableTables.isEmpty()) {
-            return availableSlots;
+            return new ArrayList<>();
         }
 
-        // 扫描范围：从开门 到 关门前2小时
+        // 调用辅助方法进行扫描
+        return scanForAvailableSlots(restaurant, suitableTables, date);
+    }
+
+    /**
+     * 辅助方法 1：负责循环扫描时间轴
+     */
+    private List<LocalTime> scanForAvailableSlots(Restaurant restaurant, List<RestaurantTable> tables, LocalDate date) {
+        List<LocalTime> availableSlots = new ArrayList<>();
         LocalTime scanTime = restaurant.getOpenTime();
+        // 停止接客时间
         LocalTime lastOrderTime = restaurant.getCloseTime().minusHours(LAST_ORDER_BUFFER_HOURS);
 
         while (!scanTime.isAfter(lastOrderTime)) {
-            LocalDateTime currentStart = LocalDateTime.of(date, scanTime);
-            LocalDateTime currentEnd = currentStart.plusHours(LAST_ORDER_BUFFER_HOURS);
+            LocalDateTime start = LocalDateTime.of(date, scanTime);
+            // 注意：这里应该用“标准用餐时长”来计算结束时间
+            LocalDateTime end = start.plusHours(DEFAULT_DINING_DURATION_HOURS);
 
-            boolean isSlotAvailable = false;
-
-            // 只要有一张桌子在这个时间点空闲，该时间点就有效
-            for (RestaurantTable table : suitableTables) {
-                List<Reservation> conflicts = reservationRepository.findConflictingReservations(table.getId(), currentStart, currentEnd);
-                if (conflicts.isEmpty()) {
-                    isSlotAvailable = true;
-                    break; 
-                }
-            }
-
-            if (isSlotAvailable) {
+            // 调用辅助方法 2：检查当前时间点是否有空
+            if (isAnyTableFree(tables, start, end)) {
                 availableSlots.add(scanTime);
             }
-
-            // 步进 30 分钟
             scanTime = scanTime.plusMinutes(SUGGESTION_INTERVAL_MINUTES);
         }
-
         return availableSlots;
+    }
+
+    /**
+     * 辅助方法 2：检查在特定时间段内，是否至少有一张桌子是空闲的
+     */
+    private boolean isAnyTableFree(List<RestaurantTable> tables, LocalDateTime start, LocalDateTime end) {
+        for (RestaurantTable table : tables) {
+            // 如果某张桌子没有冲突，说明它可用，直接返回 true
+            if (reservationRepository.findConflictingReservations(table.getId(), start, end).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
     public Reservation getReservationById(Long id) {
         return reservationRepository.findById(id)
