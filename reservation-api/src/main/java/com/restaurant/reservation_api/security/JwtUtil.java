@@ -1,7 +1,6 @@
 package com.restaurant.reservation_api.security;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,11 +13,13 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.secret:mySecretKeyMustBeAtLeast32CharactersLongForSafety}")
+    private static final long EXPIRATION_MS = 86400000;
+    private static final String DEFAULT_SECRET = "mySecretKeyMustBeAtLeast32CharactersLongForSafety";
+
+    @Value("${jwt.secret:" + DEFAULT_SECRET + "}")
     private String secret;
 
     private Key key;
-    private static final long EXPIRATION_MS = 86400000;
 
     @PostConstruct
     public void init() {
