@@ -1,6 +1,8 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.model.dto.RestaurantRatingDTO;
 import com.restaurant.reservation_api.model.dto.ReviewRequestDTO;
+import com.restaurant.reservation_api.model.dto.ReviewResponseDTO; 
 import com.restaurant.reservation_api.model.entity.Review;
 import com.restaurant.reservation_api.service.ReviewService;
 import jakarta.validation.Valid;
@@ -19,13 +21,15 @@ public class ReviewController {
     }
 
     @PostMapping
-    public ResponseEntity<Review> createReview(@Valid @RequestBody ReviewRequestDTO request) {
+    public ResponseEntity<ReviewResponseDTO> createReview(@Valid @RequestBody ReviewRequestDTO request) {
         Review review = reviewService.addReview(request);
-        return new ResponseEntity<>(review, HttpStatus.CREATED);
+        // 🟢 修改点：包装成 DTO 返回
+        return new ResponseEntity<>(new ReviewResponseDTO(review), HttpStatus.CREATED);
     }
 
-    @GetMapping("/average/{restaurantId}")
-    public ResponseEntity<Double> getAverageRating(@PathVariable Long restaurantId) {
-        return ResponseEntity.ok(reviewService.getRestaurantAverageRating(restaurantId));
+@GetMapping("/average/{restaurantId}")
+    public ResponseEntity<RestaurantRatingDTO> getAverageRating(@PathVariable Long restaurantId) {
+        Double avg = reviewService.getRestaurantAverageRating(restaurantId);
+        return ResponseEntity.ok(new RestaurantRatingDTO(restaurantId, avg));
     }
 }

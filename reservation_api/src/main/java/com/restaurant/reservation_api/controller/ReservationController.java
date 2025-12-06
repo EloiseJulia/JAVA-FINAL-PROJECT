@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.model.dto.ReservationRequestDTO;
 import com.restaurant.reservation_api.model.entity.Reservation;
+import com.restaurant.reservation_api.model.dto.ReservationResponseDTO;
 import com.restaurant.reservation_api.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,15 +21,18 @@ public class ReservationController {
 
     // 创建预订
     @PostMapping
-    public ResponseEntity<Reservation> createReservation(@Valid @RequestBody ReservationRequestDTO request) {
+    public ResponseEntity<ReservationResponseDTO> createReservation(@Valid @RequestBody ReservationRequestDTO request) {
         Reservation createdReservation = reservationService.createReservation(request);
-        return new ResponseEntity<>(createdReservation, HttpStatus.CREATED);
+        // 🟢 修改点：包装成 DTO 返回
+        return new ResponseEntity<>(new ReservationResponseDTO(createdReservation), HttpStatus.CREATED);
     }
 
     // 查看预订详情
     @GetMapping("/{id}")
-    public ResponseEntity<Reservation> getReservation(@PathVariable Long id) {
-        return ResponseEntity.ok(reservationService.getReservationById(id));
+    public ResponseEntity<ReservationResponseDTO> getReservation(@PathVariable Long id) {
+        Reservation reservation = reservationService.getReservationById(id);
+        // 🟢 修改点：包装成 DTO 返回
+        return ResponseEntity.ok(new ReservationResponseDTO(reservation));
     }
 
     // 取消预订
