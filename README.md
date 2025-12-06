@@ -1,86 +1,171 @@
 # Restaurant Reservation API
 
 ## 👤 Author
-- **Name:** Joker 
+- **Name:** Joker
 - **Student ID:** 2023905496
 
 ---
 
-## ⚠️ IMPORTANT FOR GRADING (PLEASE READ)
+## 🏆 Key Features & Highlights
+This project is a professional-grade Spring Boot 3 REST API designed for a real-world restaurant reservation scenario. It goes beyond basic CRUD operations by implementing strict business rules and advanced features:
 
-### 🔐 Security & Bonus Features
-- Full JWT authentication; stateless `Bearer` tokens.
-- Public GET: restaurants, availability, suggestions, reviews.
-- Protected writes: restaurants (ADMIN), reservations/reviews/customers/reservation-reads (USER/ADMIN).
-- Data initializer seeds accounts and sample restaurant for instant testing.
-
-### 🧪 How to Test Quickly
-- Recommended: run `api-tests.http` in order (tokens auto-captured; includes happy path + errors + suggestions + auth-fail check).
-- If a script does not send Bearer tokens, protected requests will return 401/403 by design; public GETs remain accessible.
-
-### ⚡ Default Credentials / Seeded Data (H2 in-memory)
-- Admin: `admin@test.com` / `password`
-- User: `user@test.com` / `password` (customer id = 1)
-- Restaurant: id = 1, open 09:00–22:00, tables for 4 and 2 seats
+- 🔐 **Enterprise-Grade Security**: Full **JWT Authentication** with **RBAC** (Role-Based Access Control) for ADMIN and USER roles.
+- 🧠 **Intelligent Business Logic**:
+    - **Smart Conflict Detection**: Prevents double-booking by checking time slot overlaps (not just exact matches).
+    - **Capacity Management**: Automatically finds the best-fitting table for a party size.
+    - **Strict Validation**: Enforces opening hours, prevents past bookings, and manages reservation status transitions.
+- 💡 **Smart Suggestions**: An advanced algorithm that suggests alternative reservation times sorted by proximity to the user's preferred time when their desired slot is taken.
+- ⭐ **Review System Loop**: A closed-loop review system that ensures only customers with **completed** reservations can leave reviews.
 
 ---
 
-## 📋 Project Overview
-Spring Boot REST API for managing restaurants, tables, customers, reservations, availability, smart time suggestions, and reviews with strict business rules and JWT-based security.
-
-### 🏆 Bonus Features (all implemented)
-1. **✅ JWT Authentication & RBAC**: ADMIN creates restaurants; USER/ADMIN book/review; stateless tokens.
-2. **✅ Review System**: Only COMPLETED reservations by the same customer; one review per reservation; average rating returned.
-3. **✅ Smart Suggestions**: `/suggestions` sorts available slots by closeness to preferred time.
-4. **✅ Unit Tests**: Mockito-based service tests for reservations, reviews, and restaurant availability/suggestions.
-
----
-
-## 🚀 How to Run
-1. `cd reservation-api`
-2. Start the app: `./mvnw spring-boot:run`
-3. Base URL: `http://localhost:8080`
-4. H2 console (optional): `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:restaurantdb`)
+## 🛠️ Technology Stack
+- **Language**: Java 21
+- **Framework**: Spring Boot 3.4.0
+- **Security**: Spring Security + JJWT (0.11.5)
+- **Database**: H2 In-Memory Database (for development/testing)
+- **Persistence**: Spring Data JPA
+- **Validation**: Jakarta Bean Validation
+- **Testing**: JUnit 5, Mockito, Spring Boot Test
+- **Build Tool**: Maven
 
 ---
 
-## 🔗 API Endpoints
-| Method | Endpoint | Description | Auth |
-| --- | --- | --- | --- |
-| POST | /api/auth/register | Register user/admin (optional role) | Public |
-| POST | /api/auth/login | Login (JWT) | Public |
-| GET | /api/restaurants | List restaurants | Public |
-| GET | /api/restaurants/{id} | Restaurant details with tables | Public |
-| GET | /api/restaurants/{id}/availability?date=YYYY-MM-DD | Available slots for a date | Public |
-| GET | /api/restaurants/{id}/suggestions?date=YYYY-MM-DD&guests=N&time=HH:MM:SS | Smart time suggestions | Public |
-| POST | /api/restaurants | Create restaurant with tables | ADMIN |
-| GET | /api/restaurants/{id}/reviews | List reviews with average rating | Public |
-| POST | /api/reviews | Create review (COMPLETED reservation, owner only) | USER/ADMIN |
-| POST | /api/customers | Register customer | Public |
-| GET | /api/customers/{id} | Get customer info | USER/ADMIN |
-| POST | /api/reservations | Create reservation | USER/ADMIN |
-| GET | /api/reservations/{id} | Get reservation detail | USER/ADMIN |
-| GET | /api/reservations/customer/{customerId} | Reservation history | USER/ADMIN |
-| DELETE | /api/reservations/{id} | Cancel reservation | USER/ADMIN |
-| PUT | /api/reservations/{id}/status?status=COMPLETED | Update reservation status | USER/ADMIN |
+## 🚀 Quick Start
+
+### 1. Run the Application
+Open a terminal in the project root and run:
+```bash
+./mvnw spring-boot:run
+```
+*Base URL: `http://localhost:8080`*
+
+### 2. Default Credentials (Seeded Data)
+The system automatically seeds initial data for immediate testing:
+
+| Role | Email | Password | Permissions |
+| :--- | :--- | :--- | :--- |
+| **ADMIN** | `admin@test.com` | `password` | Manage restaurants, tables |
+| **USER** | `user@test.com` | `password` | Make reservations, write reviews |
+
+*Default Restaurant: "Professor's Choice Bistro" (Open 09:00 - 22:00)*
+
+### 3. How to Test
+A complete testing script is provided in `api-tests.http` (located in the project root).
+- **Tool**: Use VS Code with the "REST Client" extension (or IntelliJ IDEA).
+- **Instructions**: Run the requests in order (1-18). The script automatically captures the JWT token from the login response and uses it for subsequent authenticated requests.
 
 ---
 
-## 📐 Design Decisions
-- **Layered architecture**: Controller → Service → Repository; DTOs at boundaries, entities not exposed.
-- **Business rules**: 2-hour slots (constant), overlap guard, capacity check, opening-hours and past-time validation, controlled status transitions.
-- **Validation & errors**: Bean Validation on inputs; `@RestControllerAdvice` maps business errors to 400/404/409 with clear messages.
-- **Security**: JWT filter + DAO auth provider; role checks in `SecurityConfig`; public reads limited to restaurant/availability/suggestions/reviews.
-- **Data seeding**: Default admin/user/customer/restaurant for immediate manual or scripted testing.
+## 🔗 API Documentation
+
+### 🔐 Authentication (Auth)
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register a new user account | Public |
+| `POST` | `/api/auth/login` | Login to receive a JWT Bearer token | Public |
+
+### 🍽️ Restaurants
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/restaurants` | List all restaurants | Public |
+| `GET` | `/api/restaurants/{id}` | Get details and table list | Public |
+| `POST` | `/api/restaurants` | Create a new restaurant | **ADMIN** |
+| `GET` | `/api/restaurants/{id}/availability` | Check available slots for a date | Public |
+| `GET` | `/api/restaurants/{id}/suggestions` | Get smart time suggestions | Public |
+| `GET` | `/api/restaurants/{id}/reviews` | Get reviews and average rating | Public |
+
+### 📅 Reservations
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/reservations` | Create a reservation | **USER/ADMIN** |
+| `GET` | `/api/reservations/{id}` | View reservation details | **USER/ADMIN** |
+| `GET` | `/api/reservations/customer/{id}` | View customer history | **USER/ADMIN** |
+| `DELETE` | `/api/reservations/{id}` | Cancel a reservation | **USER/ADMIN** |
+| `PUT` | `/api/reservations/{id}/status` | Update status (e.g., CONFIRMED -> COMPLETED) | **USER/ADMIN** |
+
+### ⭐ Reviews
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/reviews` | Submit a review for a completed reservation | **USER/ADMIN** |
 
 ---
 
-## 🧪 Testing
-- **api-tests.http**: Full flow (auth, create, update, review), error cases (double-booking, past date, capacity, outside hours, missing field, invalid email), smart suggestions, and auth-fail check.
-- **Unit tests**: Mockito-based service tests for reservations, reviews, and restaurant availability/suggestions.
+## 📐 Architecture & Design Decisions
+
+### 1. Layered Architecture (Clean Code)
+The project strictly follows a layered architecture to ensure separation of concerns:
+- **Controller Layer**: Handles HTTP requests, input validation (`@Valid`), and returns DTOs. **No business logic here.**
+- **Service Layer**: Contains all business logic (validation, conflict checks, transaction management `@Transactional`).
+- **Repository Layer**: Interface for data access using Spring Data JPA.
+
+### 2. DTO Pattern (Data Transfer Objects)
+Entities (`Reservation`, `Restaurant`) are **never** exposed directly to the API client.
+- **Why?** Enhances security (hides internal IDs/structure), decouples the internal model from the external API contract, and allows specific validation per request type.
+- **Implementation**: Java `record` classes are used for immutable DTOs (e.g., `ReservationRequest`, `ReservationResponse`).
+
+### 3. Business Rules Engine
+The `ReservationService` implements a robust engine to enforce rules:
+- **Overlap Guard**: A custom algorithm checks `(StartA < EndB) && (EndA > StartB)` to detect time conflicts on specific tables.
+- **Fixed Time Slots**: Reservations are standardized to a constant duration (e.g., 2 hours) to simplify scheduling logic.
+- **Strict Transitions**: Status changes are validated (e.g., cannot cancel a `COMPLETED` reservation; cannot complete a `CANCELLED` one).
+
+### 4. Exception Handling
+A centralized `GlobalExceptionHandler` (using `@RestControllerAdvice`) maps custom runtime exceptions to standard HTTP status codes:
+- `ResourceNotFoundException` -> **404 Not Found**
+- `ConflictException` (Business rule violations) -> **409 Conflict**
+- `BadRequestException` -> **400 Bad Request**
 
 ---
 
-## 🗒️ Notes
-- Time handling uses `LocalDate` + `LocalTime` for clear business-hour comparisons.
-- Table uniqueness enforced at DB level `(restaurant_id, table_number)` to prevent duplicates.
+## ⚔️ Challenges & Solutions
+
+### 🔴 Challenge 1: Handling "Double-Booking" Correctly
+*Problem:* Simply checking if a table has a reservation at the exact same start time is insufficient. A 18:00 reservation conflicts with an existing 17:30 reservation (assuming 2-hour duration).
+*Solution:* Implemented an `overlaps()` method in the service layer that compares time ranges. The query checks if any existing reservation for the table overlaps with the requested [Start, End] window.
+
+### 🔴 Challenge 2: Smart Suggestions Algorithm
+*Problem:* When a user's desired time is taken, how do we suggest the "best" alternative?
+*Solution:* Instead of just returning the next available slot, I implemented a sorting algorithm using `ChronoUnit.MINUTES`. It calculates the absolute time difference between every available slot and the user's `preferredTime`, sorting the results to show the closest matches first.
+
+### 🔴 Challenge 3: Ensuring Review Authenticity
+*Problem:* Users shouldn't be able to review restaurants they haven't visited.
+*Solution:* The `ReviewService` enforces strict preconditions:
+1. The reservation ID must exist.
+2. The authenticated user's email must match the reservation's customer email.
+3. The reservation status must be `COMPLETED`.
+4. A reservation can only be reviewed once.
+
+---
+
+## 🧪 Testing Strategy
+
+### ✅ Unit Tests (JUnit 5 + Mockito)
+Located in `src/test/java`. These tests verify core logic in isolation without starting the server.
+- **Coverage**: `ReservationService` (conflict detection, capacity checks), `ReviewService` (ownership validation), and `RestaurantService` (suggestion sorting).
+- **Mocking**: Repositories are mocked (`@Mock`) to simulate database states (e.g., simulating a "table full" scenario).
+
+### ✅ API Integration Tests (`api-tests.http`)
+A comprehensive script covering **18 distinct scenarios**:
+- **Happy Path**: Full flow from Login -> Book -> Eat -> Review.
+- **Edge Cases**:
+    - Booking in the past.
+    - Exceeding table capacity.
+    - Booking outside opening hours.
+    - Double-booking (Conflict verification).
+    - Accessing protected endpoints without a Token.
+
+---
+
+## 📁 Project Structure
+```
+src/main/java/com/restaurant/
+├── controller/      # API Endpoints (REST)
+├── service/         # Business Logic
+├── repository/      # Data Access Interfaces
+├── entity/          # Database Models (JPA)
+├── dto/             # Data Transfer Objects (Records)
+├── exception/       # Custom Exceptions & Handlers
+├── security/        # JWT & Spring Security Config
+└── DataInitializer.java  # Seed Data for H2
+```
