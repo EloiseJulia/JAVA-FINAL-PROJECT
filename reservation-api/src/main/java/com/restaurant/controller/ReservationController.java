@@ -1,82 +1,77 @@
 package com.restaurant.controller;
 
-import com.restaurant.model.Reservation;
+import com.restaurant.dto.reservation.ReservationRequestDTO;
+import com.restaurant.dto.reservation.ReservationResponseDTO;
+import com.restaurant.mapper.ReservationMapper;
 import com.restaurant.model.ReservationStatus;
 import com.restaurant.service.ReservationService;
-import org.springframework.format.annotation.DateTimeFormat;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/reservations")
 public class ReservationController {
+
     private final ReservationService reservationService;
 
     public ReservationController(ReservationService reservationService) {
         this.reservationService = reservationService;
     }
 
-    /**
-     * Create a reservation
-     * Example call:
-     * POST /reservations/create
-     */
-    @PostMapping("/create")
-    public ResponseEntity<Reservation> createReservation(
-            @RequestParam String customerName,
-            @RequestParam String phoneSuffix,
-            @RequestParam Long tableId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime time,
-            @RequestParam int guests) {
+    /** Create a reservation */
+    @PostMapping
+    public ResponseEntity<ReservationResponseDTO> createReservation(
+            @Valid @RequestBody ReservationRequestDTO request) {
 
-        Reservation reservation = reservationService.createReservation(
-                customerName, phoneSuffix, tableId, time, guests);
+        var reservation = reservationService.createReservation(
+                request.getCustomerName(),
+                request.getPhoneSuffix(),
+                request.getTableId(),
+                request.getReservationTime(),
+                request.getNumberOfGuests());
 
-        return ResponseEntity.ok(reservation);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ReservationMapper.toDTO(reservation));
     }
 
-    /**
-     * Cancel reservation
-     * Example:
-     * DELETE /reservations/cancel?customerName=Zora&phoneSuffix=88&tableId=1
-     */
-    @DeleteMapping("/cancel")
-    public ResponseEntity<Void> cancelReservation(
-            @RequestParam String customerName,
-            @RequestParam String phoneSuffix,
-            @RequestParam Long tableId) {
-
-        reservationService.cancelReservation(customerName, phoneSuffix, tableId);
+    /** Cancel reservation by ID */
+    @DeleteMapping("/{reservationId}")
+    public ResponseEntity<Void> cancelReservation(@PathVariable Long reservationId) {
+        reservationService.cancelReservation(reservationId);
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * Get reservations by customer ID
-     * GET /reservations/customer/10
-     */
+    /** Get reservations by customer ID */
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<Reservation>> getByCustomer(@PathVariable Long customerId) {
-        return ResponseEntity.ok(reservationService.getReservationsByCustomer(customerId));
+    public ResponseEntity<List<ReservationResponseDTO>> getByCustomer(
+            @PathVariable Long customerId) {
+
+        var list = reservationService.getReservationsByCustomer(customerId)
+                .stream()
+                .map(ReservationMapper::toDTO)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(list);
     }
 
-    /**
-     * Get reservations by status
-     * GET /reservations/status?status=CONFIRMED
-     */
+    /** Get reservations by status */
     @GetMapping("/status")
-    public ResponseEntity<List<Reservation>> getByStatus(
+    public ResponseEntity<List<ReservationResponseDTO>> getByStatus(
             @RequestParam ReservationStatus status) {
 
-        return ResponseEntity.ok(reservationService.getReservationsByStatus(status));
+        var list = reservationService.getReservationsByStatus(status)
+                .stream()
+                .map(ReservationMapper::toDTO)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(list);
     }
 
-    /**
-     * Mark reservation as completed
-     * PUT /reservations/complete/5
-     */
+    /** Mark reservation as completed */
     @PutMapping("/complete/{reservationId}")
     public ResponseEntity<Void> completeReservation(@PathVariable Long reservationId) {
         reservationService.completeReservation(reservationId);
