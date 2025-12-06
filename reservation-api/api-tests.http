@@ -1,0 +1,98 @@
+### 1. 创建客户 (Happy Path)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com"
+}
+
+### 2. 创建餐厅和桌 (手动在代码中预加载，或POST)
+# 假设已创建餐厅ID=1, 桌ID=1
+
+### 3. 检查可用性 (Happy Path)
+GET http://localhost:8080/api/reservations/restaurant/1/availability?date=2025-12-05&startTime=14:00
+
+### 4. 创建预订 (Happy Path)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-05",
+  "startTime": "14:00",
+  "numberOfGuests": 2
+}
+
+### 5. 查看预订 (Happy Path)
+GET http://localhost:8080/api/reservations/1?customerId=1
+
+### 6. 取消预订 (Happy Path)
+DELETE http://localhost:8080/api/reservations/1?customerId=1
+
+### 7. 查看客户历史 (Happy Path)
+GET http://localhost:8080/api/reservations/customer/1
+
+### 8. 双重预订 (Error: 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-05",
+  "startTime": "14:00",
+  "numberOfGuests": 2
+}
+
+### 9. 过去日期 (Error: 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-11-01",
+  "startTime": "14:00",
+  "numberOfGuests": 2
+}
+
+### 10. 超容量 (Error: 409, 假设桌容量4)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-05",
+  "startTime": "14:00",
+  "numberOfGuests": 5
+}
+
+### 11. 时间外 (Error: 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "date": "2025-12-05",
+  "startTime": "23:00",
+  "numberOfGuests": 2
+}
+
+### 12. 无效输入 (Error: 400)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "invalid-email"
+}
+
+### 13. 资源不存在 (Error: 404)
+GET http://localhost:8080/api/restaurants/999
+
+### 14. 取消已完成 (Error: 409)
+# 先创建并设为COMPLETED (手动DB)，然后DELETE
