@@ -10,7 +10,7 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 1,
   "customerId": 1,
-  "date": "2025-01-10",
+  "date": "2025-12-05",
   "time": "18:00",
   "numGuests": 2,
   "durationMinutes": 120
@@ -39,7 +39,7 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 1,
   "customerId": 2,
-  "date": "2025-01-10",
+  "date": "2025-12-05",
   "time": "18:00",
   "numGuests": 2,
   "durationMinutes": 120
@@ -69,7 +69,7 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 1,
   "customerId": 4,
-  "date": "2025-01-10",
+  "date": "2025-12-05",
   "time": "03:00",
   "numGuests": 2,
   "durationMinutes": 120
@@ -84,7 +84,7 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 1,
   "customerId": 5,
-  "date": "2025-01-10",
+  "date": "2025-12-05",
   "time": "18:00",
   "numGuests": 999,
   "durationMinutes": 120
@@ -99,7 +99,35 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 1,
   "customerId": 1,
-  "date": "2025-01-10",
+  "date": "2025-12-05",
   "time": "18:00",
   "numGuests": -5
+}
+
+
+### 9. Invalid time format (should return 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-12-05",
+  "time": "1800",
+  "numGuests": 2,
+  "durationMinutes": 120
+}
+
+
+### 10. Missing customerId (validation error)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "date": "2025-12-05",
+  "time": "18:00",
+  "numGuests": 2
 }
