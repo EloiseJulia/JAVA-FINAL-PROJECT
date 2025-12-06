@@ -140,4 +140,30 @@ public class ReservationService {
         return reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
     }
+
+    /**
+     * Check availability of tables for a restaurant at a specific time.
+     */
+    public List<TableEntity> checkAvailability(Long restaurantId, LocalDateTime time, int guests) {
+        // 1. Get all tables for the restaurant with sufficient capacity
+        List<TableEntity> tables = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqual(restaurantId, guests);
+
+        // 2. Filter out tables that are already reserved at the given time
+        return tables.stream()
+                .filter(table -> {
+                    final int MEAL_DURATION_MINUTES = 120;
+                    LocalDateTime start = time.minusMinutes(MEAL_DURATION_MINUTES - 1);
+                    LocalDateTime end = time.plusMinutes(MEAL_DURATION_MINUTES - 1);
+                    List<Reservation> conflicts = reservationRepository
+                            .findByTableIdAndReservationTimeBetween(table.getId(), start, end);
+
+                    // Only consider active reservations (not cancelled)
+                    List<Reservation> activeConflicts = conflicts.stream()
+                            .filter(r -> r.getStatus() != ReservationStatus.CANCELLED)
+                            .toList();
+
+                    return activeConflicts.isEmpty();
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
 }
