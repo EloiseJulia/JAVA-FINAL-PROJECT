@@ -102,6 +102,7 @@ public class ReservationService {
         List<RestaurantTable> suitableTables = restaurantTableRepository.findByRestaurantId(restaurant.getId())
                 .stream()
                 .filter(table -> table.getCapacity() >= request.getGuestCount())
+                .sorted((t1, t2) -> t1.getCapacity().compareTo(t2.getCapacity()))
                 .collect(Collectors.toList());
 
         if (suitableTables.isEmpty()) {

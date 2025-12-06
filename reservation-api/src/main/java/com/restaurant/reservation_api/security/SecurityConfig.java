@@ -36,7 +36,11 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/**",
                                 "/restaurants/**",
-                                "/customers/**")
+                                "/customers/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html")
+
                         .permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
