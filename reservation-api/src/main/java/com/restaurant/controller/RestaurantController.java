@@ -2,13 +2,16 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.CreateRestaurantRequest;
 import com.restaurant.dto.RestaurantResponse;
+import com.restaurant.dto.TableResponse;
 import com.restaurant.dto.UpdateRestaurantRequest;
 import com.restaurant.service.RestaurantService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -38,6 +41,13 @@ public class RestaurantController {
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(restaurantService.getRestaurant(id));
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<List<TableResponse>> checkAvailability(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(restaurantService.checkAvailability(id, date));
     }
 
     @PutMapping("/{id}")

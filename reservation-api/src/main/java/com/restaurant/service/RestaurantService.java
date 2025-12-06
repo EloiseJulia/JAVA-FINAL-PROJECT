@@ -2,14 +2,17 @@ package com.restaurant.service;
 
 import com.restaurant.dto.CreateRestaurantRequest;
 import com.restaurant.dto.RestaurantResponse;
+import com.restaurant.dto.TableResponse;
 import com.restaurant.dto.UpdateRestaurantRequest;
 import com.restaurant.exception.ConflictException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.Restaurant;
 import com.restaurant.repository.RestaurantRepository;
+import com.restaurant.repository.RestaurantTableRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,9 +25,12 @@ import java.util.Objects;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final RestaurantTableRepository tableRepository;
 
-    public RestaurantService(RestaurantRepository restaurantRepository) {
+    public RestaurantService(RestaurantRepository restaurantRepository,
+                             RestaurantTableRepository tableRepository) {
         this.restaurantRepository = restaurantRepository;
+        this.tableRepository = tableRepository;
     }
 
     @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
@@ -70,6 +76,17 @@ public class RestaurantService {
     public void deleteRestaurant(Long id) {
         Restaurant restaurant = findById(id);
         restaurantRepository.delete(restaurant);
+    }
+
+    @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
+    public List<TableResponse> checkAvailability(Long restaurantId, LocalDate date) {
+        Objects.requireNonNull(restaurantId, "Restaurant id is required");
+        Objects.requireNonNull(date, "Date is required");
+        findById(restaurantId); // Validate restaurant exists
+        return tableRepository.findByRestaurantId(restaurantId)
+                .stream()
+                .map(TableResponse::fromEntity)
+                .toList();
     }
 
     @SuppressWarnings("DataFlowIssue")
