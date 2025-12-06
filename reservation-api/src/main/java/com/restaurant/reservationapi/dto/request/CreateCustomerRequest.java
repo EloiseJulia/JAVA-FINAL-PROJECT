@@ -4,15 +4,17 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class CreateCustomerRequest {
+import static com.restaurant.reservationapi.config.AppConstraints.*;
 
+public class CreateCustomerRequest {
     @NotBlank(message = "Name cannot be blank")
-    @Size(min = 2, max = 50, message = "Name must be between 2 and 50 characters")
+    @Size(min = NAME_MIN_LENGTH, max = NAME_MAX_LENGTH,
+            message = "Name must be between " + NAME_MIN_LENGTH + " and " + NAME_MAX_LENGTH + " characters")
     private String name;
 
     @NotBlank(message = "Email cannot be blank")
     @Email(message = "Invalid email format")
-    @Size(max = 255, message = "Email cannot exceed 255 characters")
+    @Size(max = EMAIL_MAX_LENGTH, message = "Email cannot exceed " + EMAIL_MAX_LENGTH + " characters")
     private String email;
 
     @NotBlank(message = "Phone number cannot be blank")
