@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.FieldError;
 
 import java.util.Map;
 
@@ -37,6 +39,13 @@ public class GlobalExceptionHandler {
         var cause = ex.getMostSpecificCause();
         String msg = cause != null ? cause.getMessage() : ex.getMessage();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", msg));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleMethodArgNotValid(MethodArgumentNotValidException ex) {
+        var errors = ex.getBindingResult().getFieldErrors();
+        var map = errors.stream().collect(java.util.stream.Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage, (a,b) -> a));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message","Validation failed","errors", map));
     }
 
     @ExceptionHandler(Exception.class)

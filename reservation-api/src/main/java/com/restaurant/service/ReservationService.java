@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class ReservationService {
@@ -32,12 +31,24 @@ public class ReservationService {
 
     @Transactional
     public Reservation create(CreateReservationRequest req) {
-        Objects.requireNonNull(req, "CreateReservationRequest is required");
-        Objects.requireNonNull(req.restaurantId, "restaurantId is required");
-        Objects.requireNonNull(req.tableId, "tableId is required");
-        Objects.requireNonNull(req.customerId, "customerId is required");
-        Objects.requireNonNull(req.date, "date is required");
-        Objects.requireNonNull(req.time, "time is required");
+        if (req == null) {
+            throw new com.restaurant.exception.BusinessException("CreateReservationRequest is required");
+        }
+        if (req.restaurantId == null || req.restaurantId <= 0) {
+            throw new com.restaurant.exception.BusinessException("restaurantId is required and must be > 0");
+        }
+        if (req.tableId == null || req.tableId <= 0) {
+            throw new com.restaurant.exception.BusinessException("tableId is required and must be > 0");
+        }
+        if (req.customerId == null || req.customerId <= 0) {
+            throw new com.restaurant.exception.BusinessException("customerId is required and must be > 0");
+        }
+        if (req.date == null) {
+            throw new com.restaurant.exception.BusinessException("date is required");
+        }
+        if (req.time == null) {
+            throw new com.restaurant.exception.BusinessException("time is required");
+        }
         if (req.numGuests <= 0) {
             throw new ConflictException("Number of guests must be greater than zero");
         }
