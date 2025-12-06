@@ -8,8 +8,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -38,15 +36,6 @@ public class ReservationController {
         return ResponseEntity.ok(ReservationResponse.fromEntity(reservation));
     }
 
-    @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long customerId) {
-        List<Reservation> reservations = reservationService.getReservationsByCustomer(customerId);
-        List<ReservationResponse> responseDtos = reservations.stream()
-                .map(ReservationResponse::fromEntity)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(responseDtos);
-    }
-
     @PutMapping("/{id}/status")
     public ResponseEntity<ReservationResponse> updateStatus(
             @PathVariable Long id,
@@ -54,5 +43,4 @@ public class ReservationController {
         Reservation updated = reservationService.updateStatus(id, status);
         return ResponseEntity.ok(ReservationResponse.fromEntity(updated));
     }
-
 }
