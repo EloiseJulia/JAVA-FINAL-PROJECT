@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Reservation API 测试页面</title>
+    <title>Restaurant Reservation API - Test Page</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -95,107 +95,107 @@
     </style>
 </head>
 <body>
-    <h1>🍽️ Restaurant Reservation API 测试页面</h1>
-    <p style="text-align: center; color: #666;">启动应用后，直接在这个页面测试所有API端点</p>
+    <h1>🍽️ Restaurant Reservation API - Test Page</h1>
+    <p style="text-align: center; color: #666;">After starting the application, test all API endpoints directly on this page</p>
 
     <!-- Restaurants -->
     <div class="container">
-        <h2>餐厅 (Restaurants)</h2>
+        <h2>Restaurants</h2>
         
         <div class="endpoint">
             <span class="method get">GET</span>
-            <strong>获取所有餐厅</strong>
-            <a href="http://localhost:8080/api/restaurants" target="_blank" class="url-link">直接打开</a>
-            <button onclick="testGet('/api/restaurants')">测试</button>
+            <strong>Get All Restaurants</strong>
+            <a href="http://localhost:8080/api/restaurants" target="_blank" class="url-link">Open Directly</a>
+            <button onclick="testGet('/api/restaurants')">Test</button>
             <div id="result-restaurants" class="result" style="display:none;"></div>
         </div>
 
         <div class="endpoint">
             <span class="method get">GET</span>
-            <strong>获取特定餐厅</strong>
-            <input type="number" id="restaurant-id" placeholder="餐厅ID (例如: 1)" value="1">
-            <button onclick="testGet('/api/restaurants/' + document.getElementById('restaurant-id').value)">测试</button>
+            <strong>Get Restaurant by ID</strong>
+            <input type="number" id="restaurant-id" placeholder="Restaurant ID (e.g., 1)" value="1">
+            <button onclick="testGet('/api/restaurants/' + document.getElementById('restaurant-id').value)">Test</button>
             <div id="result-restaurant" class="result" style="display:none;"></div>
         </div>
 
         <div class="endpoint">
             <span class="method get">GET</span>
-            <strong>检查可用性</strong>
-            <input type="number" id="availability-restaurant-id" placeholder="餐厅ID" value="1">
+            <strong>Check Availability</strong>
+            <input type="number" id="availability-restaurant-id" placeholder="Restaurant ID" value="1">
             <input type="date" id="availability-date" value="2025-12-15">
-            <button onclick="testGet('/api/restaurants/' + document.getElementById('availability-restaurant-id').value + '/availability?date=' + document.getElementById('availability-date').value)">测试</button>
+            <button onclick="testGet('/api/restaurants/' + document.getElementById('availability-restaurant-id').value + '/availability?date=' + document.getElementById('availability-date').value)">Test</button>
             <div id="result-availability" class="result" style="display:none;"></div>
         </div>
     </div>
 
     <!-- Customers -->
     <div class="container">
-        <h2>客户 (Customers)</h2>
+        <h2>Customers</h2>
         
         <div class="endpoint">
             <span class="method post">POST</span>
-            <strong>创建客户</strong>
-            <input type="text" id="customer-name" placeholder="姓名" value="John Doe">
-            <input type="text" id="customer-phone" placeholder="电话号码" value="1234567890">
+            <strong>Create Customer</strong>
+            <input type="text" id="customer-name" placeholder="Name" value="John Doe">
+            <input type="text" id="customer-phone" placeholder="Phone Number" value="1234567890">
             <button onclick="testPost('/api/customers', {
                 name: document.getElementById('customer-name').value,
                 phoneNumber: document.getElementById('customer-phone').value
-            }, 'result-customer-create')">测试</button>
+            }, 'result-customer-create')">Test</button>
             <div id="result-customer-create" class="result" style="display:none;"></div>
         </div>
 
         <div class="endpoint">
             <span class="method get">GET</span>
-            <strong>获取客户信息</strong>
-            <input type="number" id="customer-id" placeholder="客户ID" value="1">
-            <button onclick="testGet('/api/customers/' + document.getElementById('customer-id').value)">测试</button>
+            <strong>Get Customer by ID</strong>
+            <input type="number" id="customer-id" placeholder="Customer ID" value="1">
+            <button onclick="testGet('/api/customers/' + document.getElementById('customer-id').value)">Test</button>
             <div id="result-customer" class="result" style="display:none;"></div>
         </div>
     </div>
 
     <!-- Reservations -->
     <div class="container">
-        <h2>预订 (Reservations)</h2>
+        <h2>Reservations</h2>
         
         <div class="endpoint">
             <span class="method post">POST</span>
-            <strong>创建预订</strong>
-            <input type="number" id="reservation-customer-id" placeholder="客户ID" value="1">
-            <input type="number" id="reservation-restaurant-id" placeholder="餐厅ID" value="1">
+            <strong>Create Reservation</strong>
+            <input type="number" id="reservation-customer-id" placeholder="Customer ID" value="1">
+            <input type="number" id="reservation-restaurant-id" placeholder="Restaurant ID" value="1">
             <input type="date" id="reservation-date" value="2025-12-15">
             <input type="time" id="reservation-time" value="19:00">
-            <input type="number" id="reservation-guests" placeholder="客人数" value="4">
+            <input type="number" id="reservation-guests" placeholder="Guest Count" value="4">
             <button onclick="testPost('/api/reservations', {
                 customerId: parseInt(document.getElementById('reservation-customer-id').value),
                 restaurantId: parseInt(document.getElementById('reservation-restaurant-id').value),
                 date: document.getElementById('reservation-date').value,
                 time: document.getElementById('reservation-time').value,
                 guestCount: parseInt(document.getElementById('reservation-guests').value)
-            }, 'result-reservation-create')">测试</button>
+            }, 'result-reservation-create')">Test</button>
             <div id="result-reservation-create" class="result" style="display:none;"></div>
         </div>
 
         <div class="endpoint">
             <span class="method get">GET</span>
-            <strong>获取预订信息</strong>
-            <input type="number" id="reservation-id" placeholder="预订ID" value="1">
-            <button onclick="testGet('/api/reservations/' + document.getElementById('reservation-id').value)">测试</button>
+            <strong>Get Reservation by ID</strong>
+            <input type="number" id="reservation-id" placeholder="Reservation ID" value="1">
+            <button onclick="testGet('/api/reservations/' + document.getElementById('reservation-id').value)">Test</button>
             <div id="result-reservation" class="result" style="display:none;"></div>
         </div>
 
         <div class="endpoint">
             <span class="method get">GET</span>
-            <strong>获取客户预订历史</strong>
-            <input type="number" id="customer-reservations-id" placeholder="客户ID" value="1">
-            <button onclick="testGet('/api/reservations/customer/' + document.getElementById('customer-reservations-id').value)">测试</button>
+            <strong>Get Customer Reservation History</strong>
+            <input type="number" id="customer-reservations-id" placeholder="Customer ID" value="1">
+            <button onclick="testGet('/api/reservations/customer/' + document.getElementById('customer-reservations-id').value)">Test</button>
             <div id="result-customer-reservations" class="result" style="display:none;"></div>
         </div>
 
         <div class="endpoint">
             <span class="method delete">DELETE</span>
-            <strong>取消预订</strong>
-            <input type="number" id="cancel-reservation-id" placeholder="预订ID" value="1">
-            <button onclick="testDelete('/api/reservations/' + document.getElementById('cancel-reservation-id').value)">测试</button>
+            <strong>Cancel Reservation</strong>
+            <input type="number" id="cancel-reservation-id" placeholder="Reservation ID" value="1">
+            <button onclick="testDelete('/api/reservations/' + document.getElementById('cancel-reservation-id').value)">Test</button>
             <div id="result-cancel-reservation" class="result" style="display:none;"></div>
         </div>
     </div>
@@ -257,7 +257,7 @@
                 });
                 let data = null;
                 if (response.status === 204) {
-                    data = { message: 'No Content (成功删除)' };
+                    data = { message: 'No Content (Successfully deleted)' };
                 } else {
                     data = await response.json();
                 }
@@ -275,4 +275,3 @@
     </script>
 </body>
 </html>
-
