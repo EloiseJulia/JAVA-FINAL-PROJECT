@@ -52,6 +52,12 @@ public class RestaurantTableService {
     @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
     public List<TableResponse> getTablesByRestaurant(Long restaurantId) {
         Objects.requireNonNull(restaurantId, "Restaurant id is required");
+        
+        // Check if restaurant exists first
+        if (!restaurantRepository.existsById(restaurantId)) {
+            throw new ResourceNotFoundException("Restaurant", restaurantId);
+        }
+        
         return tableRepository.findByRestaurantId(restaurantId)
                 .stream()
                 .map(TableResponse::fromEntity)

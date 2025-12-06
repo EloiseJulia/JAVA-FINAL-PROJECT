@@ -33,7 +33,8 @@ public class RestaurantTableController {
 
     @GetMapping("/restaurants/{restaurantId}/tables")
     public ResponseEntity<List<TableResponse>> getTablesByRestaurant(@PathVariable Long restaurantId) {
-        return ResponseEntity.ok(tableService.getTablesByRestaurant(restaurantId));
+        List<TableResponse> tables = tableService.getTablesByRestaurant(restaurantId);
+        return ResponseEntity.ok(tables);
     }
 
     @GetMapping("/tables/{id}")
