@@ -6,7 +6,7 @@ import com.restaurant.mapper.SimpleMapper;
 import com.restaurant.model.Reservation;
 import com.restaurant.service.ReservationService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -21,7 +21,7 @@ public class ReservationController {
     public ReservationController(ReservationService service) { this.service = service; }
 
     @PostMapping
-    public ResponseEntity<ReservationResponse> create(@Validated @RequestBody CreateReservationRequest req) {
+    public ResponseEntity<ReservationResponse> create(@Valid @RequestBody CreateReservationRequest req) {
         Reservation r = service.create(req);
         return ResponseEntity.status(201).body(SimpleMapper.toReservationResponse(r));
     }
