@@ -1,5 +1,6 @@
 package com.restaurant.reservation_api.service;
 
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -22,8 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         Customer customer = customerRepository.findByEmail(email)// Instead of userName, use email to login
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(customer.getEmail())
+        return User.withUsername(customer.getEmail())
                 .password(customer.getPassword())
                 .roles(customer.getRole().name())
                 .build();

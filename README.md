@@ -53,7 +53,18 @@ The system solves the problem of table management and double-booking by implemen
    > - ❌ **Wrong (Swagger Default):** `"2025-12-25T18:00:00.000Z"`
    > - ✅ **Correct:** `"2025-12-25 18:00:00"`
    ---
+5. **Run Manual API Scenarios (Integration Testing)**
+   - **Tool**: VSCode with "REST Client" extension installed.
+   - **File**: Open `api-tests.http` in the project root.
+   - **Action**: Click the **"Send Request"** link appearing above each test block sequentially.
+   - **Coverage**: Verifies 17+ scenarios including RBAC flows, Review System logic, and Error Handling.
 
+6. **Run Unit Tests (Automated)**
+   - **Command**: Open a terminal and run `mvn test`.
+   - **Scope**: Executes the **JUnit 5 + Mockito** test suite (Bonus 1).
+   - **Purpose**: Verifies strict business logic in `ReservationService` and `ReviewService` without database dependencies.
+
+   
 ## API Endpoints
 
 ### Authentication

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 
 import com.restaurant.reservation_api.constant.BusinessConstants;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
@@ -65,8 +66,7 @@ public class ReservationService {
         boolean isAdmin = currentUser.getRole() == Role.ADMIN;
 
         if (!isOwner && !isAdmin) {
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "You do not have permission to cancel this reservation");
+            throw new AccessDeniedException("You do not have permission to cancel this reservation");
         }
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
