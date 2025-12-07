@@ -143,7 +143,7 @@ markdown
 mvn clean spring-boot:run
 Or using Maven wrapper:
 
-bash
+```bash
 ./mvnw clean spring-boot:run
 Access the API:
 
