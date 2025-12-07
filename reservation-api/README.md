@@ -52,7 +52,8 @@ reservation-api/
 │   │   │   │   │   ├── CreateRestaurantRequest.java
 │   │   │   │   │   ├── LoginRequest.java
 │   │   │   │   │   ├── RegisterRequest.java
-│   │   │   │   │   └── UpdateCustomerRequest.java
+│   │   │   │   │   ├── UpdateCustomerRequest.java
+│   │   │   │   │   └── UpdateReservationRequest.java
 │   │   │   │   └── response/                           # Outbound DTOs
 │   │   │   │       ├── AvailabilityResponse.java
 │   │   │   │       ├── AuthResponse.java
@@ -63,10 +64,11 @@ reservation-api/
 │   │   │   │       ├── TimeSlotResponse.java
 │   │   │   │       └── TokenResponse.java
 │   │   │   ├── exception/                              # Custom exceptions & global handler
+│   │   │   │   ├── BusinessRuleException.java          # Business rule violations (400)
 │   │   │   │   ├── GlobalExceptionHandler.java         # @RestControllerAdvice
-│   │   │   │   ├── ResourceNotFoundException.java
-│   │   │   │   ├── ValidationException.java
-│   │   │   │   └── ReservationConflictException.java
+│   │   │   │   ├── ReservationConflictException.java   # Conflicts (409)
+│   │   │   │   ├── ResourceNotFoundException.java      # Not found (404)
+│   │   │   │   └── ValidationException.java            # Validation errors (400)
 │   │   │   ├── filter/                                 # HTTP filters
 │   │   │   │   └── JwtFilter.java                      # JWT token extraction & validation
 │   │   │   └── constants/
@@ -78,7 +80,6 @@ reservation-api/
 │       └── java/com/restaurant/reservation_api/
 │           ├── ReservationApiApplicationTests.java     # Spring context test
 │           └── service/                                # Service layer unit tests
-│               ├── AuthServiceTest.java
 │               ├── AvailabilityServiceTest.java
 │               ├── CustomerServiceTest.java
 │               ├── ReservationServiceTest.java
@@ -215,12 +216,17 @@ Represents a start/end pair used by availability queries. Contains availability 
 
 ### ReservationConstants
 
-Common constants used across the application (examples):
+Common constants used across the application:
 
-- `MIN_RESERVATION_DURATION_MINUTES` (e.g. 60)
-- `MAX_RESERVATION_DURATION_MINUTES` (e.g. 240)
-- `MAX_ADVANCE_BOOKING_DAYS` (e.g. 90)
-- `RESERVATION_PREFIX` (e.g. "RES")
+- `MIN_RESERVATION_DURATION_MINUTES` = 60
+- `MAX_RESERVATION_DURATION_MINUTES` = 240
+- `MAX_ADVANCE_BOOKING_DAYS` = 90
+- `DEFAULT_OPEN_HOUR` = 11
+- `DEFAULT_CLOSE_HOUR` = 22
+- `RESERVATION_PREFIX` = "RES"
+- `MAX_CONTINUOUS_BOOKING_MINUTES` = 180
+- `MIN_ADVANCE_BOOKING_MINUTES` = 60
+- `MIN_CANCELLATION_HOURS` = 2
 
 
 ## API Endpoints (summary table)
