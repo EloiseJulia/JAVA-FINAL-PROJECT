@@ -16,6 +16,7 @@
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/service/RestaurantService.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/service/ReservationService.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/model/ReservationStatus.java
+/Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/util/AppConstants.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/exception/GlobalExceptionHandler.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/dto/CreateCustomerRequest.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/dto/RestaurantResponse.java

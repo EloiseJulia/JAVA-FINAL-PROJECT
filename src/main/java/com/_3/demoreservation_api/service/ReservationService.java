@@ -9,6 +9,7 @@ import com._3.demoreservation_api.model.*;
 import com._3.demoreservation_api.repository.CustomerRepository;
 import com._3.demoreservation_api.repository.ReservationRepository;
 import com._3.demoreservation_api.repository.TableRepository;
+import com._3.demoreservation_api.util.AppConstants;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -35,46 +36,27 @@ public class ReservationService {
     }
 
     public ReservationResponse getReservationById(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        Reservation reservation = findReservationEntity(id);
         return mapToResponse(reservation);
     }
 
     public ReservationResponse createReservation(CreateReservationRequest request) {
-        Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        Customer customer = findCustomer(request.getCustomerId());
+        Table table = findTable(request.getTableId());
 
-        Table table = tableRepository.findById(request.getTableId())
-                .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
-
-        if (request.getNumberOfGuests() > table.getCapacity()) {
-            throw new IllegalArgumentException("Number of guests exceeds table capacity");
-        }
+        validateCapacity(request.getNumberOfGuests(), table);
 
         LocalDateTime startTime = request.getStartDateTime();
-        LocalDateTime endTime = startTime.plusHours(2);
+        LocalDateTime endTime = startTime.plusHours(AppConstants.DEFAULT_DINING_DURATION_HOURS);
 
-        List<Reservation> conflicts = reservationRepository.findConflictingReservations(table.getId(), startTime, endTime);
-        if (!conflicts.isEmpty()) {
-            throw new DuplicateResourceException("Table is already booked for this time slot");
-        }
+        validateAvailability(table.getId(), startTime, endTime);
 
-        Reservation reservation = new Reservation();
-        reservation.setCustomer(customer);
-        reservation.setTable(table);
-        reservation.setStartDateTime(startTime);
-        reservation.setEndDateTime(endTime);
-        reservation.setNumberOfGuests(request.getNumberOfGuests());
-        reservation.setStatus(ReservationStatus.PENDING);
-
-        Reservation saved = reservationRepository.save(reservation);
-
-        return mapToResponse(saved);
+        Reservation reservation = saveNewReservation(request, customer, table, startTime, endTime);
+        return mapToResponse(reservation);
     }
 
     public ReservationResponse cancelReservation(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        Reservation reservation = findReservationEntity(id);
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new InvalidReservationStatusException("Reservation is already cancelled");
@@ -88,6 +70,45 @@ public class ReservationService {
         Reservation saved = reservationRepository.save(reservation);
         
         return mapToResponse(saved);
+    }
+
+    private Customer findCustomer(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
+    }
+
+    private Table findTable(Long id) {
+        return tableRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found with id: " + id));
+    }
+
+    private Reservation findReservationEntity(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+    }
+
+    private void validateCapacity(Integer guests, Table table) {
+        if (guests > table.getCapacity()) {
+            throw new IllegalArgumentException("Number of guests exceeds table capacity");
+        }
+    }
+
+    private void validateAvailability(Long tableId, LocalDateTime startTime, LocalDateTime endTime) {
+        List<Reservation> conflicts = reservationRepository.findConflictingReservations(tableId, startTime, endTime);
+        if (!conflicts.isEmpty()) {
+            throw new DuplicateResourceException("Table is already booked for this time slot");
+        }
+    }
+
+    private Reservation saveNewReservation(CreateReservationRequest request, Customer customer, Table table, LocalDateTime start, LocalDateTime end) {
+        Reservation reservation = new Reservation();
+        reservation.setCustomer(customer);
+        reservation.setTable(table);
+        reservation.setStartDateTime(start);
+        reservation.setEndDateTime(end);
+        reservation.setNumberOfGuests(request.getNumberOfGuests());
+        reservation.setStatus(ReservationStatus.PENDING);
+        return reservationRepository.save(reservation);
     }
 
     private ReservationResponse mapToResponse(Reservation r) {
