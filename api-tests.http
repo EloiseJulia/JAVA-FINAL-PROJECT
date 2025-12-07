@@ -1,4 +1,8 @@
 @baseUrl = http://localhost:8080/api
+@restaurantId = 1
+@tableId = 1
+@customerId = 1
+@reservationId = 1
 
 ### 1) Create Restaurant
 POST {{baseUrl}}/restaurants
@@ -28,7 +32,7 @@ Content-Type: application/json
 {
   "firstName": "Alice",
   "lastName": "Johnson",
-  "email": "alice@example.com",
+  "email": "alice{{$timestamp}}@example.com",
   "phoneNumber": "555-1000"
 }
 
@@ -42,7 +46,7 @@ Content-Type: application/json
   "restaurantId": {{restaurantId}},
   "tableId": {{tableId}},
   "customerId": {{customerId}},
-  "reservationTime": "2031-01-01 18:00:00",
+  "reservationTime": "2099-01-01 18:00:00",
   "numberOfGuests": 4
 }
 
@@ -59,7 +63,7 @@ Content-Type: application/json
   "restaurantId": {{restaurantId}},
   "tableId": {{tableId}},
   "customerId": {{customerId}},
-  "reservationTime": "2031-01-01 18:00:00",
+  "reservationTime": "2099-01-01 18:00:00",
   "numberOfGuests": 2
 }
 
@@ -71,7 +75,7 @@ Content-Type: application/json
   "restaurantId": {{restaurantId}},
   "tableId": {{tableId}},
   "customerId": {{customerId}},
-  "reservationTime": "2031-01-01 19:00:00",
+  "reservationTime": "2099-01-01 19:00:00",
   "numberOfGuests": 10
 }
 
@@ -95,7 +99,7 @@ Content-Type: application/json
   "restaurantId": 9999,
   "tableId": {{tableId}},
   "customerId": {{customerId}},
-  "reservationTime": "2031-01-02 12:00:00",
+  "reservationTime": "2099-01-02 12:00:00",
   "numberOfGuests": 2
 }
 
