@@ -78,7 +78,16 @@ public class ReservationController {
         ReservationResponse response = reservationService.confirmReservation(id);
         return ResponseEntity.ok(ApiResponse.success("Reservation confirmed successfully", response));
     }
-    
+
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<ApiResponse<ReservationResponse>> completeReservation(
+            @PathVariable Long id) {
+        ReservationResponse response = reservationService.completeReservation(id);
+        return ResponseEntity.ok(
+            ApiResponse.success("Reservation completed successfully", response)
+        );
+    }
+        
     @GetMapping("/availability/{restaurantId}")
     public ResponseEntity<ApiResponse<AvailabilityResponse>> checkAvailability(
             @PathVariable Long restaurantId,
