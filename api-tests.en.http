@@ -1,0 +1,523 @@
+### ============================================
+### Restaurant Reservation API Tests
+### ============================================
+### 
+### Test Instructions:
+### 1. This file can be used directly with VSCode REST Client extension or Postman
+### 2. The project uses H2 in-memory database, no MySQL or other database configuration needed
+### 3. Start the application and execute tests directly (data will be saved in memory during runtime)
+### 
+### Basic Configuration
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### Database Information (To view data, access H2 Console):
+### H2 Console: http://localhost:8080/h2-console
+### JDBC URL: jdbc:h2:mem:restaurantdb
+### Username: sa
+### Password: (empty)
+
+### ============================================
+### 1. Happy Path Tests
+### ============================================
+### Note: Please execute tests in order - create restaurants and tables first, then customers and reservations
+
+### TC-001: Create Restaurant - Delicious Restaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "Delicious Restaurant",
+  "address": "123 Main Street, Downtown",
+  "phone": "010-12345678",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### TC-002: Create Restaurant - Premium Restaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "Premium Restaurant",
+  "address": "456 Park Avenue, Uptown",
+  "phone": "021-87654321",
+  "openingTime": "11:00",
+  "closingTime": "21:30"
+}
+
+### TC-003: Create Table for Restaurant 1 - T01 (4-seat table)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T01",
+  "capacity": 4
+}
+
+### TC-004: Create Table for Restaurant 1 - T02 (5-seat table)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T02",
+  "capacity": 5
+}
+
+### TC-005: Create Table for Restaurant 1 - T03 (2-seat table)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T03",
+  "capacity": 2
+}
+
+### TC-006: Create Table for Restaurant 2 - T01 (6-seat table)
+POST {{baseUrl}}/api/restaurants/2/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T01",
+  "capacity": 6
+}
+
+### TC-007: Get All Restaurants
+GET {{baseUrl}}/api/restaurants
+
+### TC-008: Get Restaurant Details (ID: 2)
+GET {{baseUrl}}/api/restaurants/2
+
+### TC-009: Get All Tables for Restaurant 1
+GET {{baseUrl}}/api/restaurants/1/tables
+
+### TC-010: Register Customer - John Doe
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "13800138000"
+}
+
+### TC-011: Register Customer - Jane Smith
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "Jane Smith",
+  "email": "jane.smith@example.com",
+  "phone": "13900139000"
+}
+
+### TC-012: Get Customer Details (ID: 1)
+GET {{baseUrl}}/api/customers/1
+
+### TC-013: Check Availability for Restaurant 1 on 2025-12-10
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-10
+
+### TC-014: Create Reservation - Success Scenario
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-10",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4
+}
+
+### TC-015: Get Reservation Details (ID: 1)
+GET {{baseUrl}}/api/reservations/1
+
+### TC-016: Get Reservation History for Customer 1
+GET {{baseUrl}}/api/customers/1/reservations
+
+### TC-017: Cancel Reservation (ID: 1)
+DELETE {{baseUrl}}/api/reservations/1
+
+### ============================================
+### 2. Business Rule Violation Tests
+### ============================================
+
+### TC-101: Duplicate Reservation for Same Table/Time (Should Fail - 409 Conflict)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 2,
+  "reservationDate": "2025-12-10",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-102: Reserve Past Time (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2020-01-01",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-103: Guest Count Exceeds Table Capacity (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "reservationTime": "19:00",
+  "numberOfGuests": 5
+}
+
+### TC-104: Reservation Outside Opening Hours (Should Fail - Too Early, 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "reservationTime": "10:00",
+  "numberOfGuests": 2
+}
+
+### TC-105: Reservation Outside Opening Hours (Should Fail - Too Late, 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "reservationTime": "23:00",
+  "numberOfGuests": 2
+}
+
+### TC-106: Cancel Already Cancelled Reservation (Should Fail - 409 Conflict)
+DELETE {{baseUrl}}/api/reservations/1
+
+### ============================================
+### 3. Input Validation Tests
+### ============================================
+
+### TC-201: Create Restaurant - Missing Required Fields (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "Test Restaurant",
+  "phone": "010-12345678"
+}
+
+### TC-202: Create Restaurant - Invalid Phone Number Format (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "Test Restaurant",
+  "address": "Test Address",
+  "phone": "invalid-phone",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### TC-203: Create Table - Capacity Out of Range (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T99",
+  "capacity": 25
+}
+
+### TC-204: Create Table - Capacity is 0 (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T99",
+  "capacity": 0
+}
+
+### TC-205: Create Table for Non-existent Restaurant (Should Fail - 404 Not Found)
+POST {{baseUrl}}/api/restaurants/999/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T99",
+  "capacity": 4
+}
+
+### TC-206: Invalid Email Format (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "Bob Wilson",
+  "email": "invalid-email",
+  "phone": "13700137000"
+}
+
+### TC-207: Missing Required Fields (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "Bob Wilson",
+  "phone": "13700137000"
+}
+
+### TC-208: Invalid Date Format (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "invalid-date",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-209: Negative Number of Guests (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-13",
+  "reservationTime": "18:00",
+  "numberOfGuests": -1
+}
+
+### TC-210: Zero Number of Guests (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-13",
+  "reservationTime": "18:00",
+  "numberOfGuests": 0
+}
+
+### TC-211: Negative ID (Should Fail - 400 Bad Request)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": -1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-13",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### ============================================
+### 4. Resource Not Found Tests
+### ============================================
+
+### TC-301: Query Non-existent Restaurant (Should Return 404)
+GET {{baseUrl}}/api/restaurants/999
+
+### TC-302: Query Non-existent Reservation (Should Return 404)
+GET {{baseUrl}}/api/reservations/999
+
+### TC-303: Query Non-existent Customer (Should Return 404)
+GET {{baseUrl}}/api/customers/999
+
+### TC-304: Create Reservation for Non-existent Table (Should Return 404)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 999,
+  "customerId": 1,
+  "reservationDate": "2025-12-14",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-305: Create Reservation for Non-existent Customer (Should Return 404)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 999,
+  "reservationDate": "2025-12-14",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-306: Create Reservation for Non-existent Restaurant (Should Return 404)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 999,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-14",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### ============================================
+### 5. Boundary Condition Tests
+### ============================================
+
+### TC-401: Reserve at Opening Time (Should Succeed)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2025-12-15",
+  "reservationTime": "12:00",
+  "numberOfGuests": 4
+}
+
+### TC-402: Reserve Before Closing Time (Should Succeed, assuming closing at 22:00)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 2,
+  "reservationDate": "2025-12-15",
+  "reservationTime": "20:00",
+  "numberOfGuests": 3
+}
+
+### TC-403: Guest Count Equals Table Capacity (Should Succeed)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationDate": "2025-12-16",
+  "reservationTime": "19:00",
+  "numberOfGuests": 2
+}
+
+### TC-404: Duplicate Email Registration (Should Fail - 409 Conflict)
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "John Doe 2",
+  "email": "john.doe@example.com",
+  "phone": "13800138999"
+}
+
+### ============================================
+### 6. Comprehensive Scenario Tests
+### ============================================
+
+### TC-501: Multiple Customers Reserve Different Tables Simultaneously (Same Time, Different Tables)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-17",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4
+}
+
+###
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 2,
+  "reservationDate": "2025-12-17",
+  "reservationTime": "18:00",
+  "numberOfGuests": 5
+}
+
+### TC-502: Same Customer Makes Multiple Reservations (Different Times)
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-18",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
+
+###
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2025-12-18",
+  "reservationTime": "14:00",
+  "numberOfGuests": 4
+}
+
+### TC-503: Complete Reservation Flow Test
+# 1. Check Availability
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-19
+
+# 2. Create Reservation
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-19",
+  "reservationTime": "18:00",
+  "numberOfGuests": 3
+}
+
+# 3. View Reservation Details (Replace with actual reservation ID)
+GET {{baseUrl}}/api/reservations/1
+
+# 4. View Customer Reservation History
+GET {{baseUrl}}/api/customers/1/reservations
+
+# 5. Cancel Reservation (Replace with actual reservation ID)
+DELETE {{baseUrl}}/api/reservations/1
+

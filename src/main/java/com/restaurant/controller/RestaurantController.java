@@ -1,8 +1,12 @@
 package com.restaurant.controller;
 
+import com.restaurant.dto.request.CreateRestaurantRequest;
+import com.restaurant.dto.request.CreateTableRequest;
 import com.restaurant.dto.response.RestaurantResponse;
 import com.restaurant.dto.response.RestaurantResponse.TableResponse;
 import com.restaurant.service.RestaurantService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +21,21 @@ public class RestaurantController {
     
     public RestaurantController(RestaurantService restaurantService) {
         this.restaurantService = restaurantService;
+    }
+    
+    @PostMapping
+    public ResponseEntity<RestaurantResponse> createRestaurant(
+            @Valid @RequestBody CreateRestaurantRequest request) {
+        RestaurantResponse restaurant = restaurantService.createRestaurant(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(restaurant);
+    }
+    
+    @PostMapping("/{id}/tables")
+    public ResponseEntity<TableResponse> createTable(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateTableRequest request) {
+        TableResponse table = restaurantService.createTable(id, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(table);
     }
     
     @GetMapping

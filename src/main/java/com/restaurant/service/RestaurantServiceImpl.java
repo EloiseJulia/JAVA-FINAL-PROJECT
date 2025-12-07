@@ -1,6 +1,8 @@
 package com.restaurant.service;
 
 import com.restaurant.dto.mapper.DtoMapper;
+import com.restaurant.dto.request.CreateRestaurantRequest;
+import com.restaurant.dto.request.CreateTableRequest;
 import com.restaurant.dto.response.RestaurantResponse;
 import com.restaurant.dto.response.RestaurantResponse.TableResponse;
 import com.restaurant.exception.ResourceNotFoundException;
@@ -36,6 +38,33 @@ public class RestaurantServiceImpl implements RestaurantService {
         this.restaurantRepository = restaurantRepository;
         this.tableRepository = tableRepository;
         this.reservationRepository = reservationRepository;
+    }
+    
+    @Override
+    public RestaurantResponse createRestaurant(CreateRestaurantRequest request) {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setName(request.name());
+        restaurant.setAddress(request.address());
+        restaurant.setPhone(request.phone());
+        restaurant.setOpeningTime(request.openingTime());
+        restaurant.setClosingTime(request.closingTime());
+        
+        Restaurant savedRestaurant = restaurantRepository.save(restaurant);
+        return DtoMapper.toRestaurantResponse(savedRestaurant);
+    }
+    
+    @Override
+    public TableResponse createTable(Long restaurantId, CreateTableRequest request) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
+        
+        Table table = new Table();
+        table.setTableNumber(request.tableNumber());
+        table.setCapacity(request.capacity());
+        table.setRestaurant(restaurant);
+        
+        Table savedTable = tableRepository.save(table);
+        return DtoMapper.toTableResponse(savedTable);
     }
     
     @Override
