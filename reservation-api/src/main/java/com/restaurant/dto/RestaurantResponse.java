@@ -31,12 +31,15 @@ public class RestaurantResponse {
     
     @Schema(description = "Number of tables", example = "5")
     private int tableCount;
+    
+    @Schema(description = "Average rating (1-5 stars)", example = "4.5")
+    private Double averageRating;
 
     public RestaurantResponse() {
     }
 
     public RestaurantResponse(Long id, String name, String address, String phoneNumber,
-                              LocalTime openingTime, LocalTime closingTime, int tableCount) {
+                              LocalTime openingTime, LocalTime closingTime, int tableCount, Double averageRating) {
         this.id = id;
         this.name = name;
         this.address = address;
@@ -44,6 +47,7 @@ public class RestaurantResponse {
         this.openingTime = openingTime;
         this.closingTime = closingTime;
         this.tableCount = tableCount;
+        this.averageRating = averageRating;
     }
 
     /**
@@ -53,6 +57,17 @@ public class RestaurantResponse {
      * @return the restaurant response DTO
      */
     public static RestaurantResponse fromEntity(Restaurant restaurant) {
+        return fromEntity(restaurant, null);
+    }
+
+    /**
+     * Creates a RestaurantResponse from a Restaurant entity with average rating.
+     *
+     * @param restaurant the restaurant entity
+     * @param averageRating the average rating (can be null)
+     * @return the restaurant response DTO
+     */
+    public static RestaurantResponse fromEntity(Restaurant restaurant, Double averageRating) {
         return new RestaurantResponse(
                 restaurant.getId(),
                 restaurant.getName(),
@@ -60,7 +75,8 @@ public class RestaurantResponse {
                 restaurant.getPhoneNumber(),
                 restaurant.getOpeningTime(),
                 restaurant.getClosingTime(),
-                restaurant.getTables() != null ? restaurant.getTables().size() : 0
+                restaurant.getTables() != null ? restaurant.getTables().size() : 0,
+                averageRating
         );
     }
 
@@ -118,6 +134,14 @@ public class RestaurantResponse {
 
     public void setTableCount(int tableCount) {
         this.tableCount = tableCount;
+    }
+
+    public Double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(Double averageRating) {
+        this.averageRating = averageRating;
     }
 }
 

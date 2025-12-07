@@ -26,11 +26,14 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
+    private final ReviewService reviewService;
 
     public RestaurantService(RestaurantRepository restaurantRepository,
-                             RestaurantTableRepository tableRepository) {
+                             RestaurantTableRepository tableRepository,
+                             ReviewService reviewService) {
         this.restaurantRepository = restaurantRepository;
         this.tableRepository = tableRepository;
+        this.reviewService = reviewService;
     }
 
     @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
@@ -45,19 +48,25 @@ public class RestaurantService {
                 request.getOpeningTime(),
                 request.getClosingTime()
         );
-        return RestaurantResponse.fromEntity(restaurantRepository.save(restaurant));
+        Restaurant saved = restaurantRepository.save(restaurant);
+        return RestaurantResponse.fromEntity(saved, 0.0); // New restaurant has no ratings
     }
 
     public List<RestaurantResponse> getAllRestaurants() {
         return restaurantRepository.findAll()
                 .stream()
-                .map(RestaurantResponse::fromEntity)
+                .map(restaurant -> {
+                    Double averageRating = reviewService.getAverageRatingByRestaurant(restaurant.getId());
+                    return RestaurantResponse.fromEntity(restaurant, averageRating);
+                })
                 .toList();
     }
 
     @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
     public RestaurantResponse getRestaurant(Long id) {
-        return RestaurantResponse.fromEntity(findById(id));
+        Restaurant restaurant = findById(id);
+        Double averageRating = reviewService.getAverageRatingByRestaurant(id);
+        return RestaurantResponse.fromEntity(restaurant, averageRating);
     }
 
     @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
@@ -69,7 +78,8 @@ public class RestaurantService {
         }
         applyUpdates(restaurant, request);
         Restaurant saved = restaurantRepository.save(restaurant);
-        return RestaurantResponse.fromEntity(Objects.requireNonNull(saved));
+        Double averageRating = reviewService.getAverageRatingByRestaurant(id);
+        return RestaurantResponse.fromEntity(Objects.requireNonNull(saved), averageRating);
     }
 
     @SuppressWarnings({"ConstantConditions", "DataFlowIssue"})
