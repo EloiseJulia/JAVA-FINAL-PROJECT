@@ -7,7 +7,7 @@
 
 ## Project Description
 
-A RESTful API for managing restaurant reservations built with Spring Boot 3.x. This system allows restaurants to manage tables, customers to make reservations, and ensures business rules like no double-booking are enforced. The API includes JWT authentication, review system, and comprehensive Swagger documentation.
+A RESTful API for managing restaurant reservations built with Spring Boot 3.2.0 and Java 21. This system allows restaurants to manage tables, customers to make reservations, and ensures business rules like no double-booking are enforced. The API includes JWT authentication, review system, and comprehensive Swagger documentation.
 
 ## How to Run
 
@@ -175,7 +175,7 @@ Invalid transitions throw `ConflictException` with clear error messages. The sta
 - Created custom JPA query `existsConflictingActiveReservation()` that checks for conflicts in a single database query
 - Only considers PENDING and CONFIRMED reservations as "active"
 - Excludes the current reservation when updating (using `excludeId` parameter)
-- **Key Insight:** Using a database-level query is more efficient than fetching all reservations and checking in Java.
+- Using a database-level query is more efficient than fetching all reservations and checking in Java
 
 ### Challenge 2: Status Transition Validation
 
@@ -185,7 +185,7 @@ Invalid transitions throw `ConflictException` with clear error messages. The sta
 - Implemented `applyStatusTransition()` method with explicit state machine logic
 - Each valid transition is explicitly checked
 - Throws `ConflictException` for invalid transitions
-- **Key Insight:** Explicit state machine is more maintainable than complex conditional logic.
+- Explicit state machine is more maintainable than complex conditional logic
 
 ### Challenge 3: Method Length and Code Quality
 
@@ -195,7 +195,7 @@ Invalid transitions throw `ConflictException` with clear error messages. The sta
 - Extracted `UpdateContext` record to hold update parameters
 - Created separate methods: `extractUpdateContext()`, `validateUpdateRequest()`, `applyUpdates()`
 - Result: All methods now ≤25 lines, following Clean Code principles
-- **Key Insight:** Using Java records for data transfer objects simplifies code and improves readability.
+- Using Java records for data transfer objects simplifies code and improves readability
 
 ### Challenge 4: Magic Numbers
 
@@ -213,7 +213,7 @@ Invalid transitions throw `ConflictException` with clear error messages. The sta
 **Solution:**
 - Configured `SecurityConfig` with public endpoints (`/api/auth/**`, Swagger, H2 console) and protected endpoints (`/api/reservations/**`, `/api/reviews/**`)
 - Created `JwtAuthenticationFilter` to extract and validate JWT tokens
-- **Key Insight:** Flexible security configuration allows public browsing while protecting sensitive operations.
+- This flexible security configuration allows public browsing while protecting sensitive operations
 
 ### Challenge 6: Review System Business Rules
 
