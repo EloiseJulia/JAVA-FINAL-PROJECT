@@ -171,6 +171,22 @@ Authorization: Bearer {{jwt}}
 
 @jwtReservationId = {{createReservationWithJwt.response.body.id}}
 
+### ERROR 4: Double-booking a table (expect 409)
+# MUST run immediately after createReservationWithJwt (before cancel)
+# This should fail because we already have a reservation for 2025-12-20 19:00-21:00
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2025-12-20 19:30:00",
+  "endTime": "2025-12-20 21:30:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Double-booking test - should fail with 409 if table is occupied"
+}
+
 ### View Restaurant Availability (Happy Path)
 # Note: 2025-12-27 is a Saturday, for which we have opening hours set (10:00-22:00)
 GET {{baseUrl}}/api/restaurants/{{jwtRestaurantId}}/availability?date=2025-12-27
@@ -236,21 +252,6 @@ Authorization: Bearer {{jwt}}
   "endTime": "2025-12-28 01:00:00",
   "numberOfGuests": 2,
   "specialRequests": "Outside opening hours test - should fail with 400"
-}
-
-### ERROR 4: Double-booking a table (expect 409)
-# This should fail because we already have a reservation for 2025-12-20 19:00-21:00
-POST {{baseUrl}}/api/reservations
-Content-Type: application/json
-Authorization: Bearer {{jwt}}
-
-{
-  "customerId": {{jwtCustomerId}},
-  "restaurantId": {{jwtRestaurantId}},
-  "startTime": "2025-12-20 19:30:00",
-  "endTime": "2025-12-20 21:30:00",
-  "numberOfGuests": 4,
-  "specialRequests": "Double-booking test - should fail with 409 if table is occupied"
 }
 
 ### ERROR 5: Invalid email format (expect 400)
