@@ -184,6 +184,8 @@ Test past date validation
 Test opening hours validation
 
 ## Project Structure
+
+```text
 src/main/java/com/restaurant/
 ├── controller/ # REST controllers
 │ ├── RestaurantController.java
@@ -218,7 +220,6 @@ src/main/java/com/restaurant/
 │ └── DataInitializer.java
 └── ReservationApiApplication.java
 
-text
 
 ## Database Schema
 
