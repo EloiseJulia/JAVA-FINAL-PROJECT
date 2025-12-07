@@ -1,61 +1,62 @@
 package com.restaurant.controller;
 
-import com.restaurant.model.Reservation;
-import com.restaurant.model.Table;
-import com.restaurant.service.ReservationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
+
+import com.restaurant.service.ReservationService;
+import com.restaurant.model.Reservation;
+import com.restaurant.dto.request.ReservationRequest;
+import com.restaurant.dto.response.ReservationResponse;
 
 @RestController
-@RequestMapping("/api/reservations")
+@RequestMapping("/reservations")
 public class ReservationController {
 
     @Autowired
     private ReservationService reservationService;
 
-    // 1. 创建预订
     @PostMapping
-    public Reservation createReservation(@RequestParam Long customerId,
-                                         @RequestParam Long tableId,
-                                         @RequestParam String reservationTime,
-                                         @RequestParam int guests) {
-        LocalDateTime time = LocalDateTime.parse(reservationTime);
-        return reservationService.createReservation(customerId, tableId, time, guests);
+    public ReservationResponse createReservation(@RequestBody CreateReservationRequest request) {
+        Reservation r = reservationService.createReservation(
+            request.getCustomerId(),
+            request.getTableId(),
+            request.getReservationTime(),
+            request.getGuests()
+        );
+        return toResponse(r);
     }
 
-    // 2. 取消预订
-    @PostMapping("/{reservationId}/cancel")
-    public Reservation cancelReservation(@PathVariable Long reservationId) {
-        return reservationService.cancelReservation(reservationId);
+    @PostMapping("/{id}/cancel")
+    public ReservationResponse cancelReservation(@PathVariable Long id) {
+        return toResponse(reservationService.cancelReservation(id));
     }
 
-    // 3. 确认预订
-    @PostMapping("/{reservationId}/confirm")
-    public Reservation confirmReservation(@PathVariable Long reservationId) {
-        return reservationService.confirmReservation(reservationId);
+    @PostMapping("/{id}/confirm")
+    public ReservationResponse confirmReservation(@PathVariable Long id) {
+        return toResponse(reservationService.confirmReservation(id));
     }
 
-    // 4. 到店完成
-    @PostMapping("/{reservationId}/complete")
-    public Reservation completeReservation(@PathVariable Long reservationId) {
-        return reservationService.completeReservation(reservationId);
+    @PostMapping("/{id}/complete")
+    public ReservationResponse completeReservation(@PathVariable Long id) {
+        return toResponse(reservationService.completeReservation(id));
     }
 
-    // 5. 查询用户所有预订
     @GetMapping("/customer/{customerId}")
-    public List<Reservation> getReservationsByCustomer(@PathVariable Long customerId) {
-        return reservationService.getReservationsByCustomer(customerId);
+    public List<ReservationResponse> getByCustomer(@PathVariable Long customerId) {
+        return reservationService.getReservationsByCustomer(customerId)
+            .stream().map(this::toResponse).collect(Collectors.toList());
     }
 
-    // 6. 查询空桌
-    @GetMapping("/availability")
-    public List<Table> checkAvailability(@RequestParam Long restaurantId,
-                                         @RequestParam String reservationTime,
-                                         @RequestParam int guests) {
-        LocalDateTime time = LocalDateTime.parse(reservationTime);
-        return reservationService.checkAvailability(restaurantId, time, guests);
+    private ReservationResponse toResponse(Reservation r) {
+        ReservationResponse resp = new ReservationResponse();
+        resp.setId(r.getId());
+        resp.setCustomerId(r.getCustomer().getId());
+        resp.setTableId(r.getTable().getId());
+        resp.setReservationTime(r.getReservationTime());
+        resp.setGuests(r.getGuests());
+        resp.setStatus(r.getStatus());
+        return resp;
     }
 }
