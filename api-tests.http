@@ -1,0 +1,57 @@
+### 获取所有餐厅（验证基础 GET）
+GET http://localhost:8080/api/restaurants
+Accept: application/json
+
+### 根据 ID 获取单个餐厅
+GET http://localhost:8080/api/restaurants/{{restaurantId}}
+Accept: application/json
+
+### 注册顾客（成功案例）
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "alice{{timestamp}}@example.com",
+  "name": "Alice",
+  "phone": "+1-555-1234"
+}
+
+### 注册顾客（失败：重复邮箱）
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "alice{{timestamp}}@example.com",
+  "name": "Another Alice",
+  "phone": "+1-555-9999"
+}
+
+### 创建预定（成功案例，需先确保 tableId/customerId 存在）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "{{futureDateTime}}",
+  "numGuests": 2
+}
+
+### 创建预定（失败：时间冲突或非法时间）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "{{pastDateTime}}",
+  "numGuests": 2
+}
+
+### 查询预定详情
+GET http://localhost:8080/api/reservations/{{reservationId}}
+Accept: application/json
