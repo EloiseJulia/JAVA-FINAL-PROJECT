@@ -89,7 +89,7 @@ Content-Type: application/json
   "partySize": 2
 }
 
-### 13 Charlie Booking (Fill the Last Table)
+### 13 Booking (Fill the Last Table)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -101,7 +101,7 @@ Content-Type: application/json
   "partySize": 6
 }
 
-### 14 David Booking (Real Conflict Test)
+### 14 Booking (Real Conflict Test)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
