@@ -1,0 +1,42 @@
+package com.restaurant.reservation_api.controller;
+
+import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
+import com.restaurant.reservation_api.dto.response.RestaurantResponse;
+import com.restaurant.reservation_api.service.ReservationService;
+import com.restaurant.reservation_api.service.RestaurantService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/restaurants")
+public class RestaurantController {
+
+    private final RestaurantService restaurantService;
+    private final ReservationService reservationService;
+
+    public RestaurantController(RestaurantService restaurantService, ReservationService reservationService) {
+        this.restaurantService = restaurantService;
+        this.reservationService = reservationService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<RestaurantResponse>> getAllRestaurants() {
+        return ResponseEntity.ok(restaurantService.getAllRestaurants());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
+        return ResponseEntity.ok(restaurantService.getRestaurantById(id));
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<AvailabilityResponse> checkAvailability(
+            @PathVariable Long id,
+            @RequestParam LocalDate date,
+            @RequestParam Integer partySize) {
+        return ResponseEntity.ok(reservationService.checkAvailability(id, date, partySize));
+    }
+}
