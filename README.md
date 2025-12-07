@@ -85,6 +85,14 @@ The application automatically initializes test data on startup:
 | GET    | `/api/customers/{id}`           | Get customer profile           |
 | GET    | `/api/customers/{id}/reservations` | Get customer's reservation history |
 
+### Reviews
+
+| Method | Endpoint                        | Description                    |
+|--------|---------------------------------|--------------------------------|
+| POST   | `/api/reviews`                  | Create a review for completed reservation |
+| GET    | `/api/reviews/restaurant/{id}`  | Get all reviews for a restaurant |
+| GET    | `/api/reviews/restaurant/{id}/average-rating` | Get average rating for a restaurant |
+
 ### Reservations
 
 | Method | Endpoint                        | Description                    |
@@ -342,12 +350,58 @@ mvn test
 
 ---
 
+## Review System (Bonus Feature)
+
+The API includes a complete review system that allows customers to rate and review restaurants.
+
+### Features
+
+- ✅ **Create Reviews**: Customers can create reviews for completed reservations
+- ✅ **Business Rule**: Only reservations with `COMPLETED` status can be reviewed
+- ✅ **Average Rating**: Automatic calculation of average rating per restaurant
+- ✅ **Review Listing**: Get all reviews for a restaurant
+
+### Review Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/reviews` | Create a review for a completed reservation |
+| GET | `/api/reviews/restaurant/{id}` | Get all reviews for a restaurant |
+| GET | `/api/reviews/restaurant/{id}/average-rating` | Get average rating for a restaurant |
+
+### Business Rules
+
+1. **Only Completed Reservations**: Reviews can only be created for reservations with `COMPLETED` status
+2. **One Review Per Reservation**: Each reservation can only have one review
+3. **Rating Range**: Ratings must be between 1 and 5 stars
+4. **Average Calculation**: Average rating is automatically calculated and included in restaurant responses
+
+### Example
+
+**Create a review:**
+```bash
+POST http://localhost:8080/api/reviews
+Content-Type: application/json
+
+{
+  "reservationId": 1,
+  "rating": 5,
+  "comment": "Excellent food and service!"
+}
+```
+
+**Get average rating:**
+```bash
+GET http://localhost:8080/api/reviews/restaurant/1/average-rating
+```
+
+---
+
 ## Future Enhancements (Bonus Features)
 
 Potential improvements for future versions:
 
 - JWT authentication and authorization
-- Review system for restaurants
 - Smart time slot suggestions
 - Automatic table assignment based on party size
 
