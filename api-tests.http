@@ -1,6 +1,69 @@
-POST http://localhost:8081/api/restaurants
+### ============================================
+### TEST SCENARIO: RESERVATION FLOW
+### ============================================
+
+### 1. Create a Customer
+
+@baseUrl = http://localhost:8081
+POST {{baseUrl}}/api/customers
 Content-Type: application/json
 
 {
-  "address": "123 Food Street"
+  "name": "John Doe",
+  "email": "john.doe@example.com"
+}
+
+### 2. Create a Restaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Pizza Place",
+  "address": "123 Pizza St",
+  "phone": "555-1234"
+}
+
+### 3. Add a Table to Restaurant (ID 1)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "tableNumber": 1,
+  "capacity": 4
+}
+
+### 4. Create First Reservation (Success)
+# Time: Tomorrow at 19:00
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "startDateTime": "2025-12-10T19:00:00",
+  "numberOfGuests": 2
+}
+
+### 5. Create Conflicting Reservation (Should Fail - 409)
+# Time: Same time (overlap)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "startDateTime": "2025-12-10T19:30:00",
+  "numberOfGuests": 2
+}
+
+### 6. Create Non-Conflicting Reservation (Success)
+# Time: Same day, but 3 hours later (no overlap)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "tableId": 1,
+  "startDateTime": "2025-12-10T22:00:00",
+  "numberOfGuests": 2
 }

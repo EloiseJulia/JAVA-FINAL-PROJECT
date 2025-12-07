@@ -15,6 +15,9 @@ public class Reservation {
     private LocalDateTime startDateTime;
 
     @Column(nullable = false)
+    private LocalDateTime endDateTime;
+
+    @Column(nullable = false)
     private Integer numberOfGuests;
 
     @Enumerated(EnumType.STRING)
@@ -31,8 +34,9 @@ public class Reservation {
 
     public Reservation() {}
 
-    public Reservation(LocalDateTime startDateTime, Integer numberOfGuests, ReservationStatus status, Customer customer, Table table) {
+    public Reservation(LocalDateTime startDateTime, LocalDateTime endDateTime, Integer numberOfGuests, ReservationStatus status, Customer customer, Table table) {
         this.startDateTime = startDateTime;
+        this.endDateTime = endDateTime;
         this.numberOfGuests = numberOfGuests;
         this.status = status;
         this.customer = customer;
@@ -53,6 +57,14 @@ public class Reservation {
 
     public void setStartDateTime(LocalDateTime startDateTime) {
         this.startDateTime = startDateTime;
+    }
+
+    public LocalDateTime getEndDateTime() {
+        return endDateTime;
+    }
+
+    public void setEndDateTime(LocalDateTime endDateTime) {
+        this.endDateTime = endDateTime;
     }
 
     public Integer getNumberOfGuests() {
