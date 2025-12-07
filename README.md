@@ -157,21 +157,21 @@ Password: (empty)
 ### Using api-tests.http
 The project includes a comprehensive test file with 32 test scenarios:
 
-Happy Path Tests (1-18): Successful operations
+- `Happy Path Tests (1-18): Successful operations`
 Create restaurant and tables
 Register customers
 Make reservations
 Check availability
 Update and cancel reservations
 
-Error Scenarios (19-28): Business rule violations
+- `Error Scenarios (19-28): Business rule violations`
 Double-booking attempts
 Capacity exceedance
 Past date reservations
 Outside opening hours
 Invalid status transitions
 
-Additional Tests (29-32): Edge cases
+- `Additional Tests (29-32): Edge cases`
 Invalid input formats
 Missing required fields
 Non-existent resources
