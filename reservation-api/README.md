@@ -340,12 +340,3 @@ Get-Process -Name java | Stop-Process -Force
 # Check for port conflicts
 Get-NetTCPConnection -LocalPort 8080
 ```
-
-## License
-MIT License - See LICENSE file for details
-
-## Contact
-- **Author**: Chen Zihan
-- **Student ID**: 2023900905
-- **Course**: [Course Name/Code]
-- **Institution**: [University Name]
