@@ -62,7 +62,7 @@ The project includes comprehensive testing:
 
 ### 🔗 Quick Link
 
-  - **API Documentation (Swagger UI):** [http://localhost:8080/swagger-ui/index.html](https://www.google.com/search?q=http://localhost:8080/swagger-ui/index.html)
+  - **API Documentation (Swagger UI):** http://localhost:8080/swagger-ui/index.html
 
 -----
 
@@ -83,7 +83,7 @@ The project includes comprehensive testing:
 | `POST` | `/api/reservations` | Create a new reservation |
 | `GET` | `/api/reservations/{id}` | View reservation details |
 | `PUT` | `/api/reservations/{id}/cancel` | Cancel a reservation |
-| `GET` | `/api/reservations?customerId={id}` | View customer's reservation history |
+| `GET` | `/api/reservations` | View customer's reservation history |
 
 ### 3\. Customers
 
