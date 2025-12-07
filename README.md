@@ -423,78 +423,80 @@ src/test/java/com/restaurant/reservationapi/
 ### Core Requirements (100% Complete)
 
 #### ✅ Functional Requirements
-- [x] Restaurant Management (view all, view details, check availability)
-- [x] Reservation Management (create, view, update, cancel, complete)
-- [x] Customer Management (register, view profile)
+- ✅ Restaurant Management (view all, view details, check availability)
+- ✅ Reservation Management (create, view, update, cancel, complete)
+- ✅ Customer Management (register, view profile)
 
 #### ✅ Business Rules Enforcement
-- [x] No double-booking (interval overlap detection)
-- [x] Capacity check (guests ≤ table capacity)
-- [x] Opening hours validation (configurable per restaurant)
-- [x] No past reservations (time validation)
-- [x] Cancellation rules (status-based validation)
+- ✅ No double-booking (interval overlap detection)
+- ✅ Capacity check (guests ≤ table capacity)
+- ✅ Opening hours validation (configurable per restaurant)
+- ✅ No past reservations (time validation)
+- ✅ Cancellation rules (status-based validation)
 
 #### ✅ Technical Requirements
-- [x] Spring Boot 3.4.0 with Java 21
-- [x] Spring Data JPA for persistence
-- [x] H2 Database (in-memory)
-- [x] Spring Validation (Bean Validation)
-- [x] Proper exception handling (@RestControllerAdvice)
-- [x] Controller → Service → Repository layers
-- [x] DTO pattern (entities never exposed)
-- [x] Custom exceptions for business errors
+- ✅ Spring Boot 3.4.0 with Java 21
+- ✅ Spring Data JPA for persistence
+- ✅ H2 Database (in-memory)
+- ✅ Spring Validation (Bean Validation)
+- ✅ Proper exception handling (@RestControllerAdvice)
+- ✅ Controller → Service → Repository layers
+- ✅ DTO pattern (entities never exposed)
+- ✅ Custom exceptions for business errors
 
 #### ✅ Clean Code Requirements
-- [x] Naming conventions (PascalCase, camelCase, UPPER_SNAKE_CASE)
-- [x] Methods under 25 lines (most under 20)
-- [x] No magic numbers (constants used)
-- [x] No code duplication (DRY principle)
-- [x] Meaningful names (self-documenting)
-- [x] Single Responsibility Principle
-- [x] Proper encapsulation
+- ✅ Naming conventions (PascalCase, camelCase, UPPER_SNAKE_CASE)
+- ✅ Methods under 25 lines (most under 20)
+- ✅ No magic numbers (constants used)
+- ✅ No code duplication (DRY principle)
+- ✅ Meaningful names (self-documenting)
+- ✅ Single Responsibility Principle
+- ✅ Proper encapsulation
 
 #### ✅ API Design
-- [x] RESTful conventions
-- [x] Proper HTTP methods and status codes
-- [x] JSON request/response format
-- [x] Meaningful error messages
-- [x] Proper validation feedback
+- ✅ RESTful conventions
+- ✅ Proper HTTP methods and status codes
+- ✅ JSON request/response format
+- ✅ Meaningful error messages
+- ✅ Proper validation feedback
 
 ### Bonus Features (Implemented)
 
 #### ✅ Unit Tests (JUnit 5)
-- [x] Service layer tests (12+ test cases)
-- [x] Mockito for mocking repositories
-- [x] Success and error cases covered
-- [x] Business rule validation tests
+- ✅ Service layer tests (12+ test cases)
+- ✅ Mockito for mocking repositories
+- ✅ Success and error cases covered
+- ✅ Business rule validation tests
 
 #### ✅ JWT Authentication
-- [x] User registration and login
-- [x] Protected endpoints
-- [x] Role-based access (ADMIN vs USER)
-- [x] Token-based authentication
+- ✅ User registration and login
+- ✅ Protected endpoints
+- ✅ Role-based access (ADMIN vs USER)
+- ✅ Token-based authentication
 
 #### ✅ Review System
-- [x] Reviews can be created for completed reservations
-- [x] Only completed reservations can be reviewed
-- [x] Rating system (1-5 stars) with comments
-- [x] One review per reservation validation
-- [x] View reviews by restaurant or customer
+- ✅ Reviews can be created for completed reservations
+- ✅ Only completed reservations can be reviewed
+- ✅ Rating system (1-5 stars) with comments
+- ✅ One review per reservation validation
+- ✅ View reviews by restaurant or customer
 
 #### ✅ Swagger/OpenAPI Documentation
-- [x] Interactive API documentation
-- [x] Complete endpoint descriptions
-- [x] Request/response schemas
-- [x] Try-it-out functionality
+- ✅ Interactive API documentation
+- ✅ Complete endpoint descriptions
+- ✅ Interactive API documentation
+- ✅ Complete endpoint descriptions
+- ✅ Request/response schemas
+- ✅ Try-it-out functionality
 
 ### Testing Coverage
 
-#### ✅ API Tests (api-tests.http)
-- [x] Happy path scenarios
-- [x] Error scenarios
-- [x] Business rule violations
-- [x] Validation errors
-- [x] 10+ comprehensive test cases
+#### ✅ API Tests (rbac-tests.http)
+- ✅ Happy path scenarios
+- ✅ Error scenarios
+- ✅ Business rule violations
+- ✅ Validation errors
+- ✅ 48+ comprehensive test cases
 
 ---
 
