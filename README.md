@@ -19,6 +19,7 @@ This project was built using the following technologies and architectural patter
 - **Database:** H2 In-Memory Database (for development/testing)
 - **Persistence:** Spring Data JPA (Hibernate)
 - **Security:** Spring Security 6 + JWT (JSON Web Tokens)
+- **Documentation:** SpringDoc OpenAPI (Swagger UI)
 - **Validation:** Hibernate Validator (Bean Validation)
 - **Testing:** JUnit 5 + Mockito
 - **Tools:** Maven, VSCode REST Client
@@ -150,7 +151,7 @@ I moved security configurations to a dedicated security package.
 
   - Reservation Many-to-One RestaurantTable
 
-- Constraints: Enforced at both the Database level (@Column(nullable = false)) and Application level (@NotNull, @Future).
+- Constraints: Enforced at both the Database level (`@Column(nullable = false)`) and Application level (`@NotNull`, `@FutureOrPresent` with custom time validation).
 
 ## ⚔️ Challenges & Solutions
 
@@ -175,4 +176,4 @@ I have successfully implemented **3 major bonus categories**, demonstrating prof
 | **Bonus 1: Unit Tests (JUnit 5)** | ✅ Done | • **Service Layer Testing:** Implemented comprehensive tests for `ReservationService`.<br>• **Mockito:** Used Mockito to isolate dependencies and mock Repository behaviors.<br>• **Scenarios:** Covered 5+ test cases including success paths, capacity limit errors, and double-booking conflicts. |
 | **Bonus 2: JWT Authentication** | ✅ Done | • **Security Architecture:** Integrated **Spring Security 6** with stateless **JWT** (JSON Web Token) authentication.<br>• **Stateless Session:** Server does not hold session state; every request is authenticated via the Token.<br>• **Protection:** Secured critical endpoints using a custom `JwtAuthenticationFilter` pipeline. |
 | **Bonus 3: Review System** | ✅ Done | • **Verified Reviews:** Implemented logic to ensure only customers with a **CONFIRMED** reservation can leave a review (preventing fake reviews).<br>• **Rating Logic:** Enforced rating constraints (1-5 stars) via Bean Validation.<br>• **History Integration:** Complex query bridging the `Review` and `Reservation` entities. |
-| **Bonus 4: Advanced Features** | ✅ Done | • **Smart Table Allocation:** Designed a "Best-Fit" algorithm that automatically selects the most efficient table based on party size (sorting by capacity), preventing small groups from blocking large tables.<br>• **Swagger UI:** Integrated **SpringDoc OpenAPI** to generate interactive API documentation (`/swagger-ui/index.html`), supporting direct JWT authorization in the browser. |
+| **Bonus 4: Advanced Features** | ✅ Done | • **Smart Table Allocation:** Implemented a "Best-Fit" algorithm. The system automatically sorts available tables by capacity and assigns the smallest sufficient table (e.g., a party of 4 gets a 4-top, not a 6-top), optimizing restaurant yield.<br>• **Swagger UI:** Integrated interactive API documentation with JWT support. Call endpoints directly from the browser at `/swagger-ui/index.html`. |
