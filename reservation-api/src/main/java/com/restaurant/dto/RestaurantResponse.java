@@ -1,6 +1,7 @@
 package com.restaurant.dto;
 
 import java.time.LocalTime;
+import java.util.List;
 
 public record RestaurantResponse(
         Long id,
@@ -8,6 +9,7 @@ public record RestaurantResponse(
         String address,
         String phoneNumber,
         LocalTime openingTime,
-        LocalTime closingTime
+        LocalTime closingTime,
+        List<TableResponse> tables
 ) {
 }

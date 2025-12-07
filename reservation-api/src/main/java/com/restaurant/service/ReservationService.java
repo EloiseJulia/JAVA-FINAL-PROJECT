@@ -4,6 +4,7 @@ import com.restaurant.exception.BusinessException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.Customer;
 import com.restaurant.model.Reservation;
+import com.restaurant.model.ReservationStatus;
 import com.restaurant.model.TableEntity;
 import com.restaurant.repository.CustomerRepository;
 import com.restaurant.repository.ReservationRepository;
@@ -101,10 +102,15 @@ public class ReservationService {
         LocalDateTime newStart = reservation.getReservationTime();
         LocalDateTime newEnd = newStart.plusHours(RESERVATION_DURATION_HOURS);
         boolean conflict = reservationRepository.findByTableId(table.getId()).stream()
+                .filter(this::isActive)
                 .anyMatch(existing -> overlaps(existing, newStart, newEnd));
         if (conflict) {
             throw new BusinessException("Table is already reserved at this time");
         }
+    }
+
+    private boolean isActive(Reservation reservation) {
+        return reservation.getStatus() != ReservationStatus.CANCELLED;
     }
 
     private boolean overlaps(Reservation existing, LocalDateTime newStart, LocalDateTime newEnd) {

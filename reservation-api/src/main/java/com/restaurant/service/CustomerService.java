@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.exception.BusinessException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.Customer;
 import com.restaurant.repository.CustomerRepository;
@@ -17,6 +18,10 @@ public class CustomerService {
     }
 
     public Customer create(Customer customer) {
+        customerRepository.findByEmail(customer.getEmail())
+                .ifPresent(existing -> {
+                    throw new BusinessException("Email already exists");
+                });
         return customerRepository.save(customer);
     }
 

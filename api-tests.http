@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:8080/api
+
+### 1) Create Restaurant
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Sunset Diner",
+  "address": "123 Main St",
+  "phoneNumber": "123-456-7890",
+  "openingTime": "10:00:00",
+  "closingTime": "22:00:00",
+  "tables": [
+    { "tableNumber": 1, "capacity": 4 },
+    { "tableNumber": 2, "capacity": 2 }
+  ]
+}
+
+> {% client.global.set("restaurantId", response.body.id); client.global.set("tableId", response.body.tables[0].id); %}
+
+### 2) Get All Restaurants
+GET {{baseUrl}}/restaurants
+
+### 3) Create Customer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Johnson",
+  "email": "alice@example.com",
+  "phoneNumber": "555-1000"
+}
+
+> {% client.global.set("customerId", response.body.id); %}
+
+### 4) Create Valid Reservation (201)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": {{restaurantId}},
+  "tableId": {{tableId}},
+  "customerId": {{customerId}},
+  "reservationTime": "2031-01-01 18:00:00",
+  "numberOfGuests": 4
+}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### 5) Get Reservation Details
+GET {{baseUrl}}/reservations/{{reservationId}}
+
+### 6) Double Booking (expect 409)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": {{restaurantId}},
+  "tableId": {{tableId}},
+  "customerId": {{customerId}},
+  "reservationTime": "2031-01-01 18:00:00",
+  "numberOfGuests": 2
+}
+
+### 7) Capacity Exceeded (expect 409/400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": {{restaurantId}},
+  "tableId": {{tableId}},
+  "customerId": {{customerId}},
+  "reservationTime": "2031-01-01 19:00:00",
+  "numberOfGuests": 10
+}
+
+### 8) Past Date (expect 400)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": {{restaurantId}},
+  "tableId": {{tableId}},
+  "customerId": {{customerId}},
+  "reservationTime": "2024-01-01 12:00:00",
+  "numberOfGuests": 2
+}
+
+### 9) Restaurant Not Found (expect 404)
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 9999,
+  "tableId": {{tableId}},
+  "customerId": {{customerId}},
+  "reservationTime": "2031-01-02 12:00:00",
+  "numberOfGuests": 2
+}
+
+### 10) Cancel Reservation (204)
+DELETE {{baseUrl}}/reservations/{{reservationId}}
