@@ -1,6 +1,7 @@
 package com.restaurant.controller;
 
 import com.restaurant.dto.request.CreateReservationRequest;
+import com.restaurant.dto.request.UpdateReservationRequest;
 import com.restaurant.dto.response.ReservationResponse;
 import com.restaurant.exception.InvalidReservationException;
 import com.restaurant.model.Reservation;
@@ -50,6 +51,13 @@ public class ReservationController {
     @PutMapping("/{id}/cancel")
     public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
         Reservation reservation = reservationService.cancelReservation(id);
+        return ResponseEntity.ok(new ReservationResponse(reservation));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ReservationResponse> updateReservation(@PathVariable Long id,
+            @RequestBody @Valid UpdateReservationRequest request) {
+        Reservation reservation = reservationService.updateReservation(id, request);
         return ResponseEntity.ok(new ReservationResponse(reservation));
     }
 }
