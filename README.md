@@ -122,6 +122,7 @@ Customers can browse restaurants, check availability, and make reservations with
 ### Availability Checking
 GET /api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=4
 
+markdown
 ## 🚀 How to Run
 
 ### Prerequisites
@@ -157,7 +158,6 @@ Password: (empty)
 
 🧪 Testing the API
 Using api-tests.http
-
 The project includes a comprehensive test file with 32 test scenarios:
 
 Happy Path Tests (1-18): Successful operations
@@ -182,7 +182,7 @@ Outside opening hours
 
 Invalid status transitions
 
-Additional Tests (29-32): Edge cases and additional functionality
+Additional Tests (29-32): Edge cases
 Invalid input formats
 
 Missing required fields
@@ -214,8 +214,6 @@ Test capacity validation
 Test past date validation
 
 Test opening hours validation
-
-
 
 ## Project Structure
 
