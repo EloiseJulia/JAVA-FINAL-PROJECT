@@ -1,35 +1,47 @@
-### Create reservation - success
+### 1. Successful booking → returns 201 Created
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 1,
   "customerId": 1,
-  "date": "2025-12-10",
-  "startTime": "2025-12-10T18:00:00",
+  "date": "2025-12-20",
+  "startTime": "2025-12-20T18:00:00",
   "guestCount": 4
 }
 
-### Double booking - should return 409
+### 2. Double booking (overlaps with previous) → returns 409 Conflict
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 1,
   "customerId": 2,
-  "date": "2025-12-10",
-  "startTime": "2025-12-10T18:30:00",
+  "date": "2025-12-20",
+  "startTime": "2025-12-20T18:30:00",
   "guestCount": 2
 }
 
-### Table not found - should return 404
+### 3. Table not found → returns 404 Not Found
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
 {
   "tableId": 999,
   "customerId": 1,
-  "date": "2025-12-10",
-  "startTime": "2025-12-10T19:00:00",
+  "date": "2025-12-20",
+  "startTime": "2025-12-20T19:00:00",
   "guestCount": 3
+}
+
+### 4. Exceed table capacity → returns 409 Conflict
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-12-20",
+  "startTime": "2025-12-20T20:00:00",
+  "guestCount": 10
 }

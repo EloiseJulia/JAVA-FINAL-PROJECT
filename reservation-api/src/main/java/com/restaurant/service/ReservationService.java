@@ -26,20 +26,17 @@ public class ReservationService {
             int guestCount) {
 
         TableEntity table = tableRepository.findById(tableId)
-                .orElseThrow(() -> new NotFoundException("Table not found"));
+                .orElseThrow(() -> new NotFoundException("Table not found: " + tableId));
 
         Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new NotFoundException("Customer not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found: " + customerId));
 
-        // Check capacity
         if (guestCount > table.getCapacity()) {
             throw new ConflictException("Guest count exceeds table capacity");
         }
 
-        // Assume 2-hour slot
         LocalDateTime endTime = startTime.plusHours(2);
 
-        // Core anti-double-booking check
         List<Reservation> overlaps = reservationRepository.findOverlappingReservations(
                 table, date, startTime, endTime);
 
