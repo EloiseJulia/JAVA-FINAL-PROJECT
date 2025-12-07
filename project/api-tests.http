@@ -1,0 +1,243 @@
+### 1. Register new customer
+POST http://localhost:8080/api/customers/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "phone": "15559876543",
+  "email": "test@example.com"
+}
+
+### 2. Get all restaurants
+GET http://localhost:8080/api/restaurants
+
+### 3. Get Pasta Palace details
+GET http://localhost:8080/api/restaurants/1
+
+### 4. Check availability at Sushi Zen (2025-12-05)
+GET http://localhost:8080/api/restaurants/2/availability?date=2025-12-05
+
+### 5. Create reservation at Pasta Palace (small table) - 2025-12-05 lunch
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "12:30",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 6. Create reservation at Sushi Zen - 2025-12-05 dinner
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4,
+  "customerId": 2,
+  "tableId": 6
+}
+
+### 7. Try to book same table/time - should fail (time conflict)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "12:30",
+  "numberOfGuests": 3,
+  "customerId": 3,
+  "tableId": 1
+}
+
+### 8. Create reservation at Burger Hub - 2025-12-05
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "19:00",
+  "numberOfGuests": 8,
+  "customerId": 5,
+  "tableId": 13
+}
+
+### 9. Create reservation at Pizza Corner - 2025-12-05
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "20:00",
+  "numberOfGuests": 6,
+  "customerId": 1,
+  "tableId": 19
+}
+
+### 10. Try to book past date - should fail
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2024-01-01",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 11. Try to book outside business hours - should fail (too late)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "23:30",
+  "numberOfGuests": 2,
+  "customerId": 2,
+  "tableId": 2
+}
+
+### 12. Try to book outside business hours - should fail (too early)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "10:00",
+  "numberOfGuests": 2,
+  "customerId": 2,
+  "tableId": 2
+}
+
+### 13. Create reservation - different time same day
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "14:00",
+  "numberOfGuests": 4,
+  "customerId": 4,
+  "tableId": 3
+}
+
+### 14. Try to exceed table capacity - should fail
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "16:00",
+  "numberOfGuests": 10,
+  "customerId": 4,
+  "tableId": 3
+}
+
+### 15. Get customer 1 reservations for 2025-12-05
+GET http://localhost:8080/api/reservations/customer/1
+
+### 16. Get specific reservation
+GET http://localhost:8080/api/reservations/1
+
+### 17. Cancel reservation
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### 18. Try to cancel already cancelled reservation - should fail
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### 19. Get all reservations
+GET http://localhost:8080/api/reservations
+
+### 20. Create reservation for 2025-12-06 (next day)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-06",
+  "reservationTime": "13:00",
+  "numberOfGuests": 4,
+  "customerId": 1,
+  "tableId": 2
+}
+
+### 21. Register customer with invalid phone - should fail
+POST http://localhost:8080/api/customers/register
+Content-Type: application/json
+
+{
+  "name": "Invalid User",
+  "phone": "123456",
+  "email": "invalid@example.com"
+}
+
+### 22. Register customer with invalid email - should fail
+POST http://localhost:8080/api/customers/register
+Content-Type: application/json
+
+{
+  "name": "Invalid User",
+  "phone": "15551112222",
+  "email": "invalid-email"
+}
+
+### 23. Try to book non-existent customer - should fail
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "17:00",
+  "numberOfGuests": 2,
+  "customerId": 999,
+  "tableId": 1
+}
+
+### 24. Try to book non-existent table - should fail
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "17:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 999
+}
+
+### 25. Check availability at Pasta Palace for 2025-12-05
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-05
+
+### 26. Get customer details
+GET http://localhost:8080/api/customers/1
+
+### 27. Get restaurant tables count (indirectly through restaurant details)
+GET http://localhost:8080/api/restaurants/1
+
+### 28. Create reservation with minimum guests (1)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "15:30",
+  "numberOfGuests": 1,
+  "customerId": 3,
+  "tableId": 4
+}
+
+### 29. Try to create reservation with 0 guests - should fail
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "16:00",
+  "numberOfGuests": 0,
+  "customerId": 4,
+  "tableId": 5
+}
+
