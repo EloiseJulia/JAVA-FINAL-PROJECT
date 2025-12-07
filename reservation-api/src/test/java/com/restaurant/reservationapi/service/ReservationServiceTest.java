@@ -1,0 +1,89 @@
+package com.restaurant.reservationapi.service;
+
+import com.restaurant.reservationapi.config.ReservationProperties;
+import com.restaurant.reservationapi.dto.request.ReservationRequestDTO;
+import com.restaurant.reservationapi.dto.response.ReservationResponseDTO;
+import com.restaurant.reservationapi.exception.BusinessException;
+import com.restaurant.reservationapi.exception.ResourceNotFoundException;
+import com.restaurant.reservationapi.model.Customer;
+import com.restaurant.reservationapi.model.Reservation;
+import com.restaurant.reservationapi.model.ReservationStatus;
+import com.restaurant.reservationapi.model.Restaurant;
+import com.restaurant.reservationapi.model.RestaurantTable;
+import com.restaurant.reservationapi.repository.CustomerRepository;
+import com.restaurant.reservationapi.repository.ReservationRepository;
+import com.restaurant.reservationapi.repository.RestaurantRepository;
+import com.restaurant.reservationapi.repository.TableRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("ReservationService Unit Tests")
+class ReservationServiceTest {
+
+    @Mock
+    private ReservationRepository reservationRepository;
+
+    @Mock
+    private TableRepository tableRepository;
+
+    @Mock
+    private CustomerRepository customerRepository;
+
+    @Mock
+    private RestaurantRepository restaurantRepository;
+
+    @Mock
+    private ReservationProperties reservationProperties;
+
+    @InjectMocks
+    private ReservationService reservationService;
+
+    private Restaurant restaurant;
+    private RestaurantTable table;
+    private Customer customer;
+    private LocalDateTime futureDateTime;
+
+    @BeforeEach
+    void setUp() {
+        restaurant = Restaurant.builder()
+                .id(1L)
+                .name("Test Restaurant")
+                .address("123 Test St")
+                .openTime(LocalTime.of(11, 0))
+                .closeTime(LocalTime.of(22, 0))
+                .build();
+
+        table = RestaurantTable.builder()
+                .id(1L)
+                .tableNumber("T1")
+                .capacity(4)
+                .restaurant(restaurant)
+                .build();
+
+        customer = Customer.builder()
+                .id(1L)
+                .email("test@example.com")
+                .name("Test Customer")
+                .build();
+
+        futureDateTime = LocalDateTime.now().plusDays(1).withHour(19).withMinute(0);
+
+        when(reservationProperties.getSlotDurationMinutes()).thenReturn(120);
+    }
+}
+
