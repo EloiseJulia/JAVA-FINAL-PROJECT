@@ -41,6 +41,9 @@ Content-Type: application/json
   "description": "Cozy place for examples"
 }
 
+### Get All Restaurants
+GET http://localhost:8080/api/restaurants
+
 ### Get Restaurant by ID
 GET http://localhost:8080/api/restaurants/1
 
@@ -59,30 +62,228 @@ Content-Type: application/json
   "capacity": 4
 }
 
-### Create Reservation
-# Adjust the startTime and endTime to a valid datetime range in format: yyyy-MM-dd HH:mm:ss
-POST http://localhost:8080/api/reservations
-Content-Type: application/json
-
-{
-  "customerId": 1,
-  "restaurantId": 1,
-  "startTime": "2025-12-07 19:00:00",
-  "endTime": "2025-12-07 20:30:00",
-  "numberOfGuests": 2,
-  "specialRequests": "Window seat, please"
-}
-
 ### List Reservations By Customer
 GET http://localhost:8080/api/reservations/customer/1
 
 ### List Reservations By Restaurant
 GET http://localhost:8080/api/reservations/restaurant/1
 
-### Cancel Reservation
-PUT http://localhost:8080/api/reservations/1/cancel
-
 # Notes:
 # - These requests assume the application is running on localhost:8080.
 # - Use the VS Code REST Client extension or `curl` to run these requests.
 # - Adjust IDs and datetime values according to your local data and timezone.
+
+###############################################################################
+# JWT AUTHENTICATION TESTS (Bonus 2)
+# Run these tests sequentially to test JWT-protected endpoints
+###############################################################################
+
+@baseUrl = http://localhost:8080
+
+### Register a new user
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser2@example.com",
+  "password": "testpass123"
+}
+
+### Login to get JWT token
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser2@example.com",
+  "password": "testpass123"
+}
+
+### Store JWT token from login response
+@jwt = {{login.response.body.token.accessToken}}
+
+### Create Customer for JWT tests
+# NOTE: Customer email MUST match the JWT user's email for reservation to work
+# @name createCustomerJwt
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "testuser2@example.com",
+  "phoneNumber": "+15550300300"
+}
+
+@jwtCustomerId = {{createCustomerJwt.response.body.id}}
+
+### Create Restaurant for JWT tests
+# @name createRestaurantJwt
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "JWT Test Restaurant",
+  "address": "456 Auth St",
+  "phoneNumber": "+15550400400",
+  "description": "Restaurant for JWT testing"
+}
+
+@jwtRestaurantId = {{createRestaurantJwt.response.body.id}}
+
+### Add Table for JWT tests
+# @name addTableJwt
+POST {{baseUrl}}/api/restaurants/{{jwtRestaurantId}}/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "JWT-T1",
+  "capacity": 4
+}
+
+@jwtTableId = {{addTableJwt.response.body.id}}
+
+### Add Opening Hours for JWT Restaurant (Saturday 10:00-22:00)
+# @name addOpeningHoursJwt
+POST {{baseUrl}}/api/restaurants/{{jwtRestaurantId}}/opening-hours
+Content-Type: application/json
+
+{
+  "dayOfWeek": "SATURDAY",
+  "openTime": "10:00:00",
+  "closeTime": "22:00:00"
+}
+
+### Create Reservation WITH JWT (should succeed - 201)
+# @name createReservationWithJwt
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2025-12-20 19:00:00",
+  "endTime": "2025-12-20 21:00:00",
+  "numberOfGuests": 2,
+  "specialRequests": "JWT authenticated reservation"
+}
+
+@jwtReservationId = {{createReservationWithJwt.response.body.id}}
+
+### View Restaurant Availability (Happy Path)
+# Note: 2025-12-27 is a Saturday, for which we have opening hours set (10:00-22:00)
+GET {{baseUrl}}/api/restaurants/{{jwtRestaurantId}}/availability?date=2025-12-27
+
+### Cancel Reservation (Happy Path)
+PUT {{baseUrl}}/api/reservations/{{jwtReservationId}}/cancel
+
+### Create Reservation WITHOUT JWT (should fail - 401)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2025-12-21 19:00:00",
+  "endTime": "2025-12-21 21:00:00",
+  "numberOfGuests": 2,
+  "specialRequests": "This should fail with 401 Unauthorized"
+}
+
+###############################################################################
+# ERROR SCENARIOS - Testing Business Rules
+###############################################################################
+
+### ERROR 1: Book in the PAST (expect 400)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2020-01-01 19:00:00",
+  "endTime": "2020-01-01 20:30:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Past date test - should fail with 400"
+}
+
+### ERROR 2: Exceed table capacity (expect 409)
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2025-12-22 19:00:00",
+  "endTime": "2025-12-22 21:00:00",
+  "numberOfGuests": 100,
+  "specialRequests": "Capacity exceeded test - should fail with 409"
+}
+
+### ERROR 3: Book outside opening hours (expect 400)
+# Restaurant is open 10:00-22:00 on Saturday, trying to book at 23:00
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2025-12-27 23:00:00",
+  "endTime": "2025-12-28 01:00:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Outside opening hours test - should fail with 400"
+}
+
+### ERROR 4: Double-booking a table (expect 409)
+# This should fail because we already have a reservation for 2025-12-20 19:00-21:00
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "customerId": {{jwtCustomerId}},
+  "restaurantId": {{jwtRestaurantId}},
+  "startTime": "2025-12-20 19:30:00",
+  "endTime": "2025-12-20 21:30:00",
+  "numberOfGuests": 4,
+  "specialRequests": "Double-booking test - should fail with 409 if table is occupied"
+}
+
+### ERROR 5: Invalid email format (expect 400)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "not-a-valid-email",
+  "phoneNumber": "+15550100100"
+}
+
+### ERROR 6: Blank name (expect 400)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "valid@email.com",
+  "phoneNumber": "+15550100100"
+}
+
+### ERROR 7: Resource not found - non-existent customer (expect 404)
+GET {{baseUrl}}/api/customers/99999
+
+### ERROR 8: Resource not found - non-existent restaurant (expect 404)
+GET {{baseUrl}}/api/restaurants/99999
+
+###############################################################################
+# JWT TEST NOTES
+###############################################################################
+# 1. Run JWT tests in order: Register → Login → Create Customer → Create Restaurant → Add Table → Create Reservation
+# 2. JWT token is automatically captured from login response
+# 3. Variables like {{jwtCustomerId}}, {{jwtRestaurantId}} are captured from responses
+# 4. The "WITHOUT JWT" test should return 401 Unauthorized
+# 5. Error scenarios test validation and business rule enforcement
