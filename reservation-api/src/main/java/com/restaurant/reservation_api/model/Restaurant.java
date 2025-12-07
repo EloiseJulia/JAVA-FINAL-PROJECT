@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,18 +14,23 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Restaurant name is required")
     @Column(nullable = false)
     private String name;
 
+    @NotBlank(message = "Address is required")
     @Column(nullable = false)
     private String address;
 
+    @NotBlank(message = "Phone number is required")
     @Column(nullable = false)
     private String phoneNumber;
 
+    @NotNull(message = "Opening time is required")
     @Column(nullable = false)
     private LocalTime openingTime;
 
+    @NotNull(message = "Closing time is required")
     @Column(nullable = false)
     private LocalTime closingTime;
 

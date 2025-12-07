@@ -41,32 +41,69 @@ This project allows customers to browse restaurants, check real-time table avail
 
 ## 💻 How to Run
 
-1. **Clone the repository:**
-   ```bash
-   git clone git@gitee.com:professor_baptiste/java-final-project.git
-   cd java-final-project
-   ```
+1. **Setup & Launch**
+```bash
+git clone https://gitee.com/professor_baptiste/java-final-project.git
 
-2. **Navigate to the project folder:**
-   ```bash
-    cd reservation-api
-    ```
+cd java-final-project
 
-3. **Run the application:**
-    ```bash
-    mvn spring-boot:run
-    ```
+git checkout 2023905933
 
-4. **Access the API:**  
+cd reservation-api
+
+mvn spring-boot:run
+```
+
+2. **Access the Application**  
+Once the application started, you can access:
+
 - Base URL: http://localhost:8080
-- Test Credentials (Pre-loaded data):
+
+- Swagger UI (Interactive Docs): http://localhost:8080/swagger-ui/index.html
+(Use this to test API endpoints directly in the browser)
+
+- H2 Database Console: http://localhost:8080/h2-console
+
+  - JDBC URL: jdbc:h2:mem:restaurant_db
+  - User: sa
+  - Password: (leave empty)
+
+3. **Test Credentials (Pre-loaded)**  
+The system initializes with sample data. Use this account for testing:
+
+- Role: Customer
+
 - Email: john.doe@example.com
+
 - Password: password123
 
-5. **Run Tests:**  
-Open the api-tests.http file in VSCode and use the "Rest Client" extension to test all endpoints interactively.
+## 🧪 How to Test
+A. Run Automated Unit Tests (Bonus 1)  
+To verify the strict business logic (Service Layer) without database dependencies:  
 
----
+```bash
+mvn test
+```
+This executes the JUnit 5 + Mockito test suite, covering capacity checks, double-booking logic, and exceptions.
+
+B. Test with Swagger UI & JWT (Bonus 2 & 4)  
+Since the API is secured, follow these steps to unlock protected endpoints:  
+1. Login: Go to `auth-controller` -> `POST /auth/login`.
+2. Execute: Use the credentials above (John Doe).
+3. Copy Token: Copy the `token` string from the response body.
+4. Authorize:
+   - Click the green **Authorize** 🔓 button at the top right.
+   - Enter: `Bearer <your_token>` (e.g., `Bearer eyJhbG...`)
+   - Click **Authorize** and close.
+5. Success: Now you can try protected endpoints like `POST /reservations`!
+
+C. Run Integration Scenarios  
+Use the VSCode REST Client extension:  
+
+1.Open the file api-tests.http.  
+2.Click "Send Request" on the Login request first.  
+3.Update the @authToken variable at the top with your new token.  
+4.Run through the scenarios (Happy Path, Error Handling, Reviews).
 
 # API Endpoints
 
@@ -151,6 +188,10 @@ I moved security configurations to a dedicated security package.
 
   - Reservation Many-to-One RestaurantTable
 
+  - Review Many-to-One Customer
+
+  - Review Many-to-One Restaurant
+
 - Constraints: Enforced at both the Database level (`@Column(nullable = false)`) and Application level (`@NotNull`, `@FutureOrPresent` with custom time validation).
 
 ## ⚔️ Challenges & Solutions
@@ -176,4 +217,4 @@ I have successfully implemented **3 major bonus categories**, demonstrating prof
 | **Bonus 1: Unit Tests (JUnit 5)** | ✅ Done | • **Service Layer Testing:** Implemented comprehensive tests for `ReservationService`.<br>• **Mockito:** Used Mockito to isolate dependencies and mock Repository behaviors.<br>• **Scenarios:** Covered 5+ test cases including success paths, capacity limit errors, and double-booking conflicts. |
 | **Bonus 2: JWT Authentication** | ✅ Done | • **Security Architecture:** Integrated **Spring Security 6** with stateless **JWT** (JSON Web Token) authentication.<br>• **Stateless Session:** Server does not hold session state; every request is authenticated via the Token.<br>• **Protection:** Secured critical endpoints using a custom `JwtAuthenticationFilter` pipeline. |
 | **Bonus 3: Review System** | ✅ Done | • **Verified Reviews:** Implemented logic to ensure only customers with a **CONFIRMED** reservation can leave a review (preventing fake reviews).<br>• **Rating Logic:** Enforced rating constraints (1-5 stars) via Bean Validation.<br>• **History Integration:** Complex query bridging the `Review` and `Reservation` entities. |
-| **Bonus 4: Advanced Features** | ✅ Done | • **Smart Table Allocation:** Implemented a "Best-Fit" algorithm. The system automatically sorts available tables by capacity and assigns the smallest sufficient table (e.g., a party of 4 gets a 4-top, not a 6-top), optimizing restaurant yield.<br>• **Swagger UI:** Integrated interactive API documentation with JWT support. Call endpoints directly from the browser at `/swagger-ui/index.html`. |
+| **Bonus 4: Advanced Features** | ✅ Done | • **Smart Table Allocation:** Designed a "Best-Fit" algorithm that automatically selects the most efficient table based on party size (sorting by capacity), preventing small groups from blocking large tables.<br>• **Swagger UI:** Integrated **SpringDoc OpenAPI** to generate interactive API documentation (`/swagger-ui/index.html`), supporting direct JWT authorization in the browser. |

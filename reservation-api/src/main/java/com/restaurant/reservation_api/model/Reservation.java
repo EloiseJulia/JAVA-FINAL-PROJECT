@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import com.restaurant.reservation_api.enums.ReservationStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "reservations")
@@ -13,12 +14,16 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "Reservation date is required")
     @Column(nullable = false)
     private LocalDate reservationDate;
 
+    @NotNull(message = "Start time is required")
     @Column(nullable = false)
     private LocalTime startTime;
 
+    @NotNull(message = "Guest count is required")
+    @Min(value = 1, message = "Guest count must be at least 1")
     @Column(nullable = false)
     private Integer guestCount;
 

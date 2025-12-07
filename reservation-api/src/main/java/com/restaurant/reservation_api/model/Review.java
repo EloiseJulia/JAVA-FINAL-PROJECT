@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,12 +12,17 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "Rating is required")
+    @Min(value = 1, message = "Rating must be at least 1")
+    @Max(value = 5, message = "Rating must be at most 5")
     @Column(nullable = false)
     private Integer rating;
 
+    @Size(max = 1000, message = "Comment cannot exceed 1000 characters")
     @Column(length = 1000)
     private String comment;
 
+    @NotNull(message = "Created timestamp is required")
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
@@ -29,7 +35,6 @@ public class Review {
     private Restaurant restaurant;
 
     public Review() {
-        this.createdAt = LocalDateTime.now();
     }
 
     public Review(Integer rating, String comment, Customer customer, Restaurant restaurant) {
