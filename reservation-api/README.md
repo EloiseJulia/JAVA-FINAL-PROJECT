@@ -116,6 +116,22 @@ cd reservation-api
 
 API available at: `http://localhost:8080`
 
+### Port Conflict Resolution
+
+If port 8080 is already in use, you can resolve it with:
+
+**macOS/Linux:**
+```bash
+lsof -ti:8080 | xargs kill -9
+```
+
+**Windows (PowerShell):**
+```powershell
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess -Force
+```
+
+Then restart the application.
+
 ## How to Run Tests
 
 Run all unit tests:
