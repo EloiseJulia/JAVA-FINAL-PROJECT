@@ -1,0 +1,90 @@
+### 1. create restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Ocean View Restaurant",
+  "address": "123 Seaside Ave, Coastal City",
+  "phoneNumber": "+12345678901",
+  "openingTime": "10:00",
+  "closingTime": "22:00"
+}
+
+### 2. create customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Adam",
+  "email": "test_customer@example.com",
+  "phoneNumber": "13800000000"
+}
+
+### 3. get customer
+GET http://localhost:8080/api/customers/1
+
+### 4. get all restaurant
+GET http://localhost:8080/api/restaurants
+Accept: application/json
+
+### 5. get one restaurant
+GET http://localhost:8080/api/restaurants/1
+Accept: application/json
+
+### 6. add table
+POST http://localhost:8080/api/restaurants/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T06",
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+### 7. add another table
+POST http://localhost:8080/api/restaurants/tables
+Content-Type: application/json
+
+{
+  "tableNumber": "T02",
+  "capacity": 6,
+  "restaurantId": 1
+}
+
+### 8. check restaurant availability
+GET http://localhost:8080/api/restaurants/2/availability?date=2025-12-25&partySize=4
+Accept: application/json
+
+### 9. check restaurant availability（POST）
+POST http://localhost:8080/api/restaurants/2/availability
+Content-Type: application/json
+
+{
+  "date": "2025-12-25",
+  "partySize": 6
+}
+
+### 10. create reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerId": 1, 
+  "tableId": 1,
+  "reservationDate": "2025-12-25",
+  "startTime": "18:00",
+  "numberOfGuests": 4
+}
+
+### 11. get one reservation
+GET http://localhost:8080/api/reservations/1
+Accept: application/json
+
+### 12. get reservation of one customer
+GET http://localhost:8080/api/reservations/customers/1
+Accept: application/json
+
+### 13. cancel reservation
+DELETE http://localhost:8080/api/reservations/1
+Accept: application/json
