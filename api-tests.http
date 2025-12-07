@@ -1,34 +1,43 @@
-### 获取所有餐厅（验证基础 GET）
+### 说明
+### - 将 {{restaurantId}}、{{customerId}}、{{tableId}} 等变量替换为实际 ID
+### - {{futureDateTime}} / {{conflictDateTime}} / {{outsideHoursDateTime}} 使用 ISO8601 格式（例如 2025-12-07T19:00:00）
+### - {{timestamp}} 可用 `{{$timestamp}}`（VSCode REST Client 内置变量）
+
+### 1. 获取所有餐厅（基础 GET）
 GET http://localhost:8080/api/restaurants
 Accept: application/json
 
-### 根据 ID 获取单个餐厅
+### 2. 根据 ID 获取餐厅详情
 GET http://localhost:8080/api/restaurants/{{restaurantId}}
 Accept: application/json
 
-### 注册顾客（成功案例）
+### 3. 注册顾客（201 Created）
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 Accept: application/json
 
 {
-  "email": "alice{{timestamp}}@example.com",
+  "email": "alice{{$timestamp}}@example.com",
   "name": "Alice",
   "phone": "+1-555-1234"
 }
 
-### 注册顾客（失败：重复邮箱）
+### 4. 注册顾客（失败：重复邮箱 → 409 CONFLICT）
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 Accept: application/json
 
 {
-  "email": "alice{{timestamp}}@example.com",
+  "email": "alice{{$timestamp}}@example.com",
   "name": "Another Alice",
   "phone": "+1-555-9999"
 }
 
-### 创建预定（成功案例，需先确保 tableId/customerId 存在）
+### 5. 查询顾客详情
+GET http://localhost:8080/api/customers/{{customerId}}
+Accept: application/json
+
+### 6. 创建预定（成功案例，2 小时时段）
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 Accept: application/json
@@ -40,7 +49,19 @@ Accept: application/json
   "numGuests": 2
 }
 
-### 创建预定（失败：时间冲突或非法时间）
+### 7. 创建预定（失败：同一桌位冲突 → 409 CONFLICT）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": {{anotherCustomerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "{{futureDateTime}}",
+  "numGuests": 2
+}
+
+### 8. 创建预定（失败：过去时间 → 400 BAD REQUEST）
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 Accept: application/json
@@ -52,6 +73,54 @@ Accept: application/json
   "numGuests": 2
 }
 
-### 查询预定详情
+### 9. 创建预定（失败：超过桌位容量 → 409 CONFLICT）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "{{anotherFutureDateTime}}",
+  "numGuests": {{overbookGuests}}
+}
+
+### 10. 创建预定（失败：超出营业时间 → 409 CONFLICT）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "{{outsideHoursDateTime}}",
+  "numGuests": 2
+}
+
+### 11. 创建预定（失败：校验不通过 numGuests < 1 → 400 BAD REQUEST）
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": {{customerId}},
+  "tableId": {{tableId}},
+  "reservationTime": "{{futureDateTime}}",
+  "numGuests": -1
+}
+
+### 12. 查询预定详情
 GET http://localhost:8080/api/reservations/{{reservationId}}
+Accept: application/json
+
+### 13. 查询餐厅在指定时段的可用桌位
+GET http://localhost:8080/api/restaurants/{{restaurantId}}/availability?reservationTime={{futureDateTime}}&numGuests=2
+Accept: application/json
+
+### 14. 取消预定（仅 PENDING/CONFIRMED 可取消）
+PATCH http://localhost:8080/api/reservations/{{reservationId}}/cancel
+Accept: application/json
+
+### 15. 查询顾客预定历史
+GET http://localhost:8080/api/customers/{{customerId}}/reservations
 Accept: application/json

@@ -8,6 +8,8 @@ public record ReservationResponseDTO(
         Long customerId,
         Long tableId,
         LocalDateTime reservationTime,
+        LocalDateTime reservationEndTime,
         int numGuests,
+        int durationMinutes,
         ReservationStatus status) {
 }

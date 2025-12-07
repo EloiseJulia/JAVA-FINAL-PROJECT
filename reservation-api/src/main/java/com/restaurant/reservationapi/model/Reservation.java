@@ -10,6 +10,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -42,6 +43,13 @@ public class Reservation {
     @Column(name = "reservation_time", nullable = false)
     private LocalDateTime reservationTime;
 
+    @NotNull
+    @Column(name = "end_time", nullable = false)
+    private LocalDateTime endTime;
+
+    @Column(name = "duration_minutes", nullable = false)
+    private int durationMinutes;
+
     @Min(1)
     @Column(nullable = false)
     private int numGuests;
@@ -65,5 +73,17 @@ public class Reservation {
     @PrePersist
     void onCreate() {
         this.createdAt = LocalDateTime.now();
+        syncEndTime();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        syncEndTime();
+    }
+
+    private void syncEndTime() {
+        if (this.endTime == null && this.reservationTime != null && this.durationMinutes > 0) {
+            this.endTime = this.reservationTime.plusMinutes(this.durationMinutes);
+        }
     }
 }

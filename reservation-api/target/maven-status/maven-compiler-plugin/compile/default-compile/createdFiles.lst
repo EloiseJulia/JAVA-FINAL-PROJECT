@@ -7,7 +7,9 @@ com/restaurant/reservationapi/exception/DuplicateResourceException.class
 com/restaurant/reservationapi/repository/ReservationRepository.class
 com/restaurant/reservationapi/exception/BusinessException.class
 com/restaurant/reservationapi/ReservationApiApplication.class
+com/restaurant/reservationapi/config/ReservationProperties.class
 com/restaurant/reservationapi/controller/ReservationController.class
+com/restaurant/reservationapi/dto/response/RestaurantAvailabilityResponseDTO.class
 com/restaurant/reservationapi/controller/CustomerController.class
 com/restaurant/reservationapi/model/Restaurant$RestaurantBuilder.class
 com/restaurant/reservationapi/exception/ResourceNotFoundException.class
