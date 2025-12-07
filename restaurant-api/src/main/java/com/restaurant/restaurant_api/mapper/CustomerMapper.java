@@ -24,8 +24,10 @@ public class CustomerMapper {
         customer.setFirstName(request.getFirstName());
         customer.setLastName(request.getLastName());
         customer.setEmail(request.getEmail());
-        customer.setPhone(request.getPhoneNumber());
+        // FIX: Change phoneNumber to phone (match entity field name)
+        customer.setPhone(request.getPhone());
         customer.setCreatedAt(LocalDateTime.now());
+        customer.setPassword(request.getPassword());
         return customer;
     }
 
@@ -42,7 +44,8 @@ public class CustomerMapper {
                 .firstName(customer.getFirstName())
                 .lastName(customer.getLastName())
                 .email(customer.getEmail())
-                .phoneNumber(customer.getPhone())
+                // FIX: Change phoneNumber to phone (match entity field name)
+                .phone(customer.getPhone())
                 .createdAt(customer.getCreatedAt())
                 .updatedAt(customer.getUpdatedAt())
                 .build();
@@ -61,6 +64,8 @@ public class CustomerMapper {
                 .firstName(customer.getFirstName())
                 .lastName(customer.getLastName())
                 .email(customer.getEmail())
+                // FIX: Change phoneNumber to phone (match entity field name)
+                .phone(customer.getPhone())
                 .build();
     }
 
@@ -81,8 +86,9 @@ public class CustomerMapper {
         if (request.getEmail() != null) {
             existingCustomer.setEmail(request.getEmail());
         }
-        if (request.getPhoneNumber() != null) {
-            existingCustomer.setPhone(request.getPhoneNumber());
+        // FIX: Change phoneNumber to phone (match entity field name)
+        if (request.getPhone() != null) {
+            existingCustomer.setPhone(request.getPhone());
         }
 
         existingCustomer.setUpdatedAt(LocalDateTime.now());

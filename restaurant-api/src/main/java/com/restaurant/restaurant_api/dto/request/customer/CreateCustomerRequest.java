@@ -22,5 +22,9 @@ public class CreateCustomerRequest {
     private String email;
 
     @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Phone number must be 10-15 digits")
-    private String phoneNumber;
+    private String phone;
+
+    @NotBlank(message = "Password is required")
+    @Size(min = 6, max = 100, message = "Password must be 6-100 characters")
+    private String password;
 }

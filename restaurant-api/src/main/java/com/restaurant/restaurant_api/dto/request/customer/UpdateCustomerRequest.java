@@ -18,5 +18,5 @@ public class UpdateCustomerRequest {
     private String email;
 
     @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Phone number must be 10-15 digits")
-    private String phoneNumber;
+    private String phone;
 }
