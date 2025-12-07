@@ -81,7 +81,6 @@ public class Restaurant {
         this.slotDurationMinutes = 120;
     }
 
-    // Getter和Setter方法
     public Long getId() {
         return id;
     }
@@ -178,7 +177,6 @@ public class Restaurant {
         this.tables = tables;
     }
 
-    // 业务方法
     public boolean isOpenAt(LocalTime time) {
         return !time.isBefore(openingTime) && time.isBefore(closingTime);
     }
@@ -195,13 +193,11 @@ public class Restaurant {
         return slots;
     }
 
-    // 验证方法
     public boolean isValidReservationTime(LocalTime reservationTime) {
         return isOpenAt(reservationTime) && isTimeSlotStart(reservationTime);
     }
 
     private boolean isTimeSlotStart(LocalTime time) {
-        // 检查时间是否是时间槽的开始时间
         LocalTime current = openingTime;
         while (current.isBefore(closingTime)) {
             if (current.equals(time)) {
