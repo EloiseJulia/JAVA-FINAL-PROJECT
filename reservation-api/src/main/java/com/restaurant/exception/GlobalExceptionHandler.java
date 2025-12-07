@@ -9,6 +9,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.AuthenticationException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -106,5 +111,29 @@ public class GlobalExceptionHandler {
         ErrorResponse err = new ErrorResponse("Internal Server Error",
                 "An unexpected error occurred. Please try again later.", HttpStatus.INTERNAL_SERVER_ERROR.value());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(err);
+    }
+
+    // Handle authentication exceptions
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex) {
+        String message = "Authentication failed";
+        if (ex instanceof BadCredentialsException) {
+            message = "Invalid username or password";
+        } else if (ex instanceof DisabledException) {
+            message = "Account is disabled";
+        } else if (ex instanceof LockedException) {
+            message = "Account is locked";
+        }
+
+        ErrorResponse err = new ErrorResponse("Authentication Error", message, HttpStatus.UNAUTHORIZED.value());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
+    }
+
+    // Handle processing permissions exception
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex) {
+        ErrorResponse err = new ErrorResponse("Access Denied",
+                "Insufficient permissions to access this resource", HttpStatus.FORBIDDEN.value());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(err);
     }
 }
