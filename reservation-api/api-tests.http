@@ -88,6 +88,7 @@ Content-Type: application/json
 Authorization: Bearer <paste bearer here>
 
 {
+  "restaurantId": 1,
   "tableId": 2,
   "reservationTime": "2025-12-15T19:00:00",
   "guests": 5,
@@ -101,6 +102,7 @@ Content-Type: application/json
 Authorization: Bearer <paste bearer here>
 
 {
+  "restaurantId": 1,
   "tableId": 2,
   "reservationTime": "2025-12-15T17:00:00",
   "guests": 4,
@@ -114,7 +116,7 @@ Authorization: Bearer <paste bearer here>
 
 ### 3.8 Cancel reservation
 DELETE http://localhost:8080/reservations/1
-Authorization: Bearer <paste bearer here>
+Authorization: Bearer <paste bearer here> 
 
 ### 3.9 View customer reservations
 GET http://localhost:8080/customers/1/reservations
@@ -154,9 +156,6 @@ Authorization: Bearer <paste bearer here>
 @patchId = {{$random.int 1_999}}
 PATCH http://localhost:8080/reservations/2/complete
 Authorization: Bearer <paste bearer here>
-
-GET http://localhost:8080/reservations/2
-Authorization: Bearer eyJ...
 
 ### 4.5 First review（201）
 POST http://localhost:8080/reviews
