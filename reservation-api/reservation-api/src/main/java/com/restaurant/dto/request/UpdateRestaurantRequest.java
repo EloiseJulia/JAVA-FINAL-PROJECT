@@ -1,12 +1,18 @@
 package com.restaurant.dto.request;
 
 import com.restaurant.model.restaurant.Address;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public class UpdateRestaurantRequest {
+    @Size(max = 100)
     private String name;
     private Address address;
+    @Size(max = 20)
     private String phone;
+    @Pattern(regexp = "^\\d{2}:\\d{2}:\\d{2}$")
     private String openingTime;
+    @Pattern(regexp = "^\\d{2}:\\d{2}:\\d{2}$")
     private String closingTime;
 
     // Constructors
