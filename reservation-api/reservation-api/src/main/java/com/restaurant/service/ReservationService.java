@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.restaurant.dto.request.CreateReservationRequest;
+import com.restaurant.dto.request.UpdateReservationRequest;
 import com.restaurant.exception.CustomerNotFoundException;
 import com.restaurant.exception.InvalidReservationException;
 import com.restaurant.exception.ReservationConflictException;
@@ -71,7 +72,7 @@ public class ReservationService {
             }
         }
 
-        // 创建预订
+        // Create reservation
         Reservation reservation = new Reservation();
         reservation.setReservationDate(request.getReservationDate());
         reservation.setStartTime(request.getStartTime());
@@ -100,7 +101,6 @@ public class ReservationService {
     public Reservation cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
 
-        // 检查预订状态，只能取消PENDING或CONFIRMED状态的预订
         if (reservation.getStatus() != ReservationStatus.PENDING &&
                 reservation.getStatus() != ReservationStatus.CONFIRMED) {
             throw new InvalidReservationException("Can only cancel PENDING or CONFIRMED reservations");
