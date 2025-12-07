@@ -85,7 +85,7 @@ restaurant-api
 ├── mvnw
 ├── mvnw.cmd
 └── pom.xml                                      # Maven configuration
-
+```
 
 ## Project Description
 
