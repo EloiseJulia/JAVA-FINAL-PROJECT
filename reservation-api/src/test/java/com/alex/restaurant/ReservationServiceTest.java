@@ -49,18 +49,17 @@ class ReservationServiceTest {
 
     @BeforeEach
     void setUp() {
-        // 客户
+
         customer = new Customer();
         customer.setId(1L);
         customer.setFirstName("John");
         customer.setLastName("Doe");
 
-        // 餐厅
+
         restaurant = new Restaurant();
         restaurant.setOpeningStart(LocalTime.of(12, 0));
         restaurant.setOpeningEnd(LocalTime.of(22, 0));
 
-        // 餐桌
         table = new Table();
         table.setId(1L);
         table.setTableNumber("T1");
@@ -84,7 +83,7 @@ class ReservationServiceTest {
         when(reservationRepository.findAllByTableIdAndDate(1L, validRequest.getDate())).thenReturn(new ArrayList<>());
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> {
             Reservation res = invocation.getArgument(0);
-            res.setId(999L); // 随便给个 id 就行！
+            res.setId(999L); 
             return res;
         });
 
@@ -97,7 +96,7 @@ class ReservationServiceTest {
 
     @Test
     void shouldThrowWhenGuestsExceedCapacity() {
-        validRequest.setGuests(10); // 超过容量4
+        validRequest.setGuests(10);
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
@@ -121,7 +120,7 @@ class ReservationServiceTest {
 
     @Test
     void shouldThrowWhenOutsideOpeningHours() {
-        validRequest.setStartTime(LocalTime.of(23, 0)); // 23点在22点之后
+        validRequest.setStartTime(LocalTime.of(23, 0)); 
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
