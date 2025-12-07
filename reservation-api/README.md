@@ -22,7 +22,7 @@ This is a restaurant reservation system API developed using Spring Boot 3.x and 
 
 1. Ensure Java 21 and Maven are installed
 2. Clone the repository
-3. Navigate to the project folder
+3. Navigate to the `reservation-api` folder
 4. Run: `mvn spring-boot:run`
 5. API is accessible at http://localhost:8080
 6. H2 console is accessible at http://localhost:8080/h2-console
@@ -140,7 +140,7 @@ This is a restaurant reservation system API developed using Spring Boot 3.x and 
 
 ## Testing
 
-The project includes an `api-tests.http` file with the following test scenarios:
+The project includes an `api-tests.http` file in the `reservation-api` folder with the following test scenarios:
 
 1. **Normal Scenarios**: Create customer, create reservation, check availability, cancel reservation, etc.
 2. **Business Rule Violations**: Duplicate reservations, past reservations, exceeding capacity, reservations outside business hours
@@ -160,7 +160,8 @@ The project includes an `api-tests.http` file with the following test scenarios:
 ## Project Structure
 
 ```
-src/main/java/com/restaurant/
+reservation-api/
+├── src/main/java/com/restaurant/
 ├── ReservationApiApplication.java
 ├── config/
 │   └── DataInitializer.java
