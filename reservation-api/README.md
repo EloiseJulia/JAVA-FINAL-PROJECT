@@ -193,9 +193,13 @@ mvn test
 The project includes comprehensive API tests in `api-tests.http`:
 **Test Categories:**
 1.**Basic Functionality:** CRUD operations
+
 2.**Success Scenarios:** Valid reservation creation
+
 3.**Business Rule Validation:** Capacity, double-booking, etc.
+
 4.**nput Validation:** Invalid data handling
+
 5.**Error Cases:** 404, 400, 409 responses
 
 **Run API Tests:**
