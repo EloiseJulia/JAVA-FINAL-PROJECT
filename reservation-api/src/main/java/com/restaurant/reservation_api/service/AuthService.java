@@ -4,6 +4,8 @@ import com.restaurant.reservation_api.dto.request.LoginRequest;
 import com.restaurant.reservation_api.dto.request.RegisterRequest;
 import com.restaurant.reservation_api.dto.response.AuthResponse;
 import com.restaurant.reservation_api.dto.response.TokenResponse;
+import com.restaurant.reservation_api.exception.BusinessRuleException;
+import com.restaurant.reservation_api.exception.ReservationConflictException;
 import com.restaurant.reservation_api.model.User;
 import com.restaurant.reservation_api.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,7 +27,7 @@ public class AuthService {
 
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new ReservationConflictException("Email already exists");
         }
 
         String hashed = passwordEncoder.encode(request.getPassword());
@@ -41,11 +43,11 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         Optional<User> uopt = userRepository.findByEmail(request.getEmail());
         if (uopt.isEmpty()) {
-            throw new RuntimeException("Invalid credentials");
+            throw new BusinessRuleException("Invalid credentials");
         }
         User user = uopt.get();
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new BusinessRuleException("Invalid credentials");
         }
         String token = jwtProvider.generateToken(user.getEmail(), user.getRole().toString());
         TokenResponse tr = new TokenResponse(token, jwtProvider.getTokenExpirationInSeconds());
