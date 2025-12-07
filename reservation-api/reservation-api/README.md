@@ -1,0 +1,142 @@
+# Restaurant Reservation API
+
+## Author
+
+- Name: Apryl
+- Student ID: 2023902788
+
+## Project Description
+
+The Restaurant Reservation API is a comprehensive system that allows customers to browse restaurants, check table availability, and make reservations online. Restaurant owners can manage their establishments, tables, and track bookings through this API.
+
+Key features include:
+
+- Restaurant management (create, update, delete, view)
+- Table management for each restaurant
+- Customer registration and profile management
+- Reservation system with business rule enforcement
+- Availability checking to prevent double-booking
+
+## How to Run
+
+1. Clone the repository
+2. Navigate to project folder: `cd reservation-api`
+3. Run: `mvn spring-boot:run`
+4. API available at: http://localhost:8081
+
+## API Endpoints
+
+### Restaurants
+
+| Method | Endpoint                           | Description                   |
+| ------ | ---------------------------------- | ----------------------------- |
+| POST   | /api/restaurants                   | Create a new restaurant       |
+| GET    | /api/restaurants                   | Get all restaurants           |
+| GET    | /api/restaurants/{id}              | Get restaurant details        |
+| PUT    | /api/restaurants/{id}              | Update restaurant information |
+| DELETE | /api/restaurants/{id}              | Delete a restaurant           |
+| GET    | /api/restaurants/{id}/availability | Check restaurant availability |
+
+### Tables
+
+| Method | Endpoint                              | Description                          |
+| ------ | ------------------------------------- | ------------------------------------ |
+| POST   | /api/tables                           | Create a new table                   |
+| GET    | /api/tables                           | Get all tables                       |
+| GET    | /api/tables/{id}                      | Get table details                    |
+| GET    | /api/tables/restaurant/{restaurantId} | Get tables for a specific restaurant |
+| GET    | /api/tables/capacity/{minCapacity}    | Get tables with minimum capacity     |
+| PUT    | /api/tables/{id}                      | Update table information             |
+| DELETE | /api/tables/{id}                      | Delete a table                       |
+
+### Customers
+
+| Method | Endpoint            | Description             |
+| ------ | ------------------- | ----------------------- |
+| POST   | /api/customers      | Register a new customer |
+| GET    | /api/customers      | Get all customers       |
+| GET    | /api/customers/{id} | Get customer profile    |
+
+### Reservations
+
+| Method | Endpoint                          | Description                        |
+| ------ | --------------------------------- | ---------------------------------- |
+| POST   | /api/reservations                 | Create a new reservation           |
+| GET    | /api/reservations/{id}            | Get reservation details            |
+| GET    | /api/reservations?customerId={id} | Get customer's reservation history |
+| PUT    | /api/reservations/{id}            | Update reservation                 |
+| PUT    | /api/reservations/{id}/cancel     | Cancel a reservation               |
+
+## Design Decisions
+
+### Entity Structure
+
+1. **Restaurant**: Represents a restaurant with name, address, contact information, and operating hours
+2. **RestaurantTable**: Represents a table in a restaurant with table number and capacity
+3. **Customer**: Represents a customer with name, email, and phone number
+4. **Reservation**: Represents a booking with date, time slot, guest count, and status
+
+### Relationship Design
+
+- A Restaurant has many RestaurantTables (One-to-Many)
+- A RestaurantTable belongs to one Restaurant (Many-to-One)
+- A Customer can have many Reservations (One-to-Many)
+- A Reservation is for one Customer and one RestaurantTable (Many-to-One)
+
+### Availability Checking Logic
+
+To prevent double-booking, the system checks for time slot conflicts:
+
+1. Retrieves all existing reservations for a table on a specific date
+2. Compares the requested time slot with existing reservations
+3. Ensures no overlapping time slots exist
+
+### Reservation Status Flow
+
+Reservations can have the following statuses:
+
+- **PENDING**: Initial state when reservation is created
+- **CONFIRMED**: Reservation is confirmed (future enhancement)
+- **CANCELLED**: Reservation was cancelled by customer
+- **COMPLETED**: Reservation date has passed (future enhancement)
+
+Valid transitions:
+
+- PENDING → CANCELLED
+- CONFIRMED → CANCELLED
+
+### Business Rule Enforcement
+
+1. **No Double-Booking**: Time slot overlap checking prevents the same table from being booked twice
+2. **Capacity Check**: Number of guests cannot exceed table capacity
+3. **Operating Hours**: Reservations must be within restaurant's opening hours
+4. **No Past Reservations**: Cannot book for dates/times that have already passed
+5. **Cancellation Rules**: Only PENDING or CONFIRMED reservations can be cancelled
+
+## Challenges & Solutions
+
+### Challenge 1: Time Slot Conflict Detection
+
+**Problem**: Accurately detecting overlapping time slots for table reservations
+**Solution**: Implemented a robust algorithm that compares start and end times to identify any overlaps
+
+### Challenge 2: Business Rule Validation
+
+**Problem**: Enforcing multiple business rules consistently across create and update operations
+**Solution**: Centralized validation logic in service layer with clear exception handling
+
+### Challenge 3: Data Integrity
+
+**Problem**: Maintaining consistency between related entities (restaurants, tables, reservations)
+**Solution**: Used JPA relationships and cascading operations where appropriate
+
+## Testing Approach
+
+The API includes comprehensive tests covering:
+
+1. Happy path scenarios for all core functionalities
+2. Error scenarios for business rule violations
+3. Edge cases for validation and exception handling
+4. Integration tests for the complete reservation workflow
+
+Tests are structured in `.http` files that can be executed using VS Code REST Client extension.
