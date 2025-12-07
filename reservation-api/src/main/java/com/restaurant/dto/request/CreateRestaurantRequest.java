@@ -6,13 +6,21 @@ import java.time.LocalTime;
 
 public class CreateRestaurantRequest {
     
-    @NotBlank(message = "Name is required")
+    // Validation message constants
+    public static final String ERROR_NAME_REQUIRED = "Name is required";
+    public static final String ERROR_ADDRESS_REQUIRED = "Address is required";
+    public static final String ERROR_PHONE_FORMAT = "Invalid phone number format";
+    
+    // Pattern constants
+    public static final String PHONE_PATTERN = "^\\+?[0-9]{10,15}$";
+    
+    @NotBlank(message = ERROR_NAME_REQUIRED)
     private String name;
     
-    @NotBlank(message = "Address is required")
+    @NotBlank(message = ERROR_ADDRESS_REQUIRED)
     private String address;
     
-    @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Invalid phone number format")
+    @Pattern(regexp = PHONE_PATTERN, message = ERROR_PHONE_FORMAT)
     private String phone;
     
     private LocalTime openingTime;

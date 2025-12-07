@@ -8,16 +8,28 @@ import java.time.LocalDate;
 
 public class CheckAvailabilityRequest {
     
-    @NotNull(message = "Restaurant ID is required")
+    // Validation message constants
+    public static final String ERROR_RESTAURANT_ID_REQUIRED = "Restaurant ID is required";
+    public static final String ERROR_DATE_REQUIRED = "Date is required";
+    public static final String ERROR_DATE_MUST_BE_FUTURE = "Date must be in the future";
+    public static final String ERROR_NUMBER_OF_GUESTS_REQUIRED = "Number of guests is required";
+    public static final String ERROR_AT_LEAST_ONE_GUEST_REQUIRED = "At least 1 guest is required";
+    public static final String ERROR_MAX_GUESTS_ALLOWED = "Maximum 20 guests allowed";
+    
+    // Validation value constants
+    public static final int MIN_GUESTS = 1;
+    public static final int MAX_GUESTS = 20;
+    
+    @NotNull(message = ERROR_RESTAURANT_ID_REQUIRED)
     private Long restaurantId;
     
-    @NotNull(message = "Date is required")
-    @Future(message = "Date must be in the future")
+    @NotNull(message = ERROR_DATE_REQUIRED)
+    @Future(message = ERROR_DATE_MUST_BE_FUTURE)
     private LocalDate date;
     
-    @NotNull(message = "Number of guests is required")
-    @Min(value = 1, message = "At least 1 guest is required")
-    @Max(value = 20, message = "Maximum 20 guests allowed")
+    @NotNull(message = ERROR_NUMBER_OF_GUESTS_REQUIRED)
+    @Min(value = MIN_GUESTS, message = ERROR_AT_LEAST_ONE_GUEST_REQUIRED)
+    @Max(value = MAX_GUESTS, message = ERROR_MAX_GUESTS_ALLOWED)
     private Integer numberOfGuests;
     
     public CheckAvailabilityRequest() {
