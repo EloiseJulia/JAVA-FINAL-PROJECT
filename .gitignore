@@ -1,0 +1,5 @@
+/.vscode/rest-client.env.json
+target/
+*.log
+/.idea/
+/.DS_Store
