@@ -5,6 +5,7 @@
 # ==========================================
 
 ### 0.1 Login (Get Token)
+# copy token to authToken above!
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -158,11 +159,7 @@ Authorization: Bearer {{authToken}}
 GET {{baseUrl}}/reservations/customer/1
 Authorization: Bearer {{authToken}}
 
-### 5.2 Cancel Reservation
-DELETE {{baseUrl}}/reservations/1
-Authorization: Bearer {{authToken}}
-
-### 5.3 Submit Review (Success)
+### 5.2 Submit Review (Success)
 POST {{baseUrl}}/reviews
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -173,6 +170,10 @@ Authorization: Bearer {{authToken}}
   "rating": 5,
   "comment": "Great food and service!"
 }
+
+### 5.3 Get Restaurant Reviews
+GET {{baseUrl}}/reviews/restaurant/1
+Authorization: Bearer {{authToken}}
 
 ### 5.4 Submit Review (Invalid Rating)
 POST {{baseUrl}}/reviews
@@ -186,8 +187,8 @@ Authorization: Bearer {{authToken}}
   "comment": "Too good!"
 }
 
-### 5.5 Get Restaurant Reviews
-GET {{baseUrl}}/reviews/restaurant/1
+### 5.5 Cancel Reservation
+DELETE {{baseUrl}}/reservations/1
 Authorization: Bearer {{authToken}}
 
 # ==========================================
