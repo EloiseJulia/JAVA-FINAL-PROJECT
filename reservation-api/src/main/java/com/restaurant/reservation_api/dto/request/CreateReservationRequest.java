@@ -23,11 +23,13 @@ public class CreateReservationRequest {
     @NotNull(message = "Reservation time is required")
     private LocalTime reservationTime;
     
-    @NotNull(message = "Number of guests is required")
-    @Min(value = Constants.MIN_GUESTS, message = "Number of guests must be at least 1")
-    @Max(value = Constants.MAX_GUESTS, message = "Number of guests cannot exceed 50")
-    private Integer numberOfGuests;
     
+    @NotNull(message = "Number of guests is required")
+    @Min(value = Constants.MIN_GUESTS, 
+        message = "Number of guests must be at least " + Constants.MIN_GUESTS)
+    @Max(value = Constants.MAX_GUESTS, 
+        message = "Number of guests cannot exceed " + Constants.MAX_GUESTS)
+private Integer numberOfGuests;
 
     public Long getRestaurantId() {
         return restaurantId;

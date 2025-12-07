@@ -9,7 +9,7 @@ public class CreateRestaurantRequest {
     @NotBlank(message = "Restaurant name is required")
     @Size(min = Constants.MIN_NAME_LENGTH, 
           max = Constants.MAX_NAME_LENGTH, 
-          message = "Name must be between 2 and 100 characters")
+          message = "Name must be between \" + Constants.MIN_NAME_LENGTH + \" and \" + Constants.MAX_NAME_LENGTH + \" characterss")
     private String name;
     
     @NotBlank(message = "Address is required")

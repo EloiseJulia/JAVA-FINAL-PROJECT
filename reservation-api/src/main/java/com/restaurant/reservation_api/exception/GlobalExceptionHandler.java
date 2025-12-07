@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.exception;
 
 import com.restaurant.reservation_api.dto.response.ErrorResponse;
+import com.restaurant.reservation_api.util.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -96,7 +97,7 @@ public class GlobalExceptionHandler {
         StringBuilder errorMessageBuilder = new StringBuilder("Validation failed: ");
         int errorCount = fieldErrors.size();
         
-        if (errorCount == 1) {
+        if (errorCount == Constants.SINGLE_ERROR_THRESHOLD) {
             appendSingleError(fieldErrors, errorMessageBuilder);
         } else {
             appendMultipleErrors(fieldErrors, errorMessageBuilder, errorCount);

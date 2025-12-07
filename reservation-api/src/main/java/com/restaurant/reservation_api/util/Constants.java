@@ -26,6 +26,8 @@ public final class Constants {
     public static final int SUGGESTION_TIME_INTERVAL_MINUTES = 30;
     public static final int MAX_SUGGESTION_COUNT = 3;
 
+    public static final int SINGLE_ERROR_THRESHOLD = 1;
+
     public static final int MIN_RESERVATION_HOURS_IN_ADVANCE = 1;
     public static final int MAX_RESERVATION_DAYS_IN_ADVANCE = 30;
     public static final int TIME_SLOT_DURATION_MINUTES = 60;

@@ -8,13 +8,13 @@ public class CreateCustomerRequest {
     @NotBlank(message = "Full name is required")
     @Size(min = Constants.MIN_NAME_LENGTH, 
           max = Constants.MAX_NAME_LENGTH, 
-          message = "Name must be between 2 and 100 characters")
+          message = "Name must be between \" + Constants.MIN_NAME_LENGTH + \" and \" + Constants.MAX_NAME_LENGTH + \" characters")
     private String fullName;
     
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
     @Size(max = Constants.EMAIL_MAX_LENGTH, 
-          message = "Email cannot exceed 100 characters")
+          message = "Email cannot exceed \" + Constants.EMAIL_MAX_LENGTH + \" characters")
     private String email;
     
     @Pattern(regexp = Constants.PHONE_REGEX, 
