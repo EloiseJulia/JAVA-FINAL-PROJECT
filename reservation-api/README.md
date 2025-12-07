@@ -75,17 +75,22 @@ The data model follows these relationships:
    - Java 21
    - Maven 3.6+
 
-2. Build the project:
+2. Navigate to the project directory:
+   ```bash
+   cd reservation-api
+   ```
+
+3. Build the project:
    ```bash
    mvn clean install
    ```
 
-3. Run the application:
+4. Run the application:
    ```bash
    mvn spring-boot:run
    ```
 
-4. Access points:
+5. Access points:
    - API Base URL: `http://localhost:8080/api`
    - Swagger UI: `http://localhost:8080/swagger-ui/index.html` or `http://localhost:8080/swagger-ui.html`
    - OpenAPI Spec: `http://localhost:8080/v3/api-docs`
@@ -280,6 +285,7 @@ Use the `api-tests.http` file with REST Client extension in VS Code or IntelliJ 
 
 Run unit tests with:
 ```bash
+cd reservation-api
 mvn test
 ```
 
