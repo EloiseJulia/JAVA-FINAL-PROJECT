@@ -2,6 +2,8 @@
 
 # Restaurant Reservation API - Complete Test Script
 # Usage: ./test-api.sh
+# Note: This script should be run from the reservation-api directory
+# Make sure the application is running: cd reservation-api && mvn spring-boot:run
 
 set -e
 
@@ -20,7 +22,9 @@ echo ""
 echo "Checking application status..."
 if ! curl -s "$BASE_URL/restaurants" > /dev/null 2>&1; then
     echo -e "${RED}❌ Error: Application is not running!${NC}"
-    echo "Please start the application first: mvn spring-boot:run"
+    echo "Please start the application first:"
+    echo "  cd reservation-api"
+    echo "  mvn spring-boot:run"
     exit 1
 fi
 echo -e "${GREEN}✅ Application is running${NC}"
