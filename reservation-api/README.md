@@ -365,4 +365,4 @@ Notes:
 
 - Layered architecture: Controller → Service → Repository, using DTOs for inbound/outbound payloads.
 - Availability checking: `AvailabilityService` filters out tables with overlapping *active* reservations and uses a greedy table-selection algorithm to satisfy party size.
-- Reservation status flow: `PENDING` → `CONFIRMED` → `COMPLETED` / `NO_SHOW`; `PENDING` / `CONFIRMED` can be cancelled. Business rules are implemented in `Reservation` model and enforced by services.
+- Reservation status flow: `PENDING` → `CONFIRMED` → `COMPLETED` / `NO_SHOW`; `PENDING` / `CONFIRMED` can be `CANCELLED`. Business rules are implemented in `Reservation` model and enforced by services.
