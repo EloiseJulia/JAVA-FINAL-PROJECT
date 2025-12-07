@@ -158,7 +158,7 @@ All tests use JUnit 5 with Mockito for mocking dependencies.
 | id | Long | — | `@Id`, `@GeneratedValue` | Primary identifier |
 | name | String | `@NotBlank`, `@Size(2,100)` | `nullable=false` | Customer full name |
 | email | String | `@NotBlank`, `@Email` | `nullable=false, unique` | Unique email address |
-| phoneNumber | String | `@NotBlank`, phone pattern` | `nullable=false` | International phone number |
+| phoneNumber | String | `@NotBlank`, `phone pattern` | `nullable=false` | International phone number |
 | reservations | List<Reservation> | — | `@OneToMany(mappedBy="customer")` | Customer reservations |
 | createdAt | LocalDateTime | — | `nullable=false, updatable=false` | Creation timestamp |
 | updatedAt | LocalDateTime | — | `nullable=false` | Last update timestamp |
