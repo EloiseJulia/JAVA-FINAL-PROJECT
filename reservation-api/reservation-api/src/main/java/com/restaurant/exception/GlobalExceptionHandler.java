@@ -1,13 +1,5 @@
 package com.restaurant.exception;
 
-import com.restaurant.exception.BusinessException;
-import com.restaurant.exception.CustomerNotFoundException;
-import com.restaurant.exception.InvalidReservationException;
-import com.restaurant.exception.ReservationConflictException;
-import com.restaurant.exception.ReservationNotFoundException;
-import com.restaurant.exception.RestaurantNotFoundException;
-import com.restaurant.exception.TableNotFoundException;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
