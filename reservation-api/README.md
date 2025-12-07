@@ -110,13 +110,6 @@ reservation-api/
 3. Build and run (from `reservation-api`):
 
 ```bash
-./mvnw clean package -DskipTests
-java -jar target/reservation-api-0.0.1-SNAPSHOT.jar
-```
-
-Or for development:
-
-```bash
 cd reservation-api
 ./mvnw spring-boot:run
 ```
@@ -265,6 +258,8 @@ The table below summarizes main API endpoints, expected request/response payload
 | Register | POST | `/api/auth/register` | `RegisterRequest` (`email`, `password`) | `AuthResponse` (user + `token.accessToken`) | No |
 | Login | POST | `/api/auth/login` | `LoginRequest` (`email`, `password`) | `AuthResponse` (user + `token.accessToken`) | No |
 
+### API Request/Response Examples
+
 Detailed request/response examples are available in `reservation-api/api-tests.http` (REST Client format).
 
 ### How to test JWT-protected endpoints (preferred: automated script)
@@ -280,7 +275,7 @@ Preferred method: use the provided automation script which performs register →
 java -jar target/reservation-api-0.0.1-SNAPSHOT.jar
 ```
 
-2. Run the automated JWT flow script (ensure app is running):
+2. Run the automated JWT flow script (ensure app is running, create another terminal better):
 
 ```bash
 cd reservation-api
