@@ -1,0 +1,216 @@
+### RESTAURANT RESERVATION API TESTS
+@host = http://localhost:8080
+@base = {{host}}/api
+@restaurantId = 1
+@tableId = 1
+@reservationTime = 2026-01-20T18:00:00.000
+
+# =================================================================
+# 1. SETUP: Create Restaurant and Table (Prerequisite for all tests)
+# =================================================================
+
+### 1.1 Create a Restaurant (Restaurant #1)
+# Operating hours: 10:00 to 22:00
+POST {{base}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "The Great Wall",
+  "address": "123 Main Street",
+  "openingTime": "10:00",
+  "closingTime": "22:00"
+}
+@restaurantId = {{res.response.json.id}}
+
+### 1.2 Create a Table (Table #1, Capacity 4)
+POST {{base}}/restaurants/{{restaurantId}}/tables?capacity=4
+Content-Type: application/json
+
+@tableId = {{res.response.json.id}}
+
+# =================================================================
+# 2. HAPPY PATH (Successful Operations)
+# =================================================================
+
+### 2.1 Get Restaurant by ID
+# Status: 200 OK
+GET {{base}}/restaurants/{{restaurantId}}
+
+### 2.2 Get Tables by Restaurant ID
+# Status: 200 OK
+GET {{base}}/restaurants/{{restaurantId}}/tables
+
+### 2.3 Success: Create Reservation #1 (18:00 - 19:30)
+# Status: 201 Created
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Alice Smith",
+  "customerPhone": "138-0000-0001",
+  "guests": 2,
+  "reservationTime": "{{reservationTime}}"
+}
+@reservationId1 = {{res.response.json.id}}
+
+### 2.4 Success: Create Reservation #2 (20:00 - 21:30) - No Conflict
+# Status: 201 Created. Starts 30 mins after R1 ends.
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Bob Johnson",
+  "customerPhone": "138-0000-0002",
+  "guests": 3,
+  "reservationTime": "2026-01-20T20:00:00.000"
+}
+@reservationId2 = {{res.response.json.id}}
+
+### 2.5 Success: Update Reservation #1 Status to CONFIRMED
+# Status: 200 OK
+PUT {{base}}/reservations/{{reservationId1}}/status?status=CONFIRMED
+
+### 2.6 Success: Update Reservation #2 Status to CANCELLED (Cancellation Feature)
+# Status: 200 OK
+PUT {{base}}/reservations/{{reservationId2}}/status?status=CANCELLED
+
+### 2.7 Get All Reservations for Restaurant (Check R1 confirmed, R2 cancelled)
+# Status: 200 OK. Should see both R1 and R2.
+GET {{base}}/reservations/restaurant/{{restaurantId}}
+
+# =================================================================
+# 3. BUSINESS RULE VIOLATIONS (Status: 400 Bad Request)
+# =================================================================
+
+### 3.1 Failure: Double Booking (Conflict with R1: 18:00 - 19:30)
+# Try to book at 19:00 (R1 ends at 19:30).
+# Expected: 400 Bad Request
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Conflict Customer",
+  "customerPhone": "138-0000-0003",
+  "guests": 2,
+  "reservationTime": "2026-01-20T19:00:00.000"
+}
+
+### 3.2 Failure: Exceed Table Capacity (Table capacity is 4)
+# Try to book 5 guests.
+# Expected: 400 Bad Request
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Too Many Guests",
+  "customerPhone": "138-0000-0004",
+  "guests": 5,
+  "reservationTime": "2026-01-20T17:00:00.000"
+}
+
+### 3.3 Failure: Reservation Starts Outside Operating Hours (Opens at 10:00)
+# Try to book at 09:00.
+# Expected: 400 Bad Request
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Too Early",
+  "customerPhone": "138-0000-0005",
+  "guests": 2,
+  "reservationTime": "2026-01-21T09:00:00.000"
+}
+
+### 3.4 Failure: Reservation Ends Outside Operating Hours (Closes at 22:00)
+# Try to book at 21:00 (ends at 22:30, after 22:00 closing time).
+# Expected: 400 Bad Request
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Too Late",
+  "customerPhone": "138-0000-0006",
+  "guests": 2,
+  "reservationTime": "2026-01-21T21:00:00.000"
+}
+
+# =================================================================
+# 4. VALIDATION & RESOURCE ERRORS (Status: 400 / 404)
+# =================================================================
+
+### 4.1 Failure: Missing Mandatory Field (guests)
+# Expected: 400 Bad Request (Validation Error)
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerName": "Validation Test",
+  "customerPhone": "138-0000-0007",
+  "reservationTime": "2026-01-22T12:00:00.000"
+}
+
+### 4.2 Failure: Resource Not Found (Get Non-existent Restaurant ID 999)
+# Expected: 404 Not Found
+GET {{base}}/restaurants/999
+
+### 4.3 Clean Up: Delete Restaurant
+# Status: 204 No Content. (Deletes tables and associated reservations due to cascade)
+DELETE {{base}}/restaurants/{{restaurantId}}
+
+# =================================================================
+# 5. CUSTOMER MANAGEMENT TESTS
+# =================================================================
+
+### 5.1 Success: Create Customer
+# Status: 201 Created
+POST {{base}}/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Smith",
+  "phone": "138-0000-0001",
+  "email": "alice@example.com"
+}
+@customerId = {{res.response.json.id}}
+
+### 5.2 Success: Get Customer by ID
+# Status: 200 OK
+GET {{base}}/customers/{{customerId}}
+
+### 5.3 Success: Get Customer by Phone
+# Status: 200 OK
+GET {{base}}/customers/phone/138-0000-0001
+
+### 5.4 Success: Update Customer
+# Status: 200 OK
+PUT {{base}}/customers/{{customerId}}
+Content-Type: application/json
+
+{
+  "name": "Alice Smith Updated",
+  "phone": "138-0000-0002",
+  "email": "alice.updated@example.com"
+}
+
+### 5.5 Success: Create Reservation with Customer ID
+# Status: 201 Created
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "customerId": {{customerId}},
+  "guests": 2,
+  "reservationTime": "2026-01-20T19:00:00.000"
+}
+
+### 5.6 Success: Get Customer with Reservations
+# Status: 200 OK (should show reservation in response)
+GET {{base}}/customers/{{customerId}}
