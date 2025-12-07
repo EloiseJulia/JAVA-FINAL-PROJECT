@@ -7,6 +7,10 @@
 ## Project Description
 A Spring Boot REST API for managing restaurants, tables, customers, reservations, and reviews. Supports JWT-based authentication, availability checking, and business-rule enforcement (capacity, no double-booking, opening hours, no past reservations, proper status transitions).
 
+## Prerequisites
+- Java 21
+- Maven 3.9+ (or use the included `mvnw`/`mvnw.cmd`)
+
 ## How to Run
 1) Clone and checkout your student-ID branch.
 2) Start the app (choose one):
@@ -15,6 +19,7 @@ A Spring Boot REST API for managing restaurants, tables, customers, reservations
    - Jar: `cd reservation && java -jar target/reservation-0.0.1-SNAPSHOT.jar --server.port=8090`
 3) API base: `http://localhost:8090`
 4) H2 console: `http://localhost:8090/h2-console` (JDBC URL `jdbc:h2:mem:restaurantdb`, user `sa`, password empty)
+5) JWT secret: set `SECURITY_JWT_SECRET` to a Base64-encoded 256-bit key (a safe dev default is in `application.properties`; override in production).
 
 ## How to Test
 - Automated tests: `cd reservation && mvn test`
@@ -25,6 +30,8 @@ A Spring Boot REST API for managing restaurants, tables, customers, reservations
   4) List restaurants & availability
   5) Create reservation
   6) Cancel or review
+- Auto-write token into `api-tests.http`: `.\scripts\save-token.ps1 -Username apiuser1 -Password Password123! -BaseUrl http://localhost:8090 -HttpFile api-tests.http`
+- If you prefer manual flow: call login, copy the `token` from the response, and paste it into `@token = ...` in `api-tests.http`.
 - Auto-write token into `api-tests.http`:
   ```powershell
   cd reservation
@@ -44,6 +51,13 @@ All errors are wrapped by the global exception handler in a consistent JSON:
 }
 ```
 Typical statuses: `400` (validation/business rule), `401/403` (auth/authz), `404` (not found), `409` (conflict, e.g., duplicate registration or double booking).
+
+## Business Rules (enforced)
+- No double-booking per table/time/status (pending/confirmed).
+- Party size cannot exceed table capacity.
+- Booking must be within restaurant opening hours.
+- Cannot book in the past.
+- Reservation status transitions controlled (only pending→confirmed, pending/confirmed→cancelled, confirmed→completed).
 
 ## API Endpoints
 
@@ -90,6 +104,11 @@ Typical statuses: `400` (validation/business rule), `401/403` (auth/authz), `404
 See `api-tests.http` for ready-to-run requests. Typical flow:
 1) Register -> 2) Login to get token -> 3) Create customer -> 4) List restaurant & availability -> 5) Create reservation -> 6) Cancel or review.
 
+## Authentication & Roles
+- Register/Login returns a JWT token; pass it as `Authorization: Bearer <token>`.
+- `/api/auth/**` is public; most other endpoints require authentication.
+- Role-based access: only `ADMIN` can create restaurants.
+
 ## Design Decisions
 - **Layered architecture:** Controllers handle HTTP, Services enforce business rules, Repositories handle persistence.
 - **Business rules:** Capacity validation, no double-booking (per table/time/status), opening hours check, no past reservations, controlled status transitions.
@@ -103,3 +122,8 @@ See `api-tests.http` for ready-to-run requests. Typical flow:
 - **H2 insert quoting issues:** Fixed `data.sql` string quoting to avoid syntax errors.
 - **Port conflicts:** Configured `server.port=8090` to avoid clashes; document override option via `--server.port`.
 - **Demo data collisions:** Removed hard-coded IDs in seeds to let identity columns generate, preventing PK conflicts.
+- **JWT key robustness:** Added validation for Base64/256-bit secret and documented override via `SECURITY_JWT_SECRET`.
+
+## Unit & API Tests
+- JUnit 5 + Mockito service/controller tests under `src/test/java/com/restaurant/reservation`.
+- Manual/REST-client flows captured in `reservation/api-tests.http`; auto-token script `scripts/save-token.ps1`.
