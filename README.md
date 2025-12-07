@@ -2,8 +2,8 @@
 
 ## Author
 
-- Name: [Your Name]
-- Student ID: [Your Student ID]
+- Name: Kane 许杰翔
+- Student ID: 2023901702
 
 ---
 
@@ -301,16 +301,55 @@ reservation-api/
 
 ---
 
+## API Documentation (Swagger/OpenAPI)
+
+The API is fully documented using Swagger/OpenAPI 3.0.
+
+**Access Swagger UI:**
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- API Docs (JSON): `http://localhost:8080/api-docs`
+
+The Swagger documentation includes:
+- All API endpoints with descriptions
+- Request/response schemas
+- Parameter descriptions and examples
+- HTTP status codes and error responses
+- Business rules documentation
+
+---
+
+## Unit Tests (JUnit 5)
+
+The project includes comprehensive unit tests for the Service layer using JUnit 5 and Mockito.
+
+**Test Coverage:**
+- ✅ Successful reservation creation
+- ✅ Business rule validations (double-booking, capacity, past time, operating hours)
+- ✅ Resource not found scenarios
+- ✅ Cancellation functionality
+- ✅ Status transition validations
+
+**Test Statistics:**
+- Total tests: 9
+- Test class: `ReservationServiceTest`
+- Framework: JUnit 5 + Mockito
+- All tests passing ✅
+
+Run tests with:
+```bash
+mvn test
+```
+
+---
+
 ## Future Enhancements (Bonus Features)
 
 Potential improvements for future versions:
 
-- Unit tests with JUnit 5 and Mockito
 - JWT authentication and authorization
 - Review system for restaurants
 - Smart time slot suggestions
 - Automatic table assignment based on party size
-- Swagger/OpenAPI documentation
 
 ---
 
