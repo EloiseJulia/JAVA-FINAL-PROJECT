@@ -17,6 +17,7 @@ public class RestaurantController {
 
     private final RestaurantService restaurantService;
     private final com.restaurant.reservation_api.service.ReservationService reservationService;
+    private static final String DEFAULT_GUEST_COUNT = "2";
     public RestaurantController(RestaurantService restaurantService, 
                                 com.restaurant.reservation_api.service.ReservationService reservationService) {
         this.restaurantService = restaurantService;
@@ -48,7 +49,7 @@ public class RestaurantController {
     public ResponseEntity<com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO> checkAvailability(
             @PathVariable Long id,
             @RequestParam java.time.LocalDate date,
-            @RequestParam(defaultValue = "2") Integer guestCount) {
+            @RequestParam(defaultValue = DEFAULT_GUEST_COUNT) Integer guestCount) {
         
         
         java.util.List<java.time.LocalTime> slots = reservationService.findAvailableTimeSlots(id, date, guestCount);
