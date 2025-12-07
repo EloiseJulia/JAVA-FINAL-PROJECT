@@ -186,6 +186,7 @@ CANCELLED
 ## 🧪 Testing
 
 ### Unit Tests (JUnit 5 + Mockito)
+**You must run the tests in order, or the later tests will fail because they rely on data created by earlier tests.**
 
 The project includes comprehensive unit tests for the service layer:
 

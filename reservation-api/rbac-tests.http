@@ -281,7 +281,7 @@ Content-Type: application/json
   "restaurantId": 1,
   "tableId": 4,
   "customerId": 1,
-  "reservationTime": "2026-12-26T21:00:00",
+  "reservationTime": "2026-12-27T20:00:00",
   "numberOfGuests": 4
 }
 
