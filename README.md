@@ -145,12 +145,14 @@ Prioritizes the smallest suitable table to save large tables for larger groups (
 
 **Problem:**  
 How to ensure a table isn't booked twice for the same time?  
+
 **Solution:**  
 Implemented a custom JPQL query `existsByTableIdAndReservationDateAndReservationTimeAndStatusNot`. By combining this with the "Fixed Time Slot" strategy, conflict detection became a simple O(1) equality check rather than a complex O(N) time-range overlap calculation.
 
 ### Challenge 2: Local Environment Compatibility (Mockito Agents)
 **Problem:**  
 Unit tests failed to initialize on the local development environment due to conflicts with the Mockito agent's dynamic loading mechanism (common in newer JDK versions like Java 21).  
+
 **Solution:**  
 Created a configuration file `org.mockito.plugins.MockMaker` within the `test/resources` directory. This explicitly forces the use of the correct MockMaker engine (e.g., `mock-maker-inline`), ensuring that the mocking framework can bypass JVM restrictions and run stably on the local device.
 
