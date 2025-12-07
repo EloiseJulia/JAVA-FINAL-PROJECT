@@ -24,10 +24,10 @@ public class RestaurantTable {
     @JsonIgnore
     private Restaurant restaurant;
 
-    // 默认构造函数
+    
     public RestaurantTable() {}
 
-    // Getters and Setters
+    
     public Long getId() {
         return id;
     }

@@ -23,7 +23,7 @@ public class ReviewController {
     @PostMapping
     public ResponseEntity<ReviewResponseDTO> createReview(@Valid @RequestBody ReviewRequestDTO request) {
         Review review = reviewService.addReview(request);
-        // 🟢 修改点：包装成 DTO 返回
+        
         return new ResponseEntity<>(new ReviewResponseDTO(review), HttpStatus.CREATED);
     }
 

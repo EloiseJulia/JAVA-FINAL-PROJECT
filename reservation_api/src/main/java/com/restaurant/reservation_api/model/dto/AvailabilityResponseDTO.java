@@ -15,7 +15,6 @@ public class AvailabilityResponseDTO {
         this.availableSlots = availableSlots;
     }
 
-    // Getters and Setters
     public Long getRestaurantId() { return restaurantId; }
     public void setRestaurantId(Long restaurantId) { this.restaurantId = restaurantId; }
     public LocalDate getDate() { return date; }

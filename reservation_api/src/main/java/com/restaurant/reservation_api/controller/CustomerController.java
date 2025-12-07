@@ -1,7 +1,7 @@
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.model.dto.CustomerResponseDTO;
-import com.restaurant.reservation_api.model.dto.ReservationResponseDTO; // 👈 导入这个
+import com.restaurant.reservation_api.model.dto.ReservationResponseDTO; 
 import com.restaurant.reservation_api.model.entity.Customer;
 import com.restaurant.reservation_api.model.entity.Reservation;
 import com.restaurant.reservation_api.service.CustomerService;

@@ -28,7 +28,7 @@ public class CustomerService {
             throw new BusinessException("Email already registered: " + customer.getEmail());
         }
         customer.setPassword(passwordEncoder.encode(customer.getPassword()));
-        // set defult character
+        
         if (customer.getRole() == null || customer.getRole().isEmpty()) {
             customer.setRole("USER");
         }

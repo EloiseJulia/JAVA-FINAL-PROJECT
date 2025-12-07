@@ -26,10 +26,10 @@ public class Restaurant {
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL)
     private List<RestaurantTable> tables;
 
-    // 默认构造函数
+    
     public Restaurant() {}
 
-    // 完整的 Getters 和 Setters (部分展示)
+    
     public Long getId() {
         return id;
     }

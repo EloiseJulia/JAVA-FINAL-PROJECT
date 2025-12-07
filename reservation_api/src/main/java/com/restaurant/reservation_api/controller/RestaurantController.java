@@ -43,18 +43,17 @@ public class RestaurantController {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         return ResponseEntity.ok(new RestaurantResponseDTO(restaurant));
     }
-    // 🟢 3. 修改后的检查可用性接口 (返回 DTO)
-    // GET /api/restaurants/{id}/availability?date=2025-12-25&guestCount=2
+    
     @GetMapping("/{id}/availability")
     public ResponseEntity<com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO> checkAvailability(
             @PathVariable Long id,
             @RequestParam java.time.LocalDate date,
             @RequestParam(defaultValue = "2") Integer guestCount) {
         
-        // 1. 获取可用时间列表
+        
         java.util.List<java.time.LocalTime> slots = reservationService.findAvailableTimeSlots(id, date, guestCount);
         
-        // 2. 封装成 DTO
+        
         com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO response = 
             new com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO(id, date, slots);
             

@@ -8,9 +8,9 @@ public class ReservationResponseDTO {
     private LocalDateTime reservationTime;
     private Integer guestCount;
     private String status;
-    private String customerName;   // 只返回 "Alice Wonderland"，不返回整个对象
-    private String restaurantName; // 只返回 "Java Bistro"
-    private Integer tableNumber;   // 只返回桌号
+    private String customerName;   
+    private String restaurantName; 
+    private Integer tableNumber;   
 
     public ReservationResponseDTO(Reservation reservation) {
         this.id = reservation.getId();
@@ -18,7 +18,7 @@ public class ReservationResponseDTO {
         this.guestCount = reservation.getGuestCount();
         this.status = reservation.getStatus().name();
         
-        // 安全地获取关联信息
+        
         if (reservation.getCustomer() != null) {
             this.customerName = reservation.getCustomer().getFirstName() + " " + reservation.getCustomer().getLastName();
         }
@@ -31,7 +31,7 @@ public class ReservationResponseDTO {
         }
     }
 
-    // Getters
+    
     public Long getId() { return id; }
     public LocalDateTime getReservationTime() { return reservationTime; }
     public Integer getGuestCount() { return guestCount; }

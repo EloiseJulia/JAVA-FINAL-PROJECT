@@ -19,7 +19,7 @@ public class Review {
     @NotNull
     @Min(1)
     @Max(5)
-    private Integer rating; // 1-5 星
+    private Integer rating; 
 
     @NotBlank
     private String comment;
@@ -28,7 +28,7 @@ public class Review {
 
     @ManyToOne
     @JoinColumn(name = "restaurant_id", nullable = false)
-    @JsonIgnore // 防止无限递归
+    @JsonIgnore 
     private Restaurant restaurant;
 
     @ManyToOne
@@ -36,7 +36,7 @@ public class Review {
     @JsonIgnore
     private Customer customer;
 
-    // 一个预订只能对应一个评论，防止刷评
+    
     @OneToOne
     @JoinColumn(name = "reservation_id", nullable = false, unique = true)
     @JsonIgnore

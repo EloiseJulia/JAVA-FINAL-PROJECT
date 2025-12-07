@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotNull;
 public class ReviewRequestDTO {
 
     @NotNull
-    private Long reservationId; // 只需提供预订ID即可找到客户和餐厅
+    private Long reservationId; 
 
     @NotNull
     @Min(1)

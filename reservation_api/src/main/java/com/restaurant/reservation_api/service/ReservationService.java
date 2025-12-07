@@ -21,22 +21,18 @@ public class ReservationService {
     private final CustomerRepository customerRepository;
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
-    private static final int DEFAULT_DINING_DURATION_HOURS = 2; // 标准用餐时长
-    private static final int SUGGESTION_INTERVAL_MINUTES = 30;  // 智能建议的时间间隔
-    private static final int LAST_ORDER_BUFFER_HOURS = 2;       // 关门前多久停止接客
-
-    // ==========================================
-    // ✅ 2. 定义错误信息常量 (Magic Strings)
-    // ==========================================
+    private static final int DEFAULT_DINING_DURATION_HOURS = 2; 
+    private static final int SUGGESTION_INTERVAL_MINUTES = 30;  
+    private static final int LAST_ORDER_BUFFER_HOURS = 2;       
     private static final String MSG_CUSTOMER_NOT_FOUND = "Customer not found";
     private static final String MSG_RESTAURANT_NOT_FOUND = "Restaurant not found";
     private static final String MSG_CAPACITY_EXCEEDED = "No tables available for this guest count (Capacity exceeded).";
     private static final String MSG_NO_TABLES_FOUND = "No tables available for the selected time slot.";
     private static final String MSG_TRY_THESE_TIMES = " Try these available times: ";
     private static final String MSG_FULLY_BOOKED = " Fully booked for the day.";
-    private static final String MSG_OUTSIDE_HOURS = "Reservation time is outside of opening hours "; // 使用格式化占位符
+    private static final String MSG_OUTSIDE_HOURS = "Reservation time is outside of opening hours "; 
 
-    // 构造函数注入所有依赖
+    
     public ReservationService(ReservationRepository reservationRepository,
                               CustomerRepository customerRepository,
                               RestaurantRepository restaurantRepository,

@@ -1,5 +1,4 @@
 package com.restaurant.reservation_api.config;
-
 import com.restaurant.reservation_api.service.CustomUserDetailsService;
 import com.restaurant.reservation_api.util.JwtUtils;
 import jakarta.servlet.FilterChain;
@@ -28,25 +27,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        
-        // 1. 获取 Header 中的 Authorization
+
         String authHeader = request.getHeader("Authorization");
-
-        // 2. 检查是否以 "Bearer " 开头
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7); // 去掉 "Bearer "
-
-            // 3. 验证 Token
+            String token = authHeader.substring(7); 
             if (jwtUtils.validateToken(token)) {
                 String email = jwtUtils.getEmailFromToken(token);
-
-                // 4. 加载用户详情
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-
-                // 5. 设置 Spring Security 上下文 (告诉 Spring "这个人已登录")
                 UsernamePasswordAuthenticationToken authentication = 
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }

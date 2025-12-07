@@ -17,7 +17,7 @@ public class ReviewResponseDTO {
         this.comment = review.getComment();
         this.createdAt = review.getCreatedAt();
         
-        // 扁平化关联对象，只取名字
+        
         if (review.getCustomer() != null) {
             this.customerName = review.getCustomer().getFirstName() + " " + review.getCustomer().getLastName();
         }

@@ -23,7 +23,7 @@ public class RestaurantResponseDTO {
         this.openTime = restaurant.getOpenTime();
         this.closeTime = restaurant.getCloseTime();
         
-        // 将实体 Table 转换为 DTO Table
+        
         if (restaurant.getTables() != null) {
             this.tables = restaurant.getTables().stream()
                     .map(RestaurantTableDTO::new)
@@ -31,7 +31,7 @@ public class RestaurantResponseDTO {
         }
     }
 
-    // 内部类：简化的桌子信息
+    
     public static class RestaurantTableDTO {
         private Long id;
         private Integer tableNumber;
@@ -43,13 +43,13 @@ public class RestaurantResponseDTO {
             this.capacity = table.getCapacity();
         }
         
-        // Getters
+        
         public Long getId() { return id; }
         public Integer getTableNumber() { return tableNumber; }
         public Integer getCapacity() { return capacity; }
     }
 
-    // Getters
+    
     public Long getId() { return id; }
     public String getName() { return name; }
     public String getAddress() { return address; }

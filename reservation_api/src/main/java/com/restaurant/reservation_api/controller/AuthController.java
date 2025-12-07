@@ -23,12 +23,12 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@RequestBody LoginRequestDTO loginRequest) {
-        // 1. 验证用户名和密码
+        
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
         );
 
-        // 2. 如果验证通过，生成 Token
+        
         if (authentication.isAuthenticated()) {
             String token = jwtUtils.generateToken(loginRequest.getEmail());
             return ResponseEntity.ok(new AuthResponseDTO(token));

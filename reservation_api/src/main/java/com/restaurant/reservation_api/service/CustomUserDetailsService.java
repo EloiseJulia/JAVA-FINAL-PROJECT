@@ -24,7 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         return User.builder()
                 .username(customer.getEmail())
-                .password(customer.getPassword()) // 必须是加密后的密码
+                .password(customer.getPassword()) 
                 .roles(customer.getRole() != null ? customer.getRole() : "USER")
                 .build();
     }
