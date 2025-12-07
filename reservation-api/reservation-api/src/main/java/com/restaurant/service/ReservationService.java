@@ -109,4 +109,67 @@ public class ReservationService {
         reservation.setStatus(ReservationStatus.CANCELLED);
         return reservationRepository.save(reservation);
     }
+
+    public Reservation updateReservation(Long id, UpdateReservationRequest request) {
+        Reservation reservation = getReservationById(id);
+
+        // Check if customer exists
+        Customer customer = customerRepository.findById(request.getCustomerId())
+                .orElseThrow(() -> new CustomerNotFoundException());
+
+        // Check if table exists
+        RestaurantTable table = tableRepository.findById(request.getTableId())
+                .orElseThrow(() -> new TableNotFoundException());
+
+        // Validate number of guests
+        if (request.getNumberOfGuests() <= 0) {
+            throw new InvalidReservationException("Invalid number of guests");
+        }
+
+        // Check if reservation date is in the past
+        if (request.getReservationDate().isBefore(LocalDate.now())) {
+            throw new InvalidReservationException("Cannot book for past dates");
+        }
+
+        // Check capacity
+        if (request.getNumberOfGuests() > table.getCapacity()) {
+            throw new InvalidReservationException("Number of guests exceeds table capacity");
+        }
+
+        // Check restaurant operating hours
+        if (table.getRestaurant() != null) {
+            LocalTime openingTime = table.getRestaurant().getOpeningTime();
+            LocalTime closingTime = table.getRestaurant().getClosingTime();
+
+            if (request.getStartTime().isBefore(openingTime) || request.getEndTime().isAfter(closingTime)) {
+                throw new InvalidReservationException("Reservation time is outside restaurant operating hours");
+            }
+        }
+
+        // Check for conflicts with existing reservations
+        List<Reservation> existingReservations = reservationRepository
+                .findByRestaurantTableIdAndReservationDate(request.getTableId(), request.getReservationDate());
+
+        for (Reservation existing : existingReservations) {
+            // Skip checking against itself
+            if (existing.getId().equals(id)) {
+                continue;
+            }
+            
+            if (!(request.getEndTime().isBefore(existing.getStartTime()) ||
+                    request.getStartTime().isAfter(existing.getEndTime()))) {
+                throw new ReservationConflictException("Table is already booked for this time slot");
+            }
+        }
+
+        // Update reservation
+        reservation.setReservationDate(request.getReservationDate());
+        reservation.setStartTime(request.getStartTime());
+        reservation.setEndTime(request.getEndTime());
+        reservation.setNumberOfGuests(request.getNumberOfGuests());
+        reservation.setCustomer(customer);
+        reservation.setRestaurantTable(table);
+
+        return reservationRepository.save(reservation);
+    }
 }
