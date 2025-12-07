@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 @Entity
@@ -20,10 +21,12 @@ public class Reservation {
 
     @ManyToOne
     @JoinColumn(name = "customer_id")
+    @JsonIgnore
     private Customer customer;
 
     @ManyToOne
     @JoinColumn(name = "table_id")
+    @JsonIgnore
     private RestaurantTable table;
 
     public Long getId() {

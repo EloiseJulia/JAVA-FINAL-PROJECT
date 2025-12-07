@@ -22,7 +22,7 @@ Content-Type: {{contentType}}
 
 ### 1.2 查看客户详情 
 # 预期: 200 OK
-GET {{baseUrl}}/customers/2
+GET {{baseUrl}}/customers/1
 
 ### ==========================================
 ### 2. 餐厅管理模块 (Restaurant Management)
