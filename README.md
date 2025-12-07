@@ -68,22 +68,22 @@ The project includes comprehensive testing:
 
 ## 📂 Project Structure
 ```
-src/main/java/com/restaurant/reservation_api
-├── config/           # Configuration classes (e.g., Database data initialization)
-├── constant/         # Global constants (e.g., Default slot duration)
-├── controller/       # REST API Layer (Handles HTTP requests & validation)
-├── dto/              # Data Transfer Objects (Strict separation from Entities)
-│   ├── request/      # Input payloads with @Valid annotations
-│   └── response/     # Output JSON structures (including ErrorResponse)
-├── exception/        # Global Exception Handling
-├── model/            # Domain Layer
-│   ├── entity/       # JPA Entities mapped to database tables
-│   └── enums/        # Enumerations (e.g., ReservationStatus)
-├── repository/       # Data Access Layer (Spring Data JPA interfaces)
-└── service/          # Business Logic Layer (complex rules)
-
-test/java/com/restaurant/reservation_api/
-└── service/          # JUnit 5 + Mockito
+src/
+├── main/java/com/restaurant/reservation_api
+│   ├── config/           # Configuration classes (e.g., Database data initialization)
+│   ├── constant/         # Global constants (e.g., Default slot duration)
+│   ├── controller/       # REST API Layer (Handles HTTP requests & validation)
+│   ├── dto/              # Data Transfer Objects (Strict separation from Entities)
+│   │   ├── request/      # Input payloads with @Valid annotations
+│   │   └── response/     # Output JSON structures (including ErrorResponse)
+│   ├── exception/        # Global Exception Handling
+│   ├── model/            # Domain Layer
+│   │   ├── entity/       # JPA Entities mapped to database tables
+│   │   └── enums/        # Enumerations (e.g., ReservationStatus)
+│   ├── repository/       # Data Access Layer (Spring Data JPA interfaces)
+│   └── service/          # Business Logic Layer (complex rules)
+└── test/java/com/restaurant/reservation_api/
+    └── service/          # JUnit 5 + Mockito
 ```
 -----
 
