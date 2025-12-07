@@ -8,14 +8,19 @@ import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantOpeningHours;
 import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantOpeningHoursRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,15 +29,18 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final CustomerRepository customerRepository;
     private final RestaurantRepository restaurantRepository;
+    private final RestaurantOpeningHoursRepository openingHoursRepository;
     private final AvailabilityService availabilityService;
 
     public ReservationService(ReservationRepository reservationRepository,
             CustomerRepository customerRepository,
             RestaurantRepository restaurantRepository,
+            RestaurantOpeningHoursRepository openingHoursRepository,
             AvailabilityService availabilityService) {
         this.reservationRepository = reservationRepository;
         this.customerRepository = customerRepository;
         this.restaurantRepository = restaurantRepository;
+        this.openingHoursRepository = openingHoursRepository;
         this.availabilityService = availabilityService;
     }
 
@@ -48,6 +56,9 @@ public class ReservationService {
         Restaurant restaurant = restaurantRepository.findById(req.getRestaurantId())
                 .orElseThrow(
                         () -> new ResourceNotFoundException("Restaurant not found with ID: " + req.getRestaurantId()));
+
+        // Validate opening hours
+        validateOpeningHours(restaurant.getId(), req.getStartTime(), req.getEndTime());
 
         // find available tables for the requested time window
         List<RestaurantTable> available = availabilityService.findAvailableTables(restaurant.getId(),
@@ -127,5 +138,31 @@ public class ReservationService {
         resp.setTables(tables);
         resp.setCreatedAt(r.getCreatedAt());
         return resp;
+    }
+
+    /**
+     * Validates that the reservation time is within the restaurant's opening hours.
+     * If no opening hours are defined for the restaurant, validation passes.
+     */
+    private void validateOpeningHours(Long restaurantId, java.time.LocalDateTime startTime,
+            java.time.LocalDateTime endTime) {
+        DayOfWeek dayOfWeek = startTime.getDayOfWeek();
+        Optional<RestaurantOpeningHours> hoursOpt = openingHoursRepository.findByRestaurantIdAndDayOfWeek(restaurantId,
+                dayOfWeek);
+
+        if (hoursOpt.isPresent()) {
+            RestaurantOpeningHours hours = hoursOpt.get();
+            LocalTime startLocalTime = startTime.toLocalTime();
+            LocalTime endLocalTime = endTime.toLocalTime();
+
+            if (!hours.isWithinOpeningHours(startLocalTime, endLocalTime)) {
+                throw new ValidationException(
+                        "Reservation time is outside restaurant opening hours. " +
+                                "Restaurant is open from " + hours.getOpenTime() + " to " + hours.getCloseTime() +
+                                " on " + dayOfWeek);
+            }
+        }
+        // If no opening hours defined, we allow the reservation (restaurant assumed
+        // open)
     }
 }
