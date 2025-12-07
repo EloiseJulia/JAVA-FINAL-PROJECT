@@ -24,6 +24,8 @@ import java.util.Objects;
 @SuppressWarnings({"DataFlowIssue", "null"})
 public class RestaurantService {
 
+    private static final double DEFAULT_RATING = 0.0;
+
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
     private final ReviewService reviewService;
@@ -49,7 +51,7 @@ public class RestaurantService {
                 request.getClosingTime()
         );
         Restaurant saved = restaurantRepository.save(restaurant);
-        return RestaurantResponse.fromEntity(saved, 0.0); // New restaurant has no ratings
+        return RestaurantResponse.fromEntity(saved, DEFAULT_RATING); // New restaurant has no ratings
     }
 
     public List<RestaurantResponse> getAllRestaurants() {

@@ -23,6 +23,8 @@ import java.util.Objects;
 @SuppressWarnings({"DataFlowIssue", "null"})
 public class RestaurantTableService {
 
+    private static final int MIN_TABLE_CAPACITY = 1;
+
     private final RestaurantTableRepository tableRepository;
     private final RestaurantRepository restaurantRepository;
 
@@ -98,8 +100,8 @@ public class RestaurantTableService {
     }
 
     private void validateCapacity(Integer capacity) {
-        if (capacity != null && capacity < 1) {
-            throw new ValidationException("Capacity must be at least 1");
+        if (capacity != null && capacity < MIN_TABLE_CAPACITY) {
+            throw new ValidationException("Capacity must be at least " + MIN_TABLE_CAPACITY);
         }
     }
 

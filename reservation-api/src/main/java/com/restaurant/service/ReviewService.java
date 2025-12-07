@@ -25,6 +25,8 @@ import java.util.Objects;
 @SuppressWarnings({"DataFlowIssue", "null"})
 public class ReviewService {
 
+    private static final double DEFAULT_RATING = 0.0;
+
     private final ReviewRepository reviewRepository;
     private final ReservationRepository reservationRepository;
 
@@ -76,7 +78,7 @@ public class ReviewService {
     public Double getAverageRatingByRestaurant(Long restaurantId) {
         Objects.requireNonNull(restaurantId, "Restaurant ID is required");
         Double average = reviewRepository.calculateAverageRatingByRestaurantId(restaurantId);
-        return average != null ? average : 0.0;
+        return average != null ? average : DEFAULT_RATING;
     }
 
     private void validateReservationStatus(Reservation reservation) {
