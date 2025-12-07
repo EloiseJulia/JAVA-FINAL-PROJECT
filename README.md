@@ -163,6 +163,14 @@ A `GlobalExceptionHandler` manages all exceptions, returning clean JSON errors w
   - `404 Not Found`: Resource does not exist.
   - `409 Conflict`: Business logic violation (e.g., double booking).
 
+### 5. Decoupled Validation Strategy (Entity vs. DTO)
+
+I made a deliberate design decision regarding date validation:
+
+-   **DTO Level (`CreateReservationRequest`):** Uses `@Future` to strictly prevent users from booking dates in the past via the API.
+-   **Entity Level (`Reservation`):** Does **NOT** use `@Future`.
+    -   *Reason:* This allows the database to store historical data (past reservations). If `@Future` were present on the Entity, the system would throw errors when updating the status of a reservation that was booked yesterday but is now being marked as `COMPLETED`. This decoupling ensures API security while maintaining data integrity for historical records.
+
 -----
 
 ## 🧪 Testing
