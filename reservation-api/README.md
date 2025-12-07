@@ -229,20 +229,35 @@ The table below summarizes main API endpoints, expected request/response payload
 
 | Area | Method | Path | Request | Response | Auth |
 |---|---|---|---|---|---|
-| Restaurants - list | GET | `/api/restaurants` | — | List of `RestaurantResponse` | No |
-| Restaurant - get | GET | `/api/restaurants/{id}` | — | `RestaurantResponse` (includes `tables`, `openingHours`) | No |
-| Restaurant - create | POST | `/api/restaurants` | `CreateRestaurantRequest` | `RestaurantResponse` | No (can be restricted later) |
-| Add table | POST | `/api/restaurants/{id}/tables` | `CreateTableRequest` | `TableInfo` | No |
+| **Restaurants** |
+| List all | GET | `/api/restaurants` | — | List of `RestaurantResponse` | No |
+| Get by ID | GET | `/api/restaurants/{id}` | — | `RestaurantResponse` (includes `tables`, `openingHours`) | No |
+| Search | GET | `/api/restaurants/search?name=` | — | List of `RestaurantResponse` | No |
+| Create | POST | `/api/restaurants` | `CreateRestaurantRequest` | `RestaurantResponse` | No |
+| Delete | DELETE | `/api/restaurants/{id}` | — | 204 No Content | No |
+| **Tables** |
 | List tables | GET | `/api/restaurants/{id}/tables` | — | List of `TableInfo` | No |
-| Customers - create | POST | `/api/customers` | `CreateCustomerRequest` | `CustomerResponse` | No |
-| Customer - get by id | GET | `/api/customers/{id}` | — | `CustomerResponse` | No |
-| Customer - get by email | GET | `/api/customers/email/{email}` | — | `CustomerResponse` | No |
-| Reservations - create | POST | `/api/reservations` | `CreateReservationRequest` | `ReservationResponse` | Yes (JWT required) |
-| Reservations - by customer | GET | `/api/reservations/customer/{customerId}` | — | List of `ReservationResponse` | No |
-| Reservations - by restaurant | GET | `/api/reservations/restaurant/{restaurantId}` | — | List of `ReservationResponse` | No |
-| Cancel reservation | PUT | `/api/reservations/{id}/cancel` | — | `ReservationResponse` (cancelled) | No (but could be restricted) |
-| Auth - register | POST | `/api/auth/register` | `RegisterRequest` (`email`, `password`) | `AuthResponse` (user + `token.accessToken`) | No |
-| Auth - login | POST | `/api/auth/login` | `LoginRequest` (`email`, `password`) | `AuthResponse` (user + `token.accessToken`) | No |
+| Add table | POST | `/api/restaurants/{id}/tables` | `CreateTableRequest` | `TableInfo` | No |
+| **Opening Hours** |
+| List hours | GET | `/api/restaurants/{id}/opening-hours` | — | List of `OpeningHoursInfo` | No |
+| Add hours | POST | `/api/restaurants/{id}/opening-hours` | `OpeningHoursRequest` | `OpeningHoursInfo` | No |
+| **Availability** |
+| Check availability | GET | `/api/restaurants/{id}/availability?date=` | Optional: `numberOfGuests`, `durationMinutes` | `AvailabilityResponse` | No |
+| **Customers** |
+| Create | POST | `/api/customers` | `CreateCustomerRequest` | `CustomerResponse` | No |
+| Get by ID | GET | `/api/customers/{id}` | — | `CustomerResponse` | No |
+| Get by email | GET | `/api/customers/email/{email}` | — | `CustomerResponse` | No |
+| Search | GET | `/api/customers/search?name=` | — | List of `CustomerResponse` | No |
+| Update | PUT | `/api/customers/{id}` | `UpdateCustomerRequest` | `CustomerResponse` | No |
+| Delete | DELETE | `/api/customers/{id}` | — | 204 No Content | No |
+| **Reservations** |
+| Create | POST | `/api/reservations` | `CreateReservationRequest` | `ReservationResponse` | **Yes (JWT)** |
+| By customer | GET | `/api/reservations/customer/{customerId}` | — | List of `ReservationResponse` | No |
+| By restaurant | GET | `/api/reservations/restaurant/{restaurantId}` | — | List of `ReservationResponse` | No |
+| Cancel | PUT | `/api/reservations/{id}/cancel` | — | `ReservationResponse` (cancelled) | No |
+| **Authentication** |
+| Register | POST | `/api/auth/register` | `RegisterRequest` (`email`, `password`) | `AuthResponse` (user + `token.accessToken`) | No |
+| Login | POST | `/api/auth/login` | `LoginRequest` (`email`, `password`) | `AuthResponse` (user + `token.accessToken`) | No |
 
 Detailed request/response examples are available in `reservation-api/api-tests.http` (REST Client format).
 
