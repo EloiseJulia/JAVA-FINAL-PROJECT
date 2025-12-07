@@ -1,12 +1,17 @@
 package com.restaurant.reservation_api.controller;
 
+import com.restaurant.reservation_api.dto.response.AvailabilityResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantOpeningHours;
 import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.service.RestaurantService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -22,6 +27,17 @@ public class RestaurantController {
 
     public RestaurantController(RestaurantService restaurantService) {
         this.restaurantService = restaurantService;
+    }
+
+    /**
+     * Get all restaurants.
+     * 
+     * @return a list of all restaurant responses
+     */
+    @GetMapping
+    public ResponseEntity<List<RestaurantResponse>> getAllRestaurants() {
+        List<RestaurantResponse> restaurants = restaurantService.findAll();
+        return ResponseEntity.ok(restaurants);
     }
 
     /**
@@ -98,5 +114,54 @@ public class RestaurantController {
     public ResponseEntity<Void> deleteRestaurant(@PathVariable Long id) {
         restaurantService.deleteRestaurant(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Add opening hours to a restaurant.
+     * 
+     * @param restaurantId the restaurant ID
+     * @param openingHours the opening hours object containing day, open time, and
+     *                     close time
+     * @return the created opening hours information with HTTP 201 Created status
+     */
+    @PostMapping("/{restaurantId}/opening-hours")
+    public ResponseEntity<RestaurantResponse.OpeningHoursInfo> addOpeningHours(
+            @PathVariable Long restaurantId,
+            @RequestBody RestaurantOpeningHours openingHours) {
+        RestaurantResponse.OpeningHoursInfo info = restaurantService.addOpeningHours(restaurantId, openingHours);
+        return ResponseEntity.status(HttpStatus.CREATED).body(info);
+    }
+
+    /**
+     * List all opening hours for a restaurant.
+     * 
+     * @param restaurantId the restaurant ID
+     * @return a list of opening hours for the restaurant
+     */
+    @GetMapping("/{restaurantId}/opening-hours")
+    public ResponseEntity<List<RestaurantResponse.OpeningHoursInfo>> listOpeningHours(@PathVariable Long restaurantId) {
+        List<RestaurantResponse.OpeningHoursInfo> hours = restaurantService.listOpeningHours(restaurantId);
+        return ResponseEntity.ok(hours);
+    }
+
+    /**
+     * Get availability for a restaurant on a specific date.
+     * 
+     * @param restaurantId    the restaurant ID
+     * @param date            the date to check availability for (format:
+     *                        yyyy-MM-dd)
+     * @param numberOfGuests  optional number of guests (default: 2)
+     * @param durationMinutes optional duration in minutes (default: 120)
+     * @return availability information with available time slots
+     */
+    @GetMapping("/{restaurantId}/availability")
+    public ResponseEntity<AvailabilityResponse> getAvailability(
+            @PathVariable Long restaurantId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false, defaultValue = "2") Integer numberOfGuests,
+            @RequestParam(required = false, defaultValue = "120") Integer durationMinutes) {
+        AvailabilityResponse availability = restaurantService.getAvailability(
+                restaurantId, date, numberOfGuests, durationMinutes);
+        return ResponseEntity.ok(availability);
     }
 }
