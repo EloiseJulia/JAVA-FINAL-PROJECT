@@ -18,17 +18,36 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     
+    // Error constants
+    private static final String ERROR_RESOURCE_NOT_FOUND = "Resource not found: {}";
+    private static final String ERROR_VALIDATION = "Validation error: {}";
+    private static final String ERROR_CONFLICT = "Conflict: {}";
+    private static final String ERROR_VALIDATION_ERRORS = "Validation errors: {}";
+    private static final String ERROR_UNEXPECTED_ERROR = "Unexpected error occurred";
+    
+    private static final String ERROR_TITLE_NOT_FOUND = "Not Found";
+    private static final String ERROR_TITLE_BAD_REQUEST = "Bad Request";
+    private static final String ERROR_TITLE_CONFLICT = "Conflict";
+    private static final String ERROR_TITLE_VALIDATION_FAILED = "Validation Failed";
+    private static final String ERROR_TITLE_INTERNAL_SERVER_ERROR = "Internal Server Error";
+    
+    private static final String ERROR_MESSAGE_VALIDATION_FAILED = "Input validation failed";
+    private static final String ERROR_MESSAGE_UNEXPECTED_ERROR = "An unexpected error occurred";
+    
+    private static final String URI_PREFIX = "uri=";
+    private static final int URI_PREFIX_LENGTH = 4;
+    
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
             ResourceNotFoundException ex, WebRequest request) {
-        log.warn("Resource not found: {}", ex.getMessage());
+        log.warn(ERROR_RESOURCE_NOT_FOUND, ex.getMessage());
         
         ErrorResponse error = ErrorResponse.builder()
             .timestamp(LocalDateTime.now())
             .status(HttpStatus.NOT_FOUND.value())
-            .error("Not Found")
+            .error(ERROR_TITLE_NOT_FOUND)
             .message(ex.getMessage())
             .path(getRequestPath(request))
             .build();
@@ -39,12 +58,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
             ValidationException ex, WebRequest request) {
-        log.warn("Validation error: {}", ex.getMessage());
+        log.warn(ERROR_VALIDATION, ex.getMessage());
         
         ErrorResponse error = ErrorResponse.builder()
             .timestamp(LocalDateTime.now())
             .status(HttpStatus.BAD_REQUEST.value())
-            .error("Bad Request")
+            .error(ERROR_TITLE_BAD_REQUEST)
             .message(ex.getMessage())
             .path(getRequestPath(request))
             .build();
@@ -55,12 +74,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflictException(
             ConflictException ex, WebRequest request) {
-        log.warn("Conflict: {}", ex.getMessage());
+        log.warn(ERROR_CONFLICT, ex.getMessage());
         
         ErrorResponse error = ErrorResponse.builder()
             .timestamp(LocalDateTime.now())
             .status(HttpStatus.CONFLICT.value())
-            .error("Conflict")
+            .error(ERROR_TITLE_CONFLICT)
             .message(ex.getMessage())
             .path(getRequestPath(request))
             .build();
@@ -71,7 +90,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(
             MethodArgumentNotValidException ex, WebRequest request) {
-        log.warn("Validation errors: {}", ex.getMessage());
+        log.warn(ERROR_VALIDATION_ERRORS, ex.getMessage());
         
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
@@ -83,8 +102,8 @@ public class GlobalExceptionHandler {
         ErrorResponse error = ErrorResponse.builder()
             .timestamp(LocalDateTime.now())
             .status(HttpStatus.BAD_REQUEST.value())
-            .error("Validation Failed")
-            .message("Input validation failed")
+            .error(ERROR_TITLE_VALIDATION_FAILED)
+            .message(ERROR_MESSAGE_VALIDATION_FAILED)
             .path(getRequestPath(request))
             .validationErrors(errors)
             .build();
@@ -95,13 +114,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex, WebRequest request) {
-        log.error("Unexpected error occurred", ex);
+        log.error(ERROR_UNEXPECTED_ERROR, ex);
         
         ErrorResponse error = ErrorResponse.builder()
             .timestamp(LocalDateTime.now())
             .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-            .error("Internal Server Error")
-            .message("An unexpected error occurred")
+            .error(ERROR_TITLE_INTERNAL_SERVER_ERROR)
+            .message(ERROR_MESSAGE_UNEXPECTED_ERROR)
             .path(getRequestPath(request))
             .build();
         
@@ -110,8 +129,8 @@ public class GlobalExceptionHandler {
     
     private String getRequestPath(WebRequest request) {
         String description = request.getDescription(false);
-        if (description.startsWith("uri=")) {
-            return description.substring(4);
+        if (description.startsWith(URI_PREFIX)) {
+            return description.substring(URI_PREFIX_LENGTH);
         }
         return description;
     }
