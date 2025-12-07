@@ -7,7 +7,7 @@ A professional restaurant reservation management system built with Spring Boot, 
 - **Name:** Jacinda
 - **Student ID:** 2023905322
 
-# 
+### 
 ## 🏆 Key Features & Highlights
 ### 🔐 Robust Validation System
 - **Date Validation:** Reservations must be for future dates only
