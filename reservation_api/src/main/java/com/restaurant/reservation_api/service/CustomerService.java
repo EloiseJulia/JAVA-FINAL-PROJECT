@@ -4,7 +4,6 @@ import com.restaurant.reservation_api.exception.BusinessException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.entity.Customer;
 import com.restaurant.reservation_api.repository.CustomerRepository;
-import com.restaurant.reservation_api.util.RoleConstants;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +29,7 @@ public class CustomerService {
         customer.setPassword(passwordEncoder.encode(customer.getPassword()));
         
         if (customer.getRole() == null || customer.getRole().isEmpty()) {
-            customer.setRole(RoleConstants.USER);
+            customer.setRole("USER");
         }
         return customerRepository.save(customer);
     }

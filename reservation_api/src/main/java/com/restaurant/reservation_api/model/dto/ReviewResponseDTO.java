@@ -17,7 +17,6 @@ public class ReviewResponseDTO {
         this.comment = review.getComment();
         this.createdAt = review.getCreatedAt();
         
-        
         if (review.getCustomer() != null) {
             this.customerName = review.getCustomer().getFirstName() + " " + review.getCustomer().getLastName();
         }

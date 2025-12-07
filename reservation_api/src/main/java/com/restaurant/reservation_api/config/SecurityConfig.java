@@ -1,7 +1,6 @@
 package com.restaurant.reservation_api.config;
 
 import com.restaurant.reservation_api.service.CustomUserDetailsService;
-import com.restaurant.reservation_api.util.RoleConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -37,9 +36,11 @@ public class SecurityConfig {
                 .requestMatchers("/h2-console/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
                 .requestMatchers("/api/auth/login").permitAll()
+                
                 .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/reviews/average/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/restaurants").hasRole(RoleConstants.ADMIN)
+                .requestMatchers(HttpMethod.POST, "/api/restaurants").hasRole("ADMIN")
+                
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

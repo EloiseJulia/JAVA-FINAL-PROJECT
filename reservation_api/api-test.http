@@ -2,12 +2,11 @@
 @contentType = application/json
 
 # ==========================================
-# Phase 1: 初始化数据与权限验证 (Setup & Security)
+# Phase 1: Initialize data and verify permissions (Setup & Security)
 # ==========================================
 
-### 1.1 注册 Alice (管理员 - 用于核心业务)
-# 预期结果: 201 Created (ID: 1)
-# 关键点: 加上 "role": "ADMIN" (需要之前修改过 CustomerService 代码)
+### 1.1 Register Alice (Administrator - for Core Business)
+# Expected result: 201 Created (ID: 1)
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -20,8 +19,8 @@ Content-Type: {{contentType}}
     "role": "ADMIN"
 }
 
-### 1.2 登录 Alice 并获取 Token (全局通用)
-# 预期结果: 200 OK
+### 1.2 Login as Alice and obtain Token (globally applicable)
+# Expected result: 200 OK
 # @name loginAlice
 POST {{baseUrl}}/auth/login
 Content-Type: {{contentType}}
@@ -31,13 +30,12 @@ Content-Type: {{contentType}}
     "password": "password123"
 }
 
-### 变量：定义 authToken 为 Alice 的 Token，供后续 Phase 2-7 使用
+### Variable: Define authToken as Alice's Token for use in subsequent phases 2-7
 @authToken = {{loginAlice.response.body.token}}
 
 
-### 1.3 [新增] 注册 Bob (普通用户 - 仅用于测试权限拦截)
-# 预期结果: 201 Created (ID: 2)
-# 不传 role，默认就是 USER
+### 1.3 Register Bob (Regular user - only for testing permission interception)
+# Expected result: 201 Created (ID: 2)
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -49,7 +47,7 @@ Content-Type: {{contentType}}
     "password": "password123"
 }
 
-### 1.4 [新增] 登录 Bob 获取临时 Token
+### 1.4  Log in as Bob to obtain temporary token
 # @name loginBob
 POST {{baseUrl}}/auth/login
 Content-Type: {{contentType}}
@@ -59,13 +57,13 @@ Content-Type: {{contentType}}
     "password": "password123"
 }
 
-### 变量：提取 Bob 的 Token
+### Variable: Extract Bob's Token
 @bobToken = {{loginBob.response.body.token}}
 
 
-### 1.5 [关键测试] 验证安全性：普通用户尝试创建餐厅
-# 预期结果: 403 Forbidden
-# 只有 ADMIN 能创建，Bob 是 USER，应该被拦截
+
+### 1.5  Verify Security: Ordinary User Attempts to Create a Restaurant
+# Expected result: 403 Forbidden
 POST {{baseUrl}}/restaurants
 Authorization: Bearer {{bobToken}}
 Content-Type: {{contentType}}
@@ -79,9 +77,8 @@ Content-Type: {{contentType}}
 }
 
 
-### 1.6 正式创建餐厅 (使用 Alice/Admin)
-# 预期结果: 201 Created (ID: 1)
-# 这才是后续测试真正用到的餐厅数据
+### 1.6 Formally create a restaurant (using Alice/Admin)
+# Expected result: 201 Created (ID: 1)
 POST {{baseUrl}}/restaurants
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -97,8 +94,9 @@ Content-Type: {{contentType}}
         { "tableNumber": 2, "capacity": 2 }
     ]
 }
-### 1.7 [新增] 创建第二个餐厅 (用于测试列表返回)
-# 预期结果: 201 Created
+
+### 1.7  Create a second restaurant (To test list retrieval)
+# Expected result: 201 Created (ID: 2)
 POST {{baseUrl}}/restaurants
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -117,25 +115,25 @@ Content-Type: {{contentType}}
 
 
 # ==========================================
-# Phase 2: 核心功能测试 (Authenticated Core)
+# Phase 2: Core Functionality Tests (Authenticated Core)
 # ==========================================
 
-### 2.1 获取所有餐厅 (公开接口)
+### 2.1 Get all restaurants (Public Endpoint)
 GET {{baseUrl}}/restaurants
 
-### 2.1.1 获取单个餐厅详情
+### 2.1.1 Get single restaurant details
 GET {{baseUrl}}/restaurants/1
 
-### 2.2 获取客户详情 (需认证)
+### 2.2 Get customer details (Authenticated)
 GET {{baseUrl}}/customers/1
 Authorization: Bearer {{authToken}}
 
-### 2.2.1 获取客户历史预订
+### 2.2.1 Get customer reservation history
 GET {{baseUrl}}/customers/1/reservations
 Authorization: Bearer {{authToken}}
 
-### 2.3 创建成功预订 (需认证)
-# 预期结果: 201 Created
+### 2.3 Create successful reservation (Authenticated)
+# Expected result: 201 Created
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -147,20 +145,21 @@ Content-Type: {{contentType}}
     "guestCount": 4
 }
 
-### 2.4 查看预订详情 (需认证)
+### 2.4 View reservation details (Authenticated)
 GET {{baseUrl}}/reservations/1
 Authorization: Bearer {{authToken}}
-### 2.5 [新增] 检查特定日期的可用时间 (Check Availability)
-# 预期结果: 200 OK，返回一个时间列表 [ "12:00", "12:30", ... ]
-# 场景: 查 ID 为 1 的餐厅，在 12月25日，2人桌的空闲时间
+
+### 2.5 [New] Check availability for a specific date (Check Availability)
+# Expected result: 200 OK, returns a list of times [ "12:00", "12:30", ... ]
+# Scenario: Check restaurant ID 1, on Dec 25th, for available slots for 2 guests
 GET {{baseUrl}}/restaurants/1/availability?date=2025-12-25&guestCount=2
 
 # ==========================================
-# Phase 3: 错误场景测试 (Error Scenarios)
+# Phase 3: Error Scenario Tests
 # ==========================================
 
-### 3.1 测试：重复预订 (Double Booking)
-# 预期结果: 409 Conflict
+### 3.1 Test: Double Booking
+# Expected result: 409 Conflict
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -172,8 +171,8 @@ Content-Type: {{contentType}}
     "guestCount": 4
 }
 
-### 3.2 测试：超出容量 (Capacity Exceeded)
-# 预期结果: 409 Conflict
+### 3.2 Test: Capacity Exceeded
+# Expected result: 409 Conflict
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -185,8 +184,8 @@ Content-Type: {{contentType}}
     "guestCount": 10
 }
 
-### 3.3 测试：营业时间外 (Outside Opening Hours)
-# 预期结果: 409 Conflict
+### 3.3 Test: Outside Opening Hours
+# Expected result: 409 Conflict
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -198,8 +197,8 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 3.4 测试：过去的时间 (Past Date)
-# 预期结果: 400 Bad Request
+### 3.4 Test: Past Date
+# Expected result: 400 Bad Request
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -211,8 +210,8 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 3.5 测试：缺少必填字段 (Validation)
-# 预期结果: 400 Bad Request
+### 3.5 Test: Missing required fields (Validation)
+# Expected result: 400 Bad Request
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -224,11 +223,11 @@ Content-Type: {{contentType}}
 
 
 # ==========================================
-# Phase 4: Bonus 3 评论系统 (Review System)
+# Phase 4: Bonus 3 Review System
 # ==========================================
 
-### 4.1 错误测试：尝试评论未完成的预订
-# 预期结果: 409 Conflict
+### 4.1 Error Test: Attempt to review an incomplete reservation
+# Expected result: 409 Conflict
 POST {{baseUrl}}/reviews
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -238,17 +237,19 @@ Content-Type: {{contentType}}
     "rating": 5,
     "comment": "Too early to say!"
 }
-### 4.1.5 [新增步骤] 商家确认接单 (PENDING -> CONFIRMED)
-# 预期结果: 200 OK
+
+### 4.1.5  Merchant confirms the order (PENDING -> CONFIRMED)
+# Expected result: 200 OK
 PUT {{baseUrl}}/reservations/1/confirm
 Authorization: Bearer {{authToken}}
-### 4.2 关键步骤：将预订标记为 COMPLETED
-# 预期结果: 200 OK
+
+### 4.2 Key Step: Mark reservation as COMPLETED
+# Expected result: 200 OK
 PUT {{baseUrl}}/reservations/1/complete
 Authorization: Bearer {{authToken}}
 
-### 4.3 成功测试：评论已完成的预订
-# 预期结果: 201 Created
+### 4.3 Success Test: Review a completed reservation
+# Expected result: 201 Created
 POST {{baseUrl}}/reviews
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -259,16 +260,16 @@ Content-Type: {{contentType}}
     "comment": "Amazing service and delicious steak!"
 }
 
-### 4.4 验证：获取餐厅平均评分 (公开接口)
-# 预期结果: 200 OK (Rating: 5.0)
+### 4.4 Verify: Get restaurant average rating (Public Endpoint)
+# Expected result: 200 OK (Rating: 5.0)
 GET {{baseUrl}}/reviews/average/1
 
 # ==========================================
-# Phase 4b: 平均分逻辑增强测试 (Average Logic)
+# Phase 4b: Enhanced Average Rating Logic Test
 # ==========================================
 
-### 4.5 创建第二个预订 (为了发第二条评论)
-# 预期结果: 201 Created (ID: 3)
+### 4.5 Create second reservation (To post a second review)
+# Expected result: 201 Created (ID: 2 or 3 depending on history)
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -280,18 +281,18 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 4.5.2 [新增步骤] 商家确认接单 (PENDING -> CONFIRMED)
-# 预期结果: 200 OK
+### 4.5.2 Merchant confirms the order (PENDING -> CONFIRMED)
+# Expected result: 200 OK
 PUT {{baseUrl}}/reservations/2/confirm
 Authorization: Bearer {{authToken}}
-### 4.6 将第二个预订标记为完成
-# 预期结果: 200 OK
-# 注意：确保这里的 ID 是上面生成的 ID (通常是 3，因为 1是正常，2是取消测试用的)
+
+### 4.6 Mark second reservation as COMPLETED
+# Expected result: 200 OK
 PUT {{baseUrl}}/reservations/2/complete
 Authorization: Bearer {{authToken}}
 
-### 4.7 发布第二条评论 (打 3 分)
-# 预期结果: 201 Created
+### 4.7 Post second review (Rate 3 stars)
+# Expected result: 201 Created
 POST {{baseUrl}}/reviews
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -302,16 +303,18 @@ Content-Type: {{contentType}}
     "comment": "Food was okay, but service was slow."
 }
 
-### 4.8 [关键验证] 再次获取餐厅平均评分
-# 第一条是 5 分，第二条是 3 分
-# 预期结果: 200 OK -> 4.0
+### 4.8  Get restaurant average rating again
+# First was 5, second is 3. Average should be 4.0.
+# Expected result: 200 OK -> 4.0
 GET {{baseUrl}}/reviews/average/1
+
+
 # ==========================================
-# Phase 5: 取消流程测试 (Cancellation)
+# Phase 5: Cancellation Flow Tests
 # ==========================================
 
-### 5.1 创建一个新的临时预订 (用于测试取消)
-# 预期结果: 201 Created (生成 Reservation ID: )
+### 5.1 Create a new temporary reservation (For testing cancellation)
+# Expected result: 201 Created (Generates Reservation ID: 3)
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -323,24 +326,23 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 5.2 取消预订 (Happy Path)
-# 预期结果: 204 No Content
+### 5.2 Cancel reservation (Happy Path)
+# Expected result: 204 No Content
 DELETE {{baseUrl}}/reservations/3
 Authorization: Bearer {{authToken}}
 
-### 5.3 错误测试：取消已取消的预订
-# 预期结果: 409 Conflict
+### 5.3 Error Test: Cancel an already cancelled reservation
+# Expected result: 409 Conflict
 DELETE {{baseUrl}}/reservations/3
 Authorization: Bearer {{authToken}}
 
 
 # ==========================================
-# Phase 6: Bonus 2 安全性测试 (Security Check)
+# Phase 6: Bonus 2 Security Check
 # ==========================================
 
-### 6.1 测试保护：未登录尝试创建预订
-# 预期结果: 403 Forbidden (因为没带 Token)
-# 注意：在 JWT 模式下通常返回 403 Forbidden
+### 6.1 Test Protection: Attempt to book without login
+# Expected result: 403 Forbidden (Missing Token)
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -351,8 +353,8 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
-### 6.2 测试失败：使用错误的 Token (模拟伪造)
-# 预期结果: 403 Forbidden
+### 6.2 Test Failure: Use invalid Token (Simulate forgery)
+# Expected result: 403 Forbidden
 POST {{baseUrl}}/reservations
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.fake.token
 Content-Type: {{contentType}}
@@ -366,13 +368,13 @@ Content-Type: {{contentType}}
 
 
 # ==========================================
-# Phase 7: Bonus 4 智能餐厅测试 (Smart Logic)
+# Phase 7: Bonus 4 Smart Restaurant Logic Test
 # ==========================================
 
-### 7.1 创建测试专用餐厅 (Smart Restaurant)
-# 预期 ID: 2 (如果之前 Phase 1 运行过)
-# 只有两张桌子：Table A(4人), Table B(2人), Table C(6人)
-# ⚠️ 这里也需要 ADMIN 权限，使用 Alice 的 Token
+### 7.1 Create Test-Specific Restaurant (Smart Restaurant)
+# Expected ID: 3 (Assuming previous restaurants 1 & 2 exist)
+# Tables: Table 1(4 ppl), Table 2(2 ppl), Table 3(6 ppl)
+# ⚠️ Requires ADMIN permissions, use Alice's Token
 POST {{baseUrl}}/restaurants
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -390,8 +392,8 @@ Content-Type: {{contentType}}
     ]
 }
 
-### 7.2 注册一个新用户 (Tester)
-# 预期 ID: 3
+### 7.2 Register a new user (Tester)
+# Expected ID: 3
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -403,7 +405,7 @@ Content-Type: {{contentType}}
     "password": "password123"
 }
 
-### 7.3 [NEW] 登录新用户 (Tester) 并获取新 Token
+### 7.3  Login new user (Tester) and get new Token
 # @name loginTester
 POST {{baseUrl}}/auth/login
 Content-Type: {{contentType}}
@@ -413,20 +415,19 @@ Content-Type: {{contentType}}
     "password": "password123"
 }
 
-### 变量：提取 Tester 的 Token
+### Variable: Extract Tester's Token
 @testerToken = {{loginTester.response.body.token}}
 
 
-### 7.4 测试自动分配 (Best Fit)
-# 场景：预订 2 人。
-# 预期结果：系统应智能分配 ID为2的餐厅(Smart Place) 中的 2人桌(Table C)。
-# 注意：这里我们使用 restaurantId: 2, customerId: 2
+### 7.4 Test Automatic Allocation (Best Fit)
+# Scenario: Book for 2 people.
+# Expected Result: System should smartly assign the 2-person table in the Smart Restaurant .
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{testerToken}}
 Content-Type: {{contentType}}
 
 {
-    "customerId": 2,
+    "customerId": 3,
     "restaurantId": 3,
     "reservationTime": "2025-12-25T18:00:00",
     "guestCount": 2

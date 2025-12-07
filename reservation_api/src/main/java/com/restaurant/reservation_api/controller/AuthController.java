@@ -23,12 +23,10 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@RequestBody LoginRequestDTO loginRequest) {
-        
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
         );
 
-        
         if (authentication.isAuthenticated()) {
             String token = jwtUtils.generateToken(loginRequest.getEmail());
             return ResponseEntity.ok(new AuthResponseDTO(token));

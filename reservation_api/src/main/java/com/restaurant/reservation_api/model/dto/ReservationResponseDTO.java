@@ -17,8 +17,7 @@ public class ReservationResponseDTO {
         this.reservationTime = reservation.getReservationTime();
         this.guestCount = reservation.getGuestCount();
         this.status = reservation.getStatus().name();
-        
-        
+    
         if (reservation.getCustomer() != null) {
             this.customerName = reservation.getCustomer().getFirstName() + " " + reservation.getCustomer().getLastName();
         }
@@ -31,7 +30,7 @@ public class ReservationResponseDTO {
         }
     }
 
-    
+    // Getters
     public Long getId() { return id; }
     public LocalDateTime getReservationTime() { return reservationTime; }
     public Integer getGuestCount() { return guestCount; }
