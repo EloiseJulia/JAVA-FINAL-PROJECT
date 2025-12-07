@@ -1,0 +1,523 @@
+### ============================================
+### 餐厅预订系统 API 测试
+### ============================================
+### 
+### 测试说明：
+### 1. 本文件可以直接在 VSCode REST Client 扩展或 Postman 中使用
+### 2. 项目使用 H2 内存数据库，无需 MySQL 或其他数据库配置
+### 3. 启动应用后直接执行测试即可（数据会在应用运行时保存在内存中）
+### 
+### 基础配置
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### 数据库信息（如需查看数据，可访问 H2 控制台）：
+### H2控制台：http://localhost:8080/h2-console
+### JDBC URL: jdbc:h2:mem:restaurantdb
+### 用户名: sa
+### 密码: (空)
+
+### ============================================
+### 1. 正常场景测试
+### ============================================
+### 注意：测试时请按照顺序执行，先创建餐厅和桌子，再创建顾客和预订
+
+### TC-001: 创建餐厅 - 美味餐厅
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "美味餐厅",
+  "address": "北京市朝阳区123号",
+  "phone": "010-12345678",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### TC-002: 创建餐厅 - 精品餐厅
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "精品餐厅",
+  "address": "上海市浦东新区456号",
+  "phone": "021-87654321",
+  "openingTime": "11:00",
+  "closingTime": "21:30"
+}
+
+### TC-003: 为餐厅 1 创建桌子 - T01 (4人桌)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T01",
+  "capacity": 4
+}
+
+### TC-004: 为餐厅 1 创建桌子 - T02 (5人桌)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T02",
+  "capacity": 5
+}
+
+### TC-005: 为餐厅 1 创建桌子 - T03 (2人桌)
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T03",
+  "capacity": 2
+}
+
+### TC-006: 为餐厅 2 创建桌子 - T01 (6人桌)
+POST {{baseUrl}}/api/restaurants/2/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T01",
+  "capacity": 6
+}
+
+### TC-007: 获取所有餐厅
+GET {{baseUrl}}/api/restaurants
+
+### TC-008: 获取餐厅详情（ID 为 2）
+GET {{baseUrl}}/api/restaurants/2
+
+### TC-009: 获取餐厅 1 的所有桌子
+GET {{baseUrl}}/api/restaurants/1/tables
+
+### TC-010: 注册顾客 - 张三
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "张三",
+  "email": "zhangsan@example.com",
+  "phone": "13800138000"
+}
+
+### TC-011: 注册顾客 - 李四
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "李四",
+  "email": "lisi@example.com",
+  "phone": "13900139000"
+}
+
+### TC-012: 获取顾客详情（ID 为 1）
+GET {{baseUrl}}/api/customers/1
+
+### TC-013: 检查餐厅 1 在 2025-12-10 的可用性
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-10
+
+### TC-014: 创建预订 - 成功场景
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-10",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4
+}
+
+### TC-015: 获取预订详情（ID 为 1）
+GET {{baseUrl}}/api/reservations/1
+
+### TC-016: 获取顾客 1 的预订历史
+GET {{baseUrl}}/api/customers/1/reservations
+
+### TC-017: 取消预订（ID 为 1）
+DELETE {{baseUrl}}/api/reservations/1
+
+### ============================================
+### 2. 业务规则违反测试
+### ============================================
+
+### TC-101: 重复预订同一桌子/时间（应该失败 - 409 Conflict）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 2,
+  "reservationDate": "2025-12-10",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-102: 预订过去的时间（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2020-01-01",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-103: 客人数量超过桌子容量（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "reservationTime": "19:00",
+  "numberOfGuests": 5
+}
+
+### TC-104: 在营业时间外预订（应该失败 - 太早，400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "reservationTime": "10:00",
+  "numberOfGuests": 2
+}
+
+### TC-105: 在营业时间外预订（应该失败 - 太晚，400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "reservationTime": "23:00",
+  "numberOfGuests": 2
+}
+
+### TC-106: 取消已取消的预订（应该失败 - 409 Conflict）
+DELETE {{baseUrl}}/api/reservations/1
+
+### ============================================
+### 3. 输入验证测试
+### ============================================
+
+### TC-201: 创建餐厅 - 缺少必填字段（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "测试餐厅",
+  "phone": "010-12345678"
+}
+
+### TC-202: 创建餐厅 - 电话号码格式无效（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "测试餐厅",
+  "address": "测试地址",
+  "phone": "invalid-phone",
+  "openingTime": "12:00",
+  "closingTime": "22:00"
+}
+
+### TC-203: 创建桌子 - 容量超出范围（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T99",
+  "capacity": 25
+}
+
+### TC-204: 创建桌子 - 容量为0（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T99",
+  "capacity": 0
+}
+
+### TC-205: 为不存在的餐厅创建桌子（应该失败 - 404 Not Found）
+POST {{baseUrl}}/api/restaurants/999/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": "T99",
+  "capacity": 4
+}
+
+### TC-206: 邮箱格式无效（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "王五",
+  "email": "invalid-email",
+  "phone": "13700137000"
+}
+
+### TC-207: 缺少必填字段（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "王五",
+  "phone": "13700137000"
+}
+
+### TC-208: 日期格式无效（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "invalid-date",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-209: 客人数量为负数（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-13",
+  "reservationTime": "18:00",
+  "numberOfGuests": -1
+}
+
+### TC-210: 客人数量为0（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-13",
+  "reservationTime": "18:00",
+  "numberOfGuests": 0
+}
+
+### TC-211: ID为负数（应该失败 - 400 Bad Request）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": -1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-13",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### ============================================
+### 4. 资源不存在测试
+### ============================================
+
+### TC-301: 查询不存在的餐厅（应该返回 404）
+GET {{baseUrl}}/api/restaurants/999
+
+### TC-302: 查询不存在的预订（应该返回 404）
+GET {{baseUrl}}/api/reservations/999
+
+### TC-303: 查询不存在的顾客（应该返回 404）
+GET {{baseUrl}}/api/customers/999
+
+### TC-304: 为不存在的桌子创建预订（应该返回 404）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 999,
+  "customerId": 1,
+  "reservationDate": "2025-12-14",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-305: 为不存在的顾客创建预订（应该返回 404）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 999,
+  "reservationDate": "2025-12-14",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### TC-306: 为不存在的餐厅创建预订（应该返回 404）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 999,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-14",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2
+}
+
+### ============================================
+### 5. 边界条件测试
+### ============================================
+
+### TC-401: 在营业开始时间预订（应该成功）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2025-12-15",
+  "reservationTime": "12:00",
+  "numberOfGuests": 4
+}
+
+### TC-402: 在营业结束时间前预订（应该成功，假设营业到22:00）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 2,
+  "reservationDate": "2025-12-15",
+  "reservationTime": "20:00",
+  "numberOfGuests": 3
+}
+
+### TC-403: 客人数量等于桌子容量（应该成功）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 3,
+  "customerId": 1,
+  "reservationDate": "2025-12-16",
+  "reservationTime": "19:00",
+  "numberOfGuests": 2
+}
+
+### TC-404: 重复邮箱注册（应该失败 - 409 Conflict）
+POST {{baseUrl}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "张三2",
+  "email": "zhangsan@example.com",
+  "phone": "13800138999"
+}
+
+### ============================================
+### 6. 综合场景测试
+### ============================================
+
+### TC-501: 多顾客同时预订不同桌子（同一时间不同桌子）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-17",
+  "reservationTime": "18:00",
+  "numberOfGuests": 4
+}
+
+###
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 2,
+  "reservationDate": "2025-12-17",
+  "reservationTime": "18:00",
+  "numberOfGuests": 5
+}
+
+### TC-502: 同一顾客多次预订（不同时间）
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-18",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2
+}
+
+###
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2025-12-18",
+  "reservationTime": "14:00",
+  "numberOfGuests": 4
+}
+
+### TC-503: 完整预订流程测试
+# 1. 检查可用性
+GET {{baseUrl}}/api/restaurants/1/availability?date=2025-12-19
+
+# 2. 创建预订
+POST {{baseUrl}}/api/reservations
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-19",
+  "reservationTime": "18:00",
+  "numberOfGuests": 3
+}
+
+# 3. 查看预订详情（替换为实际预订ID）
+GET {{baseUrl}}/api/reservations/1
+
+# 4. 查看顾客预订历史
+GET {{baseUrl}}/api/customers/1/reservations
+
+# 5. 取消预订（替换为实际预订ID）
+DELETE {{baseUrl}}/api/reservations/1
+
