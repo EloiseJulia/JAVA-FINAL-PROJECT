@@ -26,17 +26,14 @@ public class TableService {
     private RestaurantRepository restaurantRepository;
 
     public RestaurantTable createTable(CreateTableRequest request) {
-        // Check if restaurant exists
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new RestaurantNotFoundException());
 
-        // Check if table number already exists in this restaurant
         if (tableRepository.findByRestaurantIdAndTableNumber(request.getRestaurantId(), request.getTableNumber())
                 .isPresent()) {
             throw new InvalidReservationException("Table number already exists in this restaurant");
         }
 
-        // Create new table
         RestaurantTable table = new RestaurantTable();
         table.setTableNumber(request.getTableNumber());
         table.setCapacity(request.getCapacity());
@@ -65,11 +62,9 @@ public class TableService {
         RestaurantTable table = tableRepository.findById(id)
                 .orElseThrow(() -> new TableNotFoundException());
 
-        // Check if restaurant exists
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new RestaurantNotFoundException());
 
-        // Update table properties
         table.setTableNumber(request.getTableNumber());
         table.setCapacity(request.getCapacity());
         table.setRestaurant(restaurant);

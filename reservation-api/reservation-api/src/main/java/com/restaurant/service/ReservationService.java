@@ -72,7 +72,6 @@ public class ReservationService {
             }
         }
 
-        // Create reservation
         Reservation reservation = new Reservation();
         reservation.setReservationDate(request.getReservationDate());
         reservation.setStartTime(request.getStartTime());
