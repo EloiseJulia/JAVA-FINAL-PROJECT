@@ -1,8 +1,14 @@
 package com.restaurant.dto.request;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
 public class UpdateTableRequest {
+    @Min(1)
     private int tableNumber;
+    @Min(1)
     private int capacity;
+    @NotNull
     private Long restaurantId;
 
     public UpdateTableRequest() {
