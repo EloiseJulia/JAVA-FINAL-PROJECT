@@ -1,0 +1,271 @@
+@baseUrl = http://localhost:8080/api
+@contentType = application/json
+
+### ============================================
+### 1. RESTAURANT OPERATIONS
+### ============================================
+
+### Create Restaurant
+POST {{baseUrl}}/restaurants
+Content-Type: {{contentType}}
+
+{
+  "name": "Fine Dining Restaurant",
+  "address": "123 Main Street, Shanghai",
+  "phone": "+8613812345678",
+  "openingTime": "11:00",
+  "closingTime": "22:00"
+}
+
+### Get Restaurant by ID
+GET {{baseUrl}}/restaurants/1
+
+### Get All Restaurants
+GET {{baseUrl}}/restaurants
+
+### Add Table to Restaurant
+POST {{baseUrl}}/restaurants/1/tables
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": 1,
+  "capacity": 4,
+  "restaurantId": 1
+}
+
+### Get Restaurant Tables
+GET {{baseUrl}}/restaurants/1/tables
+
+### ============================================
+### 2. CUSTOMER OPERATIONS
+### ============================================
+
+### Register Customer
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "Zhang Wei",
+  "email": "zhangwei@example.com",
+  "phone": "+8613901234567"
+}
+
+### Get Customer by ID
+GET {{baseUrl}}/customers/1
+
+### Get Customer by Email
+GET {{baseUrl}}/customers/email/zhangwei@example.com
+
+### Get All Customers
+GET {{baseUrl}}/customers
+
+### ============================================
+### 3. AVAILABILITY CHECKING
+### ============================================
+
+### Check Availability
+POST {{baseUrl}}/reservations/availability
+Content-Type: {{contentType}}
+
+{
+  "restaurantId": 1,
+  "date": "2025-12-30",
+  "numberOfGuests": 2
+}
+
+### ============================================
+### 4. RESERVATION OPERATIONS (Happy Path)
+### ============================================
+
+### Create Reservation (Success)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Get Reservation by ID
+GET {{baseUrl}}/reservations/1
+
+### Get Customer Reservations
+GET {{baseUrl}}/reservations/customer/1
+
+### Confirm Reservation
+PUT {{baseUrl}}/reservations/1/confirm
+
+### Cancel Reservation
+DELETE {{baseUrl}}/reservations/1
+
+### ============================================
+### 5. ERROR SCENARIOS (Business Rule Violations)
+### ============================================
+
+### ERROR: Double Booking
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ERROR: Exceed Table Capacity
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "19:00",
+  "numberOfGuests": 6,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ERROR: Past Date Reservation
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2020-01-01",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ERROR: Outside Opening Hours
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "23:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ERROR: Cancel Completed Reservation (setup needed)
+# First create and complete a reservation
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+PUT {{baseUrl}}/reservations/2/confirm
+PUT {{baseUrl}}/reservations/2/complete
+
+# Then try to cancel (should fail)
+DELETE {{baseUrl}}/reservations/2
+
+### ============================================
+### 6. VALIDATION ERROR SCENARIOS
+### ============================================
+
+### ERROR: Missing Required Fields
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "18:00"
+}
+
+### ERROR: Invalid Email Format
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "Test User",
+  "email": "not-an-email",
+  "phone": "+861234567890"
+}
+
+### ERROR: Invalid Phone Number
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "phone": "123"
+}
+
+### ERROR: Negative Number of Guests
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "18:00",
+  "numberOfGuests": -1,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ============================================
+### 7. NOT FOUND SCENARIOS
+### ============================================
+
+### ERROR: Restaurant Not Found
+GET {{baseUrl}}/restaurants/999
+
+### ERROR: Customer Not Found
+GET {{baseUrl}}/customers/999
+
+### ERROR: Reservation Not Found
+GET {{baseUrl}}/reservations/999
+
+### ERROR: Table Not Found
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-30",
+  "reservationTime": "18:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 999
+}
+
+### ============================================
+### 8. DOUBLE BOOKING TEST (Final Business Rule)
+### ============================================
+
+### Create first reservation
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-09",
+  "reservationTime": "19:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Try to create second reservation at same time (should fail)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "reservationDate": "2025-12-09",
+  "reservationTime": "19:00",
+  "numberOfGuests": 3,
+  "customerId": 1,
+  "tableId": 1
+}
