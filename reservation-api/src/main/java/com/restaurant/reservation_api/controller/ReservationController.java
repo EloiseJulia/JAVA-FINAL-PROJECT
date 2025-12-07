@@ -39,7 +39,7 @@ public class ReservationController {
     // View reservation details - GET /api/reservations/{id}
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
-        return ResponseEntity.ok(reservationService.getCustomerById(id));
+        return ResponseEntity.ok(reservationService.getReservationById(id));
     }
 
     // Cancel a reservation - PUT /api/reservations/{id}/cancel

@@ -1,12 +1,16 @@
 package com.restaurant.reservation_api.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
+import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
+import com.restaurant.reservation_api.dto.response.TableResponse;
 import com.restaurant.reservation_api.exception.ConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.CustomerModel;
@@ -16,11 +20,9 @@ import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.TableRepository;
 
-import io.micrometer.core.instrument.config.validate.ValidationException;
-
 @Service
 public class ReservationService {
-    private final ReservationRepository repository;
+    private final ReservationRepository reservationRepository;
     private final TableRepository tableRepository;
     private final CustomerRepository customerRepository;
 
@@ -35,7 +37,7 @@ public class ReservationService {
     // Create reservation
     public ReservationResponse createReservation(CreateReservationRequest request) {
         // Validate reservation date (cannot be past date)
-        if (request.getReserveDate().isBefore(LocalDate.now())) {
+        if (request.getDate().isBefore(LocalDate.now())) {
             throw new ValidationException("Reservation date cannot be in the past");
         }
 
@@ -55,19 +57,19 @@ public class ReservationService {
         }
 
         // Validate table availability (same date)
-        List<Reservation> existingReservations = reservationRepository.findByTableIdAndReserveDate(table.getId(),
-                request.getReserveDate());
+        List<ReservationModel> existingReservations = reservationRepository.findBytableIdAndReserveDate(table.getId(),
+                request.getDate());
         if (!existingReservations.isEmpty()) {
             throw new ConflictException(
-                    "Table " + table.getTableNumber() + " is already reserved on " + request.getReserveDate());
+                    "Table " + table.getTableNumber() + " is already reserved on " + request.getDate());
         }
 
         // Convert DTO to entity
-        ReservationModel reservation = new Reservation();
-        reservation.setReserveDate(request.getReserveDate());
-        reservation.setReserveTime(request.getReserveTime());
+        ReservationModel reservation = new ReservationModel();
+        reservation.setDate(request.getDate());
+        reservation.setTime(request.getTime());
         reservation.setGuestCount(request.getGuestCount());
-        reservation.setStatus(Reservation.ReservationStatus.PENDING); // Default status: PENDING
+        reservation.setStatus(ReservationModel.ReservationStatus.PENDING); // Default status: PENDING
         reservation.setTable(table);
         reservation.setCustomer(customer);
 
@@ -109,7 +111,8 @@ public class ReservationService {
             throw new ResourceNotFoundException("Customer with ID " + customerId + " not found");
         }
         // Get all reservations of the customer (sorted by date descending)
-        List<ReservationModel> reservations = reservationRepository.findByCustomerIdOrderByReserveDateDesc(customerId);
+        List<ReservationModel> reservations = reservationRepository
+                .findByCustomerIdOrderByReservationDateDesc(customerId);
         return reservations.stream()
                 .map(this::toReservationResponse)
                 .collect(Collectors.toList());
@@ -118,10 +121,9 @@ public class ReservationService {
     private ReservationResponse toReservationResponse(ReservationModel reservation) {
         ReservationResponse response = new ReservationResponse();
         response.setId(reservation.getId());
-        response.setReserveDate(reservation.getReserveDate());
-        response.setReserveTime(reservation.getReserveTime());
+        response.setDate(reservation.getDate());
+        response.setTime(reservation.getTime());
         response.setGuestCount(reservation.getGuestCount());
-        response.setStatus(reservation.getStatus().name());
 
         // Populate table information
         TableResponse tableResponse = new TableResponse();
@@ -134,7 +136,6 @@ public class ReservationService {
         CustomerResponse customerResponse = new CustomerResponse();
         customerResponse.setId(reservation.getCustomer().getId());
         customerResponse.setName(reservation.getCustomer().getName());
-        customerResponse.setPhone(reservation.getCustomer().getPhone());
         response.setCustomer(customerResponse);
 
         return response;
