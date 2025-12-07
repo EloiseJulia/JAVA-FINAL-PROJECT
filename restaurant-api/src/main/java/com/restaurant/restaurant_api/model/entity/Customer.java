@@ -3,6 +3,7 @@ package com.restaurant.restaurant_api.model.entity;
 import com.restaurant.restaurant_api.model.enums.UserRole;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +29,12 @@ public class Customer {
     @Enumerated(EnumType.STRING)
     private UserRole role = UserRole.CUSTOMER;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Reservation> reservations = new ArrayList<>();
 
@@ -44,9 +51,12 @@ public class Customer {
         this.phone = phone;
         this.password = password;
         this.role = role;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
-    // Getters & Setters
+    // ==================== GETTERS & SETTERS ====================
+
     public Long getId() {
         return id;
     }
@@ -57,6 +67,7 @@ public class Customer {
 
     public void setFirstName(String firstName) {
         this.firstName = firstName;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public String getLastName() {
@@ -65,6 +76,7 @@ public class Customer {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public String getEmail() {
@@ -73,6 +85,7 @@ public class Customer {
 
     public void setEmail(String email) {
         this.email = email;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public String getPhone() {
@@ -81,6 +94,7 @@ public class Customer {
 
     public void setPhone(String phone) {
         this.phone = phone;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public String getPassword() {
@@ -89,6 +103,7 @@ public class Customer {
 
     public void setPassword(String password) {
         this.password = password;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public UserRole getRole() {
@@ -97,6 +112,23 @@ public class Customer {
 
     public void setRole(UserRole role) {
         this.role = role;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     public List<Reservation> getReservations() {
@@ -107,7 +139,70 @@ public class Customer {
         return reviews;
     }
 
+    // ==================== HELPER METHODS ====================
+
     public String getFullName() {
         return firstName + " " + lastName;
+    }
+
+    /**
+     * Add reservation to customer
+     */
+    public void addReservation(Reservation reservation) {
+        reservations.add(reservation);
+        reservation.setCustomer(this);
+    }
+
+    /**
+     * Add review to customer
+     */
+    public void addReview(Review review) {
+        reviews.add(review);
+        review.setCustomer(this);
+    }
+
+    /**
+     * Check if customer has any active reservations
+     */
+    public boolean hasActiveReservations() {
+        if (reservations == null || reservations.isEmpty()) {
+            return false;
+        }
+        // Assuming Reservation has getStatus() method
+        return reservations.stream()
+                .anyMatch(reservation -> reservation.getStatus() != null &&
+                        !reservation.getStatus().name().equals("CANCELLED"));
+    }
+
+    // ==================== LIFECYCLE METHODS ====================
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.updatedAt == null) {
+            this.updatedAt = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    // ==================== TO STRING ====================
+
+    @Override
+    public String toString() {
+        return "Customer{" +
+                "id=" + id +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", email='" + email + '\'' +
+                ", role=" + role +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                '}';
     }
 }
