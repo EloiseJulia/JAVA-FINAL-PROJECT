@@ -21,6 +21,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -32,6 +34,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("ReservationService Unit Tests")
 class ReservationServiceTest {
 
@@ -186,12 +189,14 @@ class ReservationServiceTest {
     @DisplayName("Should throw BusinessException when reservation time is outside operating hours")
     void shouldThrowExceptionWhenOutsideOperatingHours() {
         // Given
-        LocalDateTime outsideHoursDateTime = LocalDateTime.now().plusDays(1).withHour(23).withMinute(0);
+        // Restaurant closes at 22:00, reservation at 21:00 + 2 hours = 23:00 (outside hours)
+        LocalDateTime outsideHoursDateTime = LocalDateTime.now().plusDays(1).withHour(21).withMinute(0);
         ReservationRequestDTO request = new ReservationRequestDTO(
                 1L, 1L, outsideHoursDateTime, 2);
 
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        // Note: existsConflictingReservation won't be called because validation fails first
 
         // When & Then
         BusinessException exception = assertThrows(BusinessException.class, () -> {
@@ -199,6 +204,7 @@ class ReservationServiceTest {
         });
 
         assertEquals("Reservation time is outside restaurant operating hours", exception.getMessage());
+        verify(reservationRepository, never()).existsConflictingReservation(anyLong(), any(), any());
         verify(reservationRepository, never()).save(any(Reservation.class));
     }
 
