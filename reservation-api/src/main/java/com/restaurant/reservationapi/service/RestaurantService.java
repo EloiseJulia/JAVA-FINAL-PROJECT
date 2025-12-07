@@ -177,6 +177,11 @@ public class RestaurantService {
             if (isSlotAvailable(table.getId(), date, currentTime)) {
                 slots.add(currentTime.toString());
             }
+            
+            // Check if adding hours would exceed 24 hours (wrap around midnight)
+            if (currentTime.getHour() + RESERVATION_DURATION_HOURS >= 24) {
+                break;
+            }
             currentTime = currentTime.plusHours(RESERVATION_DURATION_HOURS);
         }
 
@@ -186,7 +191,13 @@ public class RestaurantService {
     private boolean isWithinOperatingHours(
             LocalTime slotTime, 
             LocalTime closingTime) {
-        return !slotTime.plusHours(RESERVATION_DURATION_HOURS).isAfter(closingTime);
+        // Check if adding hours would exceed 24 hours (wrap around midnight)
+        if (slotTime.getHour() + RESERVATION_DURATION_HOURS >= 24) {
+            return false;
+        }
+        
+        LocalTime slotEndTime = slotTime.plusHours(RESERVATION_DURATION_HOURS);
+        return !slotEndTime.isAfter(closingTime);
     }
 
     private boolean isSlotAvailable(
