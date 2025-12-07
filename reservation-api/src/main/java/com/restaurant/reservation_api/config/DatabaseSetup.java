@@ -41,8 +41,8 @@ public class DatabaseSetup {
                         LocalTime.of(10, 0),
                         LocalTime.of(20, 0));
 
-                restaurant2.addDiningTable(new DiningTable(101, 4, restaurant2)); // Table #101
-                restaurant2.addDiningTable(new DiningTable(102, 4, restaurant2)); // Table #102
+                restaurant2.addDiningTable(new DiningTable(101, 4, restaurant2));
+                restaurant2.addDiningTable(new DiningTable(102, 4, restaurant2));
 
                 restaurantRepository.save(restaurant2);
 
