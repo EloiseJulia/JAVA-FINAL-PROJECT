@@ -121,5 +121,85 @@ class ReservationServiceTest {
         assertEquals(2, result.numGuests());
         verify(reservationRepository).save(any(Reservation.class));
     }
+
+    @Test
+    @DisplayName("Should throw BusinessException when table is already booked")
+    void shouldThrowExceptionWhenTableAlreadyBooked() {
+        // Given
+        ReservationRequestDTO request = new ReservationRequestDTO(
+                1L, 1L, futureDateTime, 2);
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(reservationRepository.existsConflictingReservation(anyLong(), any(), any()))
+                .thenReturn(true);
+
+        // When & Then
+        BusinessException exception = assertThrows(BusinessException.class, () -> {
+            reservationService.createReservation(request);
+        });
+
+        assertEquals("Table is already booked for the requested time", exception.getMessage());
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when number of guests exceeds table capacity")
+    void shouldThrowExceptionWhenCapacityExceeded() {
+        // Given
+        ReservationRequestDTO request = new ReservationRequestDTO(
+                1L, 1L, futureDateTime, 10); // 10 guests, but table capacity is 4
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        // When & Then
+        BusinessException exception = assertThrows(BusinessException.class, () -> {
+            reservationService.createReservation(request);
+        });
+
+        assertEquals("Number of guests exceeds table capacity", exception.getMessage());
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when reservation time is in the past")
+    void shouldThrowExceptionWhenReservationTimeInPast() {
+        // Given
+        LocalDateTime pastDateTime = LocalDateTime.now().minusHours(1);
+        ReservationRequestDTO request = new ReservationRequestDTO(
+                1L, 1L, pastDateTime, 2);
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        // When & Then
+        BusinessException exception = assertThrows(BusinessException.class, () -> {
+            reservationService.createReservation(request);
+        });
+
+        assertEquals("Reservation time must be in the future", exception.getMessage());
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when reservation time is outside operating hours")
+    void shouldThrowExceptionWhenOutsideOperatingHours() {
+        // Given
+        LocalDateTime outsideHoursDateTime = LocalDateTime.now().plusDays(1).withHour(23).withMinute(0);
+        ReservationRequestDTO request = new ReservationRequestDTO(
+                1L, 1L, outsideHoursDateTime, 2);
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        // When & Then
+        BusinessException exception = assertThrows(BusinessException.class, () -> {
+            reservationService.createReservation(request);
+        });
+
+        assertEquals("Reservation time is outside restaurant operating hours", exception.getMessage());
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
 }
 
