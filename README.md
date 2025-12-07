@@ -219,7 +219,7 @@ src/main/java/com/restaurant/
 ├── config/ # Configuration
 │ └── DataInitializer.java
 └── ReservationApiApplication.java
-
+``` 
 
 ## Database Schema
 
