@@ -9,6 +9,7 @@ import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
+import com.restaurant.reservation_api.repository.RestaurantOpeningHoursRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,8 @@ public class ReservationServiceTest {
     private CustomerRepository customerRepository;
     @Mock
     private RestaurantRepository restaurantRepository;
+    @Mock
+    private RestaurantOpeningHoursRepository openingHoursRepository;
     @Mock
     private AvailabilityService availabilityService;
 
