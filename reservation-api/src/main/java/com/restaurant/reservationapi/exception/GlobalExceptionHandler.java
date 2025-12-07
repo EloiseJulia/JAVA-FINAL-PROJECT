@@ -16,6 +16,12 @@ public class GlobalExceptionHandler {
                 .body(new ProblemDetails(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ProblemDetails> handleResourceNotFound(ResourceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ProblemDetails(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetails> handleValidationException(MethodArgumentNotValidException ex) {
         var message = ex.getBindingResult().getFieldErrors().stream()

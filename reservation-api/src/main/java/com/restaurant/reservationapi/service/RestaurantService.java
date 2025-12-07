@@ -2,6 +2,7 @@ package com.restaurant.reservationapi.service;
 
 import com.restaurant.reservationapi.dto.response.RestaurantResponseDTO;
 import com.restaurant.reservationapi.dto.response.TableSummaryDTO;
+import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Restaurant;
 import com.restaurant.reservationapi.model.RestaurantTable;
 import com.restaurant.reservationapi.repository.RestaurantRepository;
@@ -21,6 +22,13 @@ public class RestaurantService {
         return restaurantRepository.findAll().stream()
                 .map(this::toRestaurantResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public RestaurantResponseDTO getRestaurant(Long id) {
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + id));
+        return toRestaurantResponse(restaurant);
     }
 
     private RestaurantResponseDTO toRestaurantResponse(Restaurant restaurant) {
