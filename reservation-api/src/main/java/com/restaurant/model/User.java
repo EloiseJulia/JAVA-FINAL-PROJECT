@@ -44,6 +44,7 @@ public class User {
     @JoinColumn(name = "restaurant_id")
     private Restaurant restaurant;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean enabled = true;
 }
