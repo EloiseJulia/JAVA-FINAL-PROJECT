@@ -71,7 +71,7 @@ public class DataInitializer implements CommandLineRunner {
                 customerRepository.saveAll(List.of(c1, c2));
 
                 Reservation res1 = new Reservation(
-                                LocalDate.now().plusDays(1),
+                                LocalDate.now().minusDays(1),
                                 LocalTime.of(18, 30),
                                 4,
                                 ReservationStatus.CONFIRMED,

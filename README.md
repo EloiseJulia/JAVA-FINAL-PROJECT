@@ -44,14 +44,17 @@ This project allows customers to browse restaurants, check real-time table avail
    ```bash
    git clone git@gitee.com:professor_baptiste/java-final-project.git
    cd java-final-project
+   ```
 
 2. **Navigate to the project folder:**
    ```bash
     cd reservation-api
+    ```
 
 3. **Run the application:**
     ```bash
     mvn spring-boot:run
+    ```
 
 4. **Access the API:**  
 - Base URL: http://localhost:8080

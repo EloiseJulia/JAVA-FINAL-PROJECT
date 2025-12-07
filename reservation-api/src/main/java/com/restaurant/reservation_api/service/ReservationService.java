@@ -51,6 +51,11 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         AppConstants.RESTAURANT_NOT_FOUND + request.getRestaurantId()));
 
+        if (request.getReservationDate().equals(LocalDate.now()) &&
+                request.getStartTime().isBefore(LocalTime.now())) {
+            throw new BadRequestException("Cannot create a reservation in the past time.");
+        }
+
         validateRestaurantHours(restaurant, request.getStartTime());
 
         RestaurantTable selectedTable = findAvailableTable(restaurant, request);
@@ -92,9 +97,12 @@ public class ReservationService {
     }
 
     private void validateRestaurantHours(Restaurant restaurant, LocalTime reqTime) {
-        if (reqTime.isBefore(restaurant.getOpeningTime()) || reqTime.isAfter(restaurant.getClosingTime())) {
-            throw new BadRequestException("Reservation time is outside opening hours ("
-                    + restaurant.getOpeningTime() + " - " + restaurant.getClosingTime() + ")");
+        LocalTime lastSeatingTime = restaurant.getClosingTime().minusHours(AppConstants.DINING_DURATION_HOURS);
+
+        if (reqTime.isBefore(restaurant.getOpeningTime()) || reqTime.isAfter(lastSeatingTime)) {
+            throw new BadRequestException("Reservation time must be between "
+                    + restaurant.getOpeningTime() + " and " + lastSeatingTime
+                    + ". (Restaurant closes at " + restaurant.getClosingTime() + ")");
         }
     }
 

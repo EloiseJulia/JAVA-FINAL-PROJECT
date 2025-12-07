@@ -19,15 +19,15 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        // 1. 查找用户 (我们用 email 作为用户名)
         Customer customer = customerRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
-        // 2. 转换为 Spring Security 的 User 对象
+        String roleName = customer.getRole().replace("ROLE_", "");
+
         return User.builder()
                 .username(customer.getEmail())
-                .password(customer.getPassword()) // 这里取出来的应该是加密后的密码
-                .roles("USER") // 暂时硬编码为 USER 角色
+                .password(customer.getPassword())
+                .roles(roleName)
                 .build();
     }
 }

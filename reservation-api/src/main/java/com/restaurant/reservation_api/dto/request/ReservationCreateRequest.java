@@ -1,6 +1,6 @@
 package com.restaurant.reservation_api.dto.request;
 
-import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -15,7 +15,7 @@ public class ReservationCreateRequest {
     private Long restaurantId;
 
     @NotNull(message = "Date is required")
-    @Future(message = "Reservation date must be in the future")
+    @FutureOrPresent(message = "Reservation date must be in the future")
     private LocalDate reservationDate;
 
     @NotNull(message = "Start time is required")

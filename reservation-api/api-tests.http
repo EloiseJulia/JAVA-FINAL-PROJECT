@@ -1,7 +1,6 @@
 @baseUrl = http://localhost:8080
 # 👇 Paste the token obtained from login here (without quotes)
-@authToken = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc2NTAzMTE0NSwiZXhwIjoxNzY1MDY3MTQ1fQ.ptKlRWbrs-HxNnjHclZvLDM04iZRj05Ac6kAQj9xoKw
-
+@authToken = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc2NTA5NDI1OCwiZXhwIjoxNzY1MTMwMjU4fQ.TEl3PueTk7rYOSd2g_wJYcjfXv2zmoLsHQqiwqci29Y
 # ==========================================
 # 0. Authentication (First Step Required!)
 # ==========================================
@@ -86,8 +85,7 @@ Authorization: Bearer {{authToken}}
 # ==========================================
 
 ### 3.1 Double Booking Test
-# Scenario: Trying to book the same table at the same time again
-# Expect: 409 Conflict
+# in fact,the result is success because the system choose T3 automatically
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{authToken}}

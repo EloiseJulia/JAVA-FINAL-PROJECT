@@ -1,17 +1,49 @@
+HELP.md
 target/
-*.class
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
 *.jar
 *.war
-bin/
+*.ear
+*.zip
+*.tar.gz
+*.rar
 
-.vscode/
-.idea/
-*.iml
-.settings/
+!mvnw
+!mvnw.cmd
+!.mvn/wrapper/maven-wrapper.jar
+
+### STS ###
+.apt_generated
 .classpath
+.factorypath
 .project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+### VS Code ###
+.vscode/
 
 .DS_Store
 Thumbs.db
-
 *.log
+
+*.db
+.env

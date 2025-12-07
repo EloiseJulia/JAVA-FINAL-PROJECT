@@ -49,7 +49,8 @@ public class ReviewService {
 
         boolean hasVisited = reservationRepository.findByCustomerId(customer.getId()).stream()
                 .anyMatch(r -> r.getTable().getRestaurant().getId().equals(restaurant.getId())
-                        && r.getStatus() == ReservationStatus.CONFIRMED);
+                        && r.getStatus() == ReservationStatus.CONFIRMED
+                        && !r.getReservationDate().isAfter(java.time.LocalDate.now()));
 
         if (!hasVisited) {
             throw new BadRequestException("You can only review restaurants you have visited (Confirmed Reservation).");

@@ -2,6 +2,7 @@ package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.service.RestaurantService;
+import com.restaurant.reservation_api.service.ReservationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +13,7 @@ import java.util.List;
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
-    private final com.restaurant.reservation_api.service.ReservationService reservationService;
+    private final ReservationService reservationService;
 
     public RestaurantController(RestaurantService restaurantService,
             com.restaurant.reservation_api.service.ReservationService reservationService) {
