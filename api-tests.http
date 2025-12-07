@@ -1,0 +1,116 @@
+
+### Register Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "phone": "555-555-5678",
+  "email": "alice@example.com"
+}
+
+### Get Customer
+GET http://localhost:8080/api/customers/1
+
+### Get All Restaurants
+GET http://localhost:8080/api/restaurants
+
+### Get Restaurant Details
+GET http://localhost:8080/api/restaurants/1
+
+### Get Restaurant Tables
+GET http://localhost:8080/api/restaurants/1/tables
+
+### Check Availability
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-05&guests=2
+
+### Create Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "12:30",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Get Reservation Details
+GET http://localhost:8080/api/reservations/1
+
+### Confirm Reservation
+PUT http://localhost:8080/api/reservations/1/confirm
+
+### Complete Reservation
+PUT http://localhost:8080/api/reservations/1/complete
+
+### Get Customer's Reservations
+GET http://localhost:8080/api/customers/1/reservations
+
+### Create Review for Completed Reservation (Bonus)
+POST http://localhost:8080/api/reviews
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Great food and excellent service!",
+  "reservationId": 1
+}
+
+### Get Restaurant Reviews
+GET http://localhost:8080/api/restaurants/1/reviews
+
+### Get Customer Reviews
+GET http://localhost:8080/api/customers/1/reviews
+
+### Cancel Reservation
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### Test Error Case: Duplicate Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "12:30",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test Error Case: Capacity Exceeded
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "14:00",
+  "numberOfGuests": 10,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test Error Case: Past Date
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2020-01-01",
+  "reservationTime": "12:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### Test Error Case: Outside Business Hours
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationDate": "2025-12-05",
+  "reservationTime": "23:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
