@@ -7,7 +7,6 @@ import com.resturant.reservation_api.exception.ResourceNotFoundException;
 import com.resturant.reservation_api.model.Reservation;
 import com.resturant.reservation_api.model.Restaurant;
 import com.resturant.reservation_api.model.Table;
-import com.resturant.reservation_api.model.enums.ReservationStatus;
 import com.resturant.reservation_api.model.enums.TableStatus;
 import com.resturant.reservation_api.repository.ReservationRepository;
 import com.resturant.reservation_api.repository.RestaurantRepository;
