@@ -27,7 +27,6 @@ public class JwtService {
     @Value("${application.security.jwt.refresh-token.expiration}")
     private long refreshExpiration;
 
-    /* ---------- 公共方法 ---------- */
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
@@ -54,7 +53,6 @@ public class JwtService {
         return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
     }
 
-    /* ---------- 私有工具 ---------- */
     private String buildToken(Map<String, Object> extraClaims,
             UserDetails userDetails,
             long expiration) {
@@ -84,7 +82,7 @@ public class JwtService {
     }
 
     private Key getSignInKey() {
-        // 统一使用 Base64 解码
+
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
     }

@@ -1,0 +1,237 @@
+### ============================================
+### Restaurant Reservation System – Final Exam
+### Scenarios covered: Happy Path + All mandatory business rules
+### Before running:
+### 1. Start the application (port 8080)
+### 2. Log in as ADMIN / CUSTOMER → replace the returned accessToken
+###    in the following two places: @token-admin  @token-customer
+### 3. Run the entire file with one click
+### ============================================
+
+@baseUrl = http://localhost:8080
+@token-admin = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbnVzZXIiLCJpYXQiOjE3NjQ5MTY1NzEsImV4cCI6MTc2NTAwMjk3MX0.jS2Ex4CBqFdMmFXiWZMLnh9OGA4n9VU0YupCFDT_d8g
+@token-customer = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huZG9lIiwiaWF0IjoxNzY0OTE2NTg1LCJleHAiOjE3NjUwMDI5ODV9.-iOc8taMoN06jkUE2Kej8_RCjMmBxo2QJC1uw3XnI-k
+### ============ Preparation: Register Users ============
+### 1️⃣ Create ADMIN (first run)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "adminuser",
+  "email": "admin@restaurant.com",
+  "password": "Admin123!",
+  "fullName": "System Administrator",
+  "phone": "+1234567890",
+  "role": "ADMIN"
+}
+
+### 2️⃣ Create CUSTOMER (first run)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "johndoe",
+  "email": "john.doe@example.com",
+  "password": "password123",
+  "fullName": "John Doe",
+  "phone": "+1234567890",
+  "role": "CUSTOMER"
+}
+
+### ============ Happy Path Scenarios ============
+### 3️⃣ ADMIN login (get token)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "adminuser",
+  "password": "Admin123!"
+}
+
+### 4️⃣ CUSTOMER login (get token)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "johndoe",
+  "password": "password123"
+}
+
+### 5️⃣ ADMIN creates restaurant → 201
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+Authorization: Bearer {{token-admin}}
+
+{
+  "name": "Le Gourmet",
+  "address": "123 Paris Street, Paris",
+  "phone": "+33123456789",
+  "email": "contact@legourmet.fr",
+  "openingTime": "11:00",
+  "closingTime": "23:00"
+}
+
+### 6️⃣ View all restaurants → 200
+GET {{baseUrl}}/api/restaurants
+
+### 7️⃣ ADMIN adds table to restaurant → 201
+POST {{baseUrl}}/api/restaurants/1/tables
+Content-Type: application/json
+Authorization: Bearer {{token-admin}}
+
+{
+  "tableNumber": "T1",
+  "capacity": 4
+}
+
+### 8️⃣ Anonymous customer registration → 201
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "phone": "+1234567891"
+}
+
+### 9️⃣ Check availability (Happy Slot) → 200
+POST {{baseUrl}}/api/restaurants/1/availability
+Content-Type: application/json
+
+{
+  "date": "2025-12-15",
+  "time": "19:00",
+  "numberOfGuests": 4
+}
+
+### 🔟 CUSTOMER creates reservation → 201
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "reservationDate": "2025-12-15",
+  "reservationTime": "19:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 1️⃣1️⃣ View reservation details → 200
+GET {{baseUrl}}/api/reservations/1
+Authorization: Bearer {{token-customer}}
+
+### 1️⃣2️⃣ Customer views all their reservations → 200
+GET {{baseUrl}}/api/reservations/customer/1
+Authorization: Bearer {{token-customer}}
+
+### ============ Business Rules – Conflict Scenarios ============
+### 1️⃣3️⃣ ❌ Double booking same table same time → 409 Conflict
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "reservationDate": "2024-12-15",
+  "reservationTime": "19:00",
+  "numberOfGuests": 3,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 1️⃣4️⃣ ❌ Guests > table capacity → 409
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "reservationDate": "2025-12-16",
+  "reservationTime": "20:00",
+  "numberOfGuests": 10,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 1️⃣5️⃣ ❌ Past date reservation → 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "reservationDate": "2020-01-01",
+  "reservationTime": "20:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 1️⃣6️⃣ ❌ Reservation before opening → 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "reservationDate": "2024-12-17",
+  "reservationTime": "09:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ============ Cancellation & Status Flow ============
+### 1️⃣7️⃣ ✅ Cancel reservation → 200
+PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{token-customer}}
+
+### 1️⃣8️⃣ ❌ Duplicate cancellation → 409 (already CANCELLED)
+PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{token-customer}}
+
+### ============ Input Validation – 400 ============
+### 1️⃣9️⃣ ❌ Empty fields → 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "",
+  "email": "bad-email",
+  "password": "123",
+  "fullName": "",
+  "phone": "",
+  "role": "CUSTOMER"
+}
+
+### 2️⃣0️⃣ ❌ Invalid date format → 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "reservationDate": "2024-12-15",
+  "reservationTime": "19:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### ============ Optional Bonus – Reviews ============
+### 2️⃣1️⃣ Leave review after dining → 201 (Bonus 3)
+POST {{baseUrl}}/api/restaurants/1/reviews
+Content-Type: application/json
+Authorization: Bearer {{token-customer}}
+
+{
+  "rating": 5,
+  "comment": "Excellent food and service!"
+}
+
+### 2️⃣2️⃣ View restaurant reviews → 200
+GET {{baseUrl}}/api/restaurants/1/reviews
+
+### ============ Documentation & Console ============
+### 2️⃣3️⃣ Swagger UI
+GET {{baseUrl}}/swagger-ui.html
+http://localhost:8080/swagger-ui.html
+### 2️⃣4️⃣ H2 Console
+GET {{baseUrl}}/h2-console
+http://localhost:8080/h2-console
