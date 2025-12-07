@@ -18,7 +18,7 @@ public class ReservationController {
     private ReservationService reservationService;
 
     @PostMapping
-    public ReservationResponse createReservation(@RequestBody CreateReservationRequest request) {
+    public ReservationResponse createReservation(@RequestBody ReservationRequest request) {
         Reservation r = reservationService.createReservation(
             request.getCustomerId(),
             request.getTableId(),
