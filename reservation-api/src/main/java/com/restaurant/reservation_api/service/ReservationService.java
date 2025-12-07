@@ -45,6 +45,7 @@ public class ReservationService {
 
         validateReservationTime(request.getTime(), restaurant);
 
+        // Find best-fit table based on capacity and availability
         DiningTable table = findAvailableTable(restaurant.getId(), request);
 
         Reservation reservation = new Reservation(
@@ -89,6 +90,37 @@ public class ReservationService {
         return mapToResponse(reservation);
     }
 
+    // Check which time slots are available to book
+    public AvailabilityResponse checkAvailability(Long restaurantId, LocalDate date, Integer partySize) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        List<DiningTable> suitableTables = diningTableRepository
+                .findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(restaurantId, partySize);
+
+        if (suitableTables.isEmpty()) {
+            return new AvailabilityResponse(restaurantId, date, new ArrayList<>());
+        }
+
+        List<LocalTime> availableSlots = new ArrayList<>();
+        LocalTime currentTime = restaurant.getOpeningTime();
+        LocalTime lastSeatingTime = restaurant.getClosingTime().minusHours(SystemDefaults.DEFAULT_SLOT_DURATION);
+
+        while (!currentTime.isAfter(lastSeatingTime)) {
+            boolean isSlotAvailable = false;
+            for (DiningTable suitableTable : suitableTables) {
+                if (isTableAvailable(suitableTable, date, currentTime)) {
+                    isSlotAvailable = true;
+                    break;
+                }
+            }
+            if (isSlotAvailable) {
+                availableSlots.add(currentTime);
+            }
+            currentTime = currentTime.plusHours(SystemDefaults.DEFAULT_SLOT_DURATION);
+        }
+        return new AvailabilityResponse(restaurantId, date, availableSlots);
+    }
 
     private Customer getCustomer(Long id) {
         return customerRepository.findById(id)
@@ -128,6 +160,7 @@ public class ReservationService {
                     closingTime.minusHours(SystemDefaults.DEFAULT_SLOT_DURATION));
         }
 
+        // Validate Fixed Time Slots (every 2 hours)
         long minutesSinceOpen = Duration.between(openingTime, time).toMinutes();
         long slotDurationMinutes = SystemDefaults.DEFAULT_SLOT_DURATION * 60;
 
@@ -138,40 +171,11 @@ public class ReservationService {
     }
 
     private boolean isTableAvailable(DiningTable table, LocalDate date, LocalTime time) {
-        boolean isTaken = reservationRepository.existsByTableIdAndReservationDateAndReservationTimeAndStatusNot(
+        return !reservationRepository.existsByTableIdAndReservationDateAndReservationTimeAndStatusNot(
                 table.getId(),
                 date,
                 time,
-                ReservationStatus.CANCELLED
-        );
-        return !isTaken;
-    }
-
-    public AvailabilityResponse checkAvailability(Long restaurantId, LocalDate date, Integer partySize) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
-        List<DiningTable> suitableTables = diningTableRepository
-                .findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(restaurantId, partySize);
-        if (suitableTables.isEmpty()) {
-            return new AvailabilityResponse(restaurantId, date, new ArrayList<>());
-        }
-        List<LocalTime> availableSlots = new ArrayList<>();
-        LocalTime currentTime = restaurant.getOpeningTime();
-        LocalTime lastSeatingTime = restaurant.getClosingTime().minusHours(SystemDefaults.DEFAULT_SLOT_DURATION);
-        while (!currentTime.isAfter(lastSeatingTime)) {
-            boolean isSlotAvailable = false;
-            for (DiningTable suitableTable : suitableTables) {
-                if (isTableAvailable(suitableTable, date, currentTime)) {
-                    isSlotAvailable = true;
-                    break;
-                }
-            }
-            if (isSlotAvailable) {
-                availableSlots.add(currentTime);
-            }
-            currentTime = currentTime.plusHours(SystemDefaults.DEFAULT_SLOT_DURATION);
-        }
-        return new AvailabilityResponse(restaurantId, date, availableSlots);
+                ReservationStatus.CANCELLED);
     }
 
     private ReservationResponse mapToResponse(Reservation reservation) {
