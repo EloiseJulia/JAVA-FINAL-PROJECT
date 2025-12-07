@@ -62,11 +62,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGlobalException(
             Exception ex, WebRequest request) {
-        // Log the error for debugging
-        ex.printStackTrace();
-        
         ApiResponse<Void> response = ApiResponse.error(
-                "An unexpected error occurred. Please try again later.");
-        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+            "An unexpected error occurred. Please try again later.");
+    return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

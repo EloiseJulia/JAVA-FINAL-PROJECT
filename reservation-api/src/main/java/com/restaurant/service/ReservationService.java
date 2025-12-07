@@ -33,34 +33,21 @@ public class ReservationService {
             RestaurantService restaurantService,
             TableService tableService) {
         this.reservationRepository = reservationRepository;
-        this.tableRepository = tableRepository; // 第二参数 -> 第二初始化
-        this.customerService = customerService; // 第三参数 -> 第三初始化
-        this.restaurantService = restaurantService; // 第四参数 -> 第四初始化
-        this.tableService = tableService; // 第五参数 -> 第五初始化
+        this.tableRepository = tableRepository; 
+        this.customerService = customerService; 
+        this.restaurantService = restaurantService;
+        this.tableService = tableService; 
     }
 
     public ReservationResponse createReservation(CreateReservationRequest request) {
-        // Validate basic constraints
         validateReservationRequest(request);
-
-        // Get customer
         Customer customer = customerService.findCustomerById(request.getCustomerId());
-
-        // Get restaurant
         Restaurant restaurant = restaurantService.findRestaurantById(request.getRestaurantId());
-
-        // Validate restaurant opening hours
         validateRestaurantHours(restaurant, request.getReservationTime());
-
-        // Find or assign table
         RestaurantTable table = findOrAssignTable(
                 request.getTableId(), restaurant, request.getNumberOfGuests(),
                 request.getReservationTime());
-
-        // Check for double-booking
         checkForDoubleBooking(table, request.getReservationTime());
-
-        // Create reservation
         Reservation reservation = new Reservation(
                 request.getReservationTime(),
                 request.getNumberOfGuests(),
@@ -96,29 +83,20 @@ public class ReservationService {
 
     public ReservationResponse updateReservation(Long id, UpdateReservationRequest request) {
         Reservation reservation = findReservationById(id);
-
-        // Check if reservation can be modified
         if (!canModifyReservation(reservation)) {
             throw new ValidationException(
                     "Cannot modify a reservation with status: " + reservation.getStatus());
         }
-
-        // Update fields if provided
         if (request.getReservationTime() != null) {
             // Validate new time
             if (request.getReservationTime().isBefore(LocalDateTime.now())) {
                 throw new ValidationException("New reservation time must be in the future");
             }
-
             validateRestaurantHours(reservation.getTable().getRestaurant(),
                     request.getReservationTime());
-
-            // Check for double-booking with new time
             checkForDoubleBooking(reservation.getTable(), request.getReservationTime());
-
             reservation.setReservationTime(request.getReservationTime());
         }
-
         if (request.getNumberOfGuests() != null) {
             if (request.getNumberOfGuests() > reservation.getTable().getCapacity()) {
                 throw new ValidationException(
@@ -126,26 +104,18 @@ public class ReservationService {
             }
             reservation.setNumberOfGuests(request.getNumberOfGuests());
         }
-
         if (request.getTableId() != null) {
             RestaurantTable newTable = tableService.findTableById(request.getTableId());
-
-            // Check if new table is in same restaurant
             if (!newTable.getRestaurant().getId().equals(
                     reservation.getTable().getRestaurant().getId())) {
                 throw new ValidationException(
                         "Cannot move reservation to different restaurant");
             }
-
-            // Check capacity
             if (reservation.getNumberOfGuests() > newTable.getCapacity()) {
                 throw new ValidationException(
                         "Number of guests exceeds new table capacity");
             }
-
-            // Check for double-booking on new table
             checkForDoubleBooking(newTable, reservation.getReservationTime());
-
             reservation.setTable(newTable);
         }
 
@@ -179,6 +149,24 @@ public class ReservationService {
         Reservation confirmedReservation = reservationRepository.save(reservation);
         return mapToReservationResponse(confirmedReservation);
     }
+
+public ReservationResponse completeReservation(Long id) {
+    Reservation reservation = findReservationById(id);
+
+    if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+        throw new ValidationException(
+                "Only CONFIRMED reservations can be completed");
+    }
+    if (reservation.getReservationTime().isAfter(LocalDateTime.now())) {
+        throw new ValidationException(
+                "Cannot complete reservation before the scheduled time");
+    }
+
+    reservation.setStatus(ReservationStatus.COMPLETED);
+    Reservation completedReservation = reservationRepository.save(reservation);
+    return mapToReservationResponse(completedReservation);
+}
+
 
     public AvailabilityResponse checkAvailability(Long restaurantId,
             LocalDateTime dateTime,

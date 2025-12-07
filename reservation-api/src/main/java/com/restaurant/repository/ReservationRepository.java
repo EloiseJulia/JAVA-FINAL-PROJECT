@@ -14,27 +14,20 @@ import java.util.List;
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     
-    // 根据客户ID查找预定
     List<Reservation> findByCustomerId(Long customerId);
     
-    // 根据客户ID和状态查找预定
     List<Reservation> findByCustomerIdAndStatus(Long customerId, ReservationStatus status);
     
-    // 根据桌子ID查找预定
     List<Reservation> findByTableId(Long tableId);
     
-    // 根据餐厅ID查找预定
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.table.restaurant.id = :restaurantId")
     List<Reservation> findByRestaurantId(@Param("restaurantId") Long restaurantId);
     
-    // 根据状态查找预定
     List<Reservation> findByStatus(ReservationStatus status);
     
-    // 查找某个时间段内的预定
     List<Reservation> findByReservationTimeBetween(LocalDateTime start, LocalDateTime end);
     
-    // 查找某个桌子的某个时间段内的预定（用于冲突检查）
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.table.id = :tableId " +
            "AND r.reservationTime BETWEEN :startTime AND :endTime " +

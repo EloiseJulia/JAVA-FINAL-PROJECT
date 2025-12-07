@@ -1,0 +1,153 @@
+### 1. Create Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phone": "+1234567890"
+}
+
+### 2. Get All Customers
+GET http://localhost:8080/api/customers
+
+### 3. Create Restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Gourmet Paradise",
+  "address": "123 Food Street, Paris",
+  "phone": "+33123456789",
+  "email": "info@gourmet-paradise.com",
+  "openingTime": "11:00:00",
+  "closingTime": "23:00:00"
+}
+
+### 4. Get All Restaurants
+GET http://localhost:8080/api/restaurants
+
+### 5. Add Table to Restaurant
+POST http://localhost:8080/api/restaurants/1/tables?tableNumber=T1&capacity=4
+
+### 6. Check Availability
+GET http://localhost:8080/api/reservations/availability/1?dateTime=2024-01-15T19:00:00&partySize=4
+
+### 7. Create Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T19:00:00",
+  "numberOfGuests": 4,
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1
+}
+
+### 8. Get Reservation Details
+GET http://localhost:8080/api/reservations/1
+
+### 9. Confirm Reservation
+POST http://localhost:8080/api/reservations/1/confirm
+
+### 10. Cancel Reservation
+POST http://localhost:8080/api/reservations/1/cancel
+
+### 11. Get Customer's Reservations
+GET http://localhost:8080/api/reservations/customer/1
+
+### 12. Get Restaurant's Reservations
+GET http://localhost:8080/api/reservations/restaurant/1
+
+### 13. Update Reservation
+PUT http://localhost:8080/api/reservations/1
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T20:00:00",
+  "numberOfGuests": 3
+}
+
+### 14. Error: Double Booking
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T19:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1
+}
+
+### 15. Error: Exceed Table Capacity
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T18:00:00",
+  "numberOfGuests": 10,
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1
+}
+
+### 16. Error: Outside Opening Hours
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T10:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1
+}
+
+### 17. Error: Past Time Reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2023-01-01T19:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1
+}
+
+### 18. Error: Invalid Customer ID
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T19:00:00",
+  "numberOfGuests": 2,
+  "customerId": 999,
+  "restaurantId": 1,
+  "tableId": 1
+}
+
+### 19. Error: Invalid Restaurant ID
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "2024-01-15T19:00:00",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "restaurantId": 999,
+  "tableId": 1
+}
+
+### 20. Error: Missing Required Fields
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "restaurantId": 1
+}
