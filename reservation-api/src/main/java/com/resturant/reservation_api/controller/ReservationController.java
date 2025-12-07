@@ -22,7 +22,7 @@ public class ReservationController {
     }
 
     /**
-     * 获取所有预订
+     * Get all reservations
      */
     @GetMapping
     public ResponseEntity<List<ReservationResponse>> getAllReservations() {
@@ -31,7 +31,7 @@ public class ReservationController {
     }
 
     /**
-     * 根据ID获取预订详情
+     * Get reservation details by ID
      */
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
@@ -40,7 +40,7 @@ public class ReservationController {
     }
 
     /**
-     * 创建预订
+     * Create reservation
      */
     @PostMapping
     public ResponseEntity<ReservationResponse> createReservation(
@@ -50,7 +50,7 @@ public class ReservationController {
     }
 
     /**
-     * 更新预订
+     * Update reservation
      */
     @PutMapping("/{id}")
     public ResponseEntity<ReservationResponse> updateReservation(
@@ -61,7 +61,7 @@ public class ReservationController {
     }
 
     /**
-     * 取消预订
+     * Cancel reservation
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
@@ -70,7 +70,7 @@ public class ReservationController {
     }
 
     /**
-     * 确认预订
+     * Confirm reservation
      */
     @PutMapping("/{id}/confirm")
     public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
@@ -79,7 +79,7 @@ public class ReservationController {
     }
 
     /**
-     * 完成预订
+     * Complete reservation
      */
     @PutMapping("/{id}/complete")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
@@ -88,7 +88,7 @@ public class ReservationController {
     }
 
     /**
-     * 标记为未出现
+     * Mark as no-show
      */
     @PutMapping("/{id}/no-show")
     public ResponseEntity<ReservationResponse> markAsNoShow(@PathVariable Long id) {
@@ -97,7 +97,7 @@ public class ReservationController {
     }
 
     /**
-     * 获取餐厅的所有预订
+     * Get all restaurant reservations
      */
     @GetMapping("/restaurant/{restaurantId}")
     public ResponseEntity<List<ReservationResponse>> getRestaurantReservations(

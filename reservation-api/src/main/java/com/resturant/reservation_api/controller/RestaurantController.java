@@ -28,7 +28,7 @@ public class RestaurantController {
     }
 
     /**
-     * 获取所有餐厅
+     * Get all restaurants
      */
     @GetMapping
     public ResponseEntity<List<RestaurantSummary>> getAllRestaurants() {
@@ -37,7 +37,7 @@ public class RestaurantController {
     }
 
     /**
-     * 根据ID获取餐厅详情
+     * Get restaurant details by ID
      */
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
@@ -46,7 +46,7 @@ public class RestaurantController {
     }
 
     /**
-     * 创建餐厅
+     * Create restaurant
      */
     @PostMapping
     public ResponseEntity<RestaurantResponse> createRestaurant(
@@ -56,7 +56,7 @@ public class RestaurantController {
     }
 
     /**
-     * 更新餐厅
+     * Update restaurant
      */
     @PutMapping("/{id}")
     public ResponseEntity<RestaurantResponse> updateRestaurant(
@@ -67,7 +67,7 @@ public class RestaurantController {
     }
 
     /**
-     * 删除餐厅
+     * Delete restaurant
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRestaurant(@PathVariable Long id) {
@@ -76,7 +76,7 @@ public class RestaurantController {
     }
 
     /**
-     * 搜索餐厅
+     * Search restaurants
      */
     @GetMapping("/search")
     public ResponseEntity<List<RestaurantSummary>> searchRestaurants(
@@ -86,7 +86,7 @@ public class RestaurantController {
     }
 
     /**
-     * 获取餐厅的所有餐桌
+     * Get all tables for restaurant
      */
     @GetMapping("/{id}/tables")
     public ResponseEntity<List<TableResponse>> getRestaurantTables(@PathVariable Long id) {

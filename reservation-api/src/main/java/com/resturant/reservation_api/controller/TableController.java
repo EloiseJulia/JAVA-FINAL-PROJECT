@@ -22,17 +22,17 @@ public class TableController {
     }
 
     /**
-     * 获取所有餐桌
+     * Get all tables
      */
     @GetMapping
     public ResponseEntity<List<TableResponse>> getAllTables() {
-        // 注意：这里可能需要添加分页，暂时返回所有
+        // Note: Pagination may be needed here, currently returning all
         List<TableResponse> tables = tableService.getAllTables();
         return ResponseEntity.ok(tables);
     }
 
     /**
-     * 根据ID获取餐桌详情
+     * Get table details by ID
      */
     @GetMapping("/{id}")
     public ResponseEntity<TableResponse> getTableById(@PathVariable Long id) {
@@ -41,7 +41,7 @@ public class TableController {
     }
 
     /**
-     * 创建餐桌
+     * Create table
      */
     @PostMapping
     public ResponseEntity<TableResponse> createTable(
@@ -51,7 +51,7 @@ public class TableController {
     }
 
     /**
-     * 更新餐桌状态
+     * Update table status
      */
     @PutMapping("/{id}/status")
     public ResponseEntity<TableResponse> updateTableStatus(
@@ -62,7 +62,7 @@ public class TableController {
     }
 
     /**
-     * 删除餐桌
+     * Delete table
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTable(@PathVariable Long id) {
@@ -71,7 +71,7 @@ public class TableController {
     }
 
     /**
-     * 获取可用餐桌
+     * Get available tables
      */
     @GetMapping("/available")
     public ResponseEntity<List<TableResponse>> getAvailableTables(
@@ -81,7 +81,7 @@ public class TableController {
     }
 
     /**
-     * 根据容量筛选餐桌
+     * Get tables by capacity
      */
     @GetMapping("/by-capacity")
     public ResponseEntity<List<TableResponse>> getTablesByCapacity(

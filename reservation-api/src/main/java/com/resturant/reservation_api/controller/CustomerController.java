@@ -27,7 +27,7 @@ public class CustomerController {
     }
 
     /**
-     * 获取所有客户
+     * Get all customers
      */
     @GetMapping
     public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
@@ -36,7 +36,7 @@ public class CustomerController {
     }
 
     /**
-     * 根据ID获取客户详情
+     * Get customer details by ID
      */
     @GetMapping("/{id}")
     public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
@@ -45,7 +45,7 @@ public class CustomerController {
     }
 
     /**
-     * 创建客户
+     * Create customer
      */
     @PostMapping
     public ResponseEntity<CustomerResponse> createCustomer(
@@ -55,7 +55,7 @@ public class CustomerController {
     }
 
     /**
-     * 更新客户
+     * Update customer
      */
     @PutMapping("/{id}")
     public ResponseEntity<CustomerResponse> updateCustomer(
@@ -66,7 +66,7 @@ public class CustomerController {
     }
 
     /**
-     * 删除客户
+     * Delete customer
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
@@ -75,7 +75,7 @@ public class CustomerController {
     }
 
     /**
-     * 搜索客户
+     * Search customers
      */
     @GetMapping("/search")
     public ResponseEntity<List<CustomerResponse>> searchCustomers(
@@ -85,7 +85,7 @@ public class CustomerController {
     }
 
     /**
-     * 根据邮箱查询客户
+     * Get customer by email
      */
     @GetMapping("/by-email")
     public ResponseEntity<CustomerResponse> getCustomerByEmail(
@@ -95,7 +95,7 @@ public class CustomerController {
     }
 
     /**
-     * 根据手机号查询客户
+     * Get customer by phone
      */
     @GetMapping("/by-phone")
     public ResponseEntity<CustomerResponse> getCustomerByPhone(
@@ -105,7 +105,7 @@ public class CustomerController {
     }
 
     /**
-     * 获取客户的所有预订
+     * Get all customer reservations
      */
     @GetMapping("/{id}/reservations")
     public ResponseEntity<List<ReservationResponse>> getCustomerReservations(
