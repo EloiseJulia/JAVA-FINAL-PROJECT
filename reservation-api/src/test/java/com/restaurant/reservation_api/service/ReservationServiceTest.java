@@ -3,6 +3,8 @@ package com.restaurant.reservation_api.service;
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.exception.ReservationConflictException;
+import com.restaurant.reservation_api.exception.ResourceNotFoundException;
+import com.restaurant.reservation_api.exception.ValidationException;
 import com.restaurant.reservation_api.model.Customer;
 import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.Restaurant;
@@ -119,5 +121,56 @@ public class ReservationServiceTest {
         ReservationResponse resp = reservationService.cancelReservation(888L);
         assertNotNull(resp);
         assertEquals(Reservation.Status.CANCELLED.name(), resp.getStatus());
+    }
+
+    @Test
+    void createReservation_customerNotFound_throws() {
+        LocalDateTime start = LocalDateTime.now().plusDays(1);
+        LocalDateTime end = start.plusHours(2);
+        CreateReservationRequest req = new CreateReservationRequest(999L, restaurant.getId(), start, end, 2, null);
+
+        when(customerRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> reservationService.createReservation(req));
+    }
+
+    @Test
+    void createReservation_restaurantNotFound_throws() {
+        LocalDateTime start = LocalDateTime.now().plusDays(1);
+        LocalDateTime end = start.plusHours(2);
+        CreateReservationRequest req = new CreateReservationRequest(customer.getId(), 999L, start, end, 2, null);
+
+        when(customerRepository.findById(customer.getId())).thenReturn(Optional.of(customer));
+        when(restaurantRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> reservationService.createReservation(req));
+    }
+
+    @Test
+    void createReservation_invalidDuration_throws() {
+        LocalDateTime start = LocalDateTime.now().plusDays(1);
+        LocalDateTime end = start.plusMinutes(15); // Less than 30 minutes
+        CreateReservationRequest req = new CreateReservationRequest(customer.getId(), restaurant.getId(), start, end, 2,
+                null);
+
+        assertThrows(ValidationException.class, () -> reservationService.createReservation(req));
+    }
+
+    @Test
+    void cancelReservation_notFound_throws() {
+        when(reservationRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> reservationService.cancelReservation(999L));
+    }
+
+    @Test
+    void cancelReservation_alreadyCancelled_throws() {
+        Reservation r = new Reservation();
+        r.setId(888L);
+        r.setStatus(Reservation.Status.CANCELLED);
+
+        when(reservationRepository.findById(888L)).thenReturn(Optional.of(r));
+
+        assertThrows(ValidationException.class, () -> reservationService.cancelReservation(888L));
     }
 }

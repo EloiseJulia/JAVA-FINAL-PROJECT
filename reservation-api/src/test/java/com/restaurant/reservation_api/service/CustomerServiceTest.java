@@ -83,4 +83,20 @@ public class CustomerServiceTest {
         customerService.deleteCustomer(42L);
         verify(customerRepository, times(1)).deleteById(42L);
     }
+
+    @Test
+    void findById_notFound_returnsEmpty() {
+        when(customerRepository.findById(999L)).thenReturn(Optional.empty());
+
+        Optional<CustomerResponse> result = customerService.findById(999L);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findByEmail_notFound_returnsEmpty() {
+        when(customerRepository.findByEmail("notfound@example.com")).thenReturn(Optional.empty());
+
+        Optional<CustomerResponse> result = customerService.findByEmail("notfound@example.com");
+        assertTrue(result.isEmpty());
+    }
 }

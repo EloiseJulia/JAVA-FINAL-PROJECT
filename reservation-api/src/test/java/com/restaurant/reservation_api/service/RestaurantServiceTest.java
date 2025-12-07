@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -94,5 +95,29 @@ public class RestaurantServiceTest {
         List<RestaurantResponse.TableInfo> tables = restaurantService.listTables(7L);
         assertEquals(1, tables.size());
         assertEquals("A", tables.get(0).getTableNumber());
+    }
+
+    @Test
+    void findById_notFound_returnsEmpty() {
+        when(restaurantRepository.findById(999L)).thenReturn(Optional.empty());
+
+        Optional<RestaurantResponse> result = restaurantService.findById(999L);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void listTables_noTables_returnsEmptyList() {
+        when(tableRepository.findByRestaurantId(999L)).thenReturn(Collections.emptyList());
+
+        List<RestaurantResponse.TableInfo> tables = restaurantService.listTables(999L);
+        assertTrue(tables.isEmpty());
+    }
+
+    @Test
+    void searchByName_noMatch_returnsEmptyList() {
+        when(restaurantRepository.findByNameContainingIgnoreCase("NonExistent")).thenReturn(Collections.emptyList());
+
+        List<RestaurantResponse> results = restaurantService.searchByName("NonExistent");
+        assertTrue(results.isEmpty());
     }
 }
