@@ -10,5 +10,6 @@ public record RestaurantResponseDTO(
         String phone,
         LocalTime openTime,
         LocalTime closeTime,
-        List<TableSummaryDTO> tables) {
+        List<TableSummaryDTO> tables,
+        Double averageRating) {
 }

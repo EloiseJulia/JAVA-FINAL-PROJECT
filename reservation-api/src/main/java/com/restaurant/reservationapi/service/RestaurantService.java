@@ -6,6 +6,7 @@ import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Restaurant;
 import com.restaurant.reservationapi.model.RestaurantTable;
 import com.restaurant.reservationapi.repository.RestaurantRepository;
+import com.restaurant.reservationapi.repository.ReviewRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final ReviewRepository reviewRepository;
 
     @Transactional(readOnly = true)
     public List<RestaurantResponseDTO> getAllRestaurants() {
@@ -35,6 +37,9 @@ public class RestaurantService {
         List<TableSummaryDTO> tableDTOs = restaurant.getTables().stream()
                 .map(this::toTableSummary)
                 .toList();
+        
+        Double averageRating = reviewRepository.calculateAverageRatingByRestaurantId(restaurant.getId());
+        
         return new RestaurantResponseDTO(
                 restaurant.getId(),
                 restaurant.getName(),
@@ -42,7 +47,8 @@ public class RestaurantService {
                 restaurant.getPhone(),
                 restaurant.getOpenTime(),
                 restaurant.getCloseTime(),
-                tableDTOs);
+                tableDTOs,
+                averageRating != null ? averageRating : 0.0);
     }
 
     private TableSummaryDTO toTableSummary(RestaurantTable table) {
