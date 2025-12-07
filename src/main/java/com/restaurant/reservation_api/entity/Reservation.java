@@ -26,7 +26,7 @@ import lombok.ToString;
 
 @Table(
     name = "tb_reservation",
-    indexes = {@Index(name = "idx_reservation_table_time", columnList = "table_id, reservation_time")}
+    indexes = {@Index(name = "idx_reservation_table_time", columnList = "table_id, ")}
 )
 @Entity
 @Getter
@@ -43,20 +43,11 @@ public class Reservation {
 
     @Column(name = "people_quantity")
     @Min(value = 1, message = "The quantity of people cannot be less than 1")
-    private Byte peopleQuantity;
+    private Short peopleQuantity;
 
     @Column(name = "reservation_Status")
     @Enumerated(EnumType.STRING)
     private ReservationStatus reservationStatus = ReservationStatus.PENDING;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "customer_id",
-        nullable = false,
-        foreignKey = @ForeignKey(name = "fk_reservation_customer")
-    )
-    @ToString.Exclude
-    private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
@@ -66,4 +57,13 @@ public class Reservation {
     )
     @ToString.Exclude
     private DiningTable diningTable;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+        name = "customer_id",
+        nullable = false,
+        foreignKey = @ForeignKey(name = "fk_reservation_customer")
+    )
+    @ToString.Exclude
+    private Customer customer;
 }

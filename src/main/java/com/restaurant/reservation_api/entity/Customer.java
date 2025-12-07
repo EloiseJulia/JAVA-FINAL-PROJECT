@@ -32,13 +32,13 @@ public class Customer {
     @Length(min = 2, max = 30, message = "Length must between 2 and 30 characters")
     private String customerName;
 
-    @Column(name = "mobile", unique = true)
-    @Pattern(regexp = "^1[0-9]{10}$", message = "Invalid China mobile number")
-    private String customerMobile;
-
     @Column(name = "email")
     @Email(message = "Invalid email address")
     private String customerEmail;
+
+    @Column(name = "mobile", unique = true)
+    @Pattern(regexp = "^1[0-9]{10}$", message = "Invalid China mobile number")
+    private String customerMobile;
 
     @OneToMany(
         mappedBy = "customer",
