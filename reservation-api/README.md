@@ -268,17 +268,6 @@ bash test-scripts/jwt-flow.sh
 
 The script performs registration and login, captures the returned JWT, and uses it to call the protected `POST /api/reservations` endpoint. It prints HTTP responses to the console — look for a `ReservationResponse` with a `reservationNumber` and `status: PENDING`.
 
-Manual / REST Client fallback:
-- In VS Code REST Client: copy the `accessToken` from the login response into `.vscode/rest-client.env.json` (or use the REST Client variable `{{jwt}}`) and add header `Authorization: Bearer {{jwt}}` to the `POST /api/reservations` request.
-- Or use curl:
-
-```bash
-# after obtaining TOKEN via /api/auth/login
-curl -X POST http://localhost:8080/api/reservations \
-	-H "Authorization: Bearer <TOKEN>" \
-	-H "Content-Type: application/json" \
-	-d '{ "restaurantId": 1, "tableId": 1, "start": "2025-12-07 19:00:00", "end": "2025-12-07 21:00:00", "partySize": 4 }'
-```
 
 Notes:
 - The controller maps the authenticated JWT email to a `Customer` (customer.email == token subject). Create a `Customer` with the same email before creating a reservation if not using the script.
