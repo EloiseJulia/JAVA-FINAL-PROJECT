@@ -1,93 +1,395 @@
 openapi: 3.0.1
 info:
-  title: Reservation API
-  description: Simple restaurant reservation API with lightweight JWT authentication (script-tested flow).
-  version: 0.0.1
+  title: Restaurant Reservation API
+  description: |
+    RESTful API for restaurant reservation management with JWT authentication.
+    
+    ## Features
+    - User registration and authentication with JWT
+    - Restaurant management with tables and opening hours
+    - Customer management
+    - Reservation management with conflict detection
+    - Availability checking
+    
+    ## Authentication
+    Protected endpoints require a Bearer token in the Authorization header.
+    Obtain a token by registering or logging in via `/api/auth/register` or `/api/auth/login`.
+  version: 1.0.0
+  contact:
+    name: Restaurant API Support
 servers:
   - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: Authentication
+    description: User registration and login
+  - name: Restaurants
+    description: Restaurant management
+  - name: Customers
+    description: Customer management
+  - name: Reservations
+    description: Reservation management (JWT protected)
+
 paths:
+  # ==================== Authentication ====================
   /api/auth/register:
     post:
+      tags:
+        - Authentication
       summary: Register a new user
+      description: Create a new user account and receive a JWT token
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/RegisterRequest'
+            example:
+              email: "user@example.com"
+              password: "securePassword123"
       responses:
-        '200':
-          description: Auth response
+        '201':
+          description: User registered successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /api/auth/login:
     post:
-      summary: Login and receive JWT
+      tags:
+        - Authentication
+      summary: Login and receive JWT token
+      description: Authenticate with email and password to receive a JWT token
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: "user@example.com"
+              password: "securePassword123"
       responses:
         '200':
-          description: Auth response
+          description: Login successful
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==================== Restaurants ====================
   /api/restaurants:
     get:
-      summary: List restaurants
+      tags:
+        - Restaurants
+      summary: List all restaurants
       responses:
         '200':
-          description: List of restaurants
+          description: List of all restaurants
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/RestaurantResponse'
+
     post:
-      summary: Create restaurant
+      tags:
+        - Restaurants
+      summary: Create a new restaurant
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateRestaurantRequest'
+            example:
+              name: "Bella Italia"
+              address: "123 Main Street"
+              phoneNumber: "+1234567890"
+              description: "Authentic Italian cuisine"
       responses:
         '201':
-          description: Created
+          description: Restaurant created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RestaurantResponse'
-  /api/restaurants/{id}/tables:
-    post:
-      summary: Add table to restaurant
+
+  /api/restaurants/{id}:
+    get:
+      tags:
+        - Restaurants
+      summary: Get restaurant by ID
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: integer
+            format: int64
+      responses:
+        '200':
+          description: Restaurant found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantResponse'
+        '404':
+          description: Restaurant not found
+
+    delete:
+      tags:
+        - Restaurants
+      summary: Delete a restaurant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Restaurant deleted successfully
+        '404':
+          description: Restaurant not found
+
+  /api/restaurants/search:
+    get:
+      tags:
+        - Restaurants
+      summary: Search restaurants by name
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Name to search for (case-insensitive partial match)
+      responses:
+        '200':
+          description: List of matching restaurants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RestaurantResponse'
+
+  /api/restaurants/{restaurantId}/tables:
+    get:
+      tags:
+        - Restaurants
+      summary: List all tables for a restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: List of tables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TableInfo'
+
+    post:
+      tags:
+        - Restaurants
+      summary: Add a table to a restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateTableRequest'
+            example:
+              tableNumber: "T1"
+              capacity: 4
       responses:
         '201':
-          description: Table created
+          description: Table created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RestaurantTableResponse'
+                $ref: '#/components/schemas/TableInfo'
+
+  /api/restaurants/{restaurantId}/opening-hours:
+    get:
+      tags:
+        - Restaurants
+      summary: List opening hours for a restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: List of opening hours
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OpeningHoursInfo'
+
+    post:
+      tags:
+        - Restaurants
+      summary: Add opening hours to a restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOpeningHoursRequest'
+            example:
+              dayOfWeek: "MONDAY"
+              openTime: "09:00"
+              closeTime: "22:00"
+      responses:
+        '201':
+          description: Opening hours created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningHoursInfo'
+
+  /api/restaurants/{restaurantId}/availability:
+    get:
+      tags:
+        - Restaurants
+      summary: Check availability for a restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Date to check availability (yyyy-MM-dd)
+        - name: numberOfGuests
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 2
+          description: Number of guests
+        - name: durationMinutes
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 120
+          description: Duration in minutes
+      responses:
+        '200':
+          description: Availability information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+
+  # ==================== Customers ====================
   /api/customers:
     post:
-      summary: Create customer
+      tags:
+        - Customers
+      summary: Create a new customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+            example:
+              name: "John Doe"
+              email: "john@example.com"
+              phoneNumber: "+1234567890"
+      responses:
+        '201':
+          description: Customer created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+
+  /api/customers/{id}:
+    get:
+      tags:
+        - Customers
+      summary: Get customer by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Customer not found
+
+    put:
+      tags:
+        - Customers
+      summary: Update a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         required: true
         content:
@@ -95,15 +397,80 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateCustomerRequest'
       responses:
-        '201':
-          description: Created
+        '200':
+          description: Customer updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Customer not found
+
+    delete:
+      tags:
+        - Customers
+      summary: Delete a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Customer deleted successfully
+
+  /api/customers/email/{email}:
+    get:
+      tags:
+        - Customers
+      summary: Get customer by email
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Customer not found
+
+  /api/customers/search:
+    get:
+      tags:
+        - Customers
+      summary: Search customers by name
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Name to search for (case-insensitive partial match)
+      responses:
+        '200':
+          description: List of matching customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerResponse'
+
+  # ==================== Reservations ====================
   /api/reservations:
     post:
-      summary: Create a reservation (requires bearer token)
+      tags:
+        - Reservations
+      summary: Create a new reservation
+      description: Requires JWT authentication. The customer is determined from the authenticated user's email.
       security:
         - bearerAuth: []
       requestBody:
@@ -112,147 +479,449 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateReservationRequest'
+            example:
+              customerId: 1
+              restaurantId: 1
+              startTime: "2025-12-15 19:00:00"
+              endTime: "2025-12-15 21:00:00"
+              numberOfGuests: 4
+              specialRequests: "Window seat please"
       responses:
-        '200':
-          description: Reservation created
+        '201':
+          description: Reservation created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReservationResponse'
+        '400':
+          description: Validation error (invalid duration, outside opening hours)
+        '401':
+          description: Unauthorized - JWT token required
+        '409':
+          description: Conflict - No available tables for the requested time
+
+  /api/reservations/customer/{customerId}:
+    get:
+      tags:
+        - Reservations
+      summary: Get all reservations for a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: List of reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReservationResponse'
+
+  /api/reservations/restaurant/{restaurantId}:
+    get:
+      tags:
+        - Reservations
+      summary: Get all reservations for a restaurant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: List of reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReservationResponse'
+
+  /api/reservations/{reservationId}/cancel:
+    put:
+      tags:
+        - Reservations
+      summary: Cancel a reservation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Reservation cancelled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '400':
+          description: Cannot cancel reservation in current state
+        '404':
+          description: Reservation not found
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: JWT token obtained from /api/auth/login or /api/auth/register
+
   schemas:
+    # ==================== Request DTOs ====================
     RegisterRequest:
       type: object
+      required:
+        - email
+        - password
       properties:
         email:
           type: string
           format: email
+          description: User email address
         password:
           type: string
-      required: [email, password]
+          minLength: 6
+          description: User password (min 6 characters)
+
     LoginRequest:
       type: object
+      required:
+        - email
+        - password
       properties:
         email:
           type: string
           format: email
         password:
           type: string
-      required: [email, password]
+
+    CreateRestaurantRequest:
+      type: object
+      required:
+        - name
+        - address
+        - phoneNumber
+        - description
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        address:
+          type: string
+          maxLength: 200
+        phoneNumber:
+          type: string
+        description:
+          type: string
+          maxLength: 500
+
+    CreateTableRequest:
+      type: object
+      required:
+        - tableNumber
+        - capacity
+      properties:
+        tableNumber:
+          type: string
+          description: Table identifier (e.g., "T1", "A1")
+        capacity:
+          type: integer
+          minimum: 1
+          description: Maximum number of guests
+
+    CreateOpeningHoursRequest:
+      type: object
+      required:
+        - dayOfWeek
+        - openTime
+        - closeTime
+      properties:
+        dayOfWeek:
+          type: string
+          enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+        openTime:
+          type: string
+          format: time
+          description: Opening time (HH:mm)
+        closeTime:
+          type: string
+          format: time
+          description: Closing time (HH:mm)
+        isHoliday:
+          type: boolean
+          default: false
+        holidayName:
+          type: string
+
+    CreateCustomerRequest:
+      type: object
+      required:
+        - name
+        - email
+        - phoneNumber
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phoneNumber:
+          type: string
+
+    CreateReservationRequest:
+      type: object
+      required:
+        - customerId
+        - restaurantId
+        - startTime
+        - endTime
+        - numberOfGuests
+      properties:
+        customerId:
+          type: integer
+          format: int64
+        restaurantId:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          description: Start time (yyyy-MM-dd HH:mm:ss)
+        endTime:
+          type: string
+          description: End time (yyyy-MM-dd HH:mm:ss)
+        numberOfGuests:
+          type: integer
+          minimum: 1
+        specialRequests:
+          type: string
+
+    # ==================== Response DTOs ====================
     TokenResponse:
       type: object
       properties:
         accessToken:
           type: string
+        tokenType:
+          type: string
+          default: Bearer
         expiresIn:
           type: integer
+          description: Token expiration time in seconds
+
     AuthResponse:
-      type: object
-      properties:
-        user:
-          type: object
-          properties:
-            id:
-              type: integer
-            email:
-              type: string
-          required: [id, email]
-        token:
-          $ref: '#/components/schemas/TokenResponse'
-    CreateCustomerRequest:
-      type: object
-      properties:
-        name:
-          type: string
-        email:
-          type: string
-        phone:
-          type: string
-      required: [name, email]
-    CustomerResponse:
       type: object
       properties:
         id:
           type: integer
-        name:
-          type: string
+          format: int64
         email:
           type: string
-        phone:
+        role:
           type: string
-    CreateRestaurantRequest:
-      type: object
-      properties:
-        name:
-          type: string
-        address:
-          type: string
-      required: [name]
+          enum: [USER, ADMIN]
+        token:
+          $ref: '#/components/schemas/TokenResponse'
+
     RestaurantResponse:
       type: object
       properties:
         id:
           type: integer
+          format: int64
         name:
           type: string
         address:
           type: string
-    CreateTableRequest:
-      type: object
-      properties:
-        name:
+        phoneNumber:
           type: string
-        seats:
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableInfo'
+        openingHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningHoursInfo'
+        totalTables:
           type: integer
-      required: [name, seats]
-    RestaurantTableResponse:
+        totalCapacity:
+          type: integer
+
+    TableInfo:
       type: object
       properties:
         id:
           type: integer
-        name:
+          format: int64
+        tableNumber:
           type: string
-        seats:
+        capacity:
           type: integer
-    CreateReservationRequest:
+
+    OpeningHoursInfo:
       type: object
       properties:
-        restaurantId:
+        id:
           type: integer
-        tableId:
-          type: integer
-        start:
+          format: int64
+        dayOfWeek:
           type: string
-          description: LocalDateTime format yyyy-MM-dd HH:mm:ss
-        end:
+        openTime:
           type: string
-          description: LocalDateTime format yyyy-MM-dd HH:mm:ss
-        partySize:
+        closeTime:
+          type: string
+        isHoliday:
+          type: boolean
+        holidayName:
+          type: string
+
+    CustomerResponse:
+      type: object
+      properties:
+        id:
           type: integer
-      required: [restaurantId, tableId, start, end, partySize]
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+        phoneNumber:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        activeReservationsCount:
+          type: integer
+
     ReservationResponse:
       type: object
       properties:
         id:
           type: integer
+          format: int64
         reservationNumber:
           type: string
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        numberOfGuests:
+          type: integer
         status:
           type: string
+          enum: [PENDING, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW]
+        statusDisplayName:
+          type: string
+        specialRequests:
+          type: string
         customer:
-          $ref: '#/components/schemas/CustomerResponse'
+          $ref: '#/components/schemas/CustomerInfo'
         restaurant:
-          $ref: '#/components/schemas/RestaurantResponse'
-        table:
-          $ref: '#/components/schemas/RestaurantTableResponse'
-        start:
-          type: string
-        end:
-          type: string
-        partySize:
+          $ref: '#/components/schemas/RestaurantInfo'
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableInfo'
+        totalCapacity:
           type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    CustomerInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+
+    RestaurantInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        address:
+          type: string
+
+    AvailabilityResponse:
+      type: object
+      properties:
+        restaurantId:
+          type: integer
+          format: int64
+        date:
+          type: string
+          format: date
+        numberOfGuests:
+          type: integer
+        durationMinutes:
+          type: integer
+        availableSlots:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSlotResponse'
+
+    TimeSlotResponse:
+      type: object
+      properties:
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        availableTables:
+          type: integer
+        totalCapacity:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
