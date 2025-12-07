@@ -205,5 +205,56 @@ Run tests using VS Code plugin or IntelliJ HTTP client.
 ✔ Branch name = Student ID  
 
 ---
+inputs
 
+ 1. CREATE RESTAURANT
+curl -Method POST "http://localhost:8080/api/restaurants" `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{
+    "name": "Wilson Test Restaurant",
+    "address": "123 Main Street",
+    "phone": "0123456789",
+    "openingTime": "10:00:00",
+    "closingTime": "22:00:00"
+  }'
 
+ 2. CREATE CUSTOMER
+curl -Method POST "http://localhost:8080/api/customers" `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{
+    "name": "Wilson",
+    "email": "wilson@example.com",
+    "phone": "0123456789"
+  }'
+
+ 3. ADD TABLE TO RESTAURANT
+curl -Method POST "http://localhost:8080/api/restaurants/1/tables" `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{
+    "name": "T1",
+    "capacity": 4
+  }'
+
+ 4. VIEW TABLES IN RESTAURANT
+curl "http://localhost:8080/api/restaurants/1/tables"
+
+ 5. CREATE RESERVATION
+curl -Method POST "http://localhost:8080/api/reservations" `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{
+    "restaurantId": 1,
+    "tableId": 1,
+    "customerId": 1,
+    "date": "2025-12-05",
+    "time": "19:00:00",
+    "guests": 2
+  }'
+
+ 6. GET RESERVATION BY ID
+curl "http://localhost:8080/api/reservations/1"
+
+ 7. GET ALL RESERVATIONS FOR CUSTOMER
+curl "http://localhost:8080/api/reservations/customer/1"
+
+ 8. CANCEL A RESERVATION
+curl -Method POST "http://localhost:8080/api/reservations/1/cancel"
