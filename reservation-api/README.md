@@ -116,6 +116,23 @@ cd reservation-api
 
 API available at: `http://localhost:8080`
 
+## How to Run Tests
+
+Run all unit tests:
+
+```bash
+cd reservation-api
+./mvnw test
+```
+
+Test coverage includes:
+- **AvailabilityServiceTest**: Table availability and conflict detection
+- **CustomerServiceTest**: Customer CRUD operations and error handling
+- **ReservationServiceTest**: Reservation creation, cancellation, and validation errors
+- **RestaurantServiceTest**: Restaurant operations and search functionality
+
+All tests use JUnit 5 with Mockito for mocking dependencies.
+
 ## Entity Design
 
 ### Customer
