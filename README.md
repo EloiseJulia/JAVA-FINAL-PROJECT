@@ -183,43 +183,46 @@ Test past date validation
 
 Test opening hours validation
 
-Project Structure
-text
+## Project Structure
 src/main/java/com/restaurant/
-├── controller/           # REST controllers
-│   ├── RestaurantController.java
-│   ├── ReservationController.java
-│   └── CustomerController.java
-├── service/             # Business logic
-│   ├── RestaurantService.java
-│   ├── ReservationService.java
-│   └── CustomerService.java
-├── repository/          # Data access
-│   ├── RestaurantRepository.java
-│   ├── ReservationRepository.java
-│   ├── RestaurantTableRepository.java
-│   └── CustomerRepository.java
-├── model/              # Entity classes
-│   ├── Restaurant.java
-│   ├── RestaurantTable.java
-│   ├── Customer.java
-│   ├── Reservation.java
-│   └── ReservationStatus.java
-├── dto/                # Data Transfer Objects
-│   ├── request/        # Request DTOs
-│   └── response/       # Response DTOs
-├── exception/          # Custom exceptions
-│   ├── BusinessException.java
-│   ├── ResourceNotFoundException.java
-│   ├── ConflictException.java
-│   ├── ValidationException.java
-│   ├── ErrorResponse.java
-│   └── GlobalExceptionHandler.java
-├── config/             # Configuration
-│   └── DataInitializer.java
+├── controller/ # REST controllers
+│ ├── RestaurantController.java
+│ ├── ReservationController.java
+│ └── CustomerController.java
+├── service/ # Business logic
+│ ├── RestaurantService.java
+│ ├── ReservationService.java
+│ └── CustomerService.java
+├── repository/ # Data access
+│ ├── RestaurantRepository.java
+│ ├── ReservationRepository.java
+│ ├── RestaurantTableRepository.java
+│ └── CustomerRepository.java
+├── model/ # Entity classes
+│ ├── Restaurant.java
+│ ├── RestaurantTable.java
+│ ├── Customer.java
+│ ├── Reservation.java
+│ └── ReservationStatus.java
+├── dto/ # Data Transfer Objects
+│ ├── request/ # Request DTOs
+│ └── response/ # Response DTOs
+├── exception/ # Custom exceptions
+│ ├── BusinessException.java
+│ ├── ResourceNotFoundException.java
+│ ├── ConflictException.java
+│ ├── ValidationException.java
+│ ├── ErrorResponse.java
+│ └── GlobalExceptionHandler.java
+├── config/ # Configuration
+│ └── DataInitializer.java
 └── ReservationApiApplication.java
-Database Schema
-sql
+
+text
+
+## Database Schema
+
+```sql
 -- Restaurants
 CREATE TABLE restaurants (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
