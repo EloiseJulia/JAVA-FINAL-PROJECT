@@ -14,6 +14,5 @@ public interface TableRepository extends JpaRepository<RestaurantTable, Long> {
 
     Optional<RestaurantTable> findByTableNumber(int tableNumber);
 
-    // 修复关于Table的bug
     Optional<RestaurantTable> findByRestaurantIdAndTableNumber(Long restaurantId, int tableNumber);
 }
