@@ -19,7 +19,7 @@
 ### Reviews: Post-reservation ratings/comments with validation (only for completed visits).
 ### Advanced: Swagger UI for interactive docs, initial data seeding, custom exceptions.
 ### Testing: Unit tests for services (e.g., reservation conflicts, review eligibility).
-Persistence: JPA/Hibernate with H2 in-memory DB (data resets on restart; configurable for production).
+### Persistence: JPA/Hibernate with H2 in-memory DB (data resets on restart; configurable for production).
 
 ## Design Decisions
 ## Data Model (Entities & Relationships)
@@ -108,7 +108,7 @@ Persistence: JPA/Hibernate with H2 in-memory DB (data resets on restart; configu
 ### git checkout 2023905420
 ### cd ./reservation-api
 ### Buil: mvn clean install
-### Run:./mvnw spring-boot:run
+### Run: ./mvnw spring-boot:run
 ### App runs on http://localhost:8080.
 ### H2 Console: http://localhost:8080/h2-console (JDBC URL: jdbc:h2:mem:testdb, user: sa, pass: password).
 
