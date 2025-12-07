@@ -3,6 +3,7 @@ package com._3.demoreservation_api.service;
 import com._3.demoreservation_api.dto.CreateReservationRequest;
 import com._3.demoreservation_api.dto.ReservationResponse;
 import com._3.demoreservation_api.exception.DuplicateResourceException;
+import com._3.demoreservation_api.exception.InvalidReservationStatusException;
 import com._3.demoreservation_api.exception.ResourceNotFoundException;
 import com._3.demoreservation_api.model.*;
 import com._3.demoreservation_api.repository.CustomerRepository;
@@ -31,6 +32,12 @@ public class ReservationService {
         return reservationRepository.findAll().stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        return mapToResponse(reservation);
     }
 
     public ReservationResponse createReservation(CreateReservationRequest request) {
@@ -62,6 +69,24 @@ public class ReservationService {
 
         Reservation saved = reservationRepository.save(reservation);
 
+        return mapToResponse(saved);
+    }
+
+    public ReservationResponse cancelReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new InvalidReservationStatusException("Reservation is already cancelled");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new InvalidReservationStatusException("Cannot cancel a completed reservation");
+        }
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        Reservation saved = reservationRepository.save(reservation);
+        
         return mapToResponse(saved);
     }
 

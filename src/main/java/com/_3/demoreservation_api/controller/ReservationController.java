@@ -25,10 +25,22 @@ public class ReservationController {
         return reservationService.getAllReservations();
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
+        ReservationResponse reservation = reservationService.getReservationById(id);
+        return ResponseEntity.ok(reservation);
+    }
+
     @PostMapping
     public ResponseEntity<ReservationResponse> createReservation(
             @Valid @RequestBody CreateReservationRequest request) {
         ReservationResponse created = reservationService.createReservation(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
+        ReservationResponse cancelled = reservationService.cancelReservation(id);
+        return ResponseEntity.ok(cancelled);
     }
 }

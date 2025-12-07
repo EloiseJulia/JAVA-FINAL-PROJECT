@@ -67,3 +67,7 @@ Content-Type: application/json
   "startDateTime": "2025-12-10T22:00:00",
   "numberOfGuests": 2
 }
+
+### 7. Cancel Reservation
+# 假设上面创建的预订 ID 是 1
+PUT {{baseUrl}}/api/reservations/1/cancel

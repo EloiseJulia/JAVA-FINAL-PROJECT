@@ -7,6 +7,7 @@
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/dto/TableResponse.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/DemoreservationApiApplication.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/controller/ReservationController.java
+/Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/exception/InvalidReservationStatusException.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/exception/DuplicateResourceException.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/model/Customer.java
 /Users/mfj/Desktop/My_computer/CODE/java-final-project/src/main/java/com/_3/demoreservation_api/model/Restaurant.java
