@@ -201,5 +201,100 @@ class ReservationServiceTest {
         assertEquals("Reservation time is outside restaurant operating hours", exception.getMessage());
         verify(reservationRepository, never()).save(any(Reservation.class));
     }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when table not found")
+    void shouldThrowExceptionWhenTableNotFound() {
+        // Given
+        ReservationRequestDTO request = new ReservationRequestDTO(
+                1L, 999L, futureDateTime, 2);
+
+        when(tableRepository.findById(999L)).thenReturn(Optional.empty());
+
+        // When & Then
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> {
+            reservationService.createReservation(request);
+        });
+
+        assertTrue(exception.getMessage().contains("Table not found"));
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("Should cancel reservation successfully when status is PENDING")
+    void shouldCancelReservationSuccessfully() {
+        // Given
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.PENDING)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+
+        // When
+        ReservationResponseDTO result = reservationService.cancelReservation(1L);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(ReservationStatus.CANCELLED, result.status());
+        verify(reservationRepository).save(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when trying to cancel already cancelled reservation")
+    void shouldThrowExceptionWhenCancellingCancelledReservation() {
+        // Given
+        Reservation cancelledReservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.CANCELLED)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(cancelledReservation));
+
+        // When & Then
+        BusinessException exception = assertThrows(BusinessException.class, () -> {
+            reservationService.cancelReservation(1L);
+        });
+
+        assertEquals("Reservation can no longer be cancelled", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when trying to cancel completed reservation")
+    void shouldThrowExceptionWhenCancellingCompletedReservation() {
+        // Given
+        Reservation completedReservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.COMPLETED)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(completedReservation));
+
+        // When & Then
+        BusinessException exception = assertThrows(BusinessException.class, () -> {
+            reservationService.cancelReservation(1L);
+        });
+
+        assertEquals("Reservation can no longer be cancelled", exception.getMessage());
+    }
 }
 
