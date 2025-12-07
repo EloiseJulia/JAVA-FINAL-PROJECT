@@ -2,8 +2,8 @@
 
 **Project Name:** Restaurant Reservation API  
 **Tech Stack:** Spring Boot 3.2.0 + Java 21 + Spring Data JPA + H2 Database  
-**Author:** [Your Name]  
-**Student ID:** [Your Student ID]
+**Author:** zander
+**Student ID:** 2023905320
 
 ---
 
