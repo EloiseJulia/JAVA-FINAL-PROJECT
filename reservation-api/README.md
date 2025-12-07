@@ -161,16 +161,24 @@ http://localhost:8080/v3/api-docs
 ## 🔧 Business Rules
 ### Reservation Rules
 1.**Future Dates Only:** Reservations cannot be made for past dates
+
 2.**Operating Hours:** Must be within restaurant opening hours
+
 3.**Advance Booking:** Limited to 30 days in advance
+
 4.**Capacity Limits:** Number of guests cannot exceed table capacity
+
 5.**No Double-Booking:** Same table cannot be booked at overlapping times
 
 ### Validation Rules
 1.**Email Format:** Must be valid email address
+
 2.**Phone Format:** Must match international phone pattern
+
 3.**Name Length:** 2-100 characters
+
 4.**Address Length:** 5-200 characters
+
 5.**Guest Count:** 1-20 guests per reservation
 
 ### 
