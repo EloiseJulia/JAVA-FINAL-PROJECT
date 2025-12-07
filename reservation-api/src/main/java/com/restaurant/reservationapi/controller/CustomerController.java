@@ -5,6 +5,11 @@ import com.restaurant.reservationapi.dto.response.CustomerResponseDTO;
 import com.restaurant.reservationapi.dto.response.ReservationResponseDTO;
 import com.restaurant.reservationapi.service.CustomerService;
 import com.restaurant.reservationapi.service.ReservationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Customers", description = "Customer management APIs")
 @RestController
 @RequestMapping("/api/customers")
 @RequiredArgsConstructor
@@ -25,19 +31,45 @@ public class CustomerController {
     private final CustomerService customerService;
     private final ReservationService reservationService;
 
+    @Operation(
+            summary = "Register a new customer",
+            description = "Create a new customer account. Email must be unique."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Customer successfully registered"),
+            @ApiResponse(responseCode = "400", description = "Validation error (invalid email, missing fields)"),
+            @ApiResponse(responseCode = "409", description = "Email already registered")
+    })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerResponseDTO registerCustomer(@Valid @RequestBody CustomerRegistrationRequestDTO request) {
         return customerService.registerCustomer(request);
     }
 
+    @Operation(summary = "Get customer by ID", description = "Retrieve customer profile information")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Customer found"),
+            @ApiResponse(responseCode = "404", description = "Customer not found")
+    })
     @GetMapping("/{id}")
-    public CustomerResponseDTO getCustomer(@PathVariable Long id) {
+    public CustomerResponseDTO getCustomer(
+            @Parameter(description = "Customer ID", required = true, example = "1")
+            @PathVariable Long id) {
         return customerService.getCustomer(id);
     }
 
+    @Operation(
+            summary = "Get customer reservation history",
+            description = "Retrieve all reservations for a specific customer, ordered by reservation time (newest first)"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Reservations retrieved successfully"),
+            @ApiResponse(responseCode = "404", description = "Customer not found")
+    })
     @GetMapping("/{id}/reservations")
-    public List<ReservationResponseDTO> getCustomerReservations(@PathVariable Long id) {
+    public List<ReservationResponseDTO> getCustomerReservations(
+            @Parameter(description = "Customer ID", required = true, example = "1")
+            @PathVariable Long id) {
         return reservationService.getReservationsForCustomer(id);
     }
 }
