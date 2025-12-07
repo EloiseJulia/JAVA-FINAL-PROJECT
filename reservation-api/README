@@ -106,7 +106,7 @@ Persistence: JPA/Hibernate with H2 in-memory DB (data resets on restart; configu
 
 ### Clone Repository: clone git clone https://gitee.com/professor_baptiste/java-final-project.git
 ### git checkout 2023905420
-### cd C:\Users\Viclant\java-final-project\reservation-api
+### cd ./reservation-api
 ### Buil: mvn clean install
 ### Run:./mvnw spring-boot:run
 ### App runs on http://localhost:8080.
