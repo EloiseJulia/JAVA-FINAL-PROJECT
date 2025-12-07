@@ -21,4 +21,5 @@
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/repository/RestaurantRepository.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/repository/TableRepository.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/service/CustomerService.java
+/Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/service/ReservationService.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/service/RestaurantService.java
