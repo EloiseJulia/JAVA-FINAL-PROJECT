@@ -7,6 +7,7 @@ import com.restaurant.service.ReservationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ import java.util.List;
  * REST controller for reservation management.
  */
 @Tag(name = "Reservations", description = "API for managing restaurant reservations")
+@SecurityRequirement(name = "Bearer Authentication")
 @RestController
 @RequestMapping("/api/reservations")
 public class ReservationController {

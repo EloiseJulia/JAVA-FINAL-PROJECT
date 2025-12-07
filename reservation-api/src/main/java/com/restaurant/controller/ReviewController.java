@@ -6,6 +6,7 @@ import com.restaurant.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import java.util.List;
  * REST controller for review management.
  */
 @Tag(name = "Reviews", description = "API for managing restaurant reviews and ratings")
+@SecurityRequirement(name = "Bearer Authentication")
 @RestController
 @RequestMapping("/api/reviews")
 public class ReviewController {

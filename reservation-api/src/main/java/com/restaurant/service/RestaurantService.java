@@ -9,6 +9,7 @@ import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.Restaurant;
 import com.restaurant.repository.RestaurantRepository;
 import com.restaurant.repository.RestaurantTableRepository;
+import com.restaurant.util.Constants;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,8 +24,6 @@ import java.util.Objects;
 @Transactional
 @SuppressWarnings({"DataFlowIssue", "null"})
 public class RestaurantService {
-
-    private static final double DEFAULT_RATING = 0.0;
 
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
@@ -51,7 +50,7 @@ public class RestaurantService {
                 request.getClosingTime()
         );
         Restaurant saved = restaurantRepository.save(restaurant);
-        return RestaurantResponse.fromEntity(saved, DEFAULT_RATING); // New restaurant has no ratings
+        return RestaurantResponse.fromEntity(saved, Constants.DEFAULT_RATING); // New restaurant has no ratings
     }
 
     public List<RestaurantResponse> getAllRestaurants() {

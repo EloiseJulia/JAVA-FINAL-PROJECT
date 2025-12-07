@@ -68,6 +68,3 @@ logs/
 # Environment
 .env
 .env.local
-
-# Maven wrapper (if used)
-.mvn/wrapper/maven-wrapper.jar

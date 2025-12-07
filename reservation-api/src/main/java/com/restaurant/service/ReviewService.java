@@ -10,6 +10,7 @@ import com.restaurant.model.ReservationStatus;
 import com.restaurant.model.Review;
 import com.restaurant.repository.ReservationRepository;
 import com.restaurant.repository.ReviewRepository;
+import com.restaurant.util.Constants;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,8 +25,6 @@ import java.util.Objects;
 @Transactional
 @SuppressWarnings({"DataFlowIssue", "null"})
 public class ReviewService {
-
-    private static final double DEFAULT_RATING = 0.0;
 
     private final ReviewRepository reviewRepository;
     private final ReservationRepository reservationRepository;
@@ -78,7 +77,7 @@ public class ReviewService {
     public Double getAverageRatingByRestaurant(Long restaurantId) {
         Objects.requireNonNull(restaurantId, "Restaurant ID is required");
         Double average = reviewRepository.calculateAverageRatingByRestaurantId(restaurantId);
-        return average != null ? average : DEFAULT_RATING;
+        return average != null ? average : Constants.DEFAULT_RATING;
     }
 
     private void validateReservationStatus(Reservation reservation) {
