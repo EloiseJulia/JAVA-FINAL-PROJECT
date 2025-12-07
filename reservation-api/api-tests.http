@@ -1,0 +1,237 @@
+### Restaurant Reservation API Tests
+### Use VS Code REST Client extension to run these tests
+
+### ============================================
+### HAPPY PATH SCENARIOS
+### ============================================
+
+### 1. Get all restaurants
+GET http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+###
+
+### 2. Get restaurant details by ID
+GET http://localhost:8080/api/restaurants/1
+Content-Type: application/json
+
+###
+
+### 3. Register a new customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "13800138000"
+}
+
+###
+
+### 4. Get customer profile
+GET http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+###
+
+### 5. Check restaurant availability
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-10
+Content-Type: application/json
+
+###
+
+### 6. Create a reservation successfully
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-10",
+  "timeSlot": "13:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### 7. Get reservation details
+GET http://localhost:8080/api/reservations/1
+Content-Type: application/json
+
+###
+
+### 8. Get customer reservation history
+GET http://localhost:8080/api/customers/1/reservations
+Content-Type: application/json
+
+###
+
+### 9. Cancel a reservation
+PUT http://localhost:8080/api/reservations/1/cancel
+Content-Type: application/json
+
+###
+
+### ============================================
+### ERROR SCENARIOS - Business Rule Violations
+### ============================================
+
+### 10. Try to double-book a table (409 Conflict)
+### First create a reservation, then try to book same table/time
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "timeSlot": "14:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### 11. Try to double-book same table/time (should fail with 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 2,
+  "customerId": 1,
+  "reservationDate": "2025-12-11",
+  "timeSlot": "14:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### 12. Try to book in the past (400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2020-01-01",
+  "timeSlot": "12:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### 13. Try to book outside opening hours (400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-15",
+  "timeSlot": "08:00",
+  "numberOfGuests": 2
+}
+
+###
+
+### 14. Try to exceed table capacity (400 Bad Request)
+### Table 1 has capacity of 2
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-16",
+  "timeSlot": "14:00",
+  "numberOfGuests": 10
+}
+
+###
+
+### 15. Try to cancel already cancelled reservation (409 Conflict)
+### First cancel reservation 1, then try again
+PUT http://localhost:8080/api/reservations/1/cancel
+Content-Type: application/json
+
+###
+
+### ============================================
+### ERROR SCENARIOS - Not Found
+### ============================================
+
+### 16. Restaurant not found (404)
+GET http://localhost:8080/api/restaurants/999
+Content-Type: application/json
+
+###
+
+### 17. Customer not found (404)
+GET http://localhost:8080/api/customers/999
+Content-Type: application/json
+
+###
+
+### 18. Reservation not found (404)
+GET http://localhost:8080/api/reservations/999
+Content-Type: application/json
+
+###
+
+### ============================================
+### ERROR SCENARIOS - Validation Errors
+### ============================================
+
+### 19. Missing required fields (400 Bad Request)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+###
+
+### 20. Invalid email format (400 Bad Request)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "invalid-email",
+  "phone": "13800138000"
+}
+
+###
+
+### 21. Duplicate email registration (409 Conflict)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Another User",
+  "email": "john.doe@example.com",
+  "phone": "13900139000"
+}
+
+###
+
+### 22. Invalid number of guests (400 Bad Request)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "tableId": 1,
+  "customerId": 1,
+  "reservationDate": "2025-12-20",
+  "timeSlot": "14:00",
+  "numberOfGuests": 0
+}
+
+###
+
+### 23. Check availability for past date (400 Bad Request)
+GET http://localhost:8080/api/restaurants/1/availability?date=2020-01-01
+Content-Type: application/json
+
+###
