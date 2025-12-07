@@ -15,7 +15,7 @@ import java.util.List;
  * Controller for review management operations
  */
 @RestController
-@RequestMapping("/api/reviews")
+@RequestMapping("/reviews")
 public class ReviewController {
 
     @GetMapping("/restaurant/{restaurantId}")

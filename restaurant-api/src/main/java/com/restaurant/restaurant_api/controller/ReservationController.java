@@ -16,7 +16,7 @@ import java.util.List;
  * Controller for reservation management operations
  */
 @RestController
-@RequestMapping("/api/reservations")
+@RequestMapping("/reservations")
 public class ReservationController {
 
     @GetMapping

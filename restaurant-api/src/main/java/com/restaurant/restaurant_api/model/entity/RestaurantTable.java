@@ -15,10 +15,10 @@ public class RestaurantTable {
     private Long id;
 
     @Column(name = "table_number", nullable = false)
-    private Integer tableNumber; // 改为 tableNumber 保持统一
+    private Integer tableNumber;
 
     @Column(name = "table_name")
-    private String name; // 保留 name 作为可选别名
+    private String name;
 
     @Column(nullable = false)
     private Integer capacity;

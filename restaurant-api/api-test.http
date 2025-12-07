@@ -1,0 +1,297 @@
+### ============================================
+### Restaurant Reservation System API Tests
+### For Grading Purposes
+### ============================================
+
+@baseUrl = http://localhost:8080/api
+
+### ============================================
+### 1. Health & System Status
+### ============================================
+
+### 1.1 Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 1.2 Application Status
+GET {{baseUrl}}/app-health
+Accept: text/plain
+
+### 1.3 Public Test Endpoint
+GET {{baseUrl}}/public/test
+Accept: application/json
+
+### ============================================
+### 2. Customer Management
+### ============================================
+
+### 2.1 Get All Customers
+GET {{baseUrl}}/customers
+Accept: application/json
+
+### 2.2 Get Customer by ID (test user)
+GET {{baseUrl}}/customers/4
+Accept: application/json
+
+### 2.3 Get Current Customer Profile
+GET {{baseUrl}}/customers/profile
+Accept: application/json
+
+### 2.4 Create New Customer (Registration)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "password": "Test123456",
+  "phone": "1234567890",
+  "role": "CUSTOMER"
+}
+
+### ============================================
+### 3. Reservation Management - CRUD Operations
+### ============================================
+
+### 3.1 Test Case 1: Create Reservation - Success Scenario
+# @name createReservation
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2024-01-20",
+  "startTime": "18:30",
+  "endTime": "20:30",
+  "numberOfGuests": 4,
+  "specialRequests": "Window seat preferred"
+}
+
+> {%
+    if (response.status === 201 || response.status === 200) {
+        client.global.set("reservationId", response.body.id);
+    }
+%}
+
+### 3.2 Test Case 2: Get All Reservations
+GET {{baseUrl}}/reservations
+Accept: application/json
+
+### 3.3 Test Case 3: Get Customer's Reservations
+GET {{baseUrl}}/reservations/customer/4
+Accept: application/json
+
+### 3.4 Test Case 4: Get My Reservations
+GET {{baseUrl}}/reservations/my-reservations
+Accept: application/json
+
+### 3.5 Test Case 5: Get Reservation by ID
+GET {{baseUrl}}/reservations/{1}
+Accept: application/json
+
+### 3.6 Test Case 6: Cancel Reservation
+DELETE {{baseUrl}}/reservations/{2}
+Accept: application/json
+
+### ============================================
+### 4. Business Rules Validation
+### ============================================
+
+### 4.1 Test Case 7: Double Booking Prevention
+# Should return: 400 Bad Request or 409 Conflict
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2024-01-20",
+  "startTime": "18:30",
+  "endTime": "20:30",
+  "numberOfGuests": 3,
+  "specialRequests": "Testing double booking rule"
+}
+
+### 4.2 Test Case 8: Capacity Validation (Exceeds Table Capacity)
+# Assume table 3 has capacity of 2
+# Should return: 400 Bad Request
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "tableId": 3,
+  "reservationDate": "2024-01-20",
+  "startTime": "12:00",
+  "endTime": "14:00",
+  "numberOfGuests": 5,
+  "specialRequests": "Testing capacity rule"
+}
+
+### 4.3 Test Case 9: Operating Hours Validation
+# Restaurant hours: 11:00-23:00
+# Should return: 400 Bad Request
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2024-01-20",
+  "startTime": "08:30",
+  "endTime": "10:30",
+  "numberOfGuests": 4,
+  "specialRequests": "Testing operating hours"
+}
+
+### 4.4 Test Case 10: Past Date Validation
+# Should return: 400 Bad Request
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "tableId": 1,
+  "reservationDate": "2023-01-01",
+  "startTime": "18:30",
+  "endTime": "20:30",
+  "numberOfGuests": 4,
+  "specialRequests": "Testing past date validation"
+}
+
+### 4.5 Test Case 11: Search Reservations
+POST {{baseUrl}}/reservations/search
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "startDate": "2024-01-01",
+  "endDate": "2024-01-31",
+  "status": "CONFIRMED"
+}
+
+### ============================================
+### 5. Availability Checking
+### ============================================
+
+### 5.1 Test Case 12: Check Table Availability
+GET {{baseUrl}}/tables/availability?restaurantId=1&date=2024-01-20&startTime=18:30&endTime=20:30&guests=4
+Accept: application/json
+
+### ============================================
+### 6. API Quality & Error Handling
+### ============================================
+
+### 6.1 Test Case 13: Wrong HTTP Method
+PUT {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+### 6.2 Test Case 14: Resource Not Found
+GET {{baseUrl}}/reservations/999999
+Accept: application/json
+
+### 6.3 Test Case 15: Invalid Input Validation
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": null,
+  "tableId": 0,
+  "reservationDate": "invalid-date",
+  "startTime": "invalid-time",
+  "numberOfGuests": 0
+}
+
+### 6.4 Test Case 16: Customer Creation Validation
+POST {{baseUrl}}/customers
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "invalid-email",
+  "password": "123",
+  "phone": ""
+}
+
+### ============================================
+### 7. Status Transition Testing
+### ============================================
+
+### 7.1 Test Case 17: Create Reservation for Status Testing
+# @name statusTestReservation
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerId": 4,
+  "restaurantId": 1,
+  "tableId": 2,
+  "reservationDate": "2024-01-21",
+  "startTime": "19:00",
+  "endTime": "21:00",
+  "numberOfGuests": 2,
+  "specialRequests": "Status transition test"
+}
+
+> {%
+    if (response.status === 201 || response.status === 200) {
+        client.global.set("statusReservationId", response.body.id);
+    }
+%}
+
+### ============================================
+### 8. Comprehensive Scenario Test
+### ============================================
+
+### 8.1 Test Case 18: Complete Business Flow
+# 1. Create customer
+# 2. Create reservation
+# 3. Cancel reservation
+
+### Step 1: Create New Customer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Johnson",
+  "email": "alice.johnson@example.com",
+  "password": "Test123456",
+  "phone": "0987654321",
+  "role": "CUSTOMER"
+}
+
+> {%
+    client.global.set("newCustomerId", response.body.id);
+%}
+
+### ============================================
+### 9. H2 Database Console
+### ============================================
+
+### H2 Console: http://localhost:8080/h2-console
+### JDBC URL: jdbc:h2:mem:restaurantdb
+### Username: sa
+### Password: (empty)

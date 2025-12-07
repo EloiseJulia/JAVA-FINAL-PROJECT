@@ -11,6 +11,7 @@ import com.restaurant.restaurant_api.model.entity.Customer;
 import com.restaurant.restaurant_api.model.enums.UserRole;
 import com.restaurant.restaurant_api.repository.CustomerRepository;
 import com.restaurant.restaurant_api.service.AuthService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +20,15 @@ public class AuthServiceImpl implements AuthService {
 
     private final CustomerRepository customerRepository;
     private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthServiceImpl(CustomerRepository customerRepository, JwtService jwtService) {
+    public AuthServiceImpl(
+            CustomerRepository customerRepository,
+            JwtService jwtService,
+            PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.jwtService = jwtService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -30,7 +36,7 @@ public class AuthServiceImpl implements AuthService {
         Customer customer = customerRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
-        if (!customer.getPassword().equals(password)) {
+        if (!passwordEncoder.matches(password, customer.getPassword())) {
             throw new UnauthorizedException("Invalid email or password");
         }
 
@@ -50,24 +56,22 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public AuthResponse register(RegisterRequest registerRequest) {
-        // Check if email already exists
         if (customerRepository.findByEmail(registerRequest.getEmail()).isPresent()) {
             throw new ConflictException("Email already registered: " + registerRequest.getEmail());
         }
 
-        // Create customer entity
+        String encodedPassword = passwordEncoder.encode(registerRequest.getPassword());
+
         Customer customer = new Customer(
                 registerRequest.getFirstName(),
                 registerRequest.getLastName(),
                 registerRequest.getEmail(),
                 registerRequest.getPhone(),
-                registerRequest.getPassword(),
+                encodedPassword,
                 UserRole.CUSTOMER);
 
-        // Save customer
         Customer savedCustomer = customerRepository.save(customer);
 
-        // Build response
         AuthResponse response = new AuthResponse();
         response.setId(savedCustomer.getId());
         response.setFirstName(savedCustomer.getFirstName());
@@ -82,13 +86,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public JwtResponse login(LoginRequest loginRequest) {
-        // Use authenticate method
         Customer customer = authenticate(loginRequest.getEmail(), loginRequest.getPassword());
-
-        // Generate JWT token using generateToken method
         String token = generateToken(customer);
 
-        // Build response
         JwtResponse response = new JwtResponse();
         response.setAccessToken(token);
         response.setTokenType("Bearer");

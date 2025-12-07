@@ -15,7 +15,7 @@ import java.util.List;
  * Controller for customer management operations
  */
 @RestController
-@RequestMapping("/api/customers")
+@RequestMapping("/customers")
 public class CustomerController {
 
     @GetMapping

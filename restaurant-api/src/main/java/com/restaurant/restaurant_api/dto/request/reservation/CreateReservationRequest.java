@@ -29,6 +29,30 @@ public class CreateReservationRequest {
 
     private String specialRequests;
 
+    @NotNull(message = "End time is required")
+    @JsonFormat(pattern = "HH:mm")
+    private LocalTime endTime;
+
+    public LocalTime getEndTime() {
+        return endTime;
+    }
+
+    @NotNull(message = "Restaurant ID is required")
+
+    private Long restaurantId;
+
+    public Long getRestaurantId() {
+        return restaurantId;
+    }
+
+    public void setRestaurantId(Long restaurantId) {
+        this.restaurantId = restaurantId;
+    }
+
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
+    }
+
     public Long getCustomerId() {
         return customerId;
     }

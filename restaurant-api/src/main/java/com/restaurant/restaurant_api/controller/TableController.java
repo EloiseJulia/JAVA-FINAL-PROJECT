@@ -15,7 +15,7 @@ import java.util.List;
  * Controller for restaurant table management operations
  */
 @RestController
-@RequestMapping("/api/restaurants/{restaurantId}/tables")
+@RequestMapping("/restaurants/{restaurantId}/tables")
 public class TableController {
 
     @GetMapping

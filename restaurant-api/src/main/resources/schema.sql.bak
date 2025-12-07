@@ -1,0 +1,97 @@
+-- schema.sql
+-- 删除旧表（如果存在）
+DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS reservations;
+DROP TABLE IF EXISTS restaurant_tables;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS restaurants;
+
+-- 创建 customers 表（对应 Customer 实体）
+CREATE TABLE customers (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    email VARCHAR(255) NOT NULL UNIQUE,
+    phone VARCHAR(20),
+    password VARCHAR(255),
+    role VARCHAR(50),
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);
+
+-- 创建 restaurants 表（对应 Restaurant 实体）
+CREATE TABLE restaurants (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    address VARCHAR(500) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    description VARCHAR(1000),
+    cuisine_type VARCHAR(100),
+    opening_time TIME,
+    closing_time TIME,
+    open_days VARCHAR(100),
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);
+
+-- 创建 restaurant_tables 表（对应 RestaurantTable 实体）
+CREATE TABLE restaurant_tables (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    table_number INT NOT NULL,
+    name VARCHAR(100),
+    capacity INT NOT NULL,
+    location VARCHAR(500),
+    description VARCHAR(1000),
+    status VARCHAR(50) DEFAULT 'AVAILABLE',
+    restaurant_id BIGINT NOT NULL,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
+);
+
+-- 创建 reservations 表（对应 Reservation 实体）
+CREATE TABLE reservations (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    start_time TIMESTAMP NOT NULL,
+    end_time TIMESTAMP NOT NULL,
+    number_of_guests INT NOT NULL,
+    special_requests VARCHAR(1000),
+    status VARCHAR(50) DEFAULT 'PENDING',
+    customer_id BIGINT NOT NULL,
+    restaurant_id BIGINT NOT NULL,
+    table_id BIGINT NOT NULL,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(id),
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id),
+    FOREIGN KEY (table_id) REFERENCES restaurant_tables(id)
+);
+
+-- 创建 reviews 表（对应 Review 实体）
+CREATE TABLE reviews (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    rating INT NOT NULL,
+    comment VARCHAR(2000),
+    customer_id BIGINT NOT NULL,
+    restaurant_id BIGINT NOT NULL,
+    reservation_id BIGINT,
+    review_date DATE,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(id),
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id),
+    FOREIGN KEY (reservation_id) REFERENCES reservations(id),
+    CHECK (rating >= 1 AND rating <= 5)
+);
+
+-- 创建索引以提高查询性能
+CREATE INDEX idx_reservations_customer_id ON reservations(customer_id);
+CREATE INDEX idx_reservations_restaurant_id ON reservations(restaurant_id);
+CREATE INDEX idx_reservations_status ON reservations(status);
+CREATE INDEX idx_reservations_time ON reservations(start_time, end_time);
+CREATE INDEX idx_tables_restaurant_id ON restaurant_tables(restaurant_id);
+CREATE INDEX idx_tables_status ON restaurant_tables(status);
+CREATE INDEX idx_reviews_restaurant_id ON reviews(restaurant_id);
+CREATE INDEX idx_reviews_customer_id ON reviews(customer_id);
+CREATE INDEX idx_customers_email ON customers(email);

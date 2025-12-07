@@ -15,7 +15,7 @@ import java.util.List;
  * Controller for checking restaurant and table availability
  */
 @RestController
-@RequestMapping("/api/availability")
+@RequestMapping("/availability")
 public class AvailabilityController {
 
     @GetMapping("/restaurants/{restaurantId}")
