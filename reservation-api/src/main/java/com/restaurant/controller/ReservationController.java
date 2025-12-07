@@ -46,8 +46,10 @@ public class ReservationController {
     
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cancelReservation(@PathVariable @NonNull Long id) {
-        reservationService.cancelReservation(id);
+    public void cancelReservation(
+            @PathVariable @NonNull Long id, 
+            @RequestParam(required = false) String reason) {
+        reservationService.cancelReservation(id, reason);
     }
     
     @PostMapping("/availability")

@@ -45,13 +45,7 @@ public class RestaurantController {
     public ResponseEntity<TableResponse> addTableToRestaurant(
             @PathVariable @NonNull Long restaurantId,
             @Valid @RequestBody @NonNull CreateTableRequest request) {
-        
-        // Ensure restaurantId in path matches request
-        if (!restaurantId.equals(request.getRestaurantId())) {
-            request.setRestaurantId(restaurantId);
-        }
-        
-        TableResponse response = restaurantService.addTableToRestaurant(request);
+        TableResponse response = restaurantService.addTableToRestaurant(restaurantId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
