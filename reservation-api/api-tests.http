@@ -1,0 +1,192 @@
+### 1 List All Restaurants
+GET http://localhost:8080/api/restaurants
+
+### 2 Get Restaurant A Details
+GET http://localhost:8080/api/restaurants/1
+
+### 3 Register Alice
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "email": "alice@test.com",
+  "phoneNumber": "123-456-7890"
+}
+
+### 4 Register Bob
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Bob",
+  "email": "bob@test.com",
+  "phoneNumber": "098-765-4321"
+}
+
+### 5 Duplicate Email Check (Conflict Test)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Clone",
+  "email": "alice@test.com",
+  "phoneNumber": "000-000-0000"
+}
+
+### 6 Invalid Input Check (@Valid)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "phoneNumber": ""
+}
+
+### 7 Check Availability for 2 people
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31&partySize=2
+
+### 8 Check Availability for 6 people
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31&partySize=6
+
+### 9 Missing Party Size (Required Parameter Check)
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31
+
+### 10 John Booking (Best Fit Verification)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 2
+}
+
+### 11 Alice Booking (Fills the second 2-person table)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 2
+}
+
+### 12 Bob Booking (Capacity Upgrade)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 3,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 2
+}
+
+### 13 Charlie Booking (Fill the Last Table)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 6
+}
+
+### 14 David Booking (Real Conflict Test)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 2
+}
+
+### 15 Invalid Time Slot (Not on the hour/2-hour mark)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:30",
+  "partySize": 2
+}
+
+### 16 Capacity Overflow (Group too large)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "20:00",
+  "partySize": 8
+}
+
+### 17 Past Date Booking
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2020-01-01",
+  "time": "18:00",
+  "partySize": 2
+}
+
+### 18 View Customer History
+GET http://localhost:8080/api/reservations?customerId=1
+
+### 19 Cancel Reservation
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### 20 Cross-Validation
+GET http://localhost:8080/api/restaurants/2/availability?date=2025-12-31&partySize=4
+
+### 21 Book at Restaurant B
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 2,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 4
+}
+
+### 22 Get Non-Existent Restaurant
+GET http://localhost:8080/api/restaurants/999
+
+### 23 Get Non-Existent Reservation
+GET http://localhost:8080/api/reservations/999
+
+### 24 Double Cancellation
+PUT http://localhost:8080/api/reservations/1/cancel
+
+### 25 Zero Party Size
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "date": "2025-12-31",
+  "time": "18:00",
+  "partySize": 0
+}
