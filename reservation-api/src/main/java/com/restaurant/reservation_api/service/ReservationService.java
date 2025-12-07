@@ -38,19 +38,27 @@ public class ReservationService {
         TableEntity table = tableEntityRepository.findById(dto.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found with ID: " + dto.getTableId()));
 
-        // ✅ 校验 1: 预约时间必须是未来时间
+        // ✅ 新增：通过桌子获取所属餐厅（用于读取动态营业时间）
+        Restaurant restaurant = table.getRestaurant();
+        if (restaurant == null) {
+            throw new BusinessException("Table is not associated with any restaurant.");
+        }
+
+        // 校验 1: 预约时间必须是未来时间
         LocalDateTime now = LocalDateTime.now();
         if (!dto.getReservationTime().isAfter(now)) {
             throw new BusinessException("Reservation time must be in the future.");
         }
 
-        // ✅ 校验 2: 营业时间限制（10:00 ~ 22:00）
+        // ✅ 校验 2: 营业时间限制 —— 从 restaurant 动态读取 openingTime / closingTime
         LocalTime reservationTime = dto.getReservationTime().toLocalTime();
-        LocalTime openTime = LocalTime.of(10, 0); // 10:00
-        LocalTime closeTime = LocalTime.of(22, 0); // 22:00
+        LocalTime openTime = restaurant.getOpeningTime();
+        LocalTime closeTime = restaurant.getClosingTime();
 
-        if (reservationTime.isBefore(openTime) || reservationTime.isAfter(closeTime)) {
-            throw new BusinessException("Reservation must be between " + openTime + " and " + closeTime + ".");
+        if (reservationTime.isBefore(openTime) || !reservationTime.isBefore(closeTime)) {
+            throw new BusinessException(
+                    String.format("Reservation must be between %s and %s for restaurant '%s'.",
+                            openTime, closeTime, restaurant.getName()));
         }
 
         // 检查容量是否足够
