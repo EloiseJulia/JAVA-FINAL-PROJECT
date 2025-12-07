@@ -121,16 +121,21 @@ src/
 
 Instead of allowing reservations at arbitrary times (e.g., 18:13), the system enforces **2-hour fixed time slots** (e.g., 12:00, 14:00, 16:00).
 
-  - **Why?** This simplifies conflict detection logic (no complex time overlapping calculation needed) and optimizes table turnover rates in a real-world scenario.
-  - **Implementation:** Validated in `ReservationService` using modular arithmetic check.
+  - **Why?**  
+  This simplifies conflict detection logic (no complex time overlapping calculation needed) and optimizes table turnover rates in a real-world scenario.
+  - **Implementation:**  
+  Validated in `ReservationService` using modular arithmetic check.
 
 ### 2\. Smart Table Assignment (Best-Fit Algorithm)
 
 The system does not require users to select a specific table ID. Instead, it automatically assigns a table based on:
 
-1.  **Capacity Check:** Finds tables with `capacity >= partySize`.
-2.  **Availability Check:** Filters out tables already booked for that slot.
-3.  **Sorting:** Prioritizes the smallest suitable table to save large tables for larger groups (e.g., assigning a 2-person group to a 2-top instead of a 6-top).
+1.  **Capacity Check:**  
+Finds tables with `capacity >= partySize`.
+2.  **Availability Check:**  
+Filters out tables already booked for that slot.
+3.  **Sorting:**  
+Prioritizes the smallest suitable table to save large tables for larger groups (e.g., assigning a 2-person group to a 2-top instead of a 6-top).
 
 -----
 
@@ -138,14 +143,15 @@ The system does not require users to select a specific table ID. Instead, it aut
 
 ### Challenge 1: Preventing Double Booking
 
-**Problem:** How to ensure a table isn't booked twice for the same time?
-**Solution:**
+**Problem:**  
+How to ensure a table isn't booked twice for the same time?  
+**Solution:**  
 Implemented a custom JPQL query `existsByTableIdAndReservationDateAndReservationTimeAndStatusNot`. By combining this with the "Fixed Time Slot" strategy, conflict detection became a simple O(1) equality check rather than a complex O(N) time-range overlap calculation.
 
 ### Challenge 2: Local Environment Compatibility (Mockito Agents)
-**Problem:**
-Unit tests failed to initialize on the local development environment due to conflicts with the Mockito agent's dynamic loading mechanism (common in newer JDK versions like Java 21).
-**Solution:**
+**Problem:**  
+Unit tests failed to initialize on the local development environment due to conflicts with the Mockito agent's dynamic loading mechanism (common in newer JDK versions like Java 21).  
+**Solution:**  
 Created a configuration file `org.mockito.plugins.MockMaker` within the `test/resources` directory. This explicitly forces the use of the correct MockMaker engine (e.g., `mock-maker-inline`), ensuring that the mocking framework can bypass JVM restrictions and run stably on the local device.
 
 -----
