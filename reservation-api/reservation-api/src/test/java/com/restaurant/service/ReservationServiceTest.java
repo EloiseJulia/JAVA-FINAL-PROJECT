@@ -89,7 +89,7 @@ public class ReservationServiceTest {
     @Test
     void createReservation_exceedsCapacity_throwsInvalidReservationException() {
         LocalDate future = LocalDate.now().plusDays(1);
-        CreateReservationRequest req = buildRequest(future, "18:00:00", "20:00:00", 5); // capacity=4
+        CreateReservationRequest req = buildRequest(future, "18:00:00", "20:00:00", 5);
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
