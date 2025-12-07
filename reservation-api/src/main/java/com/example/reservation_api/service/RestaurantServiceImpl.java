@@ -1,20 +1,20 @@
 package com.example.reservation_api.service;
 
 import java.util.List;
-import java.util.NoSuchElementException; // <<< 新增导入
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.reservation_api.dto.request.RestaurantRequest;
-import com.example.reservation_api.dto.request.TableRequest; // <<< 新增导入
+import com.example.reservation_api.dto.request.TableRequest;
 import com.example.reservation_api.dto.response.RestaurantResponse;
 import com.example.reservation_api.dto.response.TableResponse;
+import com.example.reservation_api.exception.ResourceNotFoundException; // <<< 核心改动：新增导入
 import com.example.reservation_api.model.Restaurant;
 import com.example.reservation_api.model.Table;
 import com.example.reservation_api.repository.RestaurantRepository;
-import com.example.reservation_api.repository.TableRepository; // <<< 新增导入
+import com.example.reservation_api.repository.TableRepository; 
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class RestaurantServiceImpl implements RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
-    private final TableRepository tableRepository; // <<< 新增 Table Repository 注入
+    private final TableRepository tableRepository; 
 
     @Override
     @Transactional
@@ -41,8 +41,6 @@ public class RestaurantServiceImpl implements RestaurantService {
         List<Table> tables = request.getTables().stream()
                 .map(tableReq -> {
                     Table table = new Table();
-                    // 注意：你之前提供的 TableRequest DTO中没有 tableNumber 字段，我将其替换为 name 或直接移除。
-                    // 假设你的 TableRequest DTO 已经被修复为只包含 capacity 和 name
                     table.setCapacity(tableReq.getCapacity());
                     table.setName(tableReq.getName()); 
                     table.setRestaurant(restaurant); 
@@ -53,7 +51,7 @@ public class RestaurantServiceImpl implements RestaurantService {
         // 建立 One-to-Many 关联 (Restaurant -> Table)
         restaurant.setTables(tables); 
 
-        // 3. 持久化到数据库 (由于 Restaurant 实体上配置了 CascadeType.ALL，Tables 也会被保存)
+        // 3. 持久化到数据库
         Restaurant savedRestaurant = restaurantRepository.save(restaurant);
 
         // 4. Entity -> Response DTO 转换
@@ -69,36 +67,37 @@ public class RestaurantServiceImpl implements RestaurantService {
 
     @Override
     public RestaurantResponse getRestaurantById(Long id) {
-        // 查找餐厅，如果找不到则抛出异常，由 GlobalExceptionHandler 捕获并返回 404
+        // 优化：替换 NoSuchElementException 为 ResourceNotFoundException
         return restaurantRepository.findById(id)
                 .map(this::mapToRestaurantResponse)
-                .orElseThrow(() -> new NoSuchElementException("Restaurant not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + id)); // <<< 修复
     }
 
     @Override
     public List<TableResponse> getTablesByRestaurantId(Long restaurantId) {
         // 1. 根据 ID 查找 Restaurant 实体，如果找不到则抛出 404
+        // 优化：替换 NoSuchElementException 为 ResourceNotFoundException
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new NoSuchElementException("Restaurant not found with ID: " + restaurantId));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + restaurantId)); // <<< 修复
 
         // 2. 从 Restaurant 实体获取 tables 列表，并转换为 TableResponse DTO
         return restaurant.getTables().stream()
-                .map(this::mapToTableResponse) // 使用统一的辅助方法
+                .map(this::mapToTableResponse)
                 .collect(Collectors.toList());
     }
     
-    // <<< 核心修复：实现 createTable 抽象方法
     @Override
     @Transactional
     public TableResponse createTable(Long restaurantId, TableRequest request) {
         // 1. 查找依赖实体并验证存在性
+        // 优化：替换 NoSuchElementException 为 ResourceNotFoundException
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new NoSuchElementException("Restaurant not found with ID: " + restaurantId));
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + restaurantId)); // <<< 修复
         
         // 2. 创建 Table 实体
         Table table = new Table();
         table.setCapacity(request.getCapacity());
-        table.setName(request.getName()); // 假设 TableRequest 中有 name 字段
+        table.setName(request.getName());
         
         // 3. 建立关联
         table.setRestaurant(restaurant);
@@ -124,7 +123,7 @@ public class RestaurantServiceImpl implements RestaurantService {
     private RestaurantResponse mapToRestaurantResponse(Restaurant restaurant) {
         // 转换 tables 列表
         List<TableResponse> tableResponses = restaurant.getTables().stream()
-                .map(this::mapToTableResponse) // 使用统一的辅助方法
+                .map(this::mapToTableResponse)
                 .collect(Collectors.toList());
 
         return RestaurantResponse.builder()
