@@ -141,9 +141,23 @@ GET http://localhost:8081/api/reservations?customerId=1
 ### 22. Cancel Reservation
 PUT http://localhost:8081/api/reservations/1/cancel
 
+### 23. Update Reservation
+PUT http://localhost:8081/api/reservations/1
+Content-Type: application/json
+
+{
+  "reservationId": 1,
+  "customerId": 1,
+  "tableId": 2,
+  "reservationDate": "2025-12-11",
+  "startTime": "19:00:00",
+  "endTime": "21:00:00",
+  "numberOfGuests": 6
+}
+
 #################### Validation Tests ####################
 
-### 23. Test Invalid Number of Guests (Should Fail)
+### 24. Test Invalid Number of Guests (Should Fail)
 POST http://localhost:8081/api/reservations
 Content-Type: application/json
 
@@ -156,7 +170,7 @@ Content-Type: application/json
   "numberOfGuests": 0
 }
 
-### 24. Test Past Date (Should Fail)
+### 25. Test Past Date (Should Fail)
 POST http://localhost:8081/api/reservations
 Content-Type: application/json
 
@@ -169,7 +183,7 @@ Content-Type: application/json
   "numberOfGuests": 4
 }
 
-### 25. Test Duplicate Email (Should Fail)
+### 26. Test Duplicate Email (Should Fail)
 POST http://localhost:8081/api/customers
 Content-Type: application/json
 
