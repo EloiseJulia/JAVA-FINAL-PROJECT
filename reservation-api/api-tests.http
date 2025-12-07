@@ -1,0 +1,252 @@
+### ============================================
+### RESTAURANT RESERVATION SYSTEM API TESTS
+### ============================================
+
+### 1. RESTAURANT MANAGEMENT
+
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+[{"tableNumber": 1, "capacity": 4}]
+
+### Get all restaurants
+GET http://localhost:8080/api/restaurants
+Accept: application/json
+
+### Get restaurant by ID
+GET http://localhost:8080/api/restaurants/1
+Accept: application/json
+
+### Check restaurant availability
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-25
+Accept: application/json
+
+### Create new restaurant
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "New Fine Dining",
+  "address": "888 Gourmet Street, Paris",
+  "phone": "+33-1-88889999",
+  "openingTime": "12:00:00",
+  "closingTime": "23:30:00"
+}
+
+### 2. CUSTOMER MANAGEMENT
+
+### Get all customers
+GET http://localhost:8080/api/customers
+Accept: application/json
+
+### Get customer by ID
+GET http://localhost:8080/api/customers/1
+Accept: application/json
+
+### Create new customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alexandre Dubois",
+  "email": "alex.dubois@example.com",
+  "phone": "+33-6-77778888"
+}
+
+### 3. RESERVATION MANAGEMENT
+
+### Get all reservations for a customer
+GET http://localhost:8080/api/reservations/customer/1
+Accept: application/json
+
+### Get reservation by ID
+GET http://localhost:8080/api/reservations/1
+Accept: application/json
+
+### Create new reservation (successful scenario)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 2,
+  "date": "2025-12-25",
+  "time": "19:00:00",
+  "numberOfGuests": 2
+}
+
+### Cancel a reservation
+PUT http://localhost:8080/api/reservations/2/cancel
+Accept: application/json
+
+### ============================================
+### BUSINESS RULE VALIDATION TESTS
+### ============================================
+
+### Test 1: Table capacity exceeded
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 1,
+  "date": "2025-12-25",
+  "time": "19:00:00",
+  "numberOfGuests": 10
+}
+
+### Test 2: Double booking (same table, same time)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "restaurantId": 1,
+  "tableId": 1,
+  "date": "2025-12-25",
+  "time": "19:00:00",
+  "numberOfGuests": 2
+}
+
+### Test 3: Past reservation date
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 3,
+  "date": "2023-01-01",
+  "time": "19:00:00",
+  "numberOfGuests": 2
+}
+
+### Test 4: Outside restaurant opening hours
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 3,
+  "date": "2025-12-25",
+  "time": "23:30:00",
+  "numberOfGuests": 2
+}
+
+### Test 5: Too far in advance (more than 30 days)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 3,
+  "date": "2026-01-15",
+  "time": "19:00:00",
+  "numberOfGuests": 2
+}
+
+### ============================================
+### VALIDATION ERROR TESTS
+### ============================================
+
+### Test 6: Missing required fields
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "date": "2025-12-25",
+  "time": "19:00:00",
+  "numberOfGuests": 2
+}
+
+### Test 7: Invalid email format
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Invalid User",
+  "email": "invalid-email-format",
+  "phone": "+33-6-33334444"
+}
+
+### Test 8: Negative number of guests
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 3,
+  "date": "2025-12-25",
+  "time": "19:00:00",
+  "numberOfGuests": -1
+}
+
+### Test 9: Zero guests
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "tableId": 3,
+  "date": "2025-12-25",
+  "time": "19:00:00",
+  "numberOfGuests": 0
+}
+
+### Test 10: Empty restaurant name
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "",
+  "address": "123 Street",
+  "phone": "+33-1-11111111",
+  "openingTime": "11:00:00",
+  "closingTime": "22:00:00"
+}
+
+### ============================================
+### NOT FOUND ERROR TESTS
+### ============================================
+
+### Test 11: Non-existent restaurant
+GET http://localhost:8080/api/restaurants/999
+Accept: application/json
+
+### Test 12: Non-existent customer
+GET http://localhost:8080/api/customers/999
+Accept: application/json
+
+### Test 13: Non-existent reservation
+GET http://localhost:8080/api/reservations/999
+Accept: application/json
+
+### Test 14: Reservation with wrong customer ID
+GET http://localhost:8080/api/reservations/customer/999
+Accept: application/json
+
+### ============================================
+### CONFLICT ERROR TESTS
+### ============================================
+
+### Test 15: Duplicate customer email
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Duplicate Email Test",
+  "email": "jean.dupont@email.com",
+  "phone": "+33-6-33334444"
+}
+
+### Test 16: Cancel already completed reservation
+# First ensure reservation 1 is COMPLETED status, then try to cancel
+PUT http://localhost:8080/api/reservations/1/cancel
+Accept: application/json
