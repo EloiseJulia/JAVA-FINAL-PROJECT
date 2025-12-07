@@ -1,4 +1,4 @@
-package com.restaurant.model;
+package com.restaurant.reservation_api.model;
 
 import javax.persistence.*;
 import java.util.List;
