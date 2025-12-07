@@ -155,7 +155,7 @@ public class ReservationService {
             if (existing.getId().equals(id)) {
                 continue;
             }
-            
+
             if (!(request.getEndTime().isBefore(existing.getStartTime()) ||
                     request.getStartTime().isAfter(existing.getEndTime()))) {
                 throw new ReservationConflictException("Table is already booked for this time slot");
