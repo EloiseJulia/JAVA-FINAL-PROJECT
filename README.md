@@ -57,3 +57,12 @@ A comprehensive RESTful API for managing restaurant reservations. The system all
 - **DTO Pattern:** Used DTOs for all API inputs and outputs to hide Entity structure.
 - **Exception Handling:** Implemented global exception handling with `@RestControllerAdvice`.
 - **Security:** Used Stateless JWT authentication.
+
+## How to Run
+1. Clone the repository:
+   `git clone git@gitee.com:professor_baptiste/java-final-project.git`
+2. Navigate to the project root:
+   `cd java-final-project` (Switch to my branch: `git checkout 2023901563`)
+3. Run the application directly:
+   `mvn spring-boot:run`
+4. Access the API at `http://localhost:8081`
