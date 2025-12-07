@@ -1,6 +1,6 @@
-package com.restaurant.repository;
+package com.restaurant.reservation_api.repository;
 
-import com.restaurant.model.Reservation;
+import com.restaurant.reservation_api.model.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
