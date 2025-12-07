@@ -115,7 +115,7 @@ src/main/java/com/restaurant/reservation_api
 
 ---
 
-## 🚀 如何运行 (How to Run)
+## 如何运行 (How to Run)
 
 ### 1. 启动服务器
 在项目根目录下运行 Maven Wrapper：
@@ -141,3 +141,55 @@ src/main/java/com/restaurant/reservation_api
 *   **URL**: `http://localhost:8080/h2-console`
 *   **JDBC URL**: `jdbc:h2:mem:appdb`
 *   **User**: `sa`
+
+## 功能介绍
+
+
+### 1. 系统功能：预订管理 (核心功能)
+
+#### **功能：创建新预订 (Create Reservation)**
+*   **输入**：前端发送 JSON 数据（包含时间、人数等）。
+*   **入口**：`ReservationController` 的 `createReservation()` 接收请求，自动将其映射为 **`ReservationRequest` (DTO)**。
+*   **逻辑处理**：
+    1.  调用 `ReservationService.createReservation()`。
+    2.  内部调用 `validateReservationTime()` 检查营业时间。
+    3.  内部调用 `findAvailableTable()` 和 `isTableFree()` 筛选空桌子。
+*   **转化**：预订成功后，调用 `mapToResponse()` 辅助方法，将数据库实体 **`Reservation`** 转化为 **`ReservationResponse` (DTO)**。
+*   **输出**：返回 HTTP 201 状态码和转化后的 DTO JSON 数据。
+
+#### **功能：取消预订 (Cancel Reservation)**
+*   **输入**：前端发送预订 ID (DELETE 请求)。
+*   **入口**：`ReservationController` 的 `cancelReservation()`。
+*   **逻辑处理**：
+    1.  调用 `ReservationService.cancelReservation()`。
+    2.  检查是否为过去的时间、检查当前状态（是否已取消）。
+    3.  调用 `ReservationRepository.save()` 更新状态为 `CANCELLED`。
+*   **输出**：返回 HTTP 204 No Content（不返回具体数据，只返回成功状态）。
+
+---
+
+### 2. 系统功能：客户管理
+
+#### **功能：注册新客户 (Register Customer)**
+*   **输入**：前端发送客户 JSON 数据。
+*   **入口**：`CustomerController` 的 `register()`。
+*   **逻辑处理**：调用 `CustomerService.registerCustomer()` -> 调用 `CustomerRepository.save()` 写入数据库。
+*   **输出**：直接返回保存后的 `Customer` 实体 JSON。
+
+#### **功能：查看客户详情 (View Profile)**
+*   **输入**：前端发送客户 ID。
+*   **入口**：`CustomerController` 的 `getProfile()`。
+*   **逻辑处理**：调用 `CustomerService.getCustomer()` -> 调用 `CustomerRepository.findById()`。
+*   **过滤**：利用实体类中的 **`@JsonIgnore`** 注解，自动切断与预订记录的死循环嵌套。
+*   **输出**：返回 `Customer` 实体 JSON。
+
+---
+
+### 3. 系统功能：餐厅管理
+
+#### **功能：查看餐厅详情 (View Restaurant)**
+*   **输入**：前端发送餐厅 ID。
+*   **入口**：`RestaurantController` 的 `getDetails()`。
+*   **逻辑处理**：调用 `RestaurantService.getRestaurant()` -> 调用 `RestaurantRepository.findById()`。
+*   **连带查询**：由于 JPA 的关联关系，会自动连带查询出所属的 `tables`（桌子列表）。
+*   **输出**：返回包含桌子信息的 `Restaurant` 实体 JSON。
