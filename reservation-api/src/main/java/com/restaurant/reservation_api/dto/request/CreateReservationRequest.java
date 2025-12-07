@@ -18,6 +18,7 @@ public class CreateReservationRequest {
     @NotNull(message = "Time is required")
     private LocalTime time;
 
+    @NotNull(message = "Party Size is required")
     @Min(value = 1, message = "Party size must be at least 1")
     private Integer partySize;
 
