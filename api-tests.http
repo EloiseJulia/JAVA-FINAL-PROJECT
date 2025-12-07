@@ -1,0 +1,107 @@
+### 1) Create a Restaurant (Happy Path)
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Wilson Test Restaurant",
+  "address": "123 Main Street",
+  "phone": "0123456789",
+  "openingTime": "10:00:00",
+  "closingTime": "22:00:00"
+}
+
+### 2) Create a Customer (Happy Path)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Wilson",
+  "email": "wilson@example.com",
+  "phone": "0123456789"
+}
+
+### 3) Add Table to Restaurant (Happy Path)
+POST http://localhost:8080/api/restaurants/1/tables
+Content-Type: application/json
+
+{
+  "name": "T1",
+  "capacity": 4
+}
+
+### 4) List Tables for Restaurant (Happy Path)
+GET http://localhost:8080/api/restaurants/1/tables
+
+### 5) Create Reservation (Happy Path)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-12-05",
+  "time": "19:00:00",
+  "guests": 2
+}
+
+### 6) Try Double-Booking Same Table (Should Fail with 409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-12-05",
+  "time": "19:00:00",
+  "guests": 2
+}
+
+### 7) Get Reservation by ID (Happy Path)
+GET http://localhost:8080/api/reservations/1
+
+### 8) Get Reservations for Customer (Happy Path)
+GET http://localhost:8080/api/reservations/customer/1
+
+### 9) Cancel Reservation (Happy Path)
+POST http://localhost:8080/api/reservations/1/cancel
+
+### 10) Exceed Table Capacity (Should Fail with 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-12-06",
+  "time": "19:00:00",
+  "guests": 10
+}
+
+### 11) Book Outside Opening Hours (Should Fail with 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2025-12-06",
+  "time": "23:00:00",
+  "guests": 2
+}
+
+### 12) Book in the Past (Should Fail with 400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "tableId": 1,
+  "customerId": 1,
+  "date": "2020-01-01",
+  "time": "19:00:00",
+  "guests": 2
+}
