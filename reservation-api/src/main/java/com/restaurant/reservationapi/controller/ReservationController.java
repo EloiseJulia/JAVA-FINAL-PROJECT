@@ -2,6 +2,7 @@ package com.restaurant.reservationapi.controller;
 
 import com.restaurant.reservationapi.dto.request.CreateReservationRequest;
 import com.restaurant.reservationapi.dto.response.ReservationResponse;
+import com.restaurant.reservationapi.model.ReservationStatus;
 import com.restaurant.reservationapi.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,24 @@ public class ReservationController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    @PutMapping("/{id}/confirm")
+    public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.confirmReservation(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/complete")
+    public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.completeReservation(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.cancelReservation(id);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getReservation(@PathVariable Long id) {
         ReservationResponse response = reservationService.getReservationById(id);
@@ -52,9 +71,9 @@ public class ReservationController {
         return ResponseEntity.ok(responses);
     }
 
-    @PutMapping("/{id}/cancel")
-    public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
-        ReservationResponse response = reservationService.cancelReservation(id);
-        return ResponseEntity.ok(response);
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<ReservationResponse>> getReservationsByStatus(@PathVariable ReservationStatus status) {
+        List<ReservationResponse> responses = reservationService.getReservationsByStatus(status);
+        return ResponseEntity.ok(responses);
     }
 }

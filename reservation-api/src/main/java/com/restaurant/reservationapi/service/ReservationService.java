@@ -50,6 +50,26 @@ public class ReservationService {
         return dtoConverter.toReservationResponse(savedReservation);
     }
 
+    public ReservationResponse confirmReservation(Long reservationId) {
+        Reservation reservation = findReservationById(reservationId);
+        validateReservationForConfirmation(reservation);
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        Reservation updatedReservation = reservationRepository.save(reservation);
+
+        return dtoConverter.toReservationResponse(updatedReservation);
+    }
+
+    public ReservationResponse completeReservation(Long reservationId) {
+        Reservation reservation = findReservationById(reservationId);
+        validateReservationForCompletion(reservation);
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        Reservation updatedReservation = reservationRepository.save(reservation);
+
+        return dtoConverter.toReservationResponse(updatedReservation);
+    }
+
     public ReservationResponse cancelReservation(Long reservationId) {
         Reservation reservation = findReservationById(reservationId);
         validateCancellation(reservation);
@@ -85,9 +105,20 @@ public class ReservationService {
                 .collect(Collectors.toList());
     }
 
+    public List<ReservationResponse> getReservationsByStatus(ReservationStatus status) {
+        return reservationRepository.findByStatusOrderByReservationTimeAsc(status).stream()
+                .map(dtoConverter::toReservationResponse)
+                .collect(Collectors.toList());
+    }
+
     public List<Reservation> findConflictingReservations(Long tableId, LocalDateTime startTime,
                                                          LocalDateTime endTime, List<ReservationStatus> statuses) {
         return reservationRepository.findConflictingReservations(tableId, startTime, endTime, statuses);
+    }
+
+    public List<Reservation> findReservationsWithinTimeRange(Long tableId, LocalDateTime startTime,
+                                                             LocalDateTime endTime, List<ReservationStatus> statuses) {
+        return reservationRepository.findReservationsWithinTimeRange(tableId, startTime, endTime, statuses);
     }
 
     private void validateReservationRequest(CreateReservationRequest request) {
@@ -160,6 +191,18 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found, ID: " + reservationId));
     }
 
+    private void validateReservationForConfirmation(Reservation reservation) {
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ConflictException("Only PENDING reservations can be confirmed. Current status: " + reservation.getStatus());
+        }
+    }
+
+    private void validateReservationForCompletion(Reservation reservation) {
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new ConflictException("Only CONFIRMED reservations can be completed. Current status: " + reservation.getStatus());
+        }
+    }
+
     private void validateCancellation(Reservation reservation) {
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             throw new ConflictException("Reservation is already cancelled.");
@@ -180,19 +223,4 @@ public class ReservationService {
             throw new ResourceNotFoundException("Customer not found, ID: " + customerId);
         }
     }
-
-    public List<Reservation> findReservationsForTable(
-            Long tableId,
-            LocalDateTime start,
-            LocalDateTime end,
-            List<ReservationStatus> statuses
-    ) {
-        return reservationRepository.findReservationsWithinTimeRange(
-                tableId,
-                start,
-                end,
-                statuses
-        );
-    }
-
 }

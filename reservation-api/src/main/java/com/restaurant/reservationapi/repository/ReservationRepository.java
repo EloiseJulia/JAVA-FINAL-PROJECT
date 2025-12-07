@@ -17,6 +17,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByTableIdOrderByReservationTimeDesc(Long tableId);
 
+    List<Reservation> findByStatusOrderByReservationTimeAsc(ReservationStatus status);
+
     @Query("SELECT r FROM Reservation r ORDER BY r.reservationTime DESC")
     List<Reservation> findAllOrderByReservationTimeDesc();
 
@@ -35,12 +37,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
           AND r.endTime > :startTime
         ORDER BY r.reservationTime ASC
     """)
-
     List<Reservation> findReservationsWithinTimeRange(
             @Param("tableId") Long tableId,
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime,
             @Param("statuses") List<ReservationStatus> statuses
     );
-
 }
