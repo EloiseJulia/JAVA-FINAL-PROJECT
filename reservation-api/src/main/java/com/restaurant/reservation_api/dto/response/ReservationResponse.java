@@ -3,10 +3,7 @@ package com.restaurant.reservation_api.dto.response;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/**
- * Response DTO for reservation data.
- * Clean separation: response objects only contain data to be exposed.
- */
+
 public class ReservationResponse {
     
     private Long id;
@@ -19,7 +16,7 @@ public class ReservationResponse {
     private Long restaurantId;
     private String restaurantName;
     private Long tableId;
-    private String tableNumber;
+    private Integer tableNumber;
     private Integer tableCapacity;
     
     public ReservationResponse() {}
@@ -28,7 +25,7 @@ public class ReservationResponse {
                               Integer numberOfGuests, String status,
                               Long customerId, String customerName,
                               Long restaurantId, String restaurantName,
-                              Long tableId, String tableNumber, Integer tableCapacity) {
+                              Long tableId, Integer tableNumber, Integer tableCapacity) {
         this.id = id;
         this.date = date;
         this.time = time;
@@ -43,31 +40,104 @@ public class ReservationResponse {
         this.tableCapacity = tableCapacity;
     }
     
-    // Getters only
-    public Long getId() { return id; }
+    // Getters
+    public Long getId() { 
+        return id; 
+    }
     
-    public LocalDate getDate() { return date; }
+    public LocalDate getDate() { 
+        return date; 
+    }
     
-    public LocalTime getTime() { return time; }
+    public LocalTime getTime() { 
+        return time; 
+    }
     
-    public Integer getNumberOfGuests() { return numberOfGuests; }
+    public Integer getNumberOfGuests() { 
+        return numberOfGuests; 
+    }
     
-    public String getStatus() { return status; }
+    public String getStatus() { 
+        return status; 
+    }
     
-    public Long getCustomerId() { return customerId; }
+    public Long getCustomerId() { 
+        return customerId; 
+    }
     
-    public String getCustomerName() { return customerName; }
+    public String getCustomerName() {
+        return customerName; 
+    }
     
-    public Long getRestaurantId() { return restaurantId; }
+    public Long getRestaurantId() { 
+        return restaurantId; 
+    }
     
-    public String getRestaurantName() { return restaurantName; }
+    public String getRestaurantName() { 
+        return restaurantName; 
+    }
     
-    public Long getTableId() { return tableId; }
+    public Long getTableId() { 
+        return tableId; 
+    }
     
-    public String getTableNumber() { return tableNumber; }
+    public Integer getTableNumber() { 
+        return tableNumber; 
+    }
     
-    public Integer getTableCapacity() { return tableCapacity; }
+    public Integer getTableCapacity() { 
+        return tableCapacity; 
+    }
     
+    // Setters
+    public void setId(Long id) { 
+        this.id = id; 
+    }
+
+    public void setDate(LocalDate date) { 
+        this.date = date; 
+    }
+
+    public void setTime(LocalTime time) { 
+        this.time = time; 
+    }
+
+    public void setNumberOfGuests(Integer numberOfGuests) { 
+        this.numberOfGuests = numberOfGuests; 
+    }
+
+    public void setStatus(String status) { 
+        this.status = status; 
+    }
+
+    public void setCustomerId(Long customerId) { 
+        this.customerId = customerId; 
+    }
+
+    public void setCustomerName(String customerName) { 
+        this.customerName = customerName; 
+    }
+
+    public void setRestaurantId(Long restaurantId) { 
+        this.restaurantId = restaurantId; 
+    }
+
+    public void setRestaurantName(String restaurantName) { 
+        this.restaurantName = restaurantName; 
+    }
+
+    public void setTableId(Long tableId) { 
+        this.tableId = tableId; 
+    }
+
+    public void setTableNumber(Integer tableNumber) { 
+        this.tableNumber = tableNumber; 
+    }
+
+    public void setTableCapacity(Integer tableCapacity) { 
+        this.tableCapacity = tableCapacity; 
+    }
+
     // Builder pattern for better readability
     public static Builder builder() {
         return new Builder();
@@ -84,7 +154,7 @@ public class ReservationResponse {
         private Long restaurantId;
         private String restaurantName;
         private Long tableId;
-        private String tableNumber;
+        private Integer tableNumber;
         private Integer tableCapacity;
         
         public Builder id(Long id) {
@@ -137,7 +207,7 @@ public class ReservationResponse {
             return this;
         }
         
-        public Builder tableNumber(String tableNumber) {
+        public Builder tableNumber(Integer tableNumber) {
             this.tableNumber = tableNumber;
             return this;
         }

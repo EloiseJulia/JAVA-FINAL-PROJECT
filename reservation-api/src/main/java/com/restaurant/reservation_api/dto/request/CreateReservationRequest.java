@@ -1,6 +1,7 @@
 package com.restaurant.reservation_api.dto.request;
 
 import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -33,7 +34,7 @@ public class CreateReservationRequest {
     
     @NotNull(message = "Number of guests is required")
     @Min(value = MIN_GUESTS, message = "At least {value} guest is required")
-    @Min(value = MAX_GUESTS, message = "Cannot exceed {value} guests per reservation")
+    @Max(value = MAX_GUESTS, message = "Cannot exceed {value} guests per reservation")
     private Integer numberOfGuests;
     
     public CreateReservationRequest() {}

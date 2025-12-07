@@ -23,17 +23,48 @@ public class CustomerResponse {
         this.totalReservations = totalReservations;
     }
     
-    // Getters only (immutable response)
-    public Long getId() { return id; }
+    // Getters 
+    public Long getId() { 
+        return id; 
+    }
+
+    public String getName() {
+        return name; 
+    }
     
-    public String getName() { return name; }
+    public String getEmail() { 
+        return email; 
+    }
     
-    public String getEmail() { return email; }
+    public String getPhone() { 
+        return phone; 
+    }
     
-    public String getPhone() { return phone; }
+    public Integer getTotalReservations() { 
+        return totalReservations; 
+    }
+
+    // Setters
+    public void setId(Long id) { 
+        this.id = id; 
+    }
+
+    public void setName(String name) { 
+        this.name = name; 
+    }
+
+    public void setEmail(String email) { 
+        this.email = email; 
+    }
+
+    public void setPhone(String phone) { 
+        this.phone = phone; 
+    }
     
-    public Integer getTotalReservations() { return totalReservations; }
-    
+    public void setTotalReservations(Integer totalReservations) { 
+        this.totalReservations = totalReservations; 
+    }
+
     // Builder pattern for better readability
     public static Builder builder() {
         return new Builder();

@@ -32,23 +32,72 @@ public class RestaurantResponse {
         this.isOpenNow = isOpenNow;
     }
     
-    // Getters only (immutable)
-    public Long getId() { return id; }
+    // Getters 
+    public Long getId() { 
+        return id; 
+    }
     
-    public String getName() { return name; }
+    public String getName() { 
+        return name; 
+    }
     
-    public String getAddress() { return address; }
+    public String getAddress() { 
+        return address; 
+    }
     
-    public String getPhone() { return phone; }
+    public String getPhone() { 
+        return phone; 
+    }
     
-    public LocalTime getOpeningTime() { return openingTime; }
+    public LocalTime getOpeningTime() { 
+        return openingTime; 
+    }
     
-    public LocalTime getClosingTime() { return closingTime; }
+    public LocalTime getClosingTime() { 
+        return closingTime; 
+    }
     
-    public Integer getTotalTables() { return totalTables; }
+    public Integer getTotalTables() { 
+        return totalTables; 
+    }
     
-    public Boolean getIsOpenNow() { return isOpenNow; }
+    public Boolean getIsOpenNow() { 
+        return isOpenNow; 
+    }
     
+    // Setters
+    public void setId(Long id) { 
+        this.id = id; 
+    }
+
+    public void setName(String name) { 
+        this.name = name; 
+    }
+
+    public void setAddress(String address) { 
+        this.address = address; 
+    }
+
+    public void setPhone(String phone) { 
+        this.phone = phone; 
+    }
+
+    public void setOpeningTime(LocalTime openingTime) { 
+        this.openingTime = openingTime; 
+    }
+
+    public void setClosingTime(LocalTime closingTime) { 
+        this.closingTime = closingTime; 
+    }
+
+    public void setTotalTables(Integer totalTables) { 
+        this.totalTables = totalTables; 
+    }
+    
+    public void setIsOpenNow(Boolean isOpenNow) { 
+        this.isOpenNow = isOpenNow; 
+    }
+
     // Builder pattern
     public static Builder builder() {
         return new Builder();
