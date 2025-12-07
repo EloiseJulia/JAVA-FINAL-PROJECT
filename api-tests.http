@@ -2,7 +2,7 @@
 ### 使用 REST Client 扩展在 VSCode 中运行这些测试
 
 @baseUrl = http://localhost:8080
-@token = 
+@token = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJqb2huX2RvZSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzY1MTA1NDQxLCJleHAiOjE3NjUxOTE4NDF9.OWWKFfQY8r7yU-8ru2V_rybu0D7PJUL4S9s1NVz2y0hUcCbzuRUq4st1i3LZcvGeJXQF3DMDPhGAhPqgaTJl1g
 
 ### ============================================
 ### 1. 认证相关测试
@@ -17,7 +17,7 @@ Content-Type: application/json
   "password": "password123",
   "firstName": "John",
   "lastName": "Doe",
-  "email": "john.doe@example.com",
+  "email": "john.doe2@example.com",
   "phone": "1234567890"
 }
 
@@ -73,7 +73,7 @@ Authorization: Bearer {{token}}
 {
   "customerId": 1,
   "restaurantId": 1,
-  "reservationDateTime": "2024-12-10T19:00:00",
+  "reservationDateTime": "2030-12-10T19:00:00",
   "numberOfGuests": 4,
   "specialRequests": "Window seat preferred"
 }
