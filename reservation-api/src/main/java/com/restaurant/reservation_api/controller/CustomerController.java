@@ -13,24 +13,29 @@ import com.restaurant.reservation_api.dto.request.CreateCustomerRequest;
 import com.restaurant.reservation_api.dto.response.CustomerResponse;
 import com.restaurant.reservation_api.service.CustomerService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
+
     private final CustomerService customerService;
 
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
 
+    // Register a new customer - POST /api/customers
     @PostMapping
-    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CreateCustomerRequest request) {
-        CustomerResponse response = customerService.createCustomer(request);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    public ResponseEntity<CustomerResponse> createCustomer(
+            @Valid @RequestBody CreateCustomerRequest request) {
+        CustomerResponse created = customerService.createCustomer(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // View customer profile - GET /api/customers/{id}
     @GetMapping("/{id}")
     public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
-        CustomerResponse response = customerService.getCustomerById(id);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(customerService.getCustomerById(id));
     }
 }

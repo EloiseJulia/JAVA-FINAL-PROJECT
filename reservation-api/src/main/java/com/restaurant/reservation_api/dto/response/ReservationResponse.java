@@ -10,7 +10,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class ReservationRequest {
+public class ReservationResponse {
     private Long id;
     private LocalDate date;
     private LocalTime time;

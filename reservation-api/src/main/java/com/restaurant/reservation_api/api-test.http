@@ -9,24 +9,39 @@ GET http://localhost:8080/api/restaurants/1/available-tables?date=2025-12-25&gue
 
 ### 2. Reservation Management
 ### Create a new reservation
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
 ### View reservation details
+GET http://localhost:8080/api/reservation/1
 ### Cancel a reservation
+PUT http://localhost:8080/api/reservation/1/cancel
 ### View customer's reservation history
+GET http://localhost:8080/api/reservation/customer/1
 
 ### 3. Customer Management
 ### Register a new customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
 ### View customer profile
+GET http://localhost:8080/api/customers/1
 
 ### Scenarios to Test:
 ### Happy Paths:
 ###Create restaurant with tables
 POST http://localhost:8080/api/restaurants
 ### Register customer
+POST http://localhost:8080/api/customers
 ### Check availability (available)
+GET http://localhost:8080/api/restaurants/1/available-tables
 ### Make reservation successfully
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
 ### View reservation details
+GET http://localhost:8080/api/reservation/1
 ### Cancel reservation
+PUT http://localhost:8080/api/reservation/1/cancel
 ### View customer history
+GET http://localhost:8080/api/reservation/customer/1
 
 ### No double-booking: A table cannot be reserved twice for the same time slot -> 409 Conflict
 ### Capacity check: Number of guests must not exceed table capacity -> 400 Bad Request

@@ -31,7 +31,7 @@ public class RestaurantService {
         this.tableRepository = tableRepository;
     }
 
-    // Check all restaurant
+    // View all restaurant
     public List<RestaurantResponse> getAllRestaurants() {
         return restaurantRepository.findAll()
                 .stream()
@@ -39,7 +39,7 @@ public class RestaurantService {
                 .collect(Collectors.toList());
     }
 
-    // Check restaurant with ID
+    // View restaurant with ID
     public RestaurantResponse getRestaurantById(Long id) {
         RestaurantModel restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -47,7 +47,7 @@ public class RestaurantService {
         return toResponse(restaurant);
     }
 
-    // Create new restaurant with table
+    // Create new restaurant with tables
     public RestaurantResponse CreateRestaurant(CreateRestaurantRequest request) {
         // Convert Request DTO to Entity
         RestaurantModel restaurant = new RestaurantModel();
@@ -104,6 +104,7 @@ public class RestaurantService {
         return response;
     }
 
+    // Check restaurant availability for a specific date
     public List<AvailableTableResponse> getAvailableTables(
             Long restaurantId,
             LocalDate date,

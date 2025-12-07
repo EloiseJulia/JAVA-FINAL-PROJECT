@@ -42,16 +42,7 @@ public class RestaurantController {
     // View restaurant details(including tables) - GET /api/restaurants/{id}
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getRestaurantById(@PathVariable Long id) {
-        RestaurantResponse response = restaurantService.getRestaurantById(id);
-        return ResponseEntity.ok(response);
-    }
-
-    // Create new restaurant - POST /api/restaurants
-    @PostMapping
-    public ResponseEntity<RestaurantResponse> createRestaurant(
-            @Valid @RequestBody CreateRestaurantRequest request) {
-        RestaurantResponse created = restaurantService.CreateRestaurant(request);
-        return new ResponseEntity<>(created, HttpStatus.CREATED);
+        return ResponseEntity.ok(restaurantService.getRestaurantById(id));
     }
 
     // Check restaurant availability for a specific date - GET
@@ -64,6 +55,14 @@ public class RestaurantController {
         List<AvailableTableResponse> availableTables = restaurantService.getAvailableTables(restaurantId, date,
                 guestCount);
         return ResponseEntity.ok(availableTables);
+    }
+
+    // Create new restaurant - POST /api/restaurants
+    @PostMapping
+    public ResponseEntity<RestaurantResponse> createRestaurant(
+            @Valid @RequestBody CreateRestaurantRequest request) {
+        RestaurantResponse created = restaurantService.CreateRestaurant(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
 }
