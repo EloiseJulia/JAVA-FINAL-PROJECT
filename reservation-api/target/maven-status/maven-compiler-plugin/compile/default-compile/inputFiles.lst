@@ -4,6 +4,8 @@
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/dto/response/ReservationResponseDTO.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/dto/response/RestaurantResponseDTO.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/dto/response/TableSummaryDTO.java
+/Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/exception/BusinessException.java
+/Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/exception/GlobalExceptionHandler.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/model/Customer.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/model/Reservation.java
 /Users/majorkan3/Desktop/java-final-project/reservation-api/src/main/java/com/restaurant/reservationapi/model/ReservationStatus.java
