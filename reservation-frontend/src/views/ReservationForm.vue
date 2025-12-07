@@ -9,7 +9,7 @@
            <p class="text-muted">You are booking a table at <strong class="text-dark">{{ restaurant.name }}</strong></p>
         </div>
 
-        <div class="card border-0 shadow-lg overflow-hidden rounded-3">
+        <div class="card border-0 shadow-sm-uber overflow-hidden rounded-3 bg-white">
           <div class="card-body p-0">
             <div class="row g-0">
               

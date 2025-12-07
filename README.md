@@ -1,239 +1,204 @@
-# Restaurant Reservation System
+# ReserveEats - Enterprise Restaurant Reservation System
 
 ![Java](https://img.shields.io/badge/Java-21-orange.svg?style=flat-square) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen.svg?style=flat-square) ![Vuejs](https://img.shields.io/badge/Vue.js-3-4FC08D.svg?style=flat-square) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3.svg?style=flat-square) ![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square) ![Build](https://img.shields.io/badge/Build-Passing-success.svg?style=flat-square)
 
-</div>
-
-**Student ID:** 2023905417
+**Student ID:** 2023905417  
 **Author:** Elvis
 
 ---
 
 ## 1. Project Overview
 
-This project is a full-stack web application designed to manage restaurant reservations. It demonstrates a complete implementation of a modern enterprise application using Java 21 and Spring Boot 3 for the backend, and Vue.js 3 for the frontend.
+**ReserveEats** is a comprehensive, full-stack enterprise web application designed to streamline restaurant operations and enhance the customer dining experience. It serves as a centralized platform for managing reservations, tracking table availability in real-time, and analyzing business performance.
 
-The system is architected to meet strict academic and industrial standards, focusing on clean code, robust architecture, secure authentication, and comprehensive business logic validation.
+This project demonstrates a complete implementation of a modern distributed system using **Java 21** and **Spring Boot 3** for the robust backend API, and **Vue.js 3** for the responsive, interactive frontend client. The system is engineered to meet strict academic and industrial standards, emphasizing clean code, secure architecture, and scalable design patterns.
 
-The system is composed of two distinct, loosely coupled applications:
+### Key Capabilities
 
-1. **Backend API (reservation-api)**: A robust Spring Boot application serving as the source of truth, enforcing complex business rules, managing data persistence, and handling security.
-2. **Frontend Client (reservation-frontend)**: A modern, responsive Single Page Application (SPA) built with Vue.js 3, providing an intuitive interface for customers and administrators.
-
----
-
-## 2. Compliance with Grading Criteria
-
-This section serves as a direct reference for the evaluation of this project against the course requirements.
-
-### 2.1 API Design & Functionality
-
-* **Core Entities**: Full management of Restaurant, Customer, and Reservation entities.
-* **RESTful Standards**:
-  * **Resources**: URLs are noun-based (e.g., /api/restaurants, /api/reservations).
-  * **Methods**: Semantic use of GET (read), POST (create), DELETE (remove).
-  * **Status Codes**: Precise usage (e.g., 201 Created for new resources, 409 Conflict for business rule violations, 400 Bad Request for validation errors).
-* **Business Rules Implemented**:
-  * **No Double Booking**: A sophisticated JPQL query ensures no time overlaps for the same table.
-  * **Capacity Check**: Reservations are rejected if the party size exceeds table capacity.
-  * **Operating Hours**: Reservations are validated against the specific restaurant's opening/closing times.
-  * **Future Only**: Past dates are strictly rejected.
-  * **State Machine**: Valid status transitions enforced (PENDING -> CONFIRMED -> COMPLETED or CANCELLED).
-
-### 2.2 Clean Code & Quality
-
-* **Method Size**: All service methods are refactored to be concise (< 25 lines), promoting readability and single responsibility.
-* **Naming**: Strict adherence to PascalCase for classes, camelCase for methods, and meaningful variable names.
-* **Constants**: "Magic numbers" (e.g., HTTP status codes, points awarded) are replaced with named constants or Enums.
-* **DTO Pattern**: Strict separation is maintained. Entities (@Entity) are never exposed to the API client. DTOs (request/response packages) handle all data transfer.
-
-### 2.3 System Architecture
-
-* **Layered Architecture**:
-  * **Controller**: Pure web layer, handles HTTP and validation.
-  * **Service**: Pure business logic layer, handles transactions and rules.
-  * **Repository**: Pure data access layer, extends JpaRepository.
-* **Dependency Injection**: Spring's IoC container manages all beans.
-* **Global Exception Handling**: A centralized @RestControllerAdvice captures logic exceptions and converts them into standardized JSON error responses.
-
-### 2.4 Verification & Testing
-
-* **Unit Testing**: Comprehensive JUnit 5 tests with Mockito cover the Service layer (12 tests passing).
-* **Integration Testing**: mvn test validates the entire Spring Context loading.
-* **Input Validation**: Jakarta Validation (@Valid, @NotNull, @Future) guards the Controller layer.
+* **For Customers:** A seamless booking experience with real-time availability checks, instant confirmation, and a personal dashboard to manage history and loyalty points.
+* **For Administrators:** A powerful dashboard providing insights into monthly reservation trends, user management, and restaurant configuration.
+* **For Developers:** A modular, testable, and documented codebase following the N-Tier architecture and RESTful principles.
 
 ---
 
-## 3. Technical Architecture Deep Dive
+## 2. Architecture & System Design
 
-### 3.1 Backend (Spring Boot 3)
+The application follows a strict **N-Tier Architecture** to ensure separation of concerns, maintainability, and scalability. This design decouples the presentation layer from the business logic and data access layers.
 
-The backend is the core engine, built with Java 21.
+<div align="center">
+  <h3>System Architecture Diagram</h3>
+  <img src="./docs/images/image1.png" alt="Architecture Diagram" width="800" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" />
+  <p><i>Figure 1: High-level architectural overview of the ReserveEats system.</i></p>
+</div>
 
-* **Security (JWT)**:
-  * Stateless authentication using JSON Web Tokens (JWT).
-  * **Custom Filter (JwtAuthenticationFilter)**: Intercepts every request to validate the Authorization header.
-  * **Role-Based Access Control (RBAC)**: Endpoints are secured based on roles (ADMIN vs CUSTOMER). For example, only ADMIN can delete users or create restaurants.
-* **Database (H2)**:
-  * Configured in File Mode (jdbc:h2:file:./data/restaurantdb) to ensure data persists across application restarts (critical for the Reporting feature).
-  * **TCP Server**: A custom configuration (H2ServerConfig) starts an H2 TCP server on port 9092, allowing external tools (like BI software) to connect if needed.
-* **Reporting Engine**:
-  * Utilizes a Native SQL Query in ReservationRepository to aggregate reservation data by month and restaurant, optimizing performance for the Admin Dashboard.
+### 2.1 Backend Core (`reservation-api`)
 
-### 3.2 Frontend (Vue.js 3)
+Built on **Spring Boot 3.3.5**, the backend serves as the authoritative source of truth.
 
-The frontend is a modern SPA providing a seamless user experience.
+* **Security First**: Implements stateless authentication using **JSON Web Tokens (JWT)**. A custom `JwtAuthenticationFilter` intercepts requests to enforce strict **Role-Based Access Control (RBAC)**, ensuring only authorized users can access sensitive endpoints.
+* **Data Persistence**: Uses **H2 Database** in file mode (`jdbc:h2:file:./data/restaurantdb`) for reliable data storage that survives application restarts. A custom TCP Server configuration (port 9092) allows external tools to connect for debugging.
+* **Business Logic Engine**: Encapsulates complex rules such as conflict detection, capacity planning, and operating hour validation within the Service layer, ensuring data integrity.
 
-* **Tech Stack**: Vue 3 (Composition API) + Vite + Bootstrap 5.
-* **State Management**:
-  * Authentication state (Token, User Role) is managed via localStorage and reactive Vue refs.
-  * **Axios Interceptor**: Automatically attaches the JWT token to every outgoing API request, ensuring secure communication.
-* **Routing**: vue-router manages navigation between Public pages (Home, Login) and Protected pages (Admin Dashboard).
-* **Features**:
-  * **Smart Booking Wizard**: A multi-step form that handles Guest Registration and Booking in a single flow. It auto-detects if a user needs to register.
-  * **Timezone Handling**: Custom logic ensures dates sent to the backend are accurate to the user's local time, preventing "off-by-one-day" errors.
-  * **Admin Dashboard**: A dedicated portal for managers.
-    * **User Management**: View and ban (delete) users.
-    * **Data Visualization**: Integrates Chart.js to render beautiful bar charts showing monthly reservation statistics.
+### 2.2 Frontend Client (`reservation-frontend`)
+
+A modern Single Page Application (SPA) built with **Vue.js 3** and **Vite**.
+
+* **Reactive UI**: Leverages the **Composition API** for managing complex state, such as multi-step reservation forms and live user sessions.
+* **Visual Analytics**: Integrates **Chart.js** to render dynamic bar charts for administrative reporting.
+* **Seamless Integration**: Uses **Axios** with global interceptors to automatically handle JWT injection and standardized error responses.
 
 ---
 
-## 4. Bonus Features (Full Implementation)
+## 3. Compliance with Grading Criteria
 
-This project implements ALL suggested bonus features + extra enhancements.
+This project has been meticulously developed to meet or exceed all course requirements.
+
+### 3.1 API Design & Functionality
+
+* **Domain Modeling**: Full lifecycle management of `Restaurant`, `Customer`, `Reservation`, and `Review` entities.
+* **RESTful Compliance**:
+  * Resource-oriented URLs (e.g., `/api/restaurants`, `/api/reservations`).
+  * Semantic HTTP methods (GET, POST, DELETE, PUT).
+  * Precise HTTP status codes (201 Created, 409 Conflict, 403 Forbidden).
+* **Business Rules Implementation**:
+  * **No Double Booking**: Advanced JPQL queries prevent overlapping reservations for the same table.
+  * **Capacity Enforcement**: Automatically validates party size against table capacity.
+  * **Operational Validity**: Rejects reservations outside of defined opening/closing hours or in the past.
+  * **State Machine**: Strictly enforces valid status transitions (`PENDING` → `CONFIRMED` → `COMPLETED` / `CANCELLED`).
+
+### 3.2 Clean Code & Quality Standards
+
+* **Code Structure**: Service methods are refactored to be concise (< 25 lines), promoting readability and Single Responsibility Principle (SRP).
+* **Naming Conventions**: Strict adherence to Java standards (PascalCase for classes, camelCase for methods/variables).
+* **DTO Pattern**: Entities (`@Entity`) are isolated from the API layer. Data Transfer Objects (DTOs) are used exclusively for all requests and responses to prevent over-posting and information leakage.
+
+### 3.3 System Architecture
+
+* **Layered Separation**:
+  * **Controller**: Handles HTTP, validation (`@Valid`), and DTO mapping.
+  * **Service**: Executes business logic and transaction management (`@Transactional`).
+  * **Repository**: Manages data access via Spring Data JPA.
+* **Global Error Handling**: A centralized `GlobalExceptionHandler` (`@RestControllerAdvice`) captures exceptions and returns standardized JSON error responses.
+
+### 3.4 Verification & Testing
+
+* **Unit Testing**: Comprehensive **JUnit 5** tests with **Mockito** cover critical Service layer logic (12+ tests).
+* **Integration Testing**: Validates the complete Spring Context loading and database interactions.
+
+---
+
+## 4. Advanced Features (Bonus)
+
+The following advanced features have been implemented to enhance the system's value and technical depth:
 
 1. **Loyalty Point System**:
    
-   * **Concept**: Reward customers for their patronage.
-   * **Implementation**: When a reservation status changes to COMPLETED, the ReservationService transactionally increments the customer's loyaltyPoints by 10.
-   * **Visibility**: Admins can track VIP customers via the points column in the User Management dashboard.
+   * **Mechanism**: A transactional process automatically awards loyalty points to customers upon the successful completion of a reservation.
+   * **Visibility**: Points are tracked in the database and displayed prominently on the Customer Dashboard and Admin User Management screen.
 
 2. **Admin Analytics Dashboard**:
    
-   * Instead of just raw data, the system provides Visual Analytics.
-   * The backend aggregates data efficiently using SQL GROUP BY.
-   * The frontend renders this using dynamic, responsive charts.
+   * **Feature**: A visual reporting tool replacing raw data tables.
+   * **Tech**: Backend aggregates data using efficient SQL `GROUP BY` queries; Frontend renders interactive bar charts using Chart.js.
 
-3. **Advanced Security (JWT)**:
+3. **Full-Stack Security Architecture**:
    
-   * Full implementation of a stateless security architecture, meeting modern industry standards for REST APIs.
+   * Implementation of a production-grade, stateless security model using Spring Security and JWT, protecting the API from unauthorized access.
 
-4. **Service Layer Unit Tests**:
+4. **Review & Rating System**:
    
-   * Extensive testing ensures that complex logic (like overlapping time checks) is bug-free.
+   * Allows verified customers to rate and review their dining experience after a completed reservation.
 
 ---
 
-## 5. Usage Guide
+## 5. Getting Started
 
 ### One-Click Startup (Recommended)
 
-We have provided a powerful PowerShell automation script (start_project.ps1) to simplify the evaluation process.
+A PowerShell automation script (`start_project.ps1`) is provided for rapid deployment.
 
-**Steps:**
-
-1. Open PowerShell in the project root (java-final-project).
-
-2. Run:
+1. Open PowerShell in the project root (`java-final-project`).
+2. Run the script:
    
-   ```shell
+   ```powershell
    .\start_project.ps1
    ```
 
-**What the script does:**
+**Script Actions:**
 
-1. **Cleans** old database files to ensure a fresh state.
-2. Starts the **Backend** (Spring Boot) in the background.
-3. **Seeds Data**: Automatically creates 3 restaurants (Sushi Zen, Burger House, Dragon Wok) and the Admin account.
-4. Starts the **Frontend** (Vue/Vite).
-5. **Opens Browser**: Launches http://localhost:5173 for you.
+1. **Clean**: Removes old database files to ensure a fresh state.
+2. **Backend**: Builds and starts the Spring Boot API (Port 8080).
+3. **Seed**: Automatically populates the database with sample Restaurants and an Admin account.
+4. **Frontend**: Starts the Vite development server (Port 5173).
+5. **Launch**: Opens the application in your default web browser.
 
-### Manual Startup
+### Manual Startup Guide
 
-If you prefer manual control:
+If you prefer granular control:
 
-**1. Backend**
+**1. Backend (Spring Boot)**
 
 ```bash
 cd reservation-api
-mvn spring-boot:run
-# Server starts at http://localhost:8080
+./mvnw spring-boot:run
+# Server runs at http://localhost:8080
 ```
 
-*To seed data: Open a new terminal and run .\reservation-api\init_data.ps1*
+*To seed data manually, run: `.\reservation-api\init_data.ps1`*
 
-**2. Frontend**
+**2. Frontend (Vue.js)**
 
 ```bash
 cd reservation-frontend
 npm install
 npm run dev
-# Client starts at http://localhost:5173
+# Client runs at http://localhost:5173
 ```
 
 ### Credentials
 
-* **Admin Account**:
-  * Email: admin@example.com
-  * Password: admin123
-* **Customer Account**:
-  * You can register a new one via the "Book Now" flow on the homepage.
+* **Administrator**:
+  * Email: `admin@example.com`
+  * Password: `admin123`
+* **Customer**:
+  * Register a new account via the "Book Now" wizard on the homepage.
 
 ---
 
-## 6. API Documentation
+## 6. Project Structure
 
-The backend provides interactive documentation via Swagger UI.
-
-* **URL**: http://localhost:8080/swagger-ui.html
-* **Usage**:
-  1. Call /api/auth/login to get a token.
-  2. Click "Authorize" button.
-  3. Paste the token (without "Bearer " prefix).
-  4. Now you can test protected endpoints like /api/restaurants (POST) or /api/reports/monthly.
-
-### Architecture Diagram
-
-The application follows a strict N-Tier Architecture to ensure separation of concerns and maintainability.
-
-<img src="./docs/images/image1.png" alt="Architecture Diagram" width="800" />
-
----
-
-## 7. Project Structure
-
-```
+```text
 java-final-project/
-├── docs/                        # Documentation & Assets
-│   ├── DEVELOPMENT_FULL.md      # Detailed dev logs
-│   └── images/                  # Architecture diagrams
+├── docs/                        # Documentation & Architecture Assets
+│   └── images/                  # Diagrams and Screenshots
 ├── reservation-api/             # [Backend] Spring Boot Application
 │   ├── src/main/java/com/restaurant/
-│   │   ├── config/              # App Config (Security, OpenAPI, H2)
-│   │   ├── controller/          # REST Controllers (API Layer)
-│   │   ├── dto/                 # Data Transfer Objects
-│   │   │   ├── request/         # Input DTOs
-│   │   │   └── response/        # Output DTOs
-│   │   ├── exception/           # Global Exception Handling
-│   │   ├── model/               # JPA Entities (Database Schema)
-│   │   ├── repository/          # Data Access Interfaces
-│   │   ├── security/            # JWT Authentication Filter & Logic
-│   │   └── service/             # Business Logic Layer
-│   └── src/test/java/           # JUnit 5 Integration & Unit Tests
+│   │   ├── config/              # Security, OpenAPI, & DB Configuration
+│   │   ├── controller/          # REST API Controllers
+│   │   ├── dto/                 # Data Transfer Objects (Request/Response)
+│   │   ├── model/               # JPA Entities
+│   │   ├── repository/          # Spring Data JPA Repositories
+│   │   ├── security/            # JWT Filters & Auth Logic
+│   │   └── service/             # Business Logic & Transactions
+│   └── src/test/java/           # Unit & Integration Tests
 ├── reservation-frontend/        # [Frontend] Vue 3 + Vite Application
 │   ├── src/
-│   │   ├── assets/              # Static assets (CSS, Images)
-│   │   ├── router/              # Vue Router Configuration
-│   │   ├── services/            # Axios API Client
-│   │   ├── views/               # Vue Page Components
-│   │   │   ├── AdminDashboard.vue  # Admin Panel (Users & Reports)
-│   │   │   ├── Login.vue           # Auth Page
-│   │   │   ├── ReservationForm.vue # Booking Wizard
-│   │   │   └── RestaurantList.vue  # Home Page
-│   │   ├── App.vue              # Root Component
-│   │   └── main.js              # App Entry Point
-│   └── vite.config.js           # Vite Config (Proxy Setup)
-├── start_project.ps1            # Automated Startup Script (PowerShell)
-├── api-tests.http               # Manual API Test Scenarios
-└── README.md                    
+│   │   ├── views/               # Page Components (Admin, Customer, Login)
+│   │   ├── services/            # Axios API Client Modules
+│   │   └── components/          # Reusable UI Widgets
+├── start_project.ps1            # Automated Deployment Script
+├── api-tests.http               # Manual API Test Scenarios (VS Code)
+└── README.md                    # Project Documentation
 ```
+
+---
+
+## 7. API Documentation
+
+Interactive API documentation is generated automatically by **OpenAPI 3 (Swagger)**.
+
+* **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+* **Usage**:
+  1. Call `/api/auth/login` to obtain a JWT.
+  2. Click "Authorize" and paste the token.
+  3. Test any protected endpoint directly from the browser.

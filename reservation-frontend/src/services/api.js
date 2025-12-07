@@ -46,10 +46,30 @@ export default {
   getCustomers() {
     return apiClient.get('/customers');
   },
+  getCustomer(id) {
+    return apiClient.get(`/customers/${id}`);
+  },
   deleteCustomer(id) {
     return apiClient.delete(`/customers/${id}`);
   },
   getMonthlyReport() {
     return apiClient.get('/reports/monthly');
+  },
+
+  // Customer Actions
+  getCustomerReservations(customerId) {
+    return apiClient.get(`/customers/${customerId}/reservations`);
+  },
+  cancelReservation(reservationId) {
+    return apiClient.post(`/reservations/${reservationId}/cancel`);
+  },
+
+  // Reviews
+  createReview(reservationId, reviewData) {
+    // reviewData: { rating, comment }
+    return apiClient.post(`/reservations/${reservationId}/reviews`, reviewData);
+  },
+  getRestaurantReviews(restaurantId) {
+    return apiClient.get(`/restaurants/${restaurantId}/reviews`);
   }
 };

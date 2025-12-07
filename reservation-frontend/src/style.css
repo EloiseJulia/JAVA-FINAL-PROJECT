@@ -1,79 +1,158 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  --uber-green: #06C167;
+  --uber-green-hover: #048a4a;
+  --uber-black: #000000;
+  --uber-gray-bg: #F6F6F6; /* Light gray background */
+  --uber-border: #E2E2E2;
+  --uber-text-secondary: #545454;
 }
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
+  background-color: #fff;
+  color: var(--uber-black);
+  -webkit-font-smoothing: antialiased;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
+/* Uber-like Button Styles */
+.btn-primary {
+  background-color: var(--uber-green);
+  border-color: var(--uber-green);
+  color: white;
   font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  border-radius: 500px; /* Pill shape */
+  padding: 0.75rem 1.5rem;
+  transition: all 0.2s ease;
 }
 
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+  background-color: var(--uber-green-hover) !important;
+  border-color: var(--uber-green-hover) !important;
+  color: white !important;
+}
+
+.btn-success {
+  background-color: var(--uber-green);
+  border-color: var(--uber-green);
+  color: white;
+  border-radius: 500px;
+  font-weight: 500;
+}
+
+.btn-success:hover {
+  background-color: var(--uber-green-hover);
+  border-color: var(--uber-green-hover);
+}
+
+.text-success {
+  color: var(--uber-green) !important;
+}
+
+.btn-dark {
+  background-color: var(--uber-black);
+  border-color: var(--uber-black);
+  border-radius: 500px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 500;
+}
+
+.btn-light {
+  background-color: #eee;
+  border-color: #eee;
+  color: var(--uber-black);
+  border-radius: 500px;
+  font-weight: 500;
+}
+
+.btn-outline-primary {
+  color: var(--uber-black);
+  border-color: var(--uber-border);
+  background-color: transparent;
+  border-radius: 500px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-outline-primary:hover {
+  background-color: #f6f6f6;
+  color: var(--uber-black);
+  border-color: #ccc;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+  background-color: #f6f6f6;
+  border: none;
+  border-radius: 8px; /* Slightly squared but soft */
+  padding: 1rem;
+  font-weight: 500;
+  color: var(--uber-black);
+}
+
+.form-control:focus, .form-select:focus {
+  background-color: #fff;
+  box-shadow: 0 0 0 2px var(--uber-black);
+  color: var(--uber-black);
+}
+
+/* Card Improvements */
 .card {
-  padding: 2em;
+  border: none;
+  background: transparent;
+  transition: transform 0.2s;
 }
 
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+.restaurant-img-container {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background-color: #f0f0f0; /* Skeleton placeholder color */
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.restaurant-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  display: block;
+}
+
+.card:hover .restaurant-img {
+  transform: scale(1.02);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--uber-black);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.text-muted {
+  color: var(--uber-text-secondary) !important;
+}
+
+.fw-medium {
+  font-weight: 500;
+}
+
+/* Navbar */
+.navbar-brand {
+  letter-spacing: -1px;
+}
+
+/* Utilities */
+.shadow-sm-uber {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08) !important;
+}
+
+.bg-gray-hover:hover {
+  background-color: #e2e2e2 !important;
 }

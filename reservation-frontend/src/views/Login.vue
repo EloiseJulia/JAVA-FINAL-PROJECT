@@ -1,25 +1,30 @@
 <template>
   <div class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-md-5">
-        <div class="card shadow">
-          <div class="card-body p-5">
-            <h3 class="text-center mb-4 fw-bold">Admin Login</h3>
-            <form @submit.prevent="handleLogin">
-              <div class="mb-3">
-                <label class="form-label">Email</label>
-                <input v-model="email" type="email" class="form-control" required>
-              </div>
-              <div class="mb-4">
-                <label class="form-label">Password</label>
-                <input v-model="password" type="password" class="form-control" required>
-              </div>
-              <div class="d-grid">
-                <button type="submit" class="btn btn-dark">Sign In</button>
-              </div>
-            </form>
-          </div>
+    <div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+      <div class="col-md-5 col-lg-4">
+        
+        <div class="text-center mb-5">
+           <h2 class="fw-bold mb-0">Reserve<span class="text-success">Eats</span></h2>
+           <p class="text-muted">Welcome back</p>
         </div>
+
+        <form @submit.prevent="handleLogin">
+          <div class="mb-3">
+            <input v-model="email" type="email" class="form-control form-control-lg" required placeholder="Enter your email">
+          </div>
+          <div class="mb-4">
+            <input v-model="password" type="password" class="form-control form-control-lg" required placeholder="Enter your password">
+          </div>
+          <div class="d-grid gap-3">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Continue</button>
+            <button type="button" class="btn btn-light btn-lg w-100" @click="router.push('/')">Cancel</button>
+          </div>
+          
+          <div class="text-center mt-4">
+            <a href="#" class="text-muted small text-decoration-none">New here? Create an account</a>
+          </div>
+        </form>
+
       </div>
     </div>
   </div>

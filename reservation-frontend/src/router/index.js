@@ -3,6 +3,7 @@ import RestaurantList from '../views/RestaurantList.vue'
 import ReservationForm from '../views/ReservationForm.vue'
 import Login from '../views/Login.vue'
 import AdminDashboard from '../views/AdminDashboard.vue'
+import CustomerDashboard from '../views/CustomerDashboard.vue'
 
 const routes = [
   {
@@ -19,6 +20,11 @@ const routes = [
     path: '/admin',
     name: 'AdminDashboard',
     component: AdminDashboard
+  },
+  {
+    path: '/profile',
+    name: 'CustomerDashboard',
+    component: CustomerDashboard
   },
   {
     path: '/reserve/:id',

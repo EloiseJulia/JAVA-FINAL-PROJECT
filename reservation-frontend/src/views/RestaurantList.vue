@@ -1,50 +1,67 @@
 <template>
   <div>
-    <!-- Hero Section -->
-    <div class="bg-primary text-white py-5 mb-5 text-center hero-section">
-      <div class="container">
-        <h1 class="display-4 fw-bold mb-3">Find Your Perfect Table</h1>
-        <p class="lead mb-0 opacity-75">Discover top-rated restaurants and book instantly.</p>
+    <!-- Search / Filter Section (Uber Eats Style) -->
+    <div class="container mt-4 mb-4">
+      <div class="d-flex gap-2 overflow-auto pb-2 hide-scrollbar">
+         <button class="btn btn-dark rounded-pill fw-bold px-3 d-flex align-items-center gap-2">
+           <i class="bi bi-filter"></i> Filters
+         </button>
+         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Pickup</button>
+         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Over 4.5 <span class="text-warning">★</span></button>
+         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Under 30 min</button>
+         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Price: $</button>
       </div>
     </div>
 
+    <!-- Main Content -->
     <div class="container mb-5">
+      <h3 class="fw-bold mb-4">Popular near you</h3>
+      
       <div v-if="loading" class="text-center py-5">
-        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;">
           <span class="visually-hidden">Loading...</span>
         </div>
-        <p class="mt-3 text-muted">Finding the best spots for you...</p>
       </div>
 
-      <div v-else class="row row-cols-1 row-cols-md-3 g-4">
+      <div v-else class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
         <div class="col" v-for="restaurant in restaurants" :key="restaurant.id">
-          <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
-            <!-- Visual Header (Placeholder for Image) -->
-            <div :class="['card-img-top d-flex align-items-center justify-content-center text-white', getBgClass(restaurant.name)]" style="height: 200px;">
-              <div class="text-center">
-                <div class="display-1 mb-0">{{ getIcon(restaurant.name) }}</div>
+          
+          <!-- Clickable Card Wrapper -->
+          <router-link :to="{ name: 'ReservationForm', params: { id: restaurant.id }}" class="text-decoration-none text-dark">
+            <div class="card h-100 bg-transparent">
+              
+              <!-- Image Container with Favorite Icon -->
+              <div class="restaurant-img-container position-relative bg-light">
+                 <img :src="getImage(restaurant.name)" class="restaurant-img" alt="Restaurant Image" loading="lazy">
+                 <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-2 p-2 shadow-sm border-0" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                   <i class="bi bi-heart"></i>
+                 </button>
+                 <!-- Delivery Time Badge -->
+                 <div class="position-absolute bottom-0 end-0 m-2 px-2 py-1 bg-white rounded-pill shadow-sm small fw-bold">
+                   20-30 min
+                 </div>
+              </div>
+              
+              <!-- Card Body -->
+              <div class="card-body px-0 pt-2 pb-0">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                   <h6 class="card-title fw-bold mb-0 text-truncate" style="font-size: 1.1rem;">{{ restaurant.name }}</h6>
+                   <div class="bg-light rounded-circle px-2 py-1 small fw-bold d-flex align-items-center gap-1">
+                     <span>4.8</span>
+                   </div>
+                </div>
+                
+                <div class="text-muted small mb-1 text-truncate">
+                  $ • {{ getCuisine(restaurant.name) }} • {{ restaurant.address }}
+                </div>
+                
+                <div class="d-flex align-items-center gap-2 small">
+                   <span class="text-success fw-bold"><i class="bi bi-tag-fill"></i> Offers available</span>
+                </div>
               </div>
             </div>
-            
-            <div class="card-body p-4">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                 <h5 class="card-title fw-bold text-dark mb-0">{{ restaurant.name }}</h5>
-                 <span class="badge bg-light text-dark border">4.8 <span class="text-warning">★</span></span>
-              </div>
-              <p class="card-text text-muted small mb-3">
-                <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ restaurant.address }}
-              </p>
-              <div class="d-flex align-items-center text-secondary small mb-3">
-                 <i class="bi bi-clock me-2"></i>
-                 <span>{{ formatTime(restaurant.openingTime) }} - {{ formatTime(restaurant.closingTime) }}</span>
-              </div>
-              <div class="mt-auto">
-                <router-link :to="{ name: 'ReservationForm', params: { id: restaurant.id }}" class="btn btn-outline-primary w-100 fw-semibold">
-                  Book Now
-                </router-link>
-              </div>
-            </div>
-          </div>
+          </router-link>
+
         </div>
       </div>
     </div>
@@ -58,27 +75,33 @@ import api from '../services/api';
 const restaurants = ref([]);
 const loading = ref(true);
 
-const getIcon = (name) => {
-  if (name.toLowerCase().includes('sushi')) return '🍣';
-  if (name.toLowerCase().includes('burger')) return '🍔';
-  if (name.toLowerCase().includes('wok') || name.toLowerCase().includes('chinese')) return '🥡';
-  return '🍽️';
+// Mock Data Helpers to make UI look rich
+const getImage = (name) => {
+  const n = name.toLowerCase();
+  // Using reliable placeholder images or generic food images
+  if (n.includes('sushi') || n.includes('japanese')) 
+    return 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=800&auto=format&fit=crop';
+  
+  if (n.includes('burger') || n.includes('american')) 
+    return 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800&auto=format&fit=crop';
+  
+  if (n.includes('pizza') || n.includes('italian')) 
+    return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=800&auto=format&fit=crop';
+    
+  if (n.includes('wok') || n.includes('asian') || n.includes('dragon')) 
+    return 'https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=800&auto=format&fit=crop';
+
+  // Fallback
+  return 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800&auto=format&fit=crop';
 };
 
-const getBgClass = (name) => {
-  if (name.toLowerCase().includes('sushi')) return 'bg-danger'; // Red for Sushi
-  if (name.toLowerCase().includes('burger')) return 'bg-warning'; // Orange for Burger
-  return 'bg-dark'; // Dark for others
-};
-
-const formatTime = (timeStr) => {
-  if (!timeStr) return '';
-  // timeStr is "10:00:00"
-  const [hour, minute] = timeStr.split(':');
-  const h = parseInt(hour, 10);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 || 12;
-  return `${h12}:${minute} ${ampm}`;
+const getCuisine = (name) => {
+  const n = name.toLowerCase();
+  if (n.includes('sushi')) return 'Japanese';
+  if (n.includes('burger')) return 'American';
+  if (n.includes('wok')) return 'Asian';
+  if (n.includes('pizza')) return 'Italian';
+  return 'International';
 };
 
 onMounted(async () => {
@@ -87,6 +110,10 @@ onMounted(async () => {
     restaurants.value = response.data;
   } catch (error) {
     console.error('Failed to load restaurants:', error);
+    // Fallback if API is offline or empty (for demo purposes)
+    if (restaurants.value.length === 0) {
+        // Optionally inject mock data if needed, but let's rely on backend for now.
+    }
   } finally {
     loading.value = false;
   }
@@ -94,17 +121,18 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.hero-section {
-  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+.bg-gray {
+  background-color: #f3f3f3;
+  border: none;
 }
-.hover-shadow:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+.bg-gray:hover {
+  background-color: #e0e0e0;
 }
-.transition-all {
-  transition: all 0.3s ease;
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-.card-img-top {
-    border-radius: calc(0.375rem - 1px) calc(0.375rem - 1px) 0 0;
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>
