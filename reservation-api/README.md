@@ -311,8 +311,11 @@ kill -9 <PID>
 
 ### Debug Tips
 1.Check application logs for detailed error messages
+
 2.Verify database state using H2 console
+
 3.Test API endpoints individually
+
 4.Check date formats in requests (YYYY-MM-DD)
 
 ###
