@@ -11,7 +11,7 @@ public class ReservationResponse {
     private Integer partySize;
     private String status;
     private Long tableId;
-    private Integer tableNumber;
+    private String tableNumber;
     private String restaurantName;
     private LocalDateTime createdAt;
 
@@ -57,7 +57,7 @@ public class ReservationResponse {
         return tableId;
     }
 
-    public Integer getTableNumber() {
+    public String getTableNumber() {
         return tableNumber;
     }
 

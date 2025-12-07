@@ -4,7 +4,7 @@ import com.restaurant.reservation_api.dto.CreateReservationRequest;
 import com.restaurant.reservation_api.dto.ReservationResponse;
 import com.restaurant.reservation_api.entity.Reservation;
 import com.restaurant.reservation_api.entity.Restaurant;
-import com.restaurant.reservation_api.entity.RestaurantTable;
+import com.restaurant.reservation_api.entity.TableEntity;
 import com.restaurant.reservation_api.exception.BusinessRuleViolationException;
 import com.restaurant.reservation_api.exception.ReservationConflictException;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
@@ -41,26 +41,24 @@ public class ReservationService {
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
-        // validateBusinessHours(restaurant, reservationTime);
+        validateBusinessHours(restaurant, reservationTime);
 
         LocalDateTime startTime = reservationTime.minusHours(2);
         LocalDateTime endTime = reservationTime.plusHours(2);
-
-        List<RestaurantTable> availableTables = tableRepository.findAvailableTables(
+        List<TableEntity> availableTables = tableRepository.findAvailableTables(
                 request.getRestaurantId(), request.getPartySize(), startTime, endTime);
 
         if (availableTables.isEmpty()) {
             throw new ReservationConflictException("No available tables for the requested time and party size");
         }
 
-        RestaurantTable selectedTable = availableTables.get(0);
-
-        Reservation reservation = new Reservation(
-                request.getCustomerName(),
-                request.getCustomerPhone(),
-                request.getReservationTime(),
-                request.getPartySize(),
-                selectedTable);
+        TableEntity selectedTable = availableTables.get(0);
+        Reservation reservation = new Reservation();
+        reservation.setCustomerName(request.getCustomerName());
+        reservation.setCustomerPhone(request.getCustomerPhone());
+        reservation.setReservationTime(request.getReservationTime());
+        reservation.setPartySize(request.getPartySize());
+        reservation.setTable(selectedTable);
 
         Reservation savedReservation = reservationRepository.save(reservation);
 

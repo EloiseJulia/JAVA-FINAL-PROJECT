@@ -31,7 +31,7 @@ public class Reservation {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
-    private RestaurantTable table;
+    private TableEntity table;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -44,7 +44,7 @@ public class Reservation {
     }
 
     public Reservation(String customerName, String customerPhone, LocalDateTime reservationTime,
-            Integer partySize, RestaurantTable table) {
+            Integer partySize, TableEntity table) {
 
         this.customer = customer;
         this.reservationTime = reservationTime;
@@ -56,7 +56,7 @@ public class Reservation {
         return customer;
     }
 
-    public void setCustomer(Customer customer) {
+    public void setCustomer(String customer) {
         this.customer = customer;
     }
 
@@ -92,11 +92,11 @@ public class Reservation {
         this.status = status;
     }
 
-    public RestaurantTable getTable() {
+    public TableEntity getTable() {
         return table;
     }
 
-    public void setTable(RestaurantTable table) {
+    public void setTable(TableEntity table) {
         this.table = table;
     }
 
@@ -106,5 +106,10 @@ public class Reservation {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public void setCustomerPhone(String customerPhone) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setCustomerPhone'");
     }
 }
