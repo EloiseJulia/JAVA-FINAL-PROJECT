@@ -1,4 +1,4 @@
-package com.restaurant.exception;
+package com.restaurant.reservation_api.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
