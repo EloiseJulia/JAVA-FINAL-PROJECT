@@ -3,6 +3,9 @@ package com.restaurant.reservation_api.dto.response;
 public class AuthResponse {
     private String token;
 
+    public AuthResponse() {
+    }
+
     public AuthResponse(String token) {
         this.token = token;
     }

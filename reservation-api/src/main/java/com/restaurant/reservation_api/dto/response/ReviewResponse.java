@@ -12,6 +12,14 @@ public class ReviewResponse {
     public ReviewResponse() {
     }
 
+    public ReviewResponse(Long id, String customerName, Integer rating, String comment, LocalDateTime createdAt) {
+        this.id = id;
+        this.customerName = customerName;
+        this.rating = rating;
+        this.comment = comment;
+        this.createdAt = createdAt;
+    }
+
     public Long getId() {
         return id;
     }

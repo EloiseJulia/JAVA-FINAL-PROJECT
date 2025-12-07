@@ -10,6 +10,14 @@ public class CustomerResponse {
     public CustomerResponse() {
     }
 
+    public CustomerResponse(Long id, String firstName, String lastName, String email, String phoneNumber) {
+        this.id = id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+    }
+
     public Long getId() {
         return id;
     }

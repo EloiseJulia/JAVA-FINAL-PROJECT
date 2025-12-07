@@ -24,6 +24,13 @@ public class CreateReviewRequest {
     public CreateReviewRequest() {
     }
 
+    public CreateReviewRequest(Long customerId, Long restaurantId, Integer rating, String comment) {
+        this.customerId = customerId;
+        this.restaurantId = restaurantId;
+        this.rating = rating;
+        this.comment = comment;
+    }
+
     public Long getCustomerId() {
         return customerId;
     }

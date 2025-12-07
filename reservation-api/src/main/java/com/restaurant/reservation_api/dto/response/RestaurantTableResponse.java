@@ -8,6 +8,12 @@ public class RestaurantTableResponse {
     public RestaurantTableResponse() {
     }
 
+    public RestaurantTableResponse(Long id, String tableNumber, Integer capacity) {
+        this.id = id;
+        this.tableNumber = tableNumber;
+        this.capacity = capacity;
+    }
+
     public Long getId() {
         return id;
     }

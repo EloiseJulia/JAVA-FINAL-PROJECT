@@ -6,6 +6,8 @@ import com.restaurant.reservation_api.service.ReservationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -34,8 +36,8 @@ public class RestaurantController {
     @GetMapping("/{id}/availability")
     public ResponseEntity<Boolean> checkAvailability(
             @PathVariable Long id,
-            @RequestParam java.time.LocalDate date,
-            @RequestParam java.time.LocalTime time,
+            @RequestParam LocalDate date,
+            @RequestParam LocalTime time,
             @RequestParam Integer guests) {
 
         boolean isAvailable = reservationService.checkAvailability(id, date, time, guests);

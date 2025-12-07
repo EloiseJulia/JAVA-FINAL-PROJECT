@@ -20,6 +20,13 @@ public class CustomerRegisterRequest {
     @Pattern(regexp = "^\\d{10,15}$", message = "Phone number must be between 10 and 15 digits")
     private String phoneNumber;
 
+    public CustomerRegisterRequest(String firstName, String lastName, String email, String phoneNumber) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+    }
+
     public CustomerRegisterRequest() {
     }
 

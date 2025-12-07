@@ -18,6 +18,20 @@ public class ReservationResponse {
     public ReservationResponse() {
     }
 
+    public ReservationResponse(Long id, String customerName, String restaurantName, String tableName,
+            LocalDate reservationDate, LocalTime startTime, Integer guestCount, ReservationStatus status,
+            String tableNumber) {
+        this.id = id;
+        this.customerName = customerName;
+        this.restaurantName = restaurantName;
+        this.tableName = tableName;
+        this.reservationDate = reservationDate;
+        this.startTime = startTime;
+        this.guestCount = guestCount;
+        this.status = status;
+        this.tableNumber = tableNumber;
+    }
+
     public Long getId() {
         return id;
     }

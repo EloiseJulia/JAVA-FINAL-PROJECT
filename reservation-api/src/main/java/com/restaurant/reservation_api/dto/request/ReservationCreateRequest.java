@@ -28,6 +28,15 @@ public class ReservationCreateRequest {
     public ReservationCreateRequest() {
     }
 
+    public ReservationCreateRequest(Long customerId, Long restaurantId, LocalDate reservationDate, LocalTime startTime,
+            Integer guestCount) {
+        this.customerId = customerId;
+        this.restaurantId = restaurantId;
+        this.reservationDate = reservationDate;
+        this.startTime = startTime;
+        this.guestCount = guestCount;
+    }
+
     public Long getCustomerId() {
         return customerId;
     }
