@@ -1,4 +1,4 @@
-# ReserveEats - Enterprise Restaurant Reservation System
+# Restaurant Reservation System
 
 ![Java](https://img.shields.io/badge/Java-21-orange.svg?style=flat-square) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen.svg?style=flat-square) ![Vuejs](https://img.shields.io/badge/Vue.js-3-4FC08D.svg?style=flat-square) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3.svg?style=flat-square) ![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square) ![Build](https://img.shields.io/badge/Build-Passing-success.svg?style=flat-square)
 
