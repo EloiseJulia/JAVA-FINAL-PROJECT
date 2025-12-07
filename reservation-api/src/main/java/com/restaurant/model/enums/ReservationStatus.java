@@ -24,6 +24,8 @@ public enum ReservationStatus {
      * Final state
      */
     COMPLETED("Completed", "Reservation has been completed");
+
+    public static final String ERROR_UNKNOWN_STATUS = "Unknown status: ";
     
     private final String displayName;
     private final String description;
@@ -68,7 +70,7 @@ public enum ReservationStatus {
             case COMPLETED:
                 return new ReservationStatus[]{}; // No transitions from final states
             default:
-                throw new IllegalStateException("Unknown status: " + this);
+                throw new IllegalStateException(ERROR_UNKNOWN_STATUS + this);
         }
     }
     
@@ -82,5 +84,33 @@ public enum ReservationStatus {
             }
         }
         return false;
+    }
+    
+    /**
+     * Helper method to convert string to ReservationStatus
+     */
+    public static ReservationStatus fromString(String status) {
+        if (status == null) {
+            return null;
+        }
+        try {
+            return ReservationStatus.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(ERROR_UNKNOWN_STATUS + status, e);
+        }
+    }
+    
+    /**
+     * Helper method to get all active statuses
+     */
+    public static ReservationStatus[] getActiveStatuses() {
+        return new ReservationStatus[]{PENDING, CONFIRMED};
+    }
+    
+    /**
+     * Helper method to get all final statuses
+     */
+    public static ReservationStatus[] getFinalStatuses() {
+        return new ReservationStatus[]{CANCELLED, COMPLETED};
     }
 }

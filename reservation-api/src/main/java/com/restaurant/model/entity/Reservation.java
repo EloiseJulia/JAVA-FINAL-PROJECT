@@ -13,29 +13,47 @@ import java.time.LocalTime;
 @Table(name = "reservations")
 public class Reservation {
     
+    public static final int MAX_GUESTS = 20;
+    public static final int STATUS_FIELD_LENGTH = 20;
+    public static final int SPECIAL_REQUESTS_MAX_LENGTH = 500;
+    public static final int CANCELLATION_REASON_MAX_LENGTH = 200;
+    public static final int RESERVATION_DURATION_HOURS = 2;
+    public static final int CANCELLATION_DEADLINE_HOURS = 1;
+
+    public static final String ERROR_ONLY_PENDING_CAN_BE_CONFIRMED = "Only pending reservations can be confirmed";
+    public static final String ERROR_RESERVATION_ALREADY_CANCELLED = "Reservation is already cancelled";
+    public static final String ERROR_CANNOT_CANCEL_COMPLETED_RESERVATION = "Cannot cancel a completed reservation";
+    public static final String ERROR_ONLY_CONFIRMED_CAN_BE_COMPLETED = "Only confirmed reservations can be completed";
+    
+    public static final String ERROR_RESERVATION_DATE_REQUIRED = "Reservation date is required";
+    public static final String ERROR_RESERVATION_TIME_REQUIRED = "Reservation time is required";
+    public static final String ERROR_NUMBER_OF_GUESTS_REQUIRED = "Number of guests is required";
+    public static final String ERROR_AT_LEAST_ONE_GUEST_REQUIRED = "At least 1 guest is required";
+    public static final String ERROR_MAX_GUESTS_EXCEEDED = "Maximum " + MAX_GUESTS + " guests allowed";
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotNull(message = "Reservation date is required")
+    @NotNull(message = ERROR_RESERVATION_DATE_REQUIRED)
     @Column(name = "reservation_date", nullable = false)
     private LocalDate reservationDate;
     
-    @NotNull(message = "Reservation time is required")
+    @NotNull(message = ERROR_RESERVATION_TIME_REQUIRED)
     @Column(name = "reservation_time", nullable = false)
     private LocalTime reservationTime;
     
-    @NotNull(message = "Number of guests is required")
-    @Min(value = 1, message = "At least 1 guest is required")
-    @Max(value = 20, message = "Maximum 20 guests allowed")
+    @NotNull(message = ERROR_NUMBER_OF_GUESTS_REQUIRED)
+    @Min(value = 1, message = ERROR_AT_LEAST_ONE_GUEST_REQUIRED)
+    @Max(value = MAX_GUESTS, message = ERROR_MAX_GUESTS_EXCEEDED)
     @Column(name = "number_of_guests", nullable = false)
     private Integer numberOfGuests;
     
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = STATUS_FIELD_LENGTH)
     private ReservationStatus status = ReservationStatus.PENDING;
     
-    @Column(name = "special_requests", length = 500)
+    @Column(name = "special_requests", length = SPECIAL_REQUESTS_MAX_LENGTH)
     private String specialRequests;
     
     @ManyToOne(fetch = FetchType.LAZY)
@@ -61,14 +79,11 @@ public class Reservation {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
     
-    @Column(name = "cancellation_reason", length = 200)
+    @Column(name = "cancellation_reason", length = CANCELLATION_REASON_MAX_LENGTH)
     private String cancellationReason;
     
     // Constructors
-    public Reservation() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-    }
+    public Reservation() {}
     
     public Reservation(LocalDate reservationDate, LocalTime reservationTime, 
                       Integer numberOfGuests, String specialRequests) {
@@ -84,6 +99,9 @@ public class Reservation {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        if (this.status == null) {        
+            this.status = ReservationStatus.PENDING;
+        }
     }
     
     @PreUpdate
@@ -107,7 +125,8 @@ public class Reservation {
     }
     
     public LocalDateTime getEndDateTime() {
-        return LocalDateTime.of(reservationDate, reservationTime.plusHours(2));
+        return LocalDateTime.of(reservationDate, 
+                               reservationTime.plusHours(RESERVATION_DURATION_HOURS));
     }
     
     public boolean conflictsWith(LocalDate otherDate, LocalTime otherTime) {
@@ -115,15 +134,15 @@ public class Reservation {
             return false;
         }
         
-        LocalTime thisEnd = reservationTime.plusHours(2);
-        LocalTime otherEnd = otherTime.plusHours(2);
+        LocalTime thisEnd = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
+        LocalTime otherEnd = otherTime.plusHours(RESERVATION_DURATION_HOURS);
         
         return reservationTime.isBefore(otherEnd) && thisEnd.isAfter(otherTime);
     }
     
     public void confirm() {
         if (this.status != ReservationStatus.PENDING) {
-            throw new IllegalStateException("Only pending reservations can be confirmed");
+            throw new IllegalStateException(ERROR_ONLY_PENDING_CAN_BE_CONFIRMED);
         }
         this.status = ReservationStatus.CONFIRMED;
         this.confirmedAt = LocalDateTime.now();
@@ -131,10 +150,10 @@ public class Reservation {
     
     public void cancel(String reason) {
         if (this.status == ReservationStatus.CANCELLED) {
-            throw new IllegalStateException("Reservation is already cancelled");
+            throw new IllegalStateException(ERROR_RESERVATION_ALREADY_CANCELLED);
         }
         if (this.status == ReservationStatus.COMPLETED) {
-            throw new IllegalStateException("Cannot cancel a completed reservation");
+            throw new IllegalStateException(ERROR_CANNOT_CANCEL_COMPLETED_RESERVATION);
         }
         this.status = ReservationStatus.CANCELLED;
         this.cancelledAt = LocalDateTime.now();
@@ -143,15 +162,10 @@ public class Reservation {
     
     public void complete() {
         if (this.status != ReservationStatus.CONFIRMED) {
-            throw new IllegalStateException("Only confirmed reservations can be completed");
+            throw new IllegalStateException(ERROR_ONLY_CONFIRMED_CAN_BE_COMPLETED);
         }
         this.status = ReservationStatus.COMPLETED;
         this.completedAt = LocalDateTime.now();
-        
-        // Record customer visit
-        if (customer != null) {
-            customer.recordVisit();
-        }
     }
     
     public boolean canBeCancelled() {
@@ -160,7 +174,9 @@ public class Reservation {
         }
         
         LocalDateTime reservationDateTime = getReservationDateTime();
-        return LocalDateTime.now().plusHours(1).isBefore(reservationDateTime);
+        return LocalDateTime.now()
+               .plusHours(CANCELLATION_DEADLINE_HOURS)
+               .isBefore(reservationDateTime);
     }
     
     // Getters and Setters

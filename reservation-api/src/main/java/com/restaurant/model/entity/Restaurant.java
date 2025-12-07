@@ -11,21 +11,35 @@ import java.util.Comparator;
 @Entity
 @Table(name = "restaurants")
 public class Restaurant {
+
+    public static final int MAX_NAME_LENGTH = 100;
+    public static final int MAX_ADDRESS_LENGTH = 200;
+    public static final int MIN_PHONE_DIGITS = 10;
+    public static final int MAX_PHONE_DIGITS = 15;
+    public static final int PHONE_DB_LENGTH = 15;
+    public static final int MAX_DESCRIPTION_LENGTH = 500;
+    public static final int DEFAULT_MAX_CAPACITY = 0;
+
+    public static final String ERROR_RESTAURANT_NAME_REQUIRED = "Restaurant name is required";
+    public static final String ERROR_ADDRESS_REQUIRED = "Address is required";
+    public static final String ERROR_PHONE_NUMBER_FORMAT = "Phone number must be " + MIN_PHONE_DIGITS + "-" + MAX_PHONE_DIGITS + " digits";
+    
+    public static final String PHONE_PATTERN = "^\\+?[0-9]{" + MIN_PHONE_DIGITS + "," + MAX_PHONE_DIGITS + "}$";
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank(message = "Restaurant name is required")
-    @Column(nullable = false, length = 100)
+    @NotBlank(message = ERROR_RESTAURANT_NAME_REQUIRED)
+    @Column(nullable = false, length = MAX_NAME_LENGTH)
     private String name;
     
-    @NotBlank(message = "Address is required")
-    @Column(nullable = false, length = 200)
+    @NotBlank(message = ERROR_ADDRESS_REQUIRED)
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
     private String address;
     
-    @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Phone number must be 10-15 digits")
-    @Column(length = 15)
+    @Pattern(regexp = PHONE_PATTERN, message = ERROR_PHONE_NUMBER_FORMAT)
+    @Column(length = PHONE_DB_LENGTH)
     private String phone;
     
     @Column(name = "opening_time", nullable = false)
@@ -34,7 +48,7 @@ public class Restaurant {
     @Column(name = "closing_time", nullable = false)
     private LocalTime closingTime;
     
-    @Column(name = "description", length = 500)
+    @Column(name = "description", length = MAX_DESCRIPTION_LENGTH)
     private String description;
     
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -94,7 +108,7 @@ public class Restaurant {
         return tables.stream()
             .map(RestaurantTable::getCapacity)
             .max(Comparator.naturalOrder())
-            .orElse(0);
+            .orElse(DEFAULT_MAX_CAPACITY);
     }
     
     public Integer getTotalSeats() {

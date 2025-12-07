@@ -1,5 +1,6 @@
 package com.restaurant.model.entity;
 
+import com.restaurant.model.enums.ReservationStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,29 +12,47 @@ import java.util.List;
 @Entity
 @Table(name = "customers")
 public class Customer {
+
+    public static final int MIN_NAME_LENGTH = 2;
+    public static final int MAX_NAME_LENGTH = 100;
+    public static final int MAX_EMAIL_LENGTH = 100;
+    public static final int MIN_PHONE_DIGITS = 10;
+    public static final int MAX_PHONE_DIGITS = 15;
+    public static final int PHONE_DB_LENGTH = 15;
+    public static final int MAX_PREFERRED_NAME_LENGTH = 50;
+    public static final int MAX_SPECIAL_REQUESTS_LENGTH = 500;
+    public static final int REGULAR_CUSTOMER_VISIT_THRESHOLD = 5;
+
+    public static final String ERROR_NAME_REQUIRED = "Name is required";
+    public static final String ERROR_NAME_LENGTH_RANGE = "Name must be " + MIN_NAME_LENGTH + "-" + MAX_NAME_LENGTH + " characters";
+    public static final String ERROR_EMAIL_REQUIRED = "Email is required";
+    public static final String ERROR_EMAIL_FORMAT = "Invalid email format";
+    public static final String ERROR_PHONE_NUMBER_FORMAT = "Phone number must be " + MIN_PHONE_DIGITS + "-" + MAX_PHONE_DIGITS + " digits";
+
+    public static final String PHONE_PATTERN = "^\\+?[0-9]{" + MIN_PHONE_DIGITS + "," + MAX_PHONE_DIGITS + "}$";
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank(message = "Name is required")
-    @Size(min = 2, max = 100, message = "Name must be 2-100 characters")
-    @Column(nullable = false, length = 100)
+    @NotBlank(message = ERROR_NAME_REQUIRED)
+    @Size(min = MIN_NAME_LENGTH, max = MAX_NAME_LENGTH, message = ERROR_NAME_LENGTH_RANGE)
+    @Column(nullable = false, length = MAX_NAME_LENGTH)
     private String name;
     
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
-    @Column(nullable = false, unique = true, length = 100)
+    @NotBlank(message = ERROR_EMAIL_REQUIRED)
+    @Email(message = ERROR_EMAIL_FORMAT)
+    @Column(nullable = false, unique = true, length = MAX_EMAIL_LENGTH)
     private String email;
     
-    @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Phone number must be 10-15 digits")
-    @Column(length = 15)
+    @Pattern(regexp = PHONE_PATTERN, message = ERROR_PHONE_NUMBER_FORMAT)
+    @Column(length = PHONE_DB_LENGTH)
     private String phone;
     
-    @Column(name = "preferred_name", length = 50)
+    @Column(name = "preferred_name", length = MAX_PREFERRED_NAME_LENGTH)
     private String preferredName;
     
-    @Column(name = "special_requests", length = 500)
+    @Column(name = "special_requests", length = MAX_SPECIAL_REQUESTS_LENGTH)
     private String specialRequests;
     
     @OneToMany(mappedBy = "customer", cascade = CascadeType.REMOVE)
@@ -93,13 +112,13 @@ public class Customer {
     }
     
     public boolean isRegularCustomer() {
-        return totalVisits >= 5; // 5次以上算常客
+        return totalVisits >= REGULAR_CUSTOMER_VISIT_THRESHOLD;
     }
     
     public Integer getActiveReservationCount() {
         return (int) reservations.stream()
-            .filter(r -> r.getStatus() == com.restaurant.model.enums.ReservationStatus.PENDING ||
-                        r.getStatus() == com.restaurant.model.enums.ReservationStatus.CONFIRMED)
+            .filter(r -> r.getStatus() == ReservationStatus.PENDING ||
+                        r.getStatus() == ReservationStatus.CONFIRMED)
             .count();
     }
     
