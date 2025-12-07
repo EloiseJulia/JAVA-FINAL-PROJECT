@@ -2,6 +2,7 @@ package com.restaurant.restaurant_api.config;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -30,23 +31,33 @@ public class JwtService {
                     .build()
                     .verify(token);
             return true;
-        } catch (Exception e) {
+        } catch (JWTVerificationException e) {
+
+            System.out.println("Invalid token: " + e.getMessage());
             return false;
         }
     }
 
     public String extractUsername(String token) {
-        return JWT.require(Algorithm.HMAC256(secretKey))
-                .build()
-                .verify(token)
-                .getSubject();
+        try {
+            return JWT.require(Algorithm.HMAC256(secretKey))
+                    .build()
+                    .verify(token)
+                    .getSubject();
+        } catch (JWTVerificationException e) {
+            return null;
+        }
     }
 
     public boolean isTokenExpired(String token) {
-        Date expirationDate = JWT.require(Algorithm.HMAC256(secretKey))
-                .build()
-                .verify(token)
-                .getExpiresAt();
-        return expirationDate.before(new Date());
+        try {
+            Date expirationDate = JWT.require(Algorithm.HMAC256(secretKey))
+                    .build()
+                    .verify(token)
+                    .getExpiresAt();
+            return expirationDate.before(new Date());
+        } catch (JWTVerificationException e) {
+            return true;
+        }
     }
 }

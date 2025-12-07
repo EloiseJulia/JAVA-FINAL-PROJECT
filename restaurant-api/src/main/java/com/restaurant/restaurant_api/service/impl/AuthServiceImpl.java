@@ -11,16 +11,19 @@ import com.restaurant.restaurant_api.model.entity.Customer;
 import com.restaurant.restaurant_api.model.enums.UserRole;
 import com.restaurant.restaurant_api.repository.CustomerRepository;
 import com.restaurant.restaurant_api.service.AuthService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
     private final CustomerRepository customerRepository;
     private final JwtService jwtService;
+
+    public AuthServiceImpl(CustomerRepository customerRepository, JwtService jwtService) {
+        this.customerRepository = customerRepository;
+        this.jwtService = jwtService;
+    }
 
     @Override
     public Customer authenticate(String email, String password) {
@@ -65,15 +68,16 @@ public class AuthServiceImpl implements AuthService {
         Customer savedCustomer = customerRepository.save(customer);
 
         // Build response
-        return AuthResponse.builder()
-                .id(savedCustomer.getId())
-                .firstName(savedCustomer.getFirstName())
-                .lastName(savedCustomer.getLastName())
-                .email(savedCustomer.getEmail())
-                .phone(savedCustomer.getPhone())
-                .role(savedCustomer.getRole())
-                .message("Registration successful")
-                .build();
+        AuthResponse response = new AuthResponse();
+        response.setId(savedCustomer.getId());
+        response.setFirstName(savedCustomer.getFirstName());
+        response.setLastName(savedCustomer.getLastName());
+        response.setEmail(savedCustomer.getEmail());
+        response.setPhone(savedCustomer.getPhone());
+        response.setRole(savedCustomer.getRole());
+        response.setMessage("Registration successful");
+
+        return response;
     }
 
     @Override
@@ -85,13 +89,14 @@ public class AuthServiceImpl implements AuthService {
         String token = generateToken(customer);
 
         // Build response
-        return JwtResponse.builder()
-                .accessToken(token)
-                .tokenType("Bearer")
-                .userId(customer.getId())
-                .email(customer.getEmail())
-                .role(customer.getRole())
-                .message("Login successful")
-                .build();
+        JwtResponse response = new JwtResponse();
+        response.setAccessToken(token);
+        response.setTokenType("Bearer");
+        response.setUserId(customer.getId());
+        response.setEmail(customer.getEmail());
+        response.setRole(customer.getRole());
+        response.setMessage("Login successful");
+
+        return response;
     }
 }

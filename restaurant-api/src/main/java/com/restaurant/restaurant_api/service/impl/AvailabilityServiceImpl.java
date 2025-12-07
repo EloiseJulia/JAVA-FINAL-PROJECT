@@ -32,7 +32,7 @@ public class AvailabilityServiceImpl implements AvailabilityService {
         List<RestaurantTable> allTables = restaurantTableRepository.findByRestaurant(restaurant);
 
         // Find reservations for the given time
-        List<Reservation> reservations = reservationRepository.findByRestaurantAndDateTime(restaurant, dateTime);
+        List<Reservation> reservations = reservationRepository.findByRestaurantAndStartTime(restaurant, dateTime);
 
         // Extract the table IDs that are already reserved
         List<Long> reservedTableIds = reservations.stream()

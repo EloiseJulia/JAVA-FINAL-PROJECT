@@ -10,7 +10,6 @@ import com.restaurant.restaurant_api.mapper.CustomerMapper;
 import com.restaurant.restaurant_api.model.entity.Customer;
 import com.restaurant.restaurant_api.repository.CustomerRepository;
 import com.restaurant.restaurant_api.service.CustomerService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +18,15 @@ import java.util.stream.Collectors;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
     private final CustomerMapper customerMapper;
+
+    public CustomerServiceImpl(CustomerRepository customerRepository, CustomerMapper customerMapper) {
+        this.customerRepository = customerRepository;
+        this.customerMapper = customerMapper;
+    }
 
     @Override
     @Transactional

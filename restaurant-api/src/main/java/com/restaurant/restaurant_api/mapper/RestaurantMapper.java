@@ -33,7 +33,7 @@ public class RestaurantMapper {
         Restaurant restaurant = new Restaurant();
         restaurant.setName(request.getName());
         restaurant.setAddress(request.getAddress());
-        restaurant.setPhone(request.getPhoneNumber()); // 注意：setPhone 不是 setPhoneNumber
+        restaurant.setPhone(request.getPhoneNumber());
         restaurant.setEmail(request.getEmail());
         restaurant.setDescription(request.getDescription());
         restaurant.setCuisineType(request.getCuisineType());
@@ -55,18 +55,19 @@ public class RestaurantMapper {
             return null;
         }
 
-        return RestaurantResponse.builder()
-                .id(restaurant.getId())
-                .name(restaurant.getName())
-                .address(restaurant.getAddress())
-                .phoneNumber(restaurant.getPhone()) // 注意：getPhone() 不是 getPhoneNumber()
-                .email(restaurant.getEmail())
-                .description(restaurant.getDescription())
-                .cuisineType(restaurant.getCuisineType())
-                .operatingHours(toOperatingHoursResponse(restaurant.getOperatingHours()))
-                .createdAt(restaurant.getCreatedAt())
-                .updatedAt(restaurant.getUpdatedAt())
-                .build();
+        RestaurantResponse response = new RestaurantResponse();
+        response.setId(restaurant.getId());
+        response.setName(restaurant.getName());
+        response.setAddress(restaurant.getAddress());
+        response.setPhoneNumber(restaurant.getPhone());
+        response.setEmail(restaurant.getEmail());
+        response.setDescription(restaurant.getDescription());
+        response.setCuisineType(restaurant.getCuisineType());
+        response.setOperatingHours(toOperatingHoursResponse(restaurant.getOperatingHours()));
+        response.setCreatedAt(restaurant.getCreatedAt());
+        response.setUpdatedAt(restaurant.getUpdatedAt());
+
+        return response;
     }
 
     /**
@@ -77,13 +78,14 @@ public class RestaurantMapper {
             return null;
         }
 
-        return RestaurantSummaryResponse.builder()
-                .id(restaurant.getId())
-                .name(restaurant.getName())
-                .address(restaurant.getAddress())
-                .phoneNumber(restaurant.getPhone()) // 注意：getPhone()
-                .cuisineType(restaurant.getCuisineType())
-                .build();
+        RestaurantSummaryResponse response = new RestaurantSummaryResponse();
+        response.setId(restaurant.getId());
+        response.setName(restaurant.getName());
+        response.setAddress(restaurant.getAddress());
+        response.setPhoneNumber(restaurant.getPhone());
+        response.setCuisineType(restaurant.getCuisineType());
+
+        return response;
     }
 
     /**
@@ -123,16 +125,16 @@ public class RestaurantMapper {
             return null;
         }
 
-        OperatingHoursResponse.OperatingHoursResponseBuilder builder = OperatingHoursResponse.builder();
+        OperatingHoursResponse response = new OperatingHoursResponse();
 
         // Parse String to LocalTime for openingTime
         if (operatingHours.getOpenTime() != null) {
             try {
                 LocalTime openingTime = LocalTime.parse(operatingHours.getOpenTime(), TIME_FORMATTER);
-                builder.openingTime(openingTime);
+                response.setOpeningTime(openingTime);
             } catch (DateTimeParseException e) {
                 // Log error or handle invalid time format
-                builder.openingTime(null);
+                response.setOpeningTime(null);
             }
         }
 
@@ -140,10 +142,10 @@ public class RestaurantMapper {
         if (operatingHours.getCloseTime() != null) {
             try {
                 LocalTime closingTime = LocalTime.parse(operatingHours.getCloseTime(), TIME_FORMATTER);
-                builder.closingTime(closingTime);
+                response.setClosingTime(closingTime);
             } catch (DateTimeParseException e) {
                 // Log error or handle invalid time format
-                builder.closingTime(null);
+                response.setClosingTime(null);
             }
         }
 
@@ -154,12 +156,12 @@ public class RestaurantMapper {
             for (String day : daysArray) {
                 daysSet.add(day.trim());
             }
-            builder.daysOpen(daysSet);
+            response.setDaysOpen(daysSet);
         } else {
-            builder.daysOpen(new HashSet<>());
+            response.setDaysOpen(new HashSet<>());
         }
 
-        return builder.build();
+        return response;
     }
 
     /**
@@ -177,7 +179,7 @@ public class RestaurantMapper {
             existingRestaurant.setAddress(request.getAddress());
         }
         if (request.getPhoneNumber() != null) {
-            existingRestaurant.setPhone(request.getPhoneNumber()); // 注意：setPhone()
+            existingRestaurant.setPhone(request.getPhoneNumber());
         }
         if (request.getEmail() != null) {
             existingRestaurant.setEmail(request.getEmail());
