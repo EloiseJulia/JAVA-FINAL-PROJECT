@@ -14,13 +14,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtUtil {
 
-    private final String secret;
+    private static final int MIN_KEY_BYTES = 32;
+
+    private final Key signKey;
     private final long expirationMillis;
 
     public JwtUtil(@Value("${security.jwt.secret}") String secret,
                    @Value("${security.jwt.expiration-minutes}") long expirationMinutes) {
-        this.secret = secret;
         this.expirationMillis = expirationMinutes * 60 * 1000;
+        this.signKey = initSignKey(secret);
     }
 
     public String generateToken(String username) {
@@ -30,7 +32,7 @@ public class JwtUtil {
             .setSubject(username)
             .setIssuedAt(now)
             .setExpiration(expiryDate)
-            .signWith(getSignKey(), SignatureAlgorithm.HS256)
+            .signWith(signKey, SignatureAlgorithm.HS256)
             .compact();
     }
 
@@ -49,14 +51,21 @@ public class JwtUtil {
 
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
-            .setSigningKey(getSignKey())
+            .setSigningKey(signKey)
             .build()
             .parseClaimsJws(token)
             .getBody();
     }
 
-    private Key getSignKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
-        return Keys.hmacShaKeyFor(keyBytes);
+    private Key initSignKey(String secret) {
+        try {
+            byte[] keyBytes = Decoders.BASE64.decode(secret);
+            if (keyBytes.length < MIN_KEY_BYTES) {
+                throw new IllegalStateException("JWT secret is too short. Provide a Base64-encoded key of at least 256 bits via SECURITY_JWT_SECRET.");
+            }
+            return Keys.hmacShaKeyFor(keyBytes);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalStateException("JWT secret must be Base64-encoded. Set SECURITY_JWT_SECRET to a 256-bit Base64 key.", ex);
+        }
     }
 }

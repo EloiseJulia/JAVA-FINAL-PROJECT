@@ -1,5 +1,5 @@
 ﻿@baseUrl = http://localhost:8090
-@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcGl1c2VyMSIsImlhdCI6MTc2NDg1NzY4NiwiZXhwIjoxNzY0ODYxMjg2fQ.I52OMDpo7Tut6BUiAEm64fjf3mrBmekcl_Zx0tcCeJM
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcGl1c2VyMSIsImlhdCI6MTc2NTExNjk3NSwiZXhwIjoxNzY1MTIwNTc1fQ.ncBAOQCVWkQGbdVaXjfzMpUaRn1bXzEUC5C3e9wmuS8
 
 ### Register (expect 200 or 409 if already exists)
 POST {{baseUrl}}/api/auth/register
@@ -66,7 +66,7 @@ Authorization: Bearer {{token}}
   "customerId": 1,
   "restaurantTableId": 2,
   "reservationDate": "{{$datetime "YYYY-MM-DD"}}",
-  "startTime": "13:00",
+  "startTime": "23:00",
   "partySize": 2
 }
 
