@@ -15,7 +15,7 @@ public class CreateCustomerRequest {
     @Email(message = "Email should be valid")
     private String email;
 
-    // Getters & Setters
+   
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 

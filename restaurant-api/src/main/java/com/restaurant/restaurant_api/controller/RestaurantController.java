@@ -1,4 +1,3 @@
-// RestaurantController.java
 package com.restaurant.restaurant_api.controller;
 
 import com.restaurant.restaurant_api.dto.request.CreateReservationRequest;

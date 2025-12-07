@@ -41,8 +41,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleUnexpected(Exception ex) {
-        // 可以做日志记录，避免泄露细节
-        ex.printStackTrace(); // 生产环境建议用 logger
+        
+        ex.printStackTrace(); 
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Unexpected server error");
     }
 

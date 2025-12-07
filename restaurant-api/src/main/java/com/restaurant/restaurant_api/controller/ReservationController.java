@@ -72,7 +72,7 @@ public class ReservationController {
         dto.setCustomerId(r.getCustomer() != null ? r.getCustomer().getId() : null);
         dto.setTableId(r.getTable() != null ? r.getTable().getId() : null);
         
-        // 注意：这里多级 get 可能会产生 NullPointerException，建议简单判空
+        
         if (r.getTable() != null && r.getTable().getRestaurant() != null) {
             dto.setRestaurantId(r.getTable().getRestaurant().getId());
         }

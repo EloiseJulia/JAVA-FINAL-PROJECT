@@ -1,4 +1,3 @@
-// DiningTableResponseDTO.java
 package com.restaurant.restaurant_api.dto.response;
 
 public class TableResponse {
@@ -8,7 +7,7 @@ public class TableResponse {
     private int capacity;
     private Long restaurantId;
 
-    // Getters & Setters
+   
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Integer getTableNumber() { return tableNumber; }

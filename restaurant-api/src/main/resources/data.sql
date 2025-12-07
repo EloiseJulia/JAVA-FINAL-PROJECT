@@ -10,9 +10,8 @@ DELETE FROM customer;
 INSERT INTO restaurant (id, name, address, phone, opening_time, closing_time)
 VALUES 
 (1, 'Sunshine BBQ', '123 Orchard Road', '1111-2222', '10:00', '22:00'),
-(2, 'Night Owl Café', '88 Clementi Ave', '3333-4444', '18:00', '03:00');  -- 跨午夜
+(2, 'Night Owl Café', '88 Clementi Ave', '3333-4444', '18:00', '03:00');  -- Across Midnight
 
--- 🔧 修复：让下一个自动生成的 Restaurant ID 从 3 开始
 ALTER TABLE restaurant ALTER COLUMN id RESTART WITH 3;
 
 ----------------------------------------------------
@@ -26,7 +25,6 @@ VALUES
 (4, 1, 2, 2),
 (5, 2, 4, 2);
 
--- 🔧 修复：让下一个自动生成的 Table ID 从 6 开始 (因为您已经用了 1-5)
 ALTER TABLE dining_table ALTER COLUMN id RESTART WITH 6;
 
 ----------------------------------------------------
@@ -37,7 +35,6 @@ VALUES
 (1, 'Alice', 'alice@example.com', '9123-4567'),
 (2, 'Bob', 'bob@example.com', '9234-5678');
 
--- 🔧 修复：让下一个自动生成的 Customer ID 从 3 开始
 ALTER TABLE customer ALTER COLUMN id RESTART WITH 3;
 
 ----------------------------------------------------
@@ -48,5 +45,4 @@ VALUES
 (1, 1, 1, '2025-12-10T18:30:00', 2, 'CONFIRMED'),
 (2, 2, 2, '2025-12-11T20:00:00', 4, 'PENDING');
 
--- 🔧 修复：让下一个自动生成的 Reservation ID 从 3 开始
 ALTER TABLE reservation ALTER COLUMN id RESTART WITH 3;

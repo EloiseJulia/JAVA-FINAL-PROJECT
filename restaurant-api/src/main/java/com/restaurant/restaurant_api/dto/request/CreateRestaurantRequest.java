@@ -21,7 +21,7 @@ public class CreateRestaurantRequest {
     @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
 
-    // Getters & Setters
+    
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getAddress() { return address; }

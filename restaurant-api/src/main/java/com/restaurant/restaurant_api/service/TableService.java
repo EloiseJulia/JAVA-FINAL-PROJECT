@@ -34,9 +34,7 @@ public class TableService {
                 .orElseThrow(() -> new NotFoundException("Table not found: " + tableId));
     }
 
-    /**
-     * 创建餐厅内的新桌子（会检查桌号在餐厅内是否重复）
-     */
+    
     public DiningTable createTable(Long restaurantId, DiningTable requestTable) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new NotFoundException("Restaurant not found: " + restaurantId));

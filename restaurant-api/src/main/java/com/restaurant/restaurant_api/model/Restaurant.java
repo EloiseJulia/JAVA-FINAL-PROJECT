@@ -35,7 +35,6 @@ public class Restaurant {
 
     public Restaurant() {}
 
-    // Getters / Setters
     public Long getId() { return id; }
     public String getName() { return name; }
     public String getAddress() { return address; }

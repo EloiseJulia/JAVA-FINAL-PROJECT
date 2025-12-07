@@ -30,9 +30,7 @@ public class CustomerService {
         return customerRepository.findAll();
     }
 
-    /**
-     * 注册新顾客 (email 唯一性检查)
-     */
+   
     public Customer register(Customer customer) {
         if (customer.getEmail() != null && customerRepository.existsByEmail(customer.getEmail())) {
             throw new ConflictException("Email already registered: " + customer.getEmail());
@@ -40,9 +38,7 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
-    /**
-     * 更新（示例）：简短更新实现（根据需要扩展）
-     */
+   
     public Customer update(Long customerId, Customer update) {
         Customer exist = findById(customerId);
         if (update.getName() != null) exist.setName(update.getName());

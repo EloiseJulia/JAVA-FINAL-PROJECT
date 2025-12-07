@@ -19,7 +19,7 @@ public class CreateReservationRequest {
     @Min(value = 1, message = "Number of guests must be at least 1")
     private int numberOfGuests;
 
-    // Getters & setters
+    
     public Long getCustomerId() { return customerId; }
     public void setCustomerId(Long customerId) { this.customerId = customerId; }
 
