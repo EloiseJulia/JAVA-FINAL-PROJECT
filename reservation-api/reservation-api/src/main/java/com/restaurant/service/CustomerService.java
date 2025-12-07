@@ -17,12 +17,10 @@ public class CustomerService {
     }
 
     public Customer createCustomer(Customer customer) {
-        // 检查邮箱是否已存在
         if (customer.getEmail() != null && customerRepository.findByEmail(customer.getEmail()).isPresent()) {
             throw new InvalidReservationException("Customer with email " + customer.getEmail() + " already exists");
         }
 
-        // 检查电话是否已存在
         if (customer.getPhone() != null && customerRepository.findByPhone(customer.getPhone()).isPresent()) {
             throw new InvalidReservationException("Customer with phone " + customer.getPhone() + " already exists");
         }
