@@ -7,6 +7,9 @@ import com.restaurant.model.TableEntity;
 import com.restaurant.service.ReservationService;
 import com.restaurant.service.RestaurantService;
 import com.restaurant.service.TimeSlotService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,19 +25,12 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequestMapping("/availability")
+@RequiredArgsConstructor
 public class AvailabilityController {
 
     private final ReservationService reservationService;
     private final TimeSlotService timeSlotService;
     private final RestaurantService restaurantService;
-
-    public AvailabilityController(ReservationService reservationService,
-            TimeSlotService timeSlotService,
-            RestaurantService restaurantService) {
-        this.reservationService = reservationService;
-        this.timeSlotService = timeSlotService;
-        this.restaurantService = restaurantService;
-    }
 
     /**
      * Check table availability for a restaurant at a specific time.

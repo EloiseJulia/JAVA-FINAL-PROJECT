@@ -6,25 +6,25 @@ import com.restaurant.mapper.ReservationMapper;
 import com.restaurant.model.ReservationStatus;
 import com.restaurant.service.ReservationService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/reservations")
+@RequiredArgsConstructor
 public class ReservationController {
 
     private final ReservationService reservationService;
 
-    public ReservationController(ReservationService reservationService) {
-        this.reservationService = reservationService;
-    }
-
     /** Create a reservation */
     @PostMapping
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<ReservationResponseDTO> createReservation(
             @Valid @RequestBody ReservationRequestDTO request) {
 
@@ -40,6 +40,7 @@ public class ReservationController {
 
     /** Cancel reservation by ID */
     @DeleteMapping("/{reservationId}")
+    @PreAuthorize("hasRole('CUSTOMER') or hasRole('ADMIN')")
     public ResponseEntity<Void> cancelReservation(@PathVariable Long reservationId) {
         reservationService.cancelReservation(reservationId);
         return ResponseEntity.noContent().build();
@@ -47,6 +48,7 @@ public class ReservationController {
 
     /** Get reservations by customer ID */
     @GetMapping("/customer/{customerId}")
+    @PreAuthorize("hasRole('CUSTOMER') or hasRole('ADMIN')")
     public ResponseEntity<List<ReservationResponseDTO>> getByCustomer(
             @PathVariable Long customerId) {
 
@@ -60,6 +62,7 @@ public class ReservationController {
 
     /** Get reservations by status */
     @GetMapping("/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<ReservationResponseDTO>> getByStatus(
             @RequestParam ReservationStatus status) {
 
@@ -73,6 +76,7 @@ public class ReservationController {
 
     /** Mark reservation as completed */
     @PutMapping("/complete/{reservationId}")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<Void> completeReservation(@PathVariable Long reservationId) {
         reservationService.completeReservation(reservationId);
         return ResponseEntity.noContent().build();

@@ -5,26 +5,28 @@ import com.restaurant.dto.customer.CustomerResponseDTO;
 import com.restaurant.mapper.CustomerMapper;
 import com.restaurant.model.Customer;
 import com.restaurant.service.CustomerService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/customers")
+@RequiredArgsConstructor
 public class CustomerController {
     private final CustomerService customerService;
-
-    public CustomerController(CustomerService customerService) {
-        this.customerService = customerService;
-    }
 
     /**
      * Create a new customer
      * POST /customers
      */
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CustomerResponseDTO> createCustomer(@RequestBody CustomerRequestDTO request) {
         Customer customer = CustomerMapper.toEntity(request);
         Customer saved = customerService.createCustomer(customer);
@@ -36,6 +38,7 @@ public class CustomerController {
      * GET /customers
      */
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<CustomerResponseDTO>> getAllCustomers() {
         List<CustomerResponseDTO> result = customerService.getAllCustomers()
                 .stream()
@@ -50,6 +53,7 @@ public class CustomerController {
      * GET /customers/{id}
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CustomerResponseDTO> getCustomer(@PathVariable Long id) {
         Customer customer = customerService.getCustomerById(id);
         return ResponseEntity.ok(CustomerMapper.toDTO(customer));
@@ -60,6 +64,7 @@ public class CustomerController {
      * PUT /customers/{id}
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CustomerResponseDTO> updateCustomer(
             @PathVariable Long id,
             @RequestBody CustomerRequestDTO request) {
@@ -74,6 +79,7 @@ public class CustomerController {
      * DELETE /customers/{id}
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
         customerService.deleteCustomer(id);
         return ResponseEntity.noContent().build();

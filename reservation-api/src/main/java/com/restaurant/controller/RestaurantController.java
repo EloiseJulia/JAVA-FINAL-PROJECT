@@ -6,25 +6,25 @@ import com.restaurant.mapper.RestaurantMapper;
 import com.restaurant.model.Restaurant;
 import com.restaurant.service.RestaurantService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/restaurants")
+@RequiredArgsConstructor
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
 
-    public RestaurantController(RestaurantService restaurantService) {
-        this.restaurantService = restaurantService;
-    }
-
     /** Create a new restaurant */
     @PostMapping
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<RestaurantResponseDTO> createRestaurant(@Valid @RequestBody RestaurantRequestDTO dto) {
         Restaurant restaurant = RestaurantMapper.toEntity(dto);
         Restaurant saved = restaurantService.createRestaurant(restaurant);
@@ -70,6 +70,7 @@ public class RestaurantController {
 
     /** Update restaurant */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<RestaurantResponseDTO> updateRestaurant(
             @PathVariable Long id,
             @Valid @RequestBody RestaurantRequestDTO dto) {
@@ -80,6 +81,7 @@ public class RestaurantController {
 
     /** Delete restaurant by ID */
     @DeleteMapping("/{restaurantId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteRestaurant(@PathVariable Long restaurantId) {
         restaurantService.deleteRestaurant(restaurantId);
         return ResponseEntity.noContent().build();

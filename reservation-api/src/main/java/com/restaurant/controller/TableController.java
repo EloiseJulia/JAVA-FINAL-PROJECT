@@ -8,26 +8,26 @@ import com.restaurant.model.TableEntity;
 import com.restaurant.service.RestaurantService;
 import com.restaurant.service.TableService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/tables")
 public class TableController {
     private final TableService tableService;
     private final RestaurantService restaurantService;
 
-    public TableController(TableService tableService, RestaurantService restaurantService) {
-        this.tableService = tableService;
-        this.restaurantService = restaurantService;
-    }
-
     // Create table
     @PostMapping
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<TableResponseDTO> create(@Valid @RequestBody TableRequestDTO dto) {
         Restaurant restaurant = restaurantService.getRestaurantById(dto.getRestaurantId());
         TableEntity table = TableMapper.toEntity(dto, restaurant);
@@ -37,6 +37,7 @@ public class TableController {
 
     // Get all tables
     @GetMapping
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<List<TableResponseDTO>> getAll() {
         List<TableResponseDTO> dtos = tableService.getAllTables()
                 .stream()
@@ -47,6 +48,7 @@ public class TableController {
 
     // Get table by ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<TableResponseDTO> getOne(@PathVariable Long id) {
         TableEntity table = tableService.getTableById(id);
         return ResponseEntity.ok(TableMapper.toDTO(table));
@@ -54,6 +56,7 @@ public class TableController {
 
     // Update table
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<TableResponseDTO> update(
             @PathVariable Long id,
             @Valid @RequestBody TableRequestDTO dto) {
@@ -74,6 +77,7 @@ public class TableController {
 
     // Delete table
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         tableService.deleteTable(id);
         return ResponseEntity.noContent().build();
@@ -81,6 +85,7 @@ public class TableController {
 
     // Find tables by restaurant
     @GetMapping("/restaurant/{restaurantId}")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<List<TableResponseDTO>> getByRestaurant(@PathVariable Long restaurantId) {
         List<TableResponseDTO> dtos = tableService.getTablesByRestaurant(restaurantId)
                 .stream()
@@ -91,6 +96,7 @@ public class TableController {
 
     // Find tables with capacity >= X
     @GetMapping("/restaurant/{restaurantId}/capacity")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER') or hasRole('ADMIN')")
     public ResponseEntity<List<TableResponseDTO>> getByCapacity(
             @PathVariable Long restaurantId,
             @RequestParam int capacity) {
