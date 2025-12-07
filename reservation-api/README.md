@@ -90,7 +90,14 @@ cd reservation-api
 
 # 2. Run the application using Maven
 mvn spring-boot:run
+```
 
+### Running Unit Tests
+
+```bash
+
+# Turn to another terminal
+mvn test
 ```
 
 ### Verify Installation
@@ -116,6 +123,28 @@ Started ReservationApiApplication in 3.456 seconds
 3. Click **Connect**
 
 You can now view and query the database tables directly.
+
+### 📖 Access Swagger/OpenAPI Documentation
+
+The project includes comprehensive API documentation using Swagger/OpenAPI:
+
+1. **Swagger UI**: Visit **http://localhost:8080/swagger-ui.html** in your browser
+   - Interactive API documentation
+   - Test endpoints directly from the browser
+   - View request/response examples
+
+2. **OpenAPI Specification**: Access machine-readable API specs at:
+   - JSON format: **http://localhost:8080/v3/api-docs**
+   - YAML format: **http://localhost:8080/v3/api-docs.yaml**
+
+Features of the Swagger documentation:
+- ✅ Detailed endpoint descriptions
+- ✅ Request/response schemas
+- ✅ Example values
+- ✅ HTTP status codes
+- ✅ Error responses
+- ✅ Parameter descriptions
+- ✅ Tag-based organization
 
 ---
 
@@ -322,6 +351,16 @@ reservation-api/
 │   │   └── SwaggerConfig.java      # Swagger/OpenAPI configuration
 │   │
 │   └── ReservationApiApplication.java   # Main entry point
+│
+├── src/test/java/com/resturant/reservation_api/     # Unit Tests
+│   ├── 📂 service/                 # Service layer tests
+│   │   ├── CustomerServiceTest.java
+│   │   ├── ReservationServiceTest.java
+│   │   ├── RestaurantServiceTest.java
+│   │   ├── TableServiceTest.java
+│   │   └── AvailabilityServiceTest.java
+│   │
+│   └── ReservationApiApplicationTests.java          # Spring Boot tests
 │
 ├── src/main/resources/
 │   ├── application.properties      # Configuration
