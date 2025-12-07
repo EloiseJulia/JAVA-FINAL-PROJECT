@@ -1,41 +1,90 @@
-### ============================================
-### TEST SCENARIO: RESERVATION FLOW
-### ============================================
-
-### 1. Create a Customer
-
+### Variable Definitions
 @baseUrl = http://localhost:8081
+@contentType = application/json
+
+# ==============================================================================
+# 1. Authentication Module - Public APIs
+# ==============================================================================
+
+### 1.1 Register User (Register)
+# Used to obtain access to the system
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "admin_user",
+  "password": "SecurePassword123!"
+}
+
+### 1.2 User Login (Login)
+# @name loginRequest
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "admin_user",
+  "password": "SecurePassword123!"
+}
+
+### 1.3 Extract Token (Automatically fetched from the login response above)
+@authToken = {{loginRequest.response.body.token}}
+
+
+# ==============================================================================
+# 2. Restaurant Management - Requires Token
+# ==============================================================================
+
+### 2.1 Create Restaurant
+POST {{baseUrl}}/api/restaurants
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Italian Bistro",
+  "address": "123 Pasta Lane, Food City",
+  "phone": "555-0199"
+}
+
+### 2.2 Add a Table to Restaurant (ID: 1)
+# Add a table for 4 people
+POST {{baseUrl}}/api/restaurants/1/tables
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
+
+{
+  "tableNumber": 101,
+  "capacity": 4
+}
+
+### 2.3 Get All Restaurants
+GET {{baseUrl}}/api/restaurants
+Authorization: Bearer {{authToken}}
+
+
+# ==============================================================================
+# 3. Customer Management - Requires Token
+# ==============================================================================
+
+### 3.1 Create Customer
 POST {{baseUrl}}/api/customers
-Content-Type: application/json
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
 
 {
   "name": "John Doe",
   "email": "john.doe@example.com"
 }
 
-### 2. Create a Restaurant
-POST {{baseUrl}}/api/restaurants
-Content-Type: application/json
 
-{
-  "name": "Pizza Place",
-  "address": "123 Pizza St",
-  "phone": "555-1234"
-}
+# ==============================================================================
+# 4. Reservation Process - Requires Token
+# ==============================================================================
 
-### 3. Add a Table to Restaurant (ID 1)
-POST {{baseUrl}}/api/restaurants/1/tables
-Content-Type: application/json
-
-{
-  "tableNumber": 1,
-  "capacity": 4
-}
-
-### 4. Create First Reservation (Success)
-# Time: Tomorrow at 19:00
+### 4.1 Create Successful Reservation (Happy Path)
+# Scenario: Book for tomorrow at 19:00, 2 people
 POST {{baseUrl}}/api/reservations
-Content-Type: application/json
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
 
 {
   "customerId": 1,
@@ -44,30 +93,52 @@ Content-Type: application/json
   "numberOfGuests": 2
 }
 
-### 5. Create Conflicting Reservation (Should Fail - 409)
-# Time: Same time (overlap)
+### 4.2 Create Failed Reservation - Time Conflict
+# Scenario: Attempt to book the same table at the same time (19:00)
+# Expected Result: 409 Conflict (Table is already booked)
 POST {{baseUrl}}/api/reservations
-Content-Type: application/json
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
 
 {
   "customerId": 1,
   "tableId": 1,
-  "startDateTime": "2025-12-10T19:30:00",
+  "startDateTime": "2025-12-10T19:00:00",
   "numberOfGuests": 2
 }
 
-### 6. Create Non-Conflicting Reservation (Success)
-# Time: Same day, but 3 hours later (no overlap)
+### 4.3 Create Failed Reservation - Exceeds Capacity
+# Scenario: Attempt to book 10 people at a table for 4
+# Expected Result: 400 Bad Request or 500 (depends on exception mapping)
 POST {{baseUrl}}/api/reservations
-Content-Type: application/json
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
 
 {
   "customerId": 1,
   "tableId": 1,
-  "startDateTime": "2025-12-10T22:00:00",
-  "numberOfGuests": 2
+  "startDateTime": "2025-12-11T19:00:00",
+  "numberOfGuests": 10
 }
 
-### 7. Cancel Reservation
-# 假设上面创建的预订 ID 是 1
+### 4.4 Get All Reservations
+GET {{baseUrl}}/api/reservations
+Authorization: Bearer {{authToken}}
+
+### 4.5 Cancel a Reservation
+# Assuming the successfully created reservation ID above is 1
 PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{authToken}}
+
+### 4.6 Attempt to Cancel Again (Logic Verification)
+# Expected Result: 400 Bad Request (Reservation is already cancelled)
+PUT {{baseUrl}}/api/reservations/1/cancel
+Authorization: Bearer {{authToken}}
+
+# ==============================================================================
+# 5. Security Testing
+# ==============================================================================
+
+### 5.1 Attempt to Access Without Token (Should be Denied)
+# Expected Result: 403 Forbidden
+GET {{baseUrl}}/api/restaurants
