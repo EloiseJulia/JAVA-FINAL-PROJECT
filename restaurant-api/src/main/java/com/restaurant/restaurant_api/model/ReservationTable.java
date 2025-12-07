@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/restaurant_api/model/Table.java
 package com.restaurant.restaurant_api.model;
 
 import jakarta.persistence.*;

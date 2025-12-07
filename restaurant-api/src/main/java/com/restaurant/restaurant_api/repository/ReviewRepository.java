@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/restaurant_api/repository/ReviewRepository.java
 package com.restaurant.restaurant_api.repository;
 
 import com.restaurant.restaurant_api.model.Review;

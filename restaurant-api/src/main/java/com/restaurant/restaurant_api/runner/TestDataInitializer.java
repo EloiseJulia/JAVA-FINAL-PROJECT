@@ -1,4 +1,3 @@
-// src/main/java/com/restaurant/runner/TestDataInitializer.java
 package com.restaurant.restaurant_api.runner;
 
 import com.restaurant.restaurant_api.model.Restaurant;
