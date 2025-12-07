@@ -50,8 +50,8 @@ GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31&partySi
 ### 8 Check Availability for 6 people
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31&partySize=6
 
-### 9 Missing Party Size (Required Parameter Check)
-GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31
+### 9 Null Availability for 8 people
+GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-31&partySize=8
 
 ### 10 John Booking (Best Fit Verification)
 POST http://localhost:8080/api/reservations
