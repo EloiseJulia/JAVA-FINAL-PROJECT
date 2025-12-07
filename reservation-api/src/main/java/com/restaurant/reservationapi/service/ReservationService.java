@@ -60,6 +60,13 @@ public class ReservationService {
         return toResponse(saved);
     }
 
+    @Transactional(readOnly = true)
+    public ReservationResponseDTO getReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        return toResponse(reservation);
+    }
+
     private void validateReservationTime(LocalDateTime reservationTime) {
         if (reservationTime.isBefore(LocalDateTime.now())) {
             throw new BusinessException("Reservation time must be in the future");
