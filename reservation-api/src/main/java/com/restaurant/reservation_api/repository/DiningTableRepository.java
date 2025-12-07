@@ -12,7 +12,6 @@ public interface DiningTableRepository extends JpaRepository<DiningTable, Long> 
     List<DiningTable> findByRestaurantId(Long restaurantId);
 
     List<DiningTable> findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
-            Long restaurantId, 
-            Integer requiredCapacity
-    );
+            Long restaurantId,
+            Integer requiredCapacity);
 }

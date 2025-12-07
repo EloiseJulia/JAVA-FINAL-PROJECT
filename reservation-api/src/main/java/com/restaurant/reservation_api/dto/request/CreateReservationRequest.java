@@ -20,7 +20,7 @@ public class CreateReservationRequest {
 
     @Min(value = 1, message = "Party size must be at least 1")
     private Integer partySize;
-    
+
     @NotNull(message = "Restaurant ID is required")
     private Long restaurantId;
 
