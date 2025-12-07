@@ -1,8 +1,6 @@
 package com.restaurant.reservation_api.model;
 
-import com.restaurant.reservation_api.util.Constants;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,17 +13,12 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotNull
     @Column(nullable = false)
     private LocalDate reservationDate;
     
-    @NotNull
     @Column(nullable = false)
     private LocalTime reservationTime;
     
-    @NotNull
-    @Min(Constants.MIN_GUESTS)
-    @Max(Constants.MAX_GUESTS)
     @Column(nullable = false)
     private Integer numberOfGuests;
     
@@ -33,12 +26,10 @@ public class Reservation {
     @Column(nullable = false)
     private ReservationStatus status = ReservationStatus.PENDING;
     
-    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
     
-    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     private RestaurantTable table;
@@ -59,6 +50,7 @@ public class Reservation {
     
     public Reservation() {}
     
+    // Getter 和 Setter 方法
     public Long getId() {
         return id;
     }

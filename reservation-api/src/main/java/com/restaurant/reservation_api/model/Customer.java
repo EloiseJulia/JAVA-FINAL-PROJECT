@@ -2,7 +2,6 @@ package com.restaurant.reservation_api.model;
 
 import com.restaurant.reservation_api.util.Constants;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,18 +13,12 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank
-    @Size(min = Constants.MIN_NAME_LENGTH, max = Constants.MAX_NAME_LENGTH)
     @Column(nullable = false, length = Constants.MAX_NAME_LENGTH)
     private String fullName;
     
-    @NotBlank
-    @Email
-    @Size(max = Constants.EMAIL_MAX_LENGTH)
     @Column(nullable = false, unique = true, length = Constants.EMAIL_MAX_LENGTH)
     private String email;
     
-    @Pattern(regexp = Constants.PHONE_REGEX)
     @Column(length = Constants.PHONE_LENGTH)
     private String phone;
     
@@ -36,7 +29,6 @@ public class Customer {
     
     public Customer() {}
     
-
     public Long getId() {
         return id;
     }
