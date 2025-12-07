@@ -21,7 +21,20 @@ public class JwtTokenProvider {
     private final JwtProperties jwtProperties;
 
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes());
+        try {
+            log.info("JWT Secret: {}", jwtProperties.getSecret());
+            log.info("JWT Secret length: {}", jwtProperties.getSecret().length());
+
+            if (jwtProperties.getSecret().length() < 32) {
+                log.warn("JWT secret is too short ({} chars). Should be at least 32 characters.",
+                        jwtProperties.getSecret().length());
+            }
+
+            return Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes());
+        } catch (Exception e) {
+            log.error("Error creating signing key: {}", e.getMessage());
+            throw e;
+        }
     }
 
     public String generateToken(Authentication authentication) {
@@ -60,13 +73,21 @@ public class JwtTokenProvider {
     }
 
     public String getUsernameFromToken(String token) {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(getSigningKey())
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(getSigningKey())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
 
-        return claims.getSubject();
+            String username = claims.getSubject();
+            log.info("Extracted username from token: {}", username);
+            return username;
+        } catch (Exception e) {
+            log.error("Could not get username from token: {}", e.getMessage());
+            log.error("Exception:", e);
+            return null;
+        }
     }
 
     public Long getUserIdFromToken(String token) {
@@ -80,21 +101,38 @@ public class JwtTokenProvider {
     }
 
     public boolean validateToken(String token) {
+        log.info("Validating token: {}",
+                token != null ? token.substring(0, Math.min(20, token.length())) + "..." : "null");
+
         try {
+            String[] parts = token.split("\\.");
+            log.info("Token parts: {}", parts.length);
+
+            if (parts.length != 3) {
+                log.error("Token does not have 3 parts");
+                return false;
+            }
+
             Jwts.parserBuilder()
                     .setSigningKey(getSigningKey())
                     .build()
                     .parseClaimsJws(token);
+
+            log.info("Token validation SUCCESS");
             return true;
         } catch (MalformedJwtException ex) {
-            log.error("Invalid JWT token");
+            log.error("Invalid JWT token - Malformed: {}", ex.getMessage());
         } catch (ExpiredJwtException ex) {
-            log.error("Expired JWT token");
+            log.error("Expired JWT token: {}", ex.getMessage());
+            log.error("Token expired at: {}", ex.getClaims().getExpiration());
         } catch (UnsupportedJwtException ex) {
-            log.error("Unsupported JWT token");
+            log.error("Unsupported JWT token: {}", ex.getMessage());
         } catch (IllegalArgumentException ex) {
-            log.error("JWT claims string is empty");
+            log.error("JWT claims string is empty: {}", ex.getMessage());
+        } catch (Exception ex) {
+            log.error("Unexpected error validating token: {}", ex.getMessage());
         }
+
         return false;
     }
 }
