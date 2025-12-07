@@ -270,6 +270,8 @@ CREATE TABLE reservations (
     FOREIGN KEY (table_id) REFERENCES restaurant_tables(id),
     FOREIGN KEY (customer_id) REFERENCES customers(id)
 );
+``` 
+
 Key Design Decisions
 1. Time Slot Approach
 Used discrete reservation times instead of duration-based slots
