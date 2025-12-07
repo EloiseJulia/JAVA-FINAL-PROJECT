@@ -34,8 +34,6 @@ A comprehensive **RESTful API system** for managing restaurant reservations, bui
 6. ✅ **Automatic Table Assignment**: System intelligently selects the best available table
 7. ✅ **Fixed Reservation Duration**: Standard 2-hour reservation time slot
 
-
-
 ### 📚 Key Dependencies
 
 ```xml
@@ -63,6 +61,13 @@ A comprehensive **RESTful API system** for managing restaurant reservations, bui
         <groupId>com.h2database</groupId>
         <artifactId>h2</artifactId>
         <scope>runtime</scope>
+    </dependency>
+    
+    <!-- Swagger/OpenAPI Documentation -->
+    <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>2.8.5</version>
     </dependency>
 </dependencies>
 ```
@@ -93,6 +98,8 @@ mvn spring-boot:run
 Once started, the application will be available at:
 - **API Base URL**: http://localhost:8080
 - **H2 Console**: http://localhost:8080/h2-console
+- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **OpenAPI Specification**: http://localhost:8080/v3/api-docs
 
 You should see output like:
 ```
@@ -310,6 +317,9 @@ reservation-api/
 │   │   ├── TableNotAvailableException.java
 │   │   ├── InvalidReservationTimeException.java
 │   │   └── CapacityExceededException.java
+│   │
+│   ├── 📂 config/                  # Configuration Classes
+│   │   └── SwaggerConfig.java      # Swagger/OpenAPI configuration
 │   │
 │   └── ReservationApiApplication.java   # Main entry point
 │
