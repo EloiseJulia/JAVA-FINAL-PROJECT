@@ -1,43 +1,54 @@
 # Restaurant Reservation System API
 
-**Student:** [Youheng Xu 徐有恒]  
-**Student ID:** [2023901564]  
+**Student:** Youheng Xu 徐有恒
+**Student ID:** 2023901564
 **Submitted:** December 7, 2025
 
 ## Overview
 
 A complete restaurant reservation backend API built with Spring Boot 3 and Java 21.
 
-### Core Features Implemented
-- Restaurant and table management
-- Customer registration and profile
-- Reservation creation with full business rule enforcement
-- Anti-double-booking protection (2-hour time slots)
+### Core Features
+- Restaurant, table, customer, and reservation management
+- Full anti-double-booking protection (2-hour time slots)
 - Capacity validation
-- Proper HTTP status codes and error handling
-- Clean architecture (Controller → Service → Repository)
-- DTOs used (never expose JPA entities)
-- Global exception handler with unified JSON error format
+- Proper HTTP status codes (201/400/404/409)
+- Clean architecture with DTOs and custom exceptions
 
 ### Business Rules Enforced
 - Same table cannot be booked twice in overlapping time → `409 Conflict`
 - Guest count cannot exceed table capacity → `409 Conflict`
-- Invalid table/customer ID → `404 Not Found`
+- Invalid IDs → `404 Not Found`
 - Input validation → `400 Bad Request`
 
 ## How to Run
+1. Run `com.restaurant.ReservationApiApplication`
+2. Server starts at http://localhost:8080
+3. Test data is automatically loaded at startup
 
-1. Make sure Java 21 and Maven are installed
-2. Run the main class: `com.restaurant.ReservationApiApplication`
-3. Server starts on http://localhost:8080
-4. Test data is automatically inserted at startup (DataInitializer)
+## API Testing
+Open `api-tests.http` and click "Send Request":
+- Success → 201 Created
+- Double booking → 409 Conflict
+- Invalid ID → 404 Not Found
+- Exceed capacity → 409 Conflict
 
-## API Testing (api-tests.http)
+## Technical Decisions
+- Used `record` for immutable DTOs
+- Custom exceptions + `@RestControllerAdvice` for clean error handling
+- `@Query` in `ReservationRepository` for efficient overlap detection
+- Test data initialized with `@PostConstruct`
+- All commit messages and comments in English as required
 
-Open `api-tests.http` and click "Send Request" on each test:
+## Git Workflow
+- Branch name:2023901564
+- 15+ meaningful English commits showing incremental development
+- Final submission before deadline: December 7, 2025 23:42
 
-```http
-POST /api/reservations → 201 Created (success)
-POST /api/reservations (overlapping time) → 409 Conflict
-POST /api/reservations (invalid tableId) → 404 Not Found
-POST /api/reservations (exceed capacity) → 409 Conflict
+## Acknowledgement
+
+Thank you, Professor Baptiste, for this challenging and rewarding final project.  
+It has greatly deepened my understanding of Spring Boot, clean architecture, RESTful API design, and professional Git workflow.  
+Your clear requirements and detailed feedback throughout the semester have been invaluable.
+
+Project completed and fully functional. Ready for grading.
