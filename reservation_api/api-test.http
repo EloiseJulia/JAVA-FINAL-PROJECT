@@ -150,7 +150,10 @@ Content-Type: {{contentType}}
 ### 2.4 查看预订详情 (需认证)
 GET {{baseUrl}}/reservations/1
 Authorization: Bearer {{authToken}}
-
+### 2.5 [新增] 检查特定日期的可用时间 (Check Availability)
+# 预期结果: 200 OK，返回一个时间列表 [ "12:00", "12:30", ... ]
+# 场景: 查 ID 为 1 的餐厅，在 12月25日，2人桌的空闲时间
+GET {{baseUrl}}/restaurants/1/availability?date=2025-12-25&guestCount=2
 
 # ==========================================
 # Phase 3: 错误场景测试 (Error Scenarios)

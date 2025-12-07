@@ -16,9 +16,11 @@ import java.util.stream.Collectors;
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
-
-    public RestaurantController(RestaurantService restaurantService) {
+    private final com.restaurant.reservation_api.service.ReservationService reservationService;
+    public RestaurantController(RestaurantService restaurantService, 
+                                com.restaurant.reservation_api.service.ReservationService reservationService) {
         this.restaurantService = restaurantService;
+        this.reservationService = reservationService;
     }
 
     @PostMapping
@@ -40,5 +42,22 @@ public class RestaurantController {
     public ResponseEntity<RestaurantResponseDTO> getRestaurantById(@PathVariable Long id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         return ResponseEntity.ok(new RestaurantResponseDTO(restaurant));
+    }
+    // 🟢 3. 修改后的检查可用性接口 (返回 DTO)
+    // GET /api/restaurants/{id}/availability?date=2025-12-25&guestCount=2
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO> checkAvailability(
+            @PathVariable Long id,
+            @RequestParam java.time.LocalDate date,
+            @RequestParam(defaultValue = "2") Integer guestCount) {
+        
+        // 1. 获取可用时间列表
+        java.util.List<java.time.LocalTime> slots = reservationService.findAvailableTimeSlots(id, date, guestCount);
+        
+        // 2. 封装成 DTO
+        com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO response = 
+            new com.restaurant.reservation_api.model.dto.AvailabilityResponseDTO(id, date, slots);
+            
+        return ResponseEntity.ok(response);
     }
 }
