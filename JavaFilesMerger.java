@@ -8,35 +8,31 @@ import java.util.List;
 public class JavaFilesMerger {
 
     public static void main(String[] args) {
-        // 要扫描的根目录（请根据实际情况修改）
         Path rootDir = Paths.get("C:\\Users\\12298\\Desktop\\java-project\\java-final-project");
-
-        // 合并后输出的文件（默认放到桌面，你也可以改成其他位置）
         Path outputFile = Paths.get(System.getProperty("user.home"), "Desktop", "所有java源码合集.txt");
 
-        // 用于保存找到的所有 .java 文件路径
         List<Path> javaFiles = new ArrayList<>();
 
         try {
-            // 1. 递归查找所有 .java 文件
+
             Files.walkFileTree(rootDir, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     if (file.toString().endsWith(".java")) {
                         javaFiles.add(file);
-                        System.out.println("找到: " + file);
+                        System.out.println(" " + file);
                     }
                     return FileVisitResult.CONTINUE;
                 }
 
                 @Override
                 public FileVisitResult visitFileFailed(Path file, IOException exc) {
-                    System.err.println("无法访问: " + file + " 原因: " + exc.getMessage());
+                    System.err.println(" " + file + "  " + exc.getMessage());
                     return FileVisitResult.CONTINUE;
                 }
             });
 
-            // 2. 把所有 java 文件内容写入目标文件
+
             try (BufferedWriter writer = Files.newBufferedWriter(outputFile, StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
 
