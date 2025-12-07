@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// 可用性查询响应
+// Availability query response
 public class AvailabilityResponse {
     
     private Long restaurantId;
@@ -71,7 +71,7 @@ public class AvailabilityResponse {
         this.availableSlots.add(slot);
     }
     
-    // 内部类: 时间段信息
+    // Inner class: Time slot information
     public static class TimeSlotInfo {
         private LocalDateTime startTime;
         private LocalDateTime endTime;

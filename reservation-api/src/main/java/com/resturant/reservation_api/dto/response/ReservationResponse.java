@@ -4,7 +4,7 @@ import com.resturant.reservation_api.model.enums.ReservationStatus;
 
 import java.time.LocalDateTime;
 
-// 预订响应
+// Reservation response
 public class ReservationResponse {
     
     private Long id;

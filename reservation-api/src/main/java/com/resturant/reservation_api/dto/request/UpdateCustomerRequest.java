@@ -3,7 +3,7 @@ package com.resturant.reservation_api.dto.request;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 
-// 更新客户请求
+// Update customer request
 public class UpdateCustomerRequest {
     
     @Size(max = 100, message = "Name must not exceed 100 characters")

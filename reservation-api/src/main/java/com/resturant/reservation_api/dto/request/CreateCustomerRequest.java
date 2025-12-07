@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-// 创建客户请求
+// Create customer request
 public class CreateCustomerRequest {
     
     @NotBlank(message = "Customer name is required")

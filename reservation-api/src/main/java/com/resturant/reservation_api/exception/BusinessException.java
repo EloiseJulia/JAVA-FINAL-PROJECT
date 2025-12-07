@@ -1,6 +1,6 @@
 package com.resturant.reservation_api.exception;
 
-// 业务异常基类
+// Business exception base class
 public class BusinessException extends RuntimeException {
     
     public BusinessException(String message) {

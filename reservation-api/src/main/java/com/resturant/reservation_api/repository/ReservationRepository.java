@@ -14,7 +14,7 @@ import java.util.List;
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     
-    // 查找冲突预订
+    // Find conflicting reservations
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.table.id = :tableId " +
            "AND r.reservationTime < :endTime " +
@@ -26,25 +26,25 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("endTime") LocalDateTime endTime
     );
     
-    // 根据客户ID查找所有预订
+    // Find all reservations by customer ID
     List<Reservation> findByCustomerId(Long customerId);
     
-    // 根据客户ID和状态查找预订
+    // Find reservations by customer ID and status
     List<Reservation> findByCustomerIdAndStatus(Long customerId, ReservationStatus status);
     
-    // 根据餐厅ID查找所有预订
+    // Find all reservations by restaurant ID
     List<Reservation> findByRestaurantId(Long restaurantId);
     
-    // 根据餐厅ID和状态查找预订
+    // Find reservations by restaurant ID and status
     List<Reservation> findByRestaurantIdAndStatus(Long restaurantId, ReservationStatus status);
     
-    // 根据餐桌ID查找所有预订
+    // Find all reservations by table ID
     List<Reservation> findByTableId(Long tableId);
     
-    // 根据状态查找预订
+    // Find reservations by status
     List<Reservation> findByStatus(ReservationStatus status);
     
-    // 查找餐厅在指定日期的所有预订
+    // Find all restaurant reservations for a specific date
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.restaurant.id = :restaurantId " +
            "AND FUNCTION('DATE', r.reservationTime) = :date " +
@@ -54,7 +54,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("date") LocalDate date
     );
     
-    // 查找餐厅在指定时间范围内的预订
+    // Find restaurant reservations within a time range
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.restaurant.id = :restaurantId " +
            "AND r.reservationTime BETWEEN :startTime AND :endTime " +
@@ -65,7 +65,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("endTime") LocalDateTime endTime
     );
     
-    // 查找客户在指定日期的预订
+    // Find customer reservations for a specific date
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.customer.id = :customerId " +
            "AND FUNCTION('DATE', r.reservationTime) = :date")
@@ -74,14 +74,14 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("date") LocalDate date
     );
     
-    // 查找客户的活跃预订（待确认或已确认）
+    // Find customer's active reservations (pending or confirmed)
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.customer.id = :customerId " +
            "AND r.status IN ('PENDING', 'CONFIRMED') " +
            "ORDER BY r.reservationTime ASC")
     List<Reservation> findActiveReservationsByCustomerId(@Param("customerId") Long customerId);
     
-    // 查找即将到来的预订（未来24小时内）
+    // Find upcoming reservations (within next 24 hours)
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.status = 'CONFIRMED' " +
            "AND r.reservationTime BETWEEN :now AND :tomorrow " +
@@ -91,19 +91,19 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("tomorrow") LocalDateTime tomorrow
     );
     
-    // 查找过期未确认的预订（创建超过1小时仍为PENDING）
+    // Find expired pending reservations (created more than 1 hour ago still PENDING)
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.status = 'PENDING' " +
            "AND r.createdAt < :cutoffTime")
     List<Reservation> findExpiredPendingReservations(@Param("cutoffTime") LocalDateTime cutoffTime);
     
-    // 查找应该标记为NO_SHOW的预订（预订时间已过30分钟仍为CONFIRMED）
+    // Find reservations to mark as NO_SHOW (30 minutes past reservation time still CONFIRMED)
     @Query("SELECT r FROM Reservation r " +
            "WHERE r.status = 'CONFIRMED' " +
            "AND r.reservationTime < :cutoffTime")
     List<Reservation> findReservationsToMarkAsNoShow(@Param("cutoffTime") LocalDateTime cutoffTime);
     
-    // 统计餐厅指定日期的预订数量
+    // Count active reservations for restaurant on a specific date
     @Query("SELECT COUNT(r) FROM Reservation r " +
            "WHERE r.restaurant.id = :restaurantId " +
            "AND FUNCTION('DATE', r.reservationTime) = :date " +
@@ -113,13 +113,13 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("date") LocalDate date
     );
     
-    // 统计客户的总预订次数
+    // Count total reservations by customer
     long countByCustomerId(Long customerId);
     
-    // 统计客户指定状态的预订次数
+    // Count customer reservations by specific status
     long countByCustomerIdAndStatus(Long customerId, ReservationStatus status);
     
-    // 检查客户是否在指定时间段有预订
+    // Check if customer has reservation in time range
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END " +
            "FROM Reservation r " +
            "WHERE r.customer.id = :customerId " +

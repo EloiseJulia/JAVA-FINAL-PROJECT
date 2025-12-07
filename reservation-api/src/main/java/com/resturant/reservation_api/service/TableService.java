@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 餐桌管理服务
+ * Table management service
  */
 @Service
 @Transactional
@@ -38,14 +38,14 @@ public class TableService {
     }
 
     /**
-     * 创建餐桌
+     * Create table
      */
     public TableResponse createTable(CreateTableRequest request) {
-        // 验证餐厅存在
+        // Validate restaurant exists
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", request.getRestaurantId()));
 
-        // 检查餐桌号是否在该餐厅中已存在
+        // Check if table number already exists in this restaurant
         if (tableRepository.findByRestaurantIdAndTableNumber(
                 request.getRestaurantId(), request.getTableNumber()).isPresent()) {
             throw new ConflictException(
@@ -57,14 +57,14 @@ public class TableService {
         table.setRestaurant(restaurant);
         table.setTableNumber(request.getTableNumber());
         table.setCapacity(request.getCapacity());
-        table.setStatus(TableStatus.AVAILABLE);  // 默认可用
+        table.setStatus(TableStatus.AVAILABLE);  // Available by default
 
         Table saved = tableRepository.save(table);
         return toResponse(saved);
     }
 
     /**
-     * 获取所有餐桌
+     * Get all tables
      */
     @Transactional(readOnly = true)
     public List<TableResponse> getAllTables() {
@@ -73,7 +73,7 @@ public class TableService {
     }
 
     /**
-     * 根据ID获取餐桌
+     * Get table by ID
      */
     @Transactional(readOnly = true)
     public TableResponse getTableById(Long id) {
@@ -83,7 +83,7 @@ public class TableService {
     }
 
     /**
-     * 获取餐厅的所有餐桌
+     * Get all restaurant tables
      */
     @Transactional(readOnly = true)
     public List<TableResponse> getRestaurantTables(Long restaurantId) {
@@ -95,7 +95,7 @@ public class TableService {
     }
 
     /**
-     * 获取可用餐桌
+     * Get available tables
      */
     @Transactional(readOnly = true)
     public List<TableResponse> getAvailableTables(Long restaurantId) {
@@ -107,7 +107,7 @@ public class TableService {
     }
 
     /**
-     * 根据容量查询餐桌
+     * Query tables by capacity
      */
     @Transactional(readOnly = true)
     public List<TableResponse> getTablesByCapacity(Long restaurantId, Integer minCapacity) {
@@ -119,7 +119,7 @@ public class TableService {
     }
 
     /**
-     * 更新餐桌状态
+     * Update table status
      */
     public TableResponse updateTableStatus(Long id, TableStatus status) {
         Table table = tableRepository.findById(id)
@@ -131,14 +131,14 @@ public class TableService {
     }
 
     /**
-     * 删除餐桌
+     * Delete table
      */
     public void deleteTable(Long id) {
         if (!tableRepository.existsById(id)) {
             throw new ResourceNotFoundException("Table", id);
         }
 
-        // 检查是否有活跃的预订
+        // Check if there are active reservations
         List<Reservation> activeReservations = reservationRepository.findByTableId(id).stream()
                 .filter(r -> r.getStatus() == ReservationStatus.PENDING || 
                             r.getStatus() == ReservationStatus.CONFIRMED)
@@ -153,7 +153,7 @@ public class TableService {
     }
 
     /**
-     * 转换为响应DTO
+     * Convert to response DTO
      */
     private TableResponse toResponse(Table table) {
         return new TableResponse(

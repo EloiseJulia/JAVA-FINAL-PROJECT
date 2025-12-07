@@ -11,11 +11,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
-// 全局异常处理器
+// Global exception handler
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     
-    // 处理资源未找到异常 (404)
+    // Handle resource not found exception (404)
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
             ResourceNotFoundException ex, 
@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
     
-    // 处理餐桌不可用异常 (409)
+    // Handle table not available exception (409)
     @ExceptionHandler(TableNotAvailableException.class)
     public ResponseEntity<ErrorResponse> handleTableNotAvailable(
             TableNotAvailableException ex, 
@@ -41,7 +41,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
     
-    // 处理冲突异常 (409)
+    // Handle conflict exception (409)
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(
             ConflictException ex, 
@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
     
-    // 处理无效预订时间异常 (400)
+    // Handle invalid reservation time exception (400)
     @ExceptionHandler(InvalidReservationTimeException.class)
     public ResponseEntity<ErrorResponse> handleInvalidReservationTime(
             InvalidReservationTimeException ex, 
@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
     
-    // 处理容量超限异常 (400)
+    // Handle capacity exceeded exception (400)
     @ExceptionHandler(CapacityExceededException.class)
     public ResponseEntity<ErrorResponse> handleCapacityExceeded(
             CapacityExceededException ex, 
@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
     
-    // 处理业务异常基类 (400)
+    // Handle business exception base class (400)
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusinessException(
             BusinessException ex, 
@@ -93,7 +93,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
     
-    // 处理参数验证异常 (400)
+    // Handle parameter validation exception (400)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException ex, 
@@ -110,7 +110,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
     
-    // 处理IllegalArgumentException (400)
+    // Handle IllegalArgumentException (400)
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(
             IllegalArgumentException ex, 
@@ -123,7 +123,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
     
-    // 处理其他未预期的异常 (500)
+    // Handle other unexpected exceptions (500)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneralException(
             Exception ex, 

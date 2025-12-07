@@ -3,7 +3,7 @@ package com.resturant.reservation_api.dto.request;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-// 创建餐桌请求
+// Create table request
 public class CreateTableRequest {
     
     @NotNull(message = "Restaurant ID is required")

@@ -12,28 +12,28 @@ import java.util.Optional;
 @Repository
 public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
     
-    // 根据餐厅名称查找餐厅
+    // Find restaurant by name
     Optional<Restaurant> findByName(String name);
     
-    // 根据地址查找餐厅列表
+    // Find restaurants by address (containing)
     List<Restaurant> findByAddressContaining(String address);
     
-    // 根据电话号码查找餐厅
+    // Find restaurant by phone number
     Optional<Restaurant> findByPhone(String phone);
     
-    // 检查餐厅名称是否已存在
+    // Check if restaurant name already exists
     boolean existsByName(String name);
     
-    // 查找容量大于等于指定值的餐厅
+    // Find restaurants with capacity greater than or equal to specified value
     List<Restaurant> findByCapacityGreaterThanEqual(int capacity);
     
-    // 查找所有有可用餐桌的餐厅
+    // Find all restaurants with available tables
     @Query("SELECT DISTINCT r FROM Restaurant r " +
            "JOIN r.tables t " +
            "WHERE t.status = 'AVAILABLE'")
     List<Restaurant> findRestaurantsWithAvailableTables();
     
-    // 根据最小容量查找餐厅（有足够大的餐桌）
+    // Find restaurants by minimum table capacity (tables with sufficient size)
     @Query("SELECT DISTINCT r FROM Restaurant r " +
            "JOIN r.tables t " +
            "WHERE t.capacity >= :minCapacity " +

@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
-// 更新预订请求
+// Update reservation request
 public class UpdateReservationRequest {
     
     @Future(message = "Reservation time must be in the future")

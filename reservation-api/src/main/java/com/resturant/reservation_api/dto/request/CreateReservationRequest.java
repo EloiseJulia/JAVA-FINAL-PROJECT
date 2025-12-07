@@ -4,7 +4,7 @@ import jakarta.validation.constraints.*;
 
 import java.time.LocalDateTime;
 
-// 创建预订请求
+// Create reservation request
 public class CreateReservationRequest {
     
     @NotNull(message = "Customer ID is required")
@@ -13,7 +13,7 @@ public class CreateReservationRequest {
     @NotNull(message = "Restaurant ID is required")
     private Long restaurantId;
     
-    // 可选 - 如果为空则自动分配餐桌
+    // Optional - If empty, table will be automatically assigned
     private Long tableId;
     
     @NotNull(message = "Reservation time is required")

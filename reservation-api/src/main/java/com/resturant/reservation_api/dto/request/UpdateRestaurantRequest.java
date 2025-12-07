@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalTime;
 
-// 更新餐厅请求
+// Update restaurant request
 public class UpdateRestaurantRequest {
     
     @Size(max = 100, message = "Name must not exceed 100 characters")

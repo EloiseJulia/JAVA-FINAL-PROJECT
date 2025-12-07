@@ -14,22 +14,22 @@ import java.util.Optional;
 @Repository
 public interface TableRepository extends JpaRepository<Table, Long> {
     
-    // 根据餐厅ID查找所有餐桌
+    // Find all tables by restaurant ID
     List<Table> findByRestaurantId(Long restaurantId);
     
-    // 根据餐厅ID和状态查找餐桌
+    // Find tables by restaurant ID and status
     List<Table> findByRestaurantIdAndStatus(Long restaurantId, TableStatus status);
     
-    // 根据餐厅ID和餐桌号查找餐桌
+    // Find table by restaurant ID and table number
     Optional<Table> findByRestaurantIdAndTableNumber(Long restaurantId, int tableNumber);
     
-    // 检查餐厅中餐桌号是否已存在
+    // Check if table number already exists in restaurant
     boolean existsByRestaurantIdAndTableNumber(Long restaurantId, int tableNumber);
     
-    // 根据容量查找餐桌
+    // Find tables by capacity and status
     List<Table> findByCapacityGreaterThanEqualAndStatus(int capacity, TableStatus status);
     
-    // 查找餐厅中指定容量范围的可用餐桌
+    // Find available tables in restaurant by minimum capacity
     @Query("SELECT t FROM Table t " +
            "WHERE t.restaurant.id = :restaurantId " +
            "AND t.capacity >= :minCapacity " +
@@ -40,7 +40,7 @@ public interface TableRepository extends JpaRepository<Table, Long> {
         @Param("minCapacity") int minCapacity
     );
     
-    // 查找指定时间段可用的餐桌（无预订冲突）
+    // Find available tables for time slot (no reservation conflicts)
     @Query("SELECT t FROM Table t " +
            "WHERE t.restaurant.id = :restaurantId " +
            "AND t.capacity >= :partySize " +
@@ -59,9 +59,9 @@ public interface TableRepository extends JpaRepository<Table, Long> {
         @Param("endTime") LocalDateTime endTime
     );
     
-    // 统计餐厅的餐桌总数
+    // Count total tables in restaurant
     long countByRestaurantId(Long restaurantId);
     
-    // 统计餐厅指定状态的餐桌数量
+    // Count tables by restaurant ID and status
     long countByRestaurantIdAndStatus(Long restaurantId, TableStatus status);
 }

@@ -1,6 +1,6 @@
 package com.resturant.reservation_api.dto.response;
 
-// 客户响应
+// Customer response
 public class CustomerResponse {
     
     private Long id;

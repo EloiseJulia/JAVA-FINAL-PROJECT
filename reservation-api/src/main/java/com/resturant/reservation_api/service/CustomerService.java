@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 客户管理服务
+ * Customer management service
  */
 @Service
 @Transactional
@@ -33,15 +33,15 @@ public class CustomerService {
     }
 
     /**
-     * 创建客户
+     * Create customer
      */
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
-        // 检查邮箱是否已存在
+        // Check if email already exists
         if (customerRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new ConflictException("Customer with email '" + request.getEmail() + "' already exists");
         }
 
-        // 检查手机号是否已存在
+        // Check if phone number already exists
         if (customerRepository.findByPhone(request.getPhone()).isPresent()) {
             throw new ConflictException("Customer with phone '" + request.getPhone() + "' already exists");
         }
@@ -56,7 +56,7 @@ public class CustomerService {
     }
 
     /**
-     * 根据ID获取客户
+     * Get customer by ID
      */
     @Transactional(readOnly = true)
     public CustomerResponse getCustomerById(Long id) {
@@ -66,7 +66,7 @@ public class CustomerService {
     }
 
     /**
-     * 根据邮箱获取客户
+     * Get customer by email
      */
     @Transactional(readOnly = true)
     public CustomerResponse getCustomerByEmail(String email) {
@@ -76,7 +76,7 @@ public class CustomerService {
     }
 
     /**
-     * 根据手机号获取客户
+     * Get customer by phone
      */
     @Transactional(readOnly = true)
     public CustomerResponse getCustomerByPhone(String phone) {
@@ -86,7 +86,7 @@ public class CustomerService {
     }
 
     /**
-     * 获取所有客户
+     * Get all customers
      */
     @Transactional(readOnly = true)
     public List<CustomerResponse> getAllCustomers() {
@@ -95,7 +95,7 @@ public class CustomerService {
     }
 
     /**
-     * 根据名称搜索客户
+     * Search customers by name
      */
     @Transactional(readOnly = true)
     public List<CustomerResponse> searchCustomers(String name) {
@@ -104,13 +104,13 @@ public class CustomerService {
     }
 
     /**
-     * 更新客户信息
+     * Update customer information
      */
     public CustomerResponse updateCustomer(Long id, UpdateCustomerRequest request) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", id));
 
-        // 检查邮箱是否与其他客户冲突
+        // Check if email conflicts with other customers
         if (request.getEmail() != null && !request.getEmail().equals(customer.getEmail())) {
             if (customerRepository.findByEmail(request.getEmail()).isPresent()) {
                 throw new ConflictException("Customer with email '" + request.getEmail() + "' already exists");
@@ -118,7 +118,7 @@ public class CustomerService {
             customer.setEmail(request.getEmail());
         }
 
-        // 检查手机号是否与其他客户冲突
+        // Check if phone number conflicts with other customers
         if (request.getPhone() != null && !request.getPhone().equals(customer.getPhone())) {
             if (customerRepository.findByPhone(request.getPhone()).isPresent()) {
                 throw new ConflictException("Customer with phone '" + request.getPhone() + "' already exists");
@@ -135,14 +135,14 @@ public class CustomerService {
     }
 
     /**
-     * 删除客户
+     * Delete customer
      */
     public void deleteCustomer(Long id) {
         if (!customerRepository.existsById(id)) {
             throw new ResourceNotFoundException("Customer", id);
         }
 
-        // 检查是否有活跃的预订
+        // Check if there are active reservations
         List<Reservation> activeReservations = reservationRepository.findByCustomerId(id).stream()
                 .filter(r -> r.getStatus() == ReservationStatus.PENDING || 
                             r.getStatus() == ReservationStatus.CONFIRMED)
@@ -157,7 +157,7 @@ public class CustomerService {
     }
 
     /**
-     * 转换为响应DTO
+     * Convert to response DTO
      */
     private CustomerResponse toResponse(Customer customer) {
         List<Reservation> reservations = reservationRepository.findByCustomerId(customer.getId());

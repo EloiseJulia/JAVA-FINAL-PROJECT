@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.time.LocalDateTime;
 
-// 餐桌不可用异常 (409)
+// Table not available exception (409)
 @ResponseStatus(HttpStatus.CONFLICT)
 public class TableNotAvailableException extends ConflictException {
     

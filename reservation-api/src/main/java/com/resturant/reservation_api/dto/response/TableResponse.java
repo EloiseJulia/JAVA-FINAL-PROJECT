@@ -2,7 +2,7 @@ package com.resturant.reservation_api.dto.response;
 
 import com.resturant.reservation_api.model.enums.TableStatus;
 
-// 餐桌响应
+// Table response
 public class TableResponse {
     
     private Long id;

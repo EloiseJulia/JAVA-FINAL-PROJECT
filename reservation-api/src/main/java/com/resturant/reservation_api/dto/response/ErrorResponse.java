@@ -2,7 +2,7 @@ package com.resturant.reservation_api.dto.response;
 
 import java.time.LocalDateTime;
 
-// 统一错误响应
+// Unified error response
 public class ErrorResponse {
     
     private int status;

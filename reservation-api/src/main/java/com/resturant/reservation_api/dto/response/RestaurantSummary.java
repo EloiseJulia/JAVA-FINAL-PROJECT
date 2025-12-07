@@ -1,6 +1,6 @@
 package com.resturant.reservation_api.dto.response;
 
-// 餐厅摘要响应 (用于列表展示)
+// Restaurant summary response (for list display)
 public class RestaurantSummary {
     
     private Long id;

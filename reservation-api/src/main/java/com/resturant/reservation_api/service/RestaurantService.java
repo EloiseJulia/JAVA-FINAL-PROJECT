@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 餐厅管理服务
+ * Restaurant management service
  */
 @Service
 @Transactional
@@ -34,10 +34,10 @@ public class RestaurantService {
     }
 
     /**
-     * 创建餐厅
+     * Create restaurant
      */
     public RestaurantResponse createRestaurant(CreateRestaurantRequest request) {
-        // 检查名称是否重复
+        // Check if name is duplicated
         if (restaurantRepository.findByName(request.getName()).isPresent()) {
             throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists");
         }
@@ -55,7 +55,7 @@ public class RestaurantService {
     }
 
     /**
-     * 根据ID获取餐厅
+     * Get restaurant by ID
      */
     @Transactional(readOnly = true)
     public RestaurantResponse getRestaurantById(Long id) {
@@ -65,7 +65,7 @@ public class RestaurantService {
     }
 
     /**
-     * 获取所有餐厅
+     * Get all restaurants
      */
     @Transactional(readOnly = true)
     public List<RestaurantSummary> getAllRestaurants() {
@@ -74,7 +74,7 @@ public class RestaurantService {
     }
 
     /**
-     * 根据名称搜索餐厅
+     * Search restaurants by name
      */
     @Transactional(readOnly = true)
     public List<RestaurantSummary> searchRestaurants(String name) {
@@ -83,13 +83,13 @@ public class RestaurantService {
     }
 
     /**
-     * 更新餐厅信息
+     * Update restaurant information
      */
     public RestaurantResponse updateRestaurant(Long id, UpdateRestaurantRequest request) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
 
-        // 检查名称是否与其他餐厅冲突
+        // Check if name conflicts with other restaurants
         if (request.getName() != null && !request.getName().equals(restaurant.getName())) {
             if (restaurantRepository.findByName(request.getName()).isPresent()) {
                 throw new ConflictException("Restaurant with name '" + request.getName() + "' already exists");
@@ -118,14 +118,14 @@ public class RestaurantService {
     }
 
     /**
-     * 删除餐厅
+     * Delete restaurant
      */
     public void deleteRestaurant(Long id) {
         if (!restaurantRepository.existsById(id)) {
             throw new ResourceNotFoundException("Restaurant", id);
         }
 
-        // 检查是否有关联的餐桌
+        // Check if there are associated tables
         List<Table> tables = tableRepository.findByRestaurantId(id);
         if (!tables.isEmpty()) {
             throw new ConflictException(
@@ -136,7 +136,7 @@ public class RestaurantService {
     }
 
     /**
-     * 转换为详情响应
+     * Convert to detail response
      */
     private RestaurantResponse toResponse(Restaurant restaurant) {
         List<Table> tables = tableRepository.findByRestaurantId(restaurant.getId());
@@ -156,7 +156,7 @@ public class RestaurantService {
     }
 
     /**
-     * 转换为摘要响应
+     * Convert to summary response
      */
     private RestaurantSummary toSummary(Restaurant restaurant) {
         List<Table> tables = tableRepository.findByRestaurantId(restaurant.getId());

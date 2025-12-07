@@ -2,7 +2,7 @@ package com.resturant.reservation_api.dto.response;
 
 import java.time.LocalTime;
 
-// 餐厅详情响应
+// Restaurant details response
 public class RestaurantResponse {
     
     private Long id;

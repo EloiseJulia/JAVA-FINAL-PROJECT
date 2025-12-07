@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalTime;
 
-// 创建餐厅请求
+// Create restaurant request
 public class CreateRestaurantRequest {
     
     @NotBlank(message = "Restaurant name is required")

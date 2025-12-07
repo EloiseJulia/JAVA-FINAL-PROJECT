@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 预订管理服务 - 核心业务逻辑
+ * Reservation management service - Core business logic
  */
 @Service
 @Transactional
@@ -52,32 +52,32 @@ public class ReservationService {
     }
 
     /**
-     * 创建预订
+     * Create reservation
      */
     public ReservationResponse createReservation(CreateReservationRequest request) {
-        // 1. 验证客户存在
+        // 1. Validate customer exists
         Customer customer = customerRepository.findById(request.getCustomerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", request.getCustomerId()));
 
-        // 2. 验证餐厅存在
+        // 2. Validate restaurant exists
         Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", request.getRestaurantId()));
 
-        // 3. 验证预订时间
+        // 3. Validate reservation time
         availabilityService.validateReservationTime(request.getReservationTime());
 
-        // 4. 检查营业时间
+        // 4. Check operating hours
         if (!availabilityService.isWithinOperatingHours(request.getReservationTime(), restaurant)) {
             throw new InvalidReservationTimeException("Restaurant is closed at this time");
         }
 
-        // 5. 分配或验证餐桌
+        // 5. Assign or validate table
         Table table;
         if (request.getTableId() != null) {
-            // 用户指定了餐桌
+            // User specified table
             table = validateAndGetTable(request.getTableId(), request.getReservationTime(), request.getPartySize());
         } else {
-            // 自动分配餐桌
+            // Auto-assign table
             table = availabilityService.findBestAvailableTable(
                     request.getRestaurantId(),
                     request.getReservationTime(),
@@ -89,7 +89,7 @@ public class ReservationService {
             }
         }
 
-        // 6. 创建预订
+        // 6. Create reservation
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setRestaurant(restaurant);
@@ -104,7 +104,7 @@ public class ReservationService {
     }
 
     /**
-     * 获取所有预订
+     * Get all reservations
      */
     @Transactional(readOnly = true)
     public List<ReservationResponse> getAllReservations() {
@@ -113,7 +113,7 @@ public class ReservationService {
     }
 
     /**
-     * 根据ID获取预订
+     * Get reservation by ID
      */
     @Transactional(readOnly = true)
     public ReservationResponse getReservationById(Long id) {
@@ -123,7 +123,7 @@ public class ReservationService {
     }
 
     /**
-     * 获取客户的所有预订
+     * Get all customer reservations
      */
     @Transactional(readOnly = true)
     public List<ReservationResponse> getCustomerReservations(Long customerId) {
@@ -135,7 +135,7 @@ public class ReservationService {
     }
 
     /**
-     * 获取餐厅的所有预订
+     * Get all restaurant reservations
      */
     @Transactional(readOnly = true)
     public List<ReservationResponse> getRestaurantReservations(Long restaurantId) {
@@ -147,31 +147,31 @@ public class ReservationService {
     }
 
     /**
-     * 更新预订
+     * Update reservation
      */
     public ReservationResponse updateReservation(Long id, UpdateReservationRequest request) {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
 
-        // 只能更新未完成的预订
+        // Can only update incomplete reservations
         if (reservation.getStatus() == ReservationStatus.COMPLETED ||
             reservation.getStatus() == ReservationStatus.CANCELLED ||
             reservation.getStatus() == ReservationStatus.NO_SHOW) {
             throw new ConflictException("Cannot update reservation with status: " + reservation.getStatus());
         }
 
-        // 更新预订时间
+        // Update reservation time
         if (request.getReservationTime() != null) {
             availabilityService.validateReservationTime(request.getReservationTime());
             
-            // 检查新时间是否可用
+            // Check if new time is available
             LocalDateTime endTime = request.getReservationTime().plusHours(RESERVATION_DURATION_HOURS);
             List<Reservation> conflicts = reservationRepository.findConflictingReservations(
                     reservation.getTable().getId(),
                     request.getReservationTime(),
                     endTime);
             
-            // 排除当前预订本身
+            // Exclude current reservation itself
             conflicts = conflicts.stream()
                     .filter(r -> !r.getId().equals(id))
                     .collect(Collectors.toList());
@@ -186,7 +186,7 @@ public class ReservationService {
             reservation.setReservationTime(request.getReservationTime());
         }
 
-        // 更新人数
+        // Update party size
         if (request.getPartySize() != null) {
             if (request.getPartySize() > reservation.getTable().getCapacity()) {
                 throw new CapacityExceededException(
@@ -196,7 +196,7 @@ public class ReservationService {
             reservation.setPartySize(request.getPartySize());
         }
 
-        // 更新特殊要求
+        // Update special requests
         if (request.getSpecialRequests() != null) {
             reservation.setSpecialRequests(request.getSpecialRequests());
         }
@@ -206,7 +206,7 @@ public class ReservationService {
     }
 
     /**
-     * 确认预订
+     * Confirm reservation
      */
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
@@ -222,7 +222,7 @@ public class ReservationService {
     }
 
     /**
-     * 取消预订
+     * Cancel reservation
      */
     public ReservationResponse cancelReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
@@ -241,7 +241,7 @@ public class ReservationService {
     }
 
     /**
-     * 完成预订
+     * Complete reservation
      */
     public ReservationResponse completeReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
@@ -257,7 +257,7 @@ public class ReservationService {
     }
 
     /**
-     * 标记为未出现
+     * Mark as no-show
      */
     public ReservationResponse markAsNoShow(Long id) {
         Reservation reservation = reservationRepository.findById(id)
@@ -273,18 +273,18 @@ public class ReservationService {
     }
 
     /**
-     * 验证并获取餐桌
+     * Validate and get table
      */
     private Table validateAndGetTable(Long tableId, LocalDateTime reservationTime, Integer partySize) {
         Table table = tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Table", tableId));
 
-        // 检查容量
+        // Check capacity
         if (partySize > table.getCapacity()) {
             throw new CapacityExceededException(partySize, table.getCapacity());
         }
 
-        // 检查可用性
+        // Check availability
         if (!availabilityService.isTableAvailable(tableId, reservationTime, partySize)) {
             LocalDateTime endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
             throw new TableNotAvailableException(tableId, reservationTime, endTime);
@@ -294,7 +294,7 @@ public class ReservationService {
     }
 
     /**
-     * 转换为响应DTO
+     * Convert to response DTO
      */
     private ReservationResponse toResponse(Reservation reservation) {
         return new ReservationResponse(

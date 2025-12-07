@@ -23,15 +23,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 可用性查询服务 - 核心算法
- * 负责查询餐厅在指定日期和时间段的可用性
+ * Availability query service - Core algorithm
+ * Responsible for checking restaurant availability for specified dates and time periods
  */
 @Service
 @Transactional(readOnly = true)
 public class AvailabilityService {
 
-    private static final int RESERVATION_DURATION_HOURS = 2;  // 预订时长2小时
-    private static final int TIME_SLOT_INTERVAL_MINUTES = 30;  // 时间段间隔30分钟
+    private static final int RESERVATION_DURATION_HOURS = 2;  // Reservation duration: 2 hours
+    private static final int TIME_SLOT_INTERVAL_MINUTES = 30;  // Time slot interval: 30 minutes
 
     private final RestaurantRepository restaurantRepository;
     private final TableRepository tableRepository;
@@ -46,20 +46,20 @@ public class AvailabilityService {
     }
 
     /**
-     * 查询餐厅在指定日期的所有可用时段
+     * Query all available time slots for restaurant on specified date
      */
     public AvailabilityResponse getAvailability(Long restaurantId, LocalDate date) {
-        // 1. 验证餐厅存在
+        // 1. Validate restaurant exists
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
 
-        // 2. 获取所有餐桌
+        // 2. Get all tables
         List<Table> tables = tableRepository.findByRestaurantId(restaurantId);
         if (tables.isEmpty()) {
             return new AvailabilityResponse(restaurantId, restaurant.getName(), date, new ArrayList<>());
         }
 
-        // 3. 生成所有可能的时间段
+        // 3. Generate all possible time slots
         List<TimeSlotInfo> timeSlots = generateTimeSlots(restaurant, date, tables);
 
         return new AvailabilityResponse(restaurantId, restaurant.getName(), date, timeSlots);
@@ -69,27 +69,27 @@ public class AvailabilityService {
      * 检查特定时间和餐桌是否可用
      */
     public boolean isTableAvailable(Long tableId, LocalDateTime reservationTime, Integer partySize) {
-        // 1. 验证餐桌存在
+        // 1. Validate table exists
         Table table = tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Table", tableId));
 
-        // 2. 检查餐桌容量
+        // 2. Check table capacity
         if (partySize > table.getCapacity()) {
             return false;
         }
 
-        // 3. 检查餐桌状态
+        // 3. Check table status
         if (table.getStatus() != TableStatus.AVAILABLE) {
             return false;
         }
 
-        // 4. 检查餐厅营业时间
+        // 4. Check restaurant operating hours
         Restaurant restaurant = table.getRestaurant();
         if (!isWithinOperatingHours(reservationTime, restaurant)) {
             return false;
         }
 
-        // 5. 检查时间冲突
+        // 5. Check time conflicts
         LocalDateTime endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
         List<Reservation> conflicts = reservationRepository.findConflictingReservations(
                 tableId, reservationTime, endTime);
@@ -98,13 +98,13 @@ public class AvailabilityService {
     }
 
     /**
-     * 查找餐厅中可用的餐桌（自动分配）
+     * Find best available table in restaurant (auto-assignment)
      */
     public Table findBestAvailableTable(Long restaurantId, LocalDateTime reservationTime, Integer partySize) {
-        // 1. 获取所有可用餐桌
+        // 1. Get all available tables
         List<Table> tables = tableRepository.findByRestaurantId(restaurantId);
 
-        // 2. 筛选容量合适且状态可用的餐桌
+        // 2. Filter tables with suitable capacity and available status
         List<Table> suitableTables = tables.stream()
                 .filter(t -> t.getCapacity() >= partySize)
                 .filter(t -> t.getStatus() == TableStatus.AVAILABLE)
@@ -114,7 +114,7 @@ public class AvailabilityService {
             return null;
         }
 
-        // 3. 找到第一个在该时间段没有冲突的餐桌
+        // 3. Find first table without conflicts in this time slot
         LocalDateTime endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
         for (Table table : suitableTables) {
             List<Reservation> conflicts = reservationRepository.findConflictingReservations(
@@ -124,11 +124,11 @@ public class AvailabilityService {
             }
         }
 
-        return null;  // 没有可用餐桌
+        return null;  // No available table found
     }
 
     /**
-     * 验证预订时间是否有效
+     * Validate if reservation time is valid
      */
     public void validateReservationTime(LocalDateTime reservationTime) {
         LocalDateTime now = LocalDateTime.now();
@@ -144,7 +144,7 @@ public class AvailabilityService {
     }
 
     /**
-     * 检查预订时间是否在餐厅营业时间内
+     * Check if reservation time is within restaurant operating hours
      */
     public boolean isWithinOperatingHours(LocalDateTime reservationTime, Restaurant restaurant) {
         LocalTime time = reservationTime.toLocalTime();
@@ -155,7 +155,7 @@ public class AvailabilityService {
     }
 
     /**
-     * 生成当天所有可能的时间段
+     * Generate all possible time slots for the day
      */
     private List<TimeSlotInfo> generateTimeSlots(Restaurant restaurant, LocalDate date, List<Table> tables) {
         List<TimeSlotInfo> timeSlots = new ArrayList<>();
@@ -168,7 +168,7 @@ public class AvailabilityService {
             LocalDateTime startTime = LocalDateTime.of(date, currentTime);
             LocalDateTime endTime = startTime.plusHours(RESERVATION_DURATION_HOURS);
 
-            // 计算该时段的可用餐桌数
+            // Calculate available table count for this time slot
             int availableCount = countAvailableTables(tables, startTime, endTime);
 
             if (availableCount > 0) {
@@ -182,7 +182,7 @@ public class AvailabilityService {
     }
 
     /**
-     * 计算指定时间段内的可用餐桌数量
+     * Calculate available table count within specified time range
      */
     private int countAvailableTables(List<Table> tables, LocalDateTime startTime, LocalDateTime endTime) {
         int count = 0;
