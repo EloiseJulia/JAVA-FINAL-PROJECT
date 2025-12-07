@@ -1,13 +1,10 @@
 @baseUrl = http://localhost:8080
-# 👇 Paste the token obtained from login here (without quotes)
-@authToken = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc2NTA5NDI1OCwiZXhwIjoxNzY1MTMwMjU4fQ.TEl3PueTk7rYOSd2g_wJYcjfXv2zmoLsHQqiwqci29Y
+@authToken = <Please_Login_First_And_Paste_Token_Here>
 # ==========================================
 # 0. Authentication (First Step Required!)
 # ==========================================
 
 ### 0.1 Login (Get Token)
-# Purpose: Authenticate and retrieve JWT Token
-# Account: John Doe (seeded by DataInitializer)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -15,11 +12,6 @@ Content-Type: application/json
   "email": "john.doe@example.com",
   "password": "password123"
 }
-
-# ⚠️ Instructions:
-# 1. Click 'Send Request' above.
-# 2. Copy the "token" value from the JSON response.
-# 3. Paste it after the '@authToken =' variable at the top.
 
 # ==========================================
 # 1. Basic Data (Public Endpoints)
@@ -48,8 +40,6 @@ Content-Type: application/json
 # ==========================================
 
 ### 2.1 Create Reservation (Success)
-# Scenario: Booking valid time with valid capacity
-# Expect: 201 Created
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -63,20 +53,14 @@ Authorization: Bearer {{authToken}}
 }
 
 ### 2.2 [New Feature] Get Reservation Details
-# Scenario: Check the details of a specific reservation
-# Expect: 200 OK
 GET {{baseUrl}}/reservations/1
 Authorization: Bearer {{authToken}}
 
 ### 2.3 [New Feature] Check Availability (Available)
-# Scenario: Check if a table is free without booking
-# Expect: 200 OK (Body: true)
 GET {{baseUrl}}/restaurants/1/availability?date=2025-12-28&time=18:00&guests=2
 Authorization: Bearer {{authToken}}
 
 ### 2.4 [New Feature] Check Availability (Not Available)
-# Scenario: Check outside opening hours or fully booked
-# Expect: 200 OK (Body: false)
 GET {{baseUrl}}/restaurants/1/availability?date=2025-12-28&time=03:00&guests=2
 Authorization: Bearer {{authToken}}
 
@@ -99,8 +83,6 @@ Authorization: Bearer {{authToken}}
 }
 
 ### 3.2 Exceed Capacity Test
-# Scenario: Party size too large for any available table
-# Expect: 409 Conflict
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -114,7 +96,6 @@ Authorization: Bearer {{authToken}}
 }
 
 ### 3.3 Outside Opening Hours
-# Expect: 400 Bad Request
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -128,7 +109,6 @@ Authorization: Bearer {{authToken}}
 }
 
 ### 3.4 Past Date Test
-# Expect: 400 Bad Request
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -146,7 +126,6 @@ Authorization: Bearer {{authToken}}
 # ==========================================
 
 ### 4.1 Invalid Email Registration
-# Expect: 400 Bad Request
 POST {{baseUrl}}/customers
 Content-Type: application/json
 
@@ -159,7 +138,6 @@ Content-Type: application/json
 }
 
 ### 4.2 Negative Guest Count
-# Expect: 400 Bad Request
 POST {{baseUrl}}/reservations
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -181,12 +159,10 @@ GET {{baseUrl}}/reservations/customer/1
 Authorization: Bearer {{authToken}}
 
 ### 5.2 Cancel Reservation
-# Note: Ensure ID 1 exists
 DELETE {{baseUrl}}/reservations/1
 Authorization: Bearer {{authToken}}
 
 ### 5.3 Submit Review (Success)
-# Expect: 201 Created
 POST {{baseUrl}}/reviews
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -199,8 +175,6 @@ Authorization: Bearer {{authToken}}
 }
 
 ### 5.4 Submit Review (Invalid Rating)
-# Scenario: Rating > 5
-# Expect: 400 Bad Request
 POST {{baseUrl}}/reviews
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
@@ -215,3 +189,50 @@ Authorization: Bearer {{authToken}}
 ### 5.5 Get Restaurant Reviews
 GET {{baseUrl}}/reviews/restaurant/1
 Authorization: Bearer {{authToken}}
+
+# ==========================================
+# 6. Security & Authorization Tests (Bonus)
+# ==========================================
+
+### 6.1 Access Protected Endpoint Without Token
+GET {{baseUrl}}/reservations/1
+
+# ==========================================
+# 7. Additional Edge Cases (Robustness)
+# ==========================================
+
+### 7.1 Duplicate Email Registration
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "firstName": "Copy",
+  "lastName": "Cat",
+  "email": "john.doe@example.com",
+  "password": "password123",
+  "phoneNumber": "13988888888"
+}
+
+### 7.2 Get Customer Profile
+GET {{baseUrl}}/customers/1
+Authorization: Bearer {{authToken}}
+
+### 7.3 Resource Not Found (Restaurant)
+GET {{baseUrl}}/restaurants/99999
+
+### 7.4 Cancel Already Cancelled Reservation
+DELETE {{baseUrl}}/reservations/1
+Authorization: Bearer {{authToken}}
+
+### 7.5 Booking Too Close to Closing Time
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "reservationDate": "2025-12-28",
+  "startTime": "21:00:00",
+  "guestCount": 2
+}
