@@ -37,16 +37,7 @@ A fully functional, production-ready **Restaurant Reservation REST API** built w
 | POST   | `/reservations`                             | Create a reservation                 |
 | DELETE | `/reservations/{id}`                        | Cancel a reservation (PENDING/CONFIRMED only) |
 
-## How to Run
-
-1. Open a terminal and navigate to the project folder:
-
-```bash
-cd restaurant-reservation-system
-mvn clean compile
-mvn spring-boot:run
-
-### Time Slots
+## Time Slots
 | Slot | Time Range     |
 |------|----------------|
 | 0    | 12:00 – 14:00  |
@@ -148,7 +139,8 @@ restaurant-reservation-system/
             ├── data.sql                 
             └── static/
 
-Design Decisions
+## Design Decisions
+
 1. Why did you structure entities this way:
 
 Entities Structure:
@@ -163,7 +155,6 @@ Make it easy to query all tables for a restaurant
 Make it easy to find a customer's reservation history
 Ensure data integrity even under concurrent requests
 
-
 2. How does availability checking work:
 
 Used fixed 2-hour time slots (0=12:00, 1=14:00, ..., 4=20:00) — simpler and more reliable than free time ranges
@@ -171,7 +162,6 @@ The /availability endpoint:
 Loads all tables for the requested restaurant
 For each slot (0–4), excludes tables that already have a PENDING or CONFIRMED reservation on that date and slot
 Returns a clean list of available tables for each time slot
-
 
 3. What status flow did you implement:
 
@@ -181,9 +171,7 @@ CONFIRMED → (ready for future extension)
 CANCELLED → when customer cancels (only allowed from PENDING/CONFIRMED)
 COMPLETED → (ready for future extension)
 
-
 4. What business rules did you implement:
-
 Reservation business rules:
 Reservation date must be today or in the future (@FutureOrPresent)
 timeSlot must be between 0 and 4
