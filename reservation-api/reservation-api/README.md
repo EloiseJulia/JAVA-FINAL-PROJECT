@@ -17,6 +17,78 @@ Key features include:
 - Reservation system with business rule enforcement
 - Availability checking to prevent double-booking
 
+## Project Structure
+
+```
+reservation-api/
+├── src/
+│   ├── main/
+│   │   ├── java/com/restaurant/
+│   │   │   ├── controller/
+│   │   │   │   ├── CustomerController.java
+│   │   │   │   ├── ReservationController.java
+│   │   │   │   ├── RestaurantController.java
+│   │   │   │   └── TableController.java
+│   │   │   ├── dto/
+│   │   │   │   ├── request/
+│   │   │   │   │   ├── AvailabilityRequest.java
+│   │   │   │   │   ├── CreateReservationRequest.java
+│   │   │   │   │   ├── CreateRestaurantRequest.java
+│   │   │   │   │   ├── CreateTableRequest.java
+│   │   │   │   │   ├── UpdateReservationRequest.java
+│   │   │   │   │   ├── UpdateRestaurantRequest.java
+│   │   │   │   │   └── UpdateTableRequest.java
+│   │   │   │   └── response/
+│   │   │   │       ├── AvailabilityResponse.java
+│   │   │   │       ├── CustomerResponse.java
+│   │   │   │       ├── ReservationResponse.java
+│   │   │   │       ├── RestaurantResponse.java
+│   │   │   │       └── TableResponse.java
+│   │   │   ├── exception/
+│   │   │   │   ├── BusinessException.java
+│   │   │   │   ├── CustomerNotFoundException.java
+│   │   │   │   ├── GlobalExceptionHandler.java
+│   │   │   │   ├── InvalidReservationException.java
+│   │   │   │   ├── ReservationConflictException.java
+│   │   │   │   ├── ReservationNotFoundException.java
+│   │   │   │   ├── RestaurantNotFoundException.java
+│   │   │   │   └── TableNotFoundException.java
+│   │   │   ├── model/
+│   │   │   │   ├── restaurant/
+│   │   │   │   │   ├── Address.java
+│   │   │   │   │   └── Restaurant.java
+│   │   │   │   ├── Customer.java
+│   │   │   │   ├── Reservation.java
+│   │   │   │   ├── ReservationStatus.java
+│   │   │   │   └── RestaurantTable.java
+│   │   │   ├── repository/
+│   │   │   │   ├── CustomerRepository.java
+│   │   │   │   ├── ReservationRepository.java
+│   │   │   │   ├── RestaurantRepository.java
+│   │   │   │   └── TableRepository.java
+│   │   │   ├── service/
+│   │   │   │   ├── CustomerService.java
+│   │   │   │   ├── ReservationService.java
+│   │   │   │   ├── RestaurantService.java
+│   │   │   │   └── TableService.java
+│   │   │   └── RestaurantReservationApiApplication.java
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/
+│       └── java/com/restaurant/
+│           ├── service/
+│           │   ├── ReservationServiceTest.java
+│           │   └── RestaurantServiceTest.java
+│           └── RestaurantReservationApiApplicationTests.java
+├── .gitattributes
+├── .gitignore
+├── README.md
+├── api-test.http
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
+```
+
 ## How to Run
 
 1. Clone the repository
