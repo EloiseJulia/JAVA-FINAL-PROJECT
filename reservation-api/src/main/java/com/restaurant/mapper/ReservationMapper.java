@@ -1,6 +1,6 @@
 package com.restaurant.mapper;
 
-import com.restaurant.dto.reservation.ReservationCreateDTO;
+import com.restaurant.dto.reservation.ReservationRequestDTO;
 import com.restaurant.dto.reservation.ReservationResponseDTO;
 import com.restaurant.model.Customer;
 import com.restaurant.model.Reservation;
@@ -31,18 +31,17 @@ public class ReservationMapper {
     }
 
     /**
-     * Convert ReservationCreateDTO → Reservation entity.
+     * Convert ReservationRequestDTO → Reservation entity.
      * Note: this method expects a resolved Customer and TableEntity (service should
      * provide them).
      */
-    public static Reservation toEntity(ReservationCreateDTO dto, Customer customer, TableEntity table) {
+    public static Reservation toEntity(ReservationRequestDTO dto, Customer customer, TableEntity table) {
         if (dto == null)
             return null;
         Reservation r = new Reservation();
         r.setCustomer(customer);
         r.setTable(table);
         r.setReservationTime(dto.getReservationTime());
-        // If your DTO field is named numberOfGuests (or guests), adapt accordingly:
         r.setNumberOfGuests(dto.getNumberOfGuests());
         // status will typically be set in service (e.g. PENDING or CONFIRMED)
         return r;
