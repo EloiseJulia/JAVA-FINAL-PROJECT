@@ -123,27 +123,26 @@ Customers can browse restaurants, check availability, and make reservations with
 GET /api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=4
 
 markdown
-
-## How to Run
+## 🚀 How to Run
 
 ### Prerequisites
-- Java 21 or later
-- Maven 3.8+ (or use included wrapper)
+- **Java 21** or later
+- **Maven 3.8+** (or use included wrapper)
 
 ### Steps
-1. Clone the repository:
+
+1. **Clone the repository:**
    ```bash
    git clone git@gitee.com:professor_baptiste/java-final-project.git
    cd java-final-project
    git checkout 2023903114
+Build and run:
 
-2. Build and run:
-
-```bash
+bash
 mvn clean spring-boot:run
 Or using Maven wrapper:
 
-```bash
+bash
 ./mvnw clean spring-boot:run
 Access the API:
 
@@ -157,77 +156,107 @@ Username: sa
 
 Password: (empty)
 
-Testing the API 
-
+🧪 Testing the API
 Using api-tests.http
+
 The project includes a comprehensive test file with 32 test scenarios:
 
 Happy Path Tests (1-18): Successful operations
 Create restaurant and tables
+
 Register customers
+
 Make reservations
+
 Check availability
+
 Update and cancel reservations
 
 Error Scenarios (19-28): Business rule violations
 Double-booking attempts
+
 Capacity exceedance
+
 Past date reservations
+
 Outside opening hours
+
 Invalid status transitions
 
 Additional Tests (29-32): Edge cases and additional functionality
 Invalid input formats
+
 Missing required fields
+
 Non-existent resources
+
 Boundary conditions
 
-Run tests using REST Client in VS Code or any HTTP client.
+Run tests using:
+REST Client in VS Code
+
+Postman
+
+curl command line
+
+Any HTTP client
 
 Example Test Scenarios:
-1.Create restaurant and tables
-2.Register customers
-3.Make reservations
-4.Test double-booking prevention
-5.Test capacity validation
-6.Test past date validation
-7.Test opening hours validation
+Create restaurant and tables
 
-## Project Structure
+Register customers
 
-```text
+Make reservations
+
+Test double-booking prevention
+
+Test capacity validation
+
+Test past date validation
+
+Test opening hours validation
+
+📁 Project Structure
+text
 src/main/java/com/restaurant/
-├── controller/ # REST controllers
-│ ├── RestaurantController.java
-│ ├── ReservationController.java
-│ └── CustomerController.java
-├── service/ # Business logic
-│ ├── RestaurantService.java
-│ ├── ReservationService.java
-│ └── CustomerService.java
-├── repository/ # Data access
-│ ├── RestaurantRepository.java
-│ ├── ReservationRepository.java
-│ ├── RestaurantTableRepository.java
-│ └── CustomerRepository.java
-├── model/ # Entity classes
-│ ├── Restaurant.java
-│ ├── RestaurantTable.java
-│ ├── Customer.java
-│ ├── Reservation.java
-│ └── ReservationStatus.java
-├── dto/ # Data Transfer Objects
-│ ├── request/ # Request DTOs
-│ └── response/ # Response DTOs
-├── exception/ # Custom exceptions
-│ ├── BusinessException.java
-│ ├── ResourceNotFoundException.java
-│ ├── ConflictException.java
-│ ├── ValidationException.java
-│ ├── ErrorResponse.java
-│ └── GlobalExceptionHandler.java
-├── config/ # Configuration
-│ └── DataInitializer.java
+├── controller/              # REST controllers
+│   ├── RestaurantController.java
+│   ├── ReservationController.java
+│   └── CustomerController.java
+│
+├── service/                 # Business logic
+│   ├── RestaurantService.java
+│   ├── ReservationService.java
+│   └── CustomerService.java
+│
+├── repository/              # Data access
+│   ├── RestaurantRepository.java
+│   ├── ReservationRepository.java
+│   ├── RestaurantTableRepository.java
+│   └── CustomerRepository.java
+│
+├── model/                   # Entity classes
+│   ├── Restaurant.java
+│   ├── RestaurantTable.java
+│   ├── Customer.java
+│   ├── Reservation.java
+│   └── ReservationStatus.java
+│
+├── dto/                     # Data Transfer Objects
+│   ├── request/            # Request DTOs
+│   └── response/           # Response DTOs
+│
+├── exception/               # Custom exceptions
+│   ├── BusinessException.java
+│   ├── ResourceNotFoundException.java
+│   ├── ConflictException.java
+│   ├── ValidationException.java
+│   ├── ErrorResponse.java
+│   └── GlobalExceptionHandler.java
+│
+├── config/                  # Configuration
+│   └── DataInitializer.java
+│
 └── ReservationApiApplication.java
 ``` 
 
