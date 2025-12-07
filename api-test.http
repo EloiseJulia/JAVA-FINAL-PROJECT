@@ -1,0 +1,172 @@
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Golden Dragon",
+  "address": "123 Main St, City Center",
+  "phone": "123-456-7890",
+  "openingTime": "09:00",
+  "closingTime": "22:00",
+  "tables": [
+    {"tableNumber": "T1", "capacity": 2},
+    {"tableNumber": "T2", "capacity": 4},
+    {"tableNumber": "T3", "capacity": 6}
+  ]
+}
+
+### 2. 基础数据创建 - 餐厅
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Green Bamboo",
+  "address": "456 Oak Ave, West End",
+  "phone": "123-456-7891",
+  "openingTime": "10:00",
+  "closingTime": "23:00",
+  "tables": [
+    {"tableNumber": "A1", "capacity": 2},
+    {"tableNumber": "A2", "capacity": 2},
+    {"tableNumber": "B1", "capacity": 4},
+    {"tableNumber": "C1", "capacity": 8}
+  ]
+}
+
+### 3. 基础数据创建 - 餐厅
+POST http://localhost:8080/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Blue Ocean",
+  "address": "789 Pine Rd, Marina",
+  "phone": "123-456-7892",
+  "openingTime": "11:00",
+  "closingTime": "21:00",
+  "tables": [
+    {"tableNumber": "1", "capacity": 2},
+    {"tableNumber": "2", "capacity": 2},
+    {"tableNumber": "3", "capacity": 4},
+    {"tableNumber": "4", "capacity": 4},
+    {"tableNumber": "5", "capacity": 10}
+  ]
+}
+
+### 4. 基础数据创建 - 顾客
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "phone": "555-1234",
+  "email": "john.doe@example.com"
+}
+
+### 5. 基础数据创建 - 顾客
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "phone": "555-5678",
+  "email": "jane.smith@example.com"
+}
+
+### 6. 基础数据创建 - 顾客
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Michael Johnson",
+  "phone": "555-9012",
+  "email": "michael.j@example.com"
+}
+
+### 7. 获取所有餐厅
+GET http://localhost:8080/api/restaurants
+
+### 8. 获取指定餐厅
+GET http://localhost:8080/api/restaurants/1
+
+### 9. 更新餐厅信息
+PUT http://localhost:8080/api/restaurants/1
+Content-Type: application/json
+
+{
+  "name": "Golden Dragon Updated",
+  "address": "123 Main St, City Center",
+  "phone": "123-456-7890",
+  "openingTime": "08:00",
+  "closingTime": "23:00",
+  "tables": [
+    {"tableNumber": "T1", "capacity": 2},
+    {"tableNumber": "T2", "capacity": 4},
+    {"tableNumber": "T3", "capacity": 8}
+  ]
+}
+
+### 10. 获取所有顾客
+GET http://localhost:8080/api/customers
+
+### 11. 获取指定顾客
+GET http://localhost:8080/api/customers/1
+
+### 12. 更新顾客信息
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "John Doe Updated",
+  "phone": "555-1234",
+  "email": "john.updated@example.com"
+}
+
+### 13. 创建预订 (使用顾客1和餐厅1的桌子1)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "{{$datetime iso8601 'plus 1 day' 'yyyy-MM-dd'T'19:00:00'}}",
+  "numberOfGuests": 2,
+  "customerId": 1,
+  "tableId": 1
+}
+
+### 14. 创建预订 (使用顾客2和餐厅2的桌子3)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "{{$datetime iso8601 'plus 1 day' 'yyyy-MM-dd'T'20:00:00'}}",
+  "numberOfGuests": 4,
+  "customerId": 2,
+  "tableId": 5
+}
+
+### 15. 创建预订 (使用顾客3和餐厅3的桌子5)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "reservationTime": "{{$datetime iso8601 'plus 2 days' 'yyyy-MM-dd'T'18:30:00'}}",
+  "numberOfGuests": 8,
+  "customerId": 3,
+  "tableId": 10
+}
+
+### 16. 获取指定预订
+GET http://localhost:8080/api/reservations/1
+
+### 17. 获取顾客的所有预订
+GET http://localhost:8080/api/reservations/customer/1
+
+### 18. 确认预订
+PUT http://localhost:8080/api/reservations/1/confirm
+
+### 19. 取消预订
+PUT http://localhost:8080/api/reservations/2/cancel
+
+### 20. 完成预订
+PUT http://localhost:8080/api/reservations/1/complete
+
+### 21. 删除顾客
+DELETE http://localhost:8080/api/customers/3
