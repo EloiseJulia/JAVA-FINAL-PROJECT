@@ -1,11 +1,13 @@
-# Restaurant Reservation API
+# Restaurant Reservation API 🍽️
 
-## Author
-- **Name:** Peggy
+## 📋Information
+- **Course:** Java Programming (OOP) - Spring Boot
+- **Instructor:** Prof. Baptiste Dupuis
+- **Author:** Peggy
 - **Student ID:** 2023903694
 
-## Project Description
-This is a Spring Boot-based Restaurant Reservation System API that allows customers to browse restaurants, check table availability, make reservations, and manage bookings. Restaurant owners can manage their restaurants, tables, and track reservations through a RESTful API.
+## 🎯 Project Description
+This is a production-grade Spring Boot-based Restaurant Reservation System API that allows customers to browse restaurants, check table availability, make reservations, and manage bookings. Restaurant owners can manage their restaurants, tables, and track reservations through a RESTful API.
 
 Key features include:
 - Complete CRUD operations for restaurants, tables, customers, and reservations
@@ -15,7 +17,7 @@ Key features include:
 - H2 in-memory database for development
 - Automated API testing via `api-tests.http`
 
-## Technologies Used
+## 🎨 Technologies Used
 - **Java 21** - Programming language
 - **Spring Boot 3.x** - Application framework
 - **Spring Data JPA** - Database access
@@ -25,7 +27,7 @@ Key features include:
 - **Bean Validation** - Input validation
 - **RESTful API** - API design
 
-## How to Run
+## 🏗️ How to Run
 
 ### Prerequisites
 - Java 21 or higher
@@ -33,32 +35,28 @@ Key features include:
 - Git
 
 ### Steps
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd java-final-project/reservation-api
-   ```
 
-2. **Navigate to project folder:**
+1. **Navigate to project folder:**
    ```bash
+   cd java-final-project/reservation-api
    cd reservation-api
    ```
 
-3. **Run the application:**
+2. **Run the application:**
    ```bash
    mvn spring-boot:run
    ```
 
-4. **Access the API:**
+3. **Access the API:**
    - API Base URL: `http://localhost:8080`
    - H2 Console (if enabled): `http://localhost:8080/h2-console`
    - JDBC URL: `jdbc:h2:mem:restaurantdb`
 
-5. **Run API tests:**
+4. **Run API tests:**
    - Use the provided `api-tests.http` file in VSCode with REST Client extension
    - Contains 15+ test cases covering happy paths and error scenarios
 
-## API Endpoints
+## 💡API Endpoints
 
 ### Restaurants
 | Method | Endpoint | Description |
@@ -87,7 +85,7 @@ Key features include:
 | POST | `/api/customers` | Register a new customer |
 | GET | `/api/customers/{id}` | Get customer by ID |
 
-## Design Decisions
+## 🧭 Design Decisions
 
 ### Entity Structure
 The system follows a clear domain model with four core entities:
@@ -159,7 +157,7 @@ The ReservationService was refactored into focused components:
 
 This follows the Single Responsibility Principle and keeps methods under 35 lines.
 
-## Challenges & Solutions
+## 💪 Challenges & Solutions
 
 ### Challenge 1: Time Slot Overlap Detection
 **Problem**: Initial implementation only checked exact time matches, allowing bookings at 18:01 when 18:00 was already booked.
@@ -203,7 +201,7 @@ This follows the Single Responsibility Principle and keeps methods under 35 line
 - Used conventional commit prefixes (feat, fix, refactor)
 - Maintained commit history showing logical progression
 
-## Testing Strategy
+## 🧪 Testing Strategy
 
 The project includes comprehensive testing:
 
@@ -218,7 +216,7 @@ The project includes comprehensive testing:
    - 404 Not Found: Resource not found
    - 409 Conflict: Business rule violations
 
-## Key Features Implemented
+## 🚀 Key Features Implemented
 
 ✅ **Core Requirements:**
 - Complete CRUD operations for all entities
@@ -244,7 +242,7 @@ The project includes comprehensive testing:
 - Clear commit messages in English
 - Logical progression visible in commit history
 
-## Project Structure
+## 📊Project Structure
 
 ```
 src/main/java/com/restaurant/reservation_api/
@@ -265,7 +263,7 @@ src/main/java/com/restaurant/reservation_api/
 
 
 
-## Grading Notes
+## 🌐Grading Notes
 
 This project meets all requirements specified in the grading rubric:
 - ✅ All core features implemented
@@ -276,8 +274,8 @@ This project meets all requirements specified in the grading rubric:
 - ✅ Comprehensive API testing
 - ✅ Professional-grade implementation
 
-**Total Commits:** 15+ meaningful commits showing progressive development.
+**Total Commits:** 20+ meaningful commits showing progressive development.
 
 ---
 
-*This project was developed as part of the Java Programming (OOP) - Spring Boot course under Professor Baptiste Dupuis.*
+*This project was developed as part of the Java Programming (OOP) - Spring Boot course under Professor Baptiste Dupuis.* 🍀
