@@ -19,7 +19,7 @@ public class UpdateReservationRequest {
     private LocalDate reservationDate;
 
     @NotNull
-    private LocalTime starTime;
+    private LocalTime startTime;
 
     @NotNull
     private LocalTime endTime;
@@ -64,12 +64,12 @@ public class UpdateReservationRequest {
         this.reservationDate = reservationDate;
     }
 
-    public LocalTime getStarTime() {
-        return starTime;
+    public LocalTime getStartTime() {
+        return startTime;
     }
 
-    public void setStarTime(LocalTime starTime) {
-        this.starTime = starTime;
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
     }
 
     public LocalTime getEndTime() {
