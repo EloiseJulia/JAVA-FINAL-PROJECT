@@ -97,6 +97,23 @@ Content-Type: {{contentType}}
         { "tableNumber": 2, "capacity": 2 }
     ]
 }
+### 1.7 [新增] 创建第二个餐厅 (用于测试列表返回)
+# 预期结果: 201 Created
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
+
+{
+    "name": "Pizza Palace",
+    "address": "456 Mozzarella Ln",
+    "phoneNumber": "9876543210",
+    "openTime": "11:00:00",
+    "closeTime": "23:00:00",
+    "tables": [
+        { "tableNumber": 10, "capacity": 4 }
+    ]
+}
+
 
 
 # ==========================================
@@ -240,13 +257,51 @@ Content-Type: {{contentType}}
 # 预期结果: 200 OK (Rating: 5.0)
 GET {{baseUrl}}/reviews/average/1
 
+# ==========================================
+# Phase 4b: 平均分逻辑增强测试 (Average Logic)
+# ==========================================
 
+### 4.5 创建第二个预订 (为了发第二条评论)
+# 预期结果: 201 Created (ID: 3)
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
+
+{
+    "customerId": 1,
+    "restaurantId": 1,
+    "reservationTime": "2025-12-28T19:00:00",
+    "guestCount": 2
+}
+
+### 4.6 将第二个预订标记为完成
+# 预期结果: 200 OK
+# 注意：确保这里的 ID 是上面生成的 ID (通常是 3，因为 1是正常，2是取消测试用的)
+PUT {{baseUrl}}/reservations/2/complete
+Authorization: Bearer {{authToken}}
+
+### 4.7 发布第二条评论 (打 3 分)
+# 预期结果: 201 Created
+POST {{baseUrl}}/reviews
+Authorization: Bearer {{authToken}}
+Content-Type: {{contentType}}
+
+{
+    "reservationId": 2,
+    "rating": 3,
+    "comment": "Food was okay, but service was slow."
+}
+
+### 4.8 [关键验证] 再次获取餐厅平均评分
+# 第一条是 5 分，第二条是 3 分
+# 预期结果: 200 OK -> 4.0
+GET {{baseUrl}}/reviews/average/1
 # ==========================================
 # Phase 5: 取消流程测试 (Cancellation)
 # ==========================================
 
 ### 5.1 创建一个新的临时预订 (用于测试取消)
-# 预期结果: 201 Created (生成 Reservation ID: 2)
+# 预期结果: 201 Created (生成 Reservation ID: )
 POST {{baseUrl}}/reservations
 Authorization: Bearer {{authToken}}
 Content-Type: {{contentType}}
@@ -260,12 +315,12 @@ Content-Type: {{contentType}}
 
 ### 5.2 取消预订 (Happy Path)
 # 预期结果: 204 No Content
-DELETE {{baseUrl}}/reservations/2
+DELETE {{baseUrl}}/reservations/3
 Authorization: Bearer {{authToken}}
 
 ### 5.3 错误测试：取消已取消的预订
 # 预期结果: 409 Conflict
-DELETE {{baseUrl}}/reservations/2
+DELETE {{baseUrl}}/reservations/3
 Authorization: Bearer {{authToken}}
 
 
@@ -320,13 +375,13 @@ Content-Type: {{contentType}}
     "closeTime": "22:00:00",
     "tables": [
         { "tableNumber": 1, "capacity": 4 }, 
-        { "tableNumber": 3, "capacity": 2 }, 
-        { "tableNumber": 2, "capacity": 6 }
+        { "tableNumber": 2, "capacity": 2 }, 
+        { "tableNumber": 3, "capacity": 6 }
     ]
 }
 
 ### 7.2 注册一个新用户 (Tester)
-# 预期 ID: 2
+# 预期 ID: 3
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -362,7 +417,7 @@ Content-Type: {{contentType}}
 
 {
     "customerId": 2,
-    "restaurantId": 2,
+    "restaurantId": 3,
     "reservationTime": "2025-12-25T18:00:00",
     "guestCount": 2
 }
