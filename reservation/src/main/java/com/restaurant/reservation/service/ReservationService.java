@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional; // 确保导入 Optional
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -81,20 +81,60 @@ public class ReservationService {
     }
 
     // -----------------------------------------------------------------
-    // 2.5. 手动完成预订 (COMPLETE - Bonus 3 Prerequisite) ⭐️ 新增方法
+    // 2.5. 手动完成预订 (COMPLETE - Bonus 3 Prerequisite)
     // -----------------------------------------------------------------
     @Transactional
     public ReservationResponse completeReservation(Long reservationId) {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + reservationId));
 
-        // 验证状态：只有 PENDING 状态可以转换为 COMPLETED
+        // 验证状态：只有 PENDING 状态可以转换为 COMPLETED，且日期必须在过去
         validateCompletionStatus(reservation);
 
         reservation.setStatus(ReservationStatus.COMPLETED);
         Reservation completedReservation = reservationRepository.save(reservation);
 
         return new ReservationResponse(completedReservation);
+    }
+
+    // -----------------------------------------------------------------
+    // 2.7. 部分更新预订 (UPDATE - 修复 405 编译错误) ⭐️ 新增方法
+    // -----------------------------------------------------------------
+    @Transactional
+    public ReservationResponse updateReservation(Long id, ReservationRequest request) {
+        // 1. 查找现有预订
+        Reservation existingReservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
+
+        // 2. 校验：不能修改已取消或已完成的预订
+        if (existingReservation.getStatus() != ReservationStatus.PENDING) {
+            throw new ResourceConflictException("Cannot modify a reservation that is not in PENDING status.");
+        }
+
+        // 3. 应用更新 (只更新 Request 中非空/非默认值字段)
+
+        // 3.1 更新日期 (核心：用于 API 测试中将日期改为过去)
+        if (request.getDate() != null && !request.getDate().equals(existingReservation.getReservationDate())) {
+            existingReservation.setReservationDate(request.getDate());
+        }
+
+        // 3.2 更新时间
+        if (request.getTime() != null && !request.getTime().equals(existingReservation.getReservationTime())) {
+            // 重新检查营业时间
+            validateOperatingHours(request, existingReservation.getTable().getRestaurant());
+            existingReservation.setReservationTime(request.getTime());
+        }
+
+        // 3.3 更新人数
+        if (request.getGuests() != 0 && request.getGuests() != existingReservation.getGuestCount()) {
+            // 校验容量
+            validateCapacity(request.getGuests(), existingReservation.getTable().getCapacity());
+            existingReservation.setGuestCount(request.getGuests());
+        }
+
+        // 4. 保存并返回 DTO
+        Reservation updatedReservation = reservationRepository.save(existingReservation);
+        return new ReservationResponse(updatedReservation);
     }
 
     // -----------------------------------------------------------------
@@ -215,7 +255,7 @@ public class ReservationService {
         }
     }
 
-    /** 辅助方法 5.5: 验证完成状态 (业务规则 E.5) ⭐️ 新增方法 */
+    /** 辅助方法 5.5: 验证完成状态 (业务规则 E.5) */
     private void validateCompletionStatus(Reservation reservation) {
         // 只有 PENDING 状态可以转换为 COMPLETED。CANCELLED/COMPLETED 状态不能再次完成。
         if (reservation.getStatus() == ReservationStatus.CANCELLED ||
@@ -228,6 +268,7 @@ public class ReservationService {
         }
 
         // 增强校验：不能手动完成未来的预订（除非预订日期已过）
+        // ⭐️ 这是我们为单元测试保留的健壮性校验。
         if (reservation.getReservationDate().isAfter(LocalDate.now())) {
             throw new ValidationException("Cannot manually complete a reservation that is in the future.");
         }

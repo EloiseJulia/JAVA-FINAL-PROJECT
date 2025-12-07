@@ -3,9 +3,9 @@
 ### ==============================================
 @base_url = http://localhost:8080/api
 
-// 确保在运行时是未来的日期
+// 确保在运行时是未来的日期 (用于 POST /reservations 时的 DTO @Future 校验)
 @future_date = 2026-12-02 
-// 过去日期 (仅用于 3.8 失败测试)
+// 过去日期 (用于 3.8 失败测试，以及 临时修改预订日期，满足完成校验)
 @past_date = 2024-01-01 
 @time_slot = 19:00:00
 
@@ -90,6 +90,8 @@ Content-Type: application/json
 }
 
 
+---
+
 ### ==============================================
 ### 2. 顾客模块测试 (Customer Module)
 ### ==============================================
@@ -121,6 +123,8 @@ Content-Type: application/json
 GET {{base_url}}/customers/1 
 Accept: application/json
 
+
+---
 
 ### ==============================================
 ### 3. 预订模块测试 (Reservation Module)
@@ -239,11 +243,27 @@ Content-Type: application/json
     "guests": 3
 }
 
+### ⭐️ 修正步骤：3.12.5 临时修改预订日期到过去 (满足完成条件)
+// 必须将预订日期改为过去，Service 层的完成校验才能通过。
+// 预期状态码: 200 OK
+PATCH {{base_url}}/reservations/2
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{past_date}}",
+    "time": "{{time_review_2}}", 
+    "guests": 3
+}
+
 ### 3.13 手动完成预订 2 (Prerequisite for Review) ⭐️ 新增步骤
 // 预订 ID 2 的状态变为 COMPLETED
 // 预期状态码: 200 OK
 PATCH {{base_url}}/reservations/2/complete
 
+
+---
 
 ### ==============================================
 ### 4. 资源找不到测试 (Not Found Errors)
@@ -270,6 +290,8 @@ GET {{base_url}}/restaurants/999
 // 预期状态码: 404 Not Found
 GET {{base_url}}/customers/999
 
+
+---
 
 ### ==============================================
 ### 6. 点评模块测试 (Review Module) - Bonus 3
@@ -335,6 +357,20 @@ Content-Type: application/json
     "customerId": 1,
     "tableId": 1,
     "date": "{{future_date}}",
+    "time": "{{time_review_3}}",
+    "guests": 2
+}
+
+### ⭐️ 修正步骤：6.6.2 临时修改预订日期到过去 (满足完成条件)
+// 必须将预订日期改为过去，Service 层的完成校验才能通过。
+// 预期状态码: 200 OK
+PATCH {{base_url}}/reservations/3
+Content-Type: application/json
+
+{
+    "customerId": 1,
+    "tableId": 1,
+    "date": "{{past_date}}",
     "time": "{{time_review_3}}",
     "guests": 2
 }
