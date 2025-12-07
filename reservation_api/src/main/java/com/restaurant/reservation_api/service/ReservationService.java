@@ -50,30 +50,21 @@ public class ReservationService {
 
 @Transactional
     public Reservation createReservation(ReservationRequestDTO request) {
-        // 1. 获取并验证实体
         Restaurant restaurant = getRestaurantOrThrow(request.getRestaurantId());
         Customer customer = getCustomerOrThrow(request.getCustomerId());
         
-        // 2. 验证业务规则 (营业时间 & 容量)
         validateReservationRules(restaurant, request);
 
-        // 3. 计算预订时间窗口
         LocalDateTime startTime = request.getReservationTime();
         LocalDateTime endTime = startTime.plusHours(DEFAULT_DINING_DURATION_HOURS);
-
-        // 4. 尝试寻找最佳桌子 (Best Fit)
         RestaurantTable selectedTable = findBestFitTable(restaurant.getId(), request.getGuestCount(), startTime, endTime);
 
-        // 5. 如果没找到，抛出带建议的异常
         if (selectedTable == null) {
             throwHandlingNoTableFound(restaurant, request);
         }
 
-        // 6. 保存并返回
         return saveNewReservation(customer, selectedTable, request);
     }
-
-    // --- 👇 下面是提取出来的私有辅助方法 (Private Helper Methods) ---
 
     private RestaurantTable findBestFitTable(Long restaurantId, int guestCount, LocalDateTime start, LocalDateTime end) {
         List<RestaurantTable> candidates = tableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(
@@ -109,7 +100,6 @@ public class ReservationService {
     }
 
     private void validateReservationRules(Restaurant restaurant, ReservationRequestDTO request) {
-        // 验证营业时间
         LocalTime time = request.getReservationTime().toLocalTime();
         if (time.isBefore(restaurant.getOpenTime()) || time.isAfter(restaurant.getCloseTime())) {
             throw new BusinessException(MSG_OUTSIDE_HOURS + 
@@ -148,26 +138,19 @@ public class ReservationService {
         if (suitableTables.isEmpty()) {
             return new ArrayList<>();
         }
-
-        // 调用辅助方法进行扫描
         return scanForAvailableSlots(restaurant, suitableTables, date);
     }
 
-    /**
-     * 辅助方法 1：负责循环扫描时间轴
-     */
+
     private List<LocalTime> scanForAvailableSlots(Restaurant restaurant, List<RestaurantTable> tables, LocalDate date) {
         List<LocalTime> availableSlots = new ArrayList<>();
         LocalTime scanTime = restaurant.getOpenTime();
-        // 停止接客时间
         LocalTime lastOrderTime = restaurant.getCloseTime().minusHours(LAST_ORDER_BUFFER_HOURS);
 
         while (!scanTime.isAfter(lastOrderTime)) {
             LocalDateTime start = LocalDateTime.of(date, scanTime);
-            // 注意：这里应该用“标准用餐时长”来计算结束时间
             LocalDateTime end = start.plusHours(DEFAULT_DINING_DURATION_HOURS);
 
-            // 调用辅助方法 2：检查当前时间点是否有空
             if (isAnyTableFree(tables, start, end)) {
                 availableSlots.add(scanTime);
             }
@@ -176,12 +159,9 @@ public class ReservationService {
         return availableSlots;
     }
 
-    /**
-     * 辅助方法 2：检查在特定时间段内，是否至少有一张桌子是空闲的
-     */
+
     private boolean isAnyTableFree(List<RestaurantTable> tables, LocalDateTime start, LocalDateTime end) {
         for (RestaurantTable table : tables) {
-            // 如果某张桌子没有冲突，说明它可用，直接返回 true
             if (reservationRepository.findConflictingReservations(table.getId(), start, end).isEmpty()) {
                 return true;
             }
@@ -196,34 +176,39 @@ public class ReservationService {
     @Transactional
     public void cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
-        
-        // Business Rule: Cancellation rules
         if (reservation.getStatus() != ReservationStatus.PENDING && reservation.getStatus() != ReservationStatus.CONFIRMED) {
             throw new BusinessException("Only PENDING or CONFIRMED reservations can be cancelled.");
         }
-
         reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
     }
     
     public List<Reservation> getCustomerReservations(Long customerId) {
-        // 验证客户是否存在
         if (!customerRepository.existsById(customerId)) {
              throw new ResourceNotFoundException(MSG_CUSTOMER_NOT_FOUND);
         }
         return reservationRepository.findByCustomer_Id(customerId);
     }
-    @Transactional
+
+@Transactional
     public void completeReservation(Long id) {
         Reservation reservation = getReservationById(id);
-
-        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
-            throw new BusinessException("Cannot complete a cancelled reservation.");
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only CONFIRMED reservations can be completed.");
         }
         
         reservation.setStatus(ReservationStatus.COMPLETED);
         reservationRepository.save(reservation);
     }
-    
+
+    @Transactional
+    public void confirmReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new BusinessException("Only PENDING reservations can be confirmed.");
+        }
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservationRepository.save(reservation);
+    }
     
 }

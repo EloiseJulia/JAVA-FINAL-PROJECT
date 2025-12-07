@@ -19,23 +19,18 @@ public class ReservationController {
         this.reservationService = reservationService;
     }
 
-    // 创建预订
     @PostMapping
     public ResponseEntity<ReservationResponseDTO> createReservation(@Valid @RequestBody ReservationRequestDTO request) {
         Reservation createdReservation = reservationService.createReservation(request);
-        // 🟢 修改点：包装成 DTO 返回
         return new ResponseEntity<>(new ReservationResponseDTO(createdReservation), HttpStatus.CREATED);
     }
 
-    // 查看预订详情
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponseDTO> getReservation(@PathVariable Long id) {
         Reservation reservation = reservationService.getReservationById(id);
-        // 🟢 修改点：包装成 DTO 返回
         return ResponseEntity.ok(new ReservationResponseDTO(reservation));
     }
 
-    // 取消预订
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
         reservationService.cancelReservation(id);
@@ -44,6 +39,12 @@ public class ReservationController {
     @PutMapping("/{id}/complete")
     public ResponseEntity<Void> completeReservation(@PathVariable Long id) {
         reservationService.completeReservation(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/confirm")
+    public ResponseEntity<Void> confirmReservation(@PathVariable Long id) {
+        reservationService.confirmReservation(id);
         return ResponseEntity.ok().build();
     }
 }

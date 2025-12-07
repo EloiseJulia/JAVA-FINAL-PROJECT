@@ -238,7 +238,10 @@ Content-Type: {{contentType}}
     "rating": 5,
     "comment": "Too early to say!"
 }
-
+### 4.1.5 [新增步骤] 商家确认接单 (PENDING -> CONFIRMED)
+# 预期结果: 200 OK
+PUT {{baseUrl}}/reservations/1/confirm
+Authorization: Bearer {{authToken}}
 ### 4.2 关键步骤：将预订标记为 COMPLETED
 # 预期结果: 200 OK
 PUT {{baseUrl}}/reservations/1/complete
@@ -277,6 +280,10 @@ Content-Type: {{contentType}}
     "guestCount": 2
 }
 
+### 4.5.2 [新增步骤] 商家确认接单 (PENDING -> CONFIRMED)
+# 预期结果: 200 OK
+PUT {{baseUrl}}/reservations/2/confirm
+Authorization: Bearer {{authToken}}
 ### 4.6 将第二个预订标记为完成
 # 预期结果: 200 OK
 # 注意：确保这里的 ID 是上面生成的 ID (通常是 3，因为 1是正常，2是取消测试用的)
