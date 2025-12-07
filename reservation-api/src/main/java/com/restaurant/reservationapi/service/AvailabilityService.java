@@ -73,7 +73,6 @@ public class AvailabilityService {
         LocalDateTime dayStart = getEffectiveStartTime(queryDateTime, restaurant.getOpeningTime());
         LocalDateTime dayEnd = queryDateTime.toLocalDate().atTime(restaurant.getClosingTime());
 
-        // 修复：使用正确的方法名 findReservationsWithinTimeRange
         List<Reservation> reservations = reservationService.findReservationsWithinTimeRange(
                 table.getId(),
                 dayStart,
@@ -84,7 +83,6 @@ public class AvailabilityService {
 
         List<TimeSlot> freeSlots = buildFreeSlots(dayStart, dayEnd, reservations);
 
-        // 过滤掉持续时间不足2小时的时段
         freeSlots.removeIf(slot ->
                 Duration.between(slot.getStartTime(), slot.getEndTime()).toHours() < AppConstraints.RESERVATION_DURATION_HOURS
         );
