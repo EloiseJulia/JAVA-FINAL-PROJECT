@@ -24,6 +24,7 @@ Course: Java Programming (OOP) - Spring Boot
 ---
 ## Project Structure
 
+```text
 restaurant-api
 ├── src
 │   ├── main
@@ -31,59 +32,60 @@ restaurant-api
 │   │   │   └── com
 │   │   │       └── restaurant
 │   │   │           └── restaurant_api
-│   │   │               ├── controller               # API controller (REST Endpoints)
+│   │   │               ├── controller                 # REST controllers
 │   │   │               │   ├── CustomerController.java
 │   │   │               │   ├── ReservationController.java
 │   │   │               │   ├── RestaurantController.java
 │   │   │               │   └── TableController.java
-│   │   │               ├── dto                      # data transfer object
-│   │   │               │   ├── request              # request parameter encapsulation
+│   │   │               ├── dto                        # Data Transfer Objects
+│   │   │               │   ├── request                # Request DTOs
 │   │   │               │   │   ├── CreateCustomerRequest.java
 │   │   │               │   │   ├── CreateReservationRequest.java
 │   │   │               │   │   ├── CreateRestaurantRequest.java
 │   │   │               │   │   └── CreateTableRequest.java
-│   │   │               │   └── response             # response data encapsulation
+│   │   │               │   └── response               # Response DTOs
 │   │   │               │       ├── CustomerResponse.java
 │   │   │               │       ├── ReservationResponse.java
 │   │   │               │       ├── RestaurantResponse.java
 │   │   │               │       └── TableResponse.java
-│   │   │               ├── exception                # global error deal
+│   │   │               ├── exception                  # Global exception handling
 │   │   │               │   ├── BusinessException.java
 │   │   │               │   ├── ConflictException.java
 │   │   │               │   ├── GlobalExceptionHandler.java
 │   │   │               │   └── NotFoundException.java
-│   │   │               ├── model                    # JPA entity (Database Entities)
+│   │   │               ├── model                      # JPA Entities
 │   │   │               │   ├── Customer.java
 │   │   │               │   ├── DiningTable.java
 │   │   │               │   ├── Reservation.java
 │   │   │               │   ├── ReservationStatus.java
 │   │   │               │   └── Restaurant.java
-│   │   │               ├── repository               # (DAO)
+│   │   │               ├── repository                 # Repository interfaces (DAO)
 │   │   │               │   ├── CustomerRepository.java
 │   │   │               │   ├── ReservationRepository.java
 │   │   │               │   ├── RestaurantRepository.java
 │   │   │               │   └── TableRepository.java
-│   │   │               ├── service                  # business logic layer
+│   │   │               ├── service                    # Business logic layer
 │   │   │               │   ├── CustomerService.java
 │   │   │               │   ├── ReservationService.java
 │   │   │               │   ├── RestaurantService.java
 │   │   │               │   └── TableService.java
-│   │   │               └── RestaurantApiApplication.java  # start
+│   │   │               └── RestaurantApiApplication.java  # Application entry point
 │   │   └── resources
-│   │       ├── application.properties       
-│   │       └── data.sql                     # H2 database
-│   └── test                                 
+│   │       ├── application.properties
+│   │       └── data.sql                       # H2 initial data
+│   └── test
 │       └── java
 │           └── com
 │               └── restaurant
 │                   └── restaurant_api
 │                       └── RestaurantApiApplicationTests.java
-├── api-test.http                            # IntelliJ HTTP Client test script**
-├── RestaurantAPI.postman_collection.json    # Postman test gathering
+├── api-test.http                                # IntelliJ HTTP Client scripts
+├── RestaurantAPI.postman_collection.json        # Postman collection
 ├── HELP.md
 ├── mvnw
 ├── mvnw.cmd
-└── pom.xml                                  # Maven configuration
+└── pom.xml                                      # Maven configuration
+
 
 ## Project Description
 
