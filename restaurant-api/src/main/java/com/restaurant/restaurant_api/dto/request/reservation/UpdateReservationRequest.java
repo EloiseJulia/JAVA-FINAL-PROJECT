@@ -1,31 +1,12 @@
 package com.restaurant.restaurant_api.dto.request.reservation;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import lombok.Data;
 
-import java.time.LocalDateTime;
-
+@Data
 public class UpdateReservationRequest {
+    @Min(value = 1, message = "Number of guests must be at least 1")
+    private Integer numberOfGuests;
 
-    @NotNull(message = "Reservation ID cannot be null")
-    private Long id;
-
-    @NotNull(message = "Reservation time cannot be null")
-    private LocalDateTime reservationTime;
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public LocalDateTime getReservationTime() {
-        return reservationTime;
-    }
-
-    public void setReservationTime(LocalDateTime reservationTime) {
-        this.reservationTime = reservationTime;
-    }
+    private String specialRequests;
 }

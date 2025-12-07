@@ -1,59 +1,34 @@
 package com.restaurant.restaurant_api.dto.response.reservation;
 
+import com.restaurant.restaurant_api.model.enums.ReservationStatus;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ReservationResponse {
-
     private Long id;
+    private LocalDate reservationDate;
+    private LocalTime startTime;
+    private LocalTime endTime;
+    private Integer numberOfGuests;
+    private String specialRequests;
+    private ReservationStatus status;
     private Long customerId;
+    private String customerName;
+    private Long tableId;
+    private Integer tableNumber;
+    private Integer tableCapacity;
     private Long restaurantId;
-    private String dateTime;
-    private String status;
-
-    public ReservationResponse(Long id, Long customerId, Long restaurantId, String dateTime, String status) {
-        this.id = id;
-        this.customerId = customerId;
-        this.restaurantId = restaurantId;
-        this.dateTime = dateTime;
-        this.status = status;
-    }
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(Long customerId) {
-        this.customerId = customerId;
-    }
-
-    public Long getRestaurantId() {
-        return restaurantId;
-    }
-
-    public void setRestaurantId(Long restaurantId) {
-        this.restaurantId = restaurantId;
-    }
-
-    public String getDateTime() {
-        return dateTime;
-    }
-
-    public void setDateTime(String dateTime) {
-        this.dateTime = dateTime;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    private String restaurantName;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

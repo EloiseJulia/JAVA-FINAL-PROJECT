@@ -1,26 +1,23 @@
 package com.restaurant.restaurant_api.dto.request.restaurant;
 
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalTime;
+import java.util.Set;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class OperatingHoursRequest {
-
+    @NotNull(message = "Opening time is required")
     private LocalTime openingTime;
+
+    @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
 
-    // Getters and Setters
-    public LocalTime getOpeningTime() {
-        return openingTime;
-    }
-
-    public void setOpeningTime(LocalTime openingTime) {
-        this.openingTime = openingTime;
-    }
-
-    public LocalTime getClosingTime() {
-        return closingTime;
-    }
-
-    public void setClosingTime(LocalTime closingTime) {
-        this.closingTime = closingTime;
-    }
+    @NotNull(message = "Days open are required")
+    private Set<String> daysOpen; // e.g., ["MONDAY", "TUESDAY", ...]
 }

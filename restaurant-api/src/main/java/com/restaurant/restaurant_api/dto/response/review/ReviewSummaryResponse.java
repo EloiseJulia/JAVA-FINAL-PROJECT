@@ -1,40 +1,21 @@
 package com.restaurant.restaurant_api.dto.response.review;
 
-public class ReviewSummaryResponse {
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ReviewSummaryResponse {
     private Long id;
     private Integer rating;
     private String comment;
-
-    // Constructor
-    public ReviewSummaryResponse(Long id, Integer rating, String comment) {
-        this.id = id;
-        this.rating = rating;
-        this.comment = comment;
-    }
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Integer getRating() {
-        return rating;
-    }
-
-    public void setRating(Integer rating) {
-        this.rating = rating;
-    }
-
-    public String getComment() {
-        return comment;
-    }
-
-    public void setComment(String comment) {
-        this.comment = comment;
-    }
+    private String customerName;
+    private String restaurantName;
+    private LocalDateTime createdAt;
 }

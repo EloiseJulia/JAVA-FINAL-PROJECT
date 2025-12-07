@@ -1,29 +1,28 @@
 package com.restaurant.restaurant_api.dto.request.restaurant;
 
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import lombok.Data;
 
+@Data
 public class CreateRestaurantRequest {
-
-    @NotEmpty(message = "Restaurant name cannot be empty")
+    @NotBlank(message = "Restaurant name is required")
     private String name;
 
-    @NotEmpty(message = "Restaurant address cannot be empty")
+    @NotBlank(message = "Address is required")
     private String address;
 
-    // Getters and Setters
-    public String getName() {
-        return name;
-    }
+    @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^\\+?[0-9\\s-]{10,}$", message = "Invalid phone number format")
+    private String phoneNumber;
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    @Pattern(regexp = "^[A-Za-z0-9+_.-]+@(.+)$", message = "Invalid email format")
+    private String email;
 
-    public String getAddress() {
-        return address;
-    }
+    private String description;
+    private String cuisineType;
 
-    public void setAddress(String address) {
-        this.address = address;
-    }
+    @NotNull(message = "Operating hours are required")
+    private OperatingHoursRequest operatingHours;
 }

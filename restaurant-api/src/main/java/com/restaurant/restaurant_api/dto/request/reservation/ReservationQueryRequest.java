@@ -1,29 +1,14 @@
 package com.restaurant.restaurant_api.dto.request.reservation;
 
-import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 
+import java.time.LocalDate;
+
+@Data
 public class ReservationQueryRequest {
-
-    @NotNull(message = "Restaurant ID cannot be null")
     private Long restaurantId;
-
-    @NotNull(message = "Customer ID cannot be null")
+    private Long tableId;
     private Long customerId;
-
-    // Getters and Setters
-    public Long getRestaurantId() {
-        return restaurantId;
-    }
-
-    public void setRestaurantId(Long restaurantId) {
-        this.restaurantId = restaurantId;
-    }
-
-    public Long getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(Long customerId) {
-        this.customerId = customerId;
-    }
+    private LocalDate reservationDate;
+    private String status;
 }

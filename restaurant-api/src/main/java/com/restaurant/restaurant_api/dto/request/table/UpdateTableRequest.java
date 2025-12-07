@@ -1,40 +1,16 @@
 package com.restaurant.restaurant_api.dto.request.table;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import lombok.Data;
 
+@Data
 public class UpdateTableRequest {
+    @Min(value = 1, message = "Table number must be positive")
+    private Integer tableNumber;
 
-    @NotNull(message = "Table ID cannot be null")
-    private Long id;
-
-    @NotNull(message = "Table capacity cannot be null")
+    @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacity;
 
-    @NotNull(message = "Table number cannot be null")
-    private String tableNumber;
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Integer getCapacity() {
-        return capacity;
-    }
-
-    public void setCapacity(Integer capacity) {
-        this.capacity = capacity;
-    }
-
-    public String getTableNumber() {
-        return tableNumber;
-    }
-
-    public void setTableNumber(String tableNumber) {
-        this.tableNumber = tableNumber;
-    }
+    private String location;
+    private String description;
 }

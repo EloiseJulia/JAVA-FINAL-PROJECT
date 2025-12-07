@@ -1,27 +1,25 @@
 package com.restaurant.restaurant_api.dto.response.auth;
 
-public class JwtResponse {
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class JwtResponse {
     private String token;
     private String type = "Bearer";
+    private Long id;
+    private String username;
+    private String email;
+    private String role;
 
-    public JwtResponse(String token) {
+    public JwtResponse(String token, Long id, String username, String email, String role) {
         this.token = token;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.role = role;
     }
 }

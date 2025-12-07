@@ -1,39 +1,24 @@
 package com.restaurant.restaurant_api.dto.response.reservation;
 
+import com.restaurant.restaurant_api.model.enums.ReservationStatus;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ReservationSummaryResponse {
-
     private Long id;
-    private String dateTime;
-    private String status;
-
-    public ReservationSummaryResponse(Long id, String dateTime, String status) {
-        this.id = id;
-        this.dateTime = dateTime;
-        this.status = status;
-    }
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getDateTime() {
-        return dateTime;
-    }
-
-    public void setDateTime(String dateTime) {
-        this.dateTime = dateTime;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    private LocalDate reservationDate;
+    private LocalTime startTime;
+    private Integer numberOfGuests;
+    private ReservationStatus status;
+    private String customerName;
+    private String restaurantName;
 }

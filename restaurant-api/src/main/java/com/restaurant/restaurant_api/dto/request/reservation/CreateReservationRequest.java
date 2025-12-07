@@ -1,53 +1,34 @@
 package com.restaurant.restaurant_api.dto.request.reservation;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
+@Data
 public class CreateReservationRequest {
-
-    @NotNull(message = "Restaurant ID cannot be null")
-    private Long restaurantId;
-
-    @NotNull(message = "Customer ID cannot be null")
+    @NotNull(message = "Customer ID is required")
     private Long customerId;
 
-    @NotNull(message = "Reservation time cannot be null")
-    private LocalDateTime reservationTime;
-
-    @NotNull(message = "Table ID cannot be null")
+    @NotNull(message = "Table ID is required")
     private Long tableId;
 
-    // Getters and Setters
-    public Long getRestaurantId() {
-        return restaurantId;
-    }
+    @NotNull(message = "Reservation date is required")
+    @FutureOrPresent(message = "Reservation date cannot be in the past")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate reservationDate;
 
-    public void setRestaurantId(Long restaurantId) {
-        this.restaurantId = restaurantId;
-    }
+    @NotNull(message = "Reservation time is required")
+    @JsonFormat(pattern = "HH:mm")
+    private LocalTime startTime;
 
-    public Long getCustomerId() {
-        return customerId;
-    }
+    @NotNull(message = "Number of guests is required")
+    @Min(value = 1, message = "Number of guests must be at least 1")
+    private Integer numberOfGuests;
 
-    public void setCustomerId(Long customerId) {
-        this.customerId = customerId;
-    }
-
-    public LocalDateTime getReservationTime() {
-        return reservationTime;
-    }
-
-    public void setReservationTime(LocalDateTime reservationTime) {
-        this.reservationTime = reservationTime;
-    }
-
-    public Long getTableId() {
-        return tableId;
-    }
-
-    public void setTableId(Long tableId) {
-        this.tableId = tableId;
-    }
+    private String specialRequests;
 }
