@@ -85,5 +85,41 @@ class ReservationServiceTest {
 
         when(reservationProperties.getSlotDurationMinutes()).thenReturn(120);
     }
+
+    @Test
+    @DisplayName("Should create reservation successfully when all validations pass")
+    void shouldCreateReservationSuccessfully() {
+        // Given
+        ReservationRequestDTO request = new ReservationRequestDTO(
+                1L, 1L, futureDateTime, 2);
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(reservationRepository.existsConflictingReservation(anyLong(), any(), any()))
+                .thenReturn(false);
+
+        Reservation savedReservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.PENDING)
+                .build();
+
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(savedReservation);
+
+        // When
+        ReservationResponseDTO result = reservationService.createReservation(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1L, result.id());
+        assertEquals(ReservationStatus.PENDING, result.status());
+        assertEquals(2, result.numGuests());
+        verify(reservationRepository).save(any(Reservation.class));
+    }
 }
 
