@@ -10,4 +10,8 @@ class ReservationApiApplicationTests {
 	void contextLoads() {
 	}
 
+    @Test
+    void mainMethod_ShouldStartApplication() {
+        ReservationApiApplication.main(new String[]{});
+    }
 }

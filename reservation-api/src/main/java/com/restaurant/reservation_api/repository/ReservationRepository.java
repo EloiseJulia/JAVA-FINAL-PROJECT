@@ -29,7 +29,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
            "r.table.id = :tableId AND " +
            "r.date = :date AND " +
            "r.status NOT IN (:excludedStatuses) AND " +
-           "((r.time <= :endTime AND ADDTIME(r.time, '02:00:00') > :startTime) OR " +
+           "((r.time <= :endTime AND FUNCTION('TIMEADD', 'HOUR', 2, r.time) > :startTime) OR " +
            "(r.time >= :startTime AND r.time < :endTime))")
     List<Reservation> findConflictingReservations(
             @Param("tableId") Long tableId,
