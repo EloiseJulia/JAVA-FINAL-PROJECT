@@ -42,52 +42,55 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         private void initData() {
-                Restaurant r1 = new Restaurant("Italian Bistro", "123 Pasta Lane", "555-0101", LocalTime.of(12, 0),
-                                LocalTime.of(22, 0));
-                Restaurant r2 = new Restaurant("Sushi Master", "456 Fish Blvd", "555-0102", LocalTime.of(11, 0),
-                                LocalTime.of(23, 0));
+                List<Restaurant> restaurants = initRestaurants();
+                List<Customer> customers = initCustomers();
+                initReservations(restaurants, customers);
+                System.out.println("Data initialized successfully!");
+        }
 
-                List<RestaurantTable> r1Tables = List.of(
+        private List<Restaurant> initRestaurants() {
+                Restaurant r1 = new Restaurant("Italian Bistro", "123 Pasta Lane", "555-0101",
+                                LocalTime.of(12, 0), LocalTime.of(22, 0));
+                r1.setTables(List.of(
                                 new RestaurantTable("T1", 2, r1),
                                 new RestaurantTable("T2", 4, r1),
-                                new RestaurantTable("T3", 6, r1));
-                r1.setTables(r1Tables);
+                                new RestaurantTable("T3", 6, r1)));
 
-                List<RestaurantTable> r2Tables = List.of(
+                Restaurant r2 = new Restaurant("Sushi Master", "456 Fish Blvd", "555-0102",
+                                LocalTime.of(11, 0), LocalTime.of(23, 0));
+                r2.setTables(List.of(
                                 new RestaurantTable("A1", 2, r2),
-                                new RestaurantTable("A2", 4, r2));
-                r2.setTables(r2Tables);
+                                new RestaurantTable("A2", 4, r2)));
 
-                restaurantRepository.save(r1);
-                restaurantRepository.save(r2);
+                return restaurantRepository.saveAll(List.of(r1, r2));
+        }
 
-                Customer c1 = new Customer("John", "Doe", "john.doe@example.com", passwordEncoder.encode("password123"),
-                                "ROLE_USER",
-                                "13800138000");
+        private List<Customer> initCustomers() {
+                Customer c1 = new Customer("John", "Doe", "john.doe@example.com",
+                                passwordEncoder.encode("password123"), "ROLE_USER", "13800138000");
+
                 Customer c2 = new Customer("Alice", "Smith", "alice.smith@example.com",
-                                passwordEncoder.encode("password123"),
-                                "ROLE_USER", "13800138001");
+                                passwordEncoder.encode("password123"), "ROLE_USER", "13800138001");
 
-                customerRepository.saveAll(List.of(c1, c2));
+                return customerRepository.saveAll(List.of(c1, c2));
+        }
+
+        private void initReservations(List<Restaurant> restaurants, List<Customer> customers) {
+                Restaurant r1 = restaurants.get(0);
+                Restaurant r2 = restaurants.get(1);
+                Customer c1 = customers.get(0);
+                Customer c2 = customers.get(1);
 
                 Reservation res1 = new Reservation(
-                                LocalDate.now().minusDays(1),
-                                LocalTime.of(18, 30),
-                                4,
-                                ReservationStatus.CONFIRMED,
-                                c1,
-                                r1Tables.get(1));
+                                LocalDate.now().minusDays(1), LocalTime.of(18, 30), 4,
+                                ReservationStatus.CONFIRMED, c1, r1.getTables().get(1) // T2
+                );
 
                 Reservation res2 = new Reservation(
-                                LocalDate.now().plusDays(2),
-                                LocalTime.of(12, 0),
-                                2,
-                                ReservationStatus.PENDING,
-                                c2,
-                                r2Tables.get(0));
+                                LocalDate.now().plusDays(2), LocalTime.of(12, 0), 2,
+                                ReservationStatus.PENDING, c2, r2.getTables().get(0) // A1
+                );
 
                 reservationRepository.saveAll(List.of(res1, res2));
-
-                System.out.println("Data initialized successfully!");
         }
 }
