@@ -202,13 +202,48 @@ Valid transitions:
 **Problem**: Maintaining consistency between related entities (restaurants, tables, reservations)
 **Solution**: Used JPA relationships and cascading operations where appropriate
 
-## Testing Approach
+## Unit Tests
+
+The project includes comprehensive unit tests for the service layer using JUnit 5 and Mockito:
+
+1. **ReservationServiceTest**: Tests all reservation-related business logic including:
+   - Successful reservation creation
+   - Validation of business rules (capacity, operating hours, past dates)
+   - Conflict detection for double-booking scenarios
+   - Exception handling for various error conditions
+   - Reservation cancellation logic
+   - Update reservation functionality
+
+2. **RestaurantServiceTest**: Tests restaurant-related functionality including:
+   - Availability checking with various scenarios
+   - Restaurant CRUD operations
+   - Validation of business rules
+   - Exception handling
+
+All tests follow the Arrange-Act-Assert pattern and cover both happy paths and error cases.
+
+## API Testing
 
 The API includes comprehensive tests covering:
 
-1. Happy path scenarios for all core functionalities
-2. Error scenarios for business rule violations
-3. Edge cases for validation and exception handling
-4. Integration tests for the complete reservation workflow
+### Happy Path Scenarios:
+1. Creating restaurants, tables, customers, and reservations successfully
+2. Viewing restaurant availability
+3. Updating and cancelling reservations
+4. Managing restaurant information
 
-Tests are structured in `.http` files that can be executed using VS Code REST Client extension.
+### Error Scenarios:
+1. Attempting to double-book a table → 409 Conflict
+2. Booking in the past → 400 Bad Request
+3. Exceeding table capacity → 400 Bad Request
+4. Booking outside restaurant operating hours → 400 Bad Request
+5. Invalid input validation → 400 Bad Request
+6. Accessing non-existent resources → 404 Not Found
+
+### Test Execution:
+These tests can be executed using VS Code REST Client extension by running the `api-test.http` file, which contains:
+- 26 comprehensive test cases covering all core functionality
+- Both successful operations and error condition validations
+- Realistic data examples for testing all business rules
+
+Tests are structured to demonstrate that all required business rules work correctly and can be verified by running the HTTP requests in sequence.
