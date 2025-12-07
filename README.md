@@ -1,6 +1,6 @@
 # Restaurant Reservation API 🍽️
 
-## Author
+## 👥 Author
 
 - **Name:** Bo Liu
 - **Student ID:** 2023903115
@@ -11,14 +11,14 @@
 
 This is a **Spring Boot 3** RESTful API for a restaurant reservation system. It allows customers to check availability, make table reservations, and manage their bookings. The system enforces strict business rules including operating hours validation, capacity checks, and prevention of double-booking.
 
-### Key Features:
+### 🎯 Key Features:
 
 - **Fixed Time Slots:** Reservations are organized in 2-hour slots (e.g., 12:00, 14:00) to maximize efficiency.
 - **Conflict Detection:** Robust logic to prevent overlapping bookings.
 - **DTO Pattern:** Strict separation between internal Database Entities and external API Models.
 - **Check restaurant availability for a specific date**
 
-### Advanced Features:
+### 🎯 Advanced Features:
 
 - **Automatic table assignment based on party size:** Automatically finds the best-fit table for the party size.
 - **Unit Tests (JUnit 5)**
@@ -60,10 +60,31 @@ The project includes comprehensive testing:
 
 -----
 
-### 🔗 Quick Link
+## 🔗 Quick Link
 
   - **API Documentation (Swagger UI):** http://localhost:8080/swagger-ui/index.html
 
+-----
+
+## 📂 Project Structure
+```
+src/main/java/com/restaurant/reservation_api
+├── config/           # Configuration classes (e.g., Database data initialization)
+├── constant/         # Global constants (e.g., Default slot duration)
+├── controller/       # REST API Layer (Handles HTTP requests & validation)
+├── dto/              # Data Transfer Objects (Strict separation from Entities)
+│   ├── request/      # Input payloads with @Valid annotations
+│   └── response/     # Output JSON structures (including ErrorResponse)
+├── exception/        # Global Exception Handling
+├── model/            # Domain Layer
+│   ├── entity/       # JPA Entities mapped to database tables
+│   └── enums/        # Enumerations (e.g., ReservationStatus)
+├── repository/       # Data Access Layer (Spring Data JPA interfaces)
+└── service/          # Business Logic Layer (complex rules)
+
+test/java/com/restaurant/reservation_api/
+└── service/          # JUnit 5 + Mockito
+```
 -----
 
 ## 📡 API Endpoints
