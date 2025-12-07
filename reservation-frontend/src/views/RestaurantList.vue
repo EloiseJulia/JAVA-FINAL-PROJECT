@@ -4,18 +4,24 @@
     <div class="container mt-4 mb-4">
       <div class="d-flex gap-2 overflow-auto pb-2 hide-scrollbar">
          <button class="btn btn-dark rounded-pill fw-bold px-3 d-flex align-items-center gap-2">
-           <i class="bi bi-filter"></i> Filters
+           <i class="bi bi-sliders"></i>
          </button>
-         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Pickup</button>
-         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Over 4.5 <span class="text-warning">★</span></button>
-         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Under 30 min</button>
-         <button class="btn btn-light rounded-pill fw-bold px-3 text-nowrap bg-gray">Price: $</button>
+         
+         <button 
+            v-for="f in filters" 
+            :key="f"
+            @click="toggleFilter(f)"
+            class="btn rounded-pill fw-bold px-3 text-nowrap transition-all"
+            :class="activeFilters.includes(f) ? 'btn-dark' : 'btn-light bg-gray'"
+         >
+            {{ f }}
+         </button>
       </div>
     </div>
 
     <!-- Main Content -->
     <div class="container mb-5">
-      <h3 class="fw-bold mb-4">Popular near you</h3>
+      <h3 class="fw-bold mb-4">Popular in Los Angeles</h3>
       
       <div v-if="loading" class="text-center py-5">
         <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;">
@@ -28,17 +34,17 @@
           
           <!-- Clickable Card Wrapper -->
           <router-link :to="{ name: 'ReservationForm', params: { id: restaurant.id }}" class="text-decoration-none text-dark">
-            <div class="card h-100 bg-transparent">
+            <div class="card h-100 bg-transparent border-0">
               
               <!-- Image Container with Favorite Icon -->
-              <div class="restaurant-img-container position-relative bg-light">
-                 <img :src="getImage(restaurant.name)" class="restaurant-img" alt="Restaurant Image" loading="lazy">
+              <div class="restaurant-img-container position-relative bg-light rounded-4 overflow-hidden">
+                 <img :src="getImage(restaurant.name)" class="restaurant-img w-100 h-100 object-fit-cover" alt="Restaurant Image" loading="lazy">
                  <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-2 p-2 shadow-sm border-0" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
                    <i class="bi bi-heart"></i>
                  </button>
                  <!-- Delivery Time Badge -->
                  <div class="position-absolute bottom-0 end-0 m-2 px-2 py-1 bg-white rounded-pill shadow-sm small fw-bold">
-                   20-30 min
+                   {{ restaurant.mockTime }} min
                  </div>
               </div>
               
@@ -47,16 +53,17 @@
                 <div class="d-flex justify-content-between align-items-center mb-1">
                    <h6 class="card-title fw-bold mb-0 text-truncate" style="font-size: 1.1rem;">{{ restaurant.name }}</h6>
                    <div class="bg-light rounded-circle px-2 py-1 small fw-bold d-flex align-items-center gap-1">
-                     <span>4.8</span>
+                     <span>{{ restaurant.mockRating }}</span>
+                     <span class="text-warning">★</span>
                    </div>
                 </div>
                 
                 <div class="text-muted small mb-1 text-truncate">
-                  $ • {{ getCuisine(restaurant.name) }} • {{ restaurant.address }}
+                  {{ restaurant.mockPrice }} • {{ getCuisine(restaurant.name) }} • {{ restaurant.address }}
                 </div>
                 
                 <div class="d-flex align-items-center gap-2 small">
-                   <span class="text-success fw-bold"><i class="bi bi-tag-fill"></i> Offers available</span>
+                   <span class="text-success fw-bold"><i class="bi bi-tag-fill"></i> Delivery: ${{ restaurant.mockDeliveryFee }}</span>
                 </div>
               </div>
             </div>
@@ -69,51 +76,88 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import api from '../services/api';
 
-const restaurants = ref([]);
-const loading = ref(true);
+const rawRestaurants = ref([]);
+const restaurants = computed(() => {
+  let result = rawRestaurants.value;
+  
+  if (activeFilters.value.includes('Over 4.5 ★')) {
+    result = result.filter(r => r.mockRating >= 4.5);
+  }
+  
+  if (activeFilters.value.includes('Under 30 min')) {
+    result = result.filter(r => r.mockTime <= 30);
+  }
 
-// Mock Data Helpers to make UI look rich
+  if (activeFilters.value.includes('Price: $')) {
+     // Mock logic: Burger/Fast food is cheap
+     result = result.filter(r => r.mockPrice === '$');
+  }
+
+  return result;
+});
+
+const loading = ref(true);
+const activeFilters = ref([]);
+
+const filters = ['Pickup', 'Over 4.5 ★', 'Under 30 min', 'Price: $'];
+
+const toggleFilter = (f) => {
+  if (activeFilters.value.includes(f)) {
+    activeFilters.value = activeFilters.value.filter(item => item !== f);
+  } else {
+    activeFilters.value.push(f);
+  }
+};
+
+// Mock Data Helpers
 const getImage = (name) => {
   const n = name.toLowerCase();
-  // Using reliable placeholder images or generic food images
-  if (n.includes('sushi') || n.includes('japanese')) 
+  if (n.includes('sushi') || n.includes('japanese') || n.includes('nobu')) 
     return 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=800&auto=format&fit=crop';
-  
-  if (n.includes('burger') || n.includes('american')) 
+  if (n.includes('burger') || n.includes('in-n-out')) 
     return 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800&auto=format&fit=crop';
-  
-  if (n.includes('pizza') || n.includes('italian')) 
+  if (n.includes('pizza') || n.includes('italian') || n.includes('bestia')) 
     return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=800&auto=format&fit=crop';
-    
   if (n.includes('wok') || n.includes('asian') || n.includes('dragon')) 
     return 'https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=800&auto=format&fit=crop';
+  if (n.includes('taco') || n.includes('mexican'))
+    return 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?q=80&w=800&auto=format&fit=crop';
+  if (n.includes('waffles') || n.includes('chicken'))
+    return 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=800&auto=format&fit=crop';
 
-  // Fallback
   return 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800&auto=format&fit=crop';
 };
 
 const getCuisine = (name) => {
   const n = name.toLowerCase();
-  if (n.includes('sushi')) return 'Japanese';
-  if (n.includes('burger')) return 'American';
+  if (n.includes('sushi') || n.includes('nobu')) return 'Japanese';
+  if (n.includes('burger') || n.includes('in-n-out')) return 'American';
   if (n.includes('wok')) return 'Asian';
-  if (n.includes('pizza')) return 'Italian';
+  if (n.includes('pizza') || n.includes('bestia')) return 'Italian';
+  if (n.includes('taco')) return 'Mexican';
+  if (n.includes('waffles')) return 'Soul Food';
   return 'International';
 };
 
 onMounted(async () => {
   try {
     const response = await api.getRestaurants();
-    restaurants.value = response.data;
+    // Enrich with consistent mock data based on ID/Name hash or random
+    rawRestaurants.value = response.data.map(r => {
+      const isCheap = r.name.toLowerCase().includes('burger') || r.name.toLowerCase().includes('taco');
+      return {
+        ...r,
+        mockRating: (4.0 + Math.random()).toFixed(1), // 4.0 - 5.0
+        mockTime: 15 + Math.floor(Math.random() * 30), // 15 - 45 min
+        mockPrice: isCheap ? '$' : '$$$',
+        mockDeliveryFee: (1.99 + Math.random() * 3).toFixed(2)
+      };
+    });
   } catch (error) {
     console.error('Failed to load restaurants:', error);
-    // Fallback if API is offline or empty (for demo purposes)
-    if (restaurants.value.length === 0) {
-        // Optionally inject mock data if needed, but let's rely on backend for now.
-    }
   } finally {
     loading.value = false;
   }

@@ -42,7 +42,7 @@ const logout = () => {
           <ul class="navbar-nav align-items-center gap-3">
              <li class="nav-item">
               <router-link to="/" class="btn btn-light rounded-pill px-3 fw-bold border-0">
-                <i class="bi bi-geo-alt-fill me-1"></i> New York
+                <i class="bi bi-geo-alt-fill me-1"></i> Los Angeles
               </router-link>
             </li>
             
