@@ -136,9 +136,10 @@ text
    git clone git@gitee.com:professor_baptiste/java-final-project.git
    cd java-final-project
    git checkout 2023903114
+markdown
 Build and run:
 
-bash
+```bash
 mvn clean spring-boot:run
 Or using Maven wrapper:
 
@@ -147,41 +148,43 @@ bash
 Access the API:
 
 API Base URL: http://localhost:8080/api
-
 H2 Database Console: http://localhost:8080/h2-console
-
 JDBC URL: jdbc:h2:mem:restaurantdb
-
 Username: sa
-
 Password: (empty)
-
-Testing the API
-Using api-tests.http
+Testing the API Using api-tests.http
 The project includes a comprehensive test file with 32 test scenarios:
 
 Happy Path Tests (1-18): Successful operations
+Create restaurant and tables
+Register customers
+Make reservations
+Check availability
+Update and cancel reservations
 
 Error Scenarios (19-28): Business rule violations
+Double-booking attempts
+Capacity exceedance
+Past date reservations
+Outside opening hours
+Invalid status transitions
 
 Additional Tests (29-32): Edge cases and additional functionality
+Invalid input formats
+Missing required fields
+Non-existent resources
+Boundary conditions
 
 Run tests using REST Client in VS Code or any HTTP client.
 
-Example Test Scenarios
-Create restaurant and tables
-
-Register customers
-
-Make reservations
-
-Test double-booking prevention
-
-Test capacity validation
-
-Test past date validation
-
-Test opening hours validation
+Example Test Scenarios:
+1.Create restaurant and tables
+2.Register customers
+3.Make reservations
+4.Test double-booking prevention
+5.Test capacity validation
+6.Test past date validation
+7.Test opening hours validation
 
 ## Project Structure
 
@@ -271,83 +274,61 @@ CREATE TABLE reservations (
     FOREIGN KEY (customer_id) REFERENCES customers(id)
 );
 ``` 
+markdown
+## Key Design Decisions
 
-Key Design Decisions
-1. Time Slot Approach
-Used discrete reservation times instead of duration-based slots
+### 1. Time Slot Approach
+- Used discrete reservation times instead of duration-based slots
+- Simplified conflict detection with exact time matching
+- Assumed 2-hour dining slots (can be configured)
 
-Simplified conflict detection with exact time matching
+### 2. Entity Relationships
+- Restaurant (1) → (Many) RestaurantTable
+- RestaurantTable (1) → (Many) Reservation
+- Customer (1) → (Many) Reservation
+- Clear ownership with proper cascade types
 
-Assumed 2-hour dining slots (can be configured)
+### 3. Validation Strategy
+- Bean Validation annotations for simple rules
+- Custom business logic in Service layer
+- Comprehensive exception hierarchy
+- Global exception handler for consistent error responses
 
-2. Entity Relationships
-Restaurant (1) → (Many) RestaurantTable
+### 4. Clean Code Principles
+- All methods ≤ 25 lines
+- Meaningful method and variable names
+- No magic numbers (all constants defined)
+- Single Responsibility Principle followed
+- Proper encapsulation with private fields
 
-RestaurantTable (1) → (Many) Reservation
+## Development Timeline
 
-Customer (1) → (Many) Reservation
+| Day | Focus Area | Commits | Key Achievements |
+|-----|------------|---------|------------------|
+| 1 | Project Setup & Entity Design | 2 | Spring Boot initialization, JPA entity modeling |
+| 2 | Repository Layer & Data Initialization | 2 | Repository interfaces, test data population |
+| 3 | Service Layer & DTOs | 2 | Business logic implementation, DTO creation |
+| 4 | Controller Layer & Exception Handling | 2 | REST endpoints, custom exceptions, global handler |
+| 5 | Validation & API Testing | 2 | Input validation, 32 comprehensive test scenarios |
+| 6 | Code Quality & Refactoring | 2 | Compilation fixes, method refactoring (≤25 lines) |
+| 7 | Documentation & Final Polish | 3 | README documentation, final testing, cleanup |
+| **Total** | **Complete System Development** | **15** | **All requirements satisfied** |
 
-Clear ownership with proper cascade types
+## Testing
 
-3. Validation Strategy
-Bean Validation annotations for simple rules
+### Comprehensive Test Coverage
+✅ **All happy path scenarios** - Successful operations end-to-end  
+✅ **All business rule violations** - Proper error handling for conflicts  
+✅ **Validation errors** - Clear feedback for invalid inputs  
+✅ **Edge cases** - Boundary conditions and unusual scenarios  
+✅ **Error handling** - Consistent error responses with proper HTTP status codes  
 
-Custom business logic in Service layer
+**See `api-tests.http` for 32 detailed test cases.**
 
-Comprehensive exception hierarchy
+## Notes
 
-Global exception handler for consistent error responses
-
-4. Clean Code Principles
-All methods ≤ 25 lines
-
-Meaningful method and variable names
-
-No magic numbers (all constants defined)
-
-Single Responsibility Principle followed
-
-Proper encapsulation with private fields
-
-Development Timeline
-Day 1: Project setup and entity design (2 commits)
-
-Day 2: Repository layer and data initialization (2 commits)
-
-Day 3: DTOs and Service layer implementation (2 commits)
-
-Day 4: Controller layer and exception handling (2 commits)
-
-Day 5: Input validation and API tests (2 commits)
-
-Day 6: Compilation fixes and code refactoring (2 commits)
-
-Day 7: Documentation and final testing (2 commits)
-
-Total: 14 meaningful commits showing logical progression.
-
-Testing
-Comprehensive test coverage including:
-
-✅ All happy path scenarios
-
-✅ All business rule violations
-
-✅ Validation errors
-
-✅ Edge cases
-
-✅ Error handling
-
-See api-tests.http for 32 detailed test cases.
-
-Notes
-All API responses are in JSON format
-
-Proper HTTP status codes are used (200, 201, 400, 404, 409, 500)
-
-Meaningful error messages for all scenarios
-
-Follows RESTful conventions strictly
-
-No sensitive data exposed in responses
+- All API responses are in JSON format
+- Proper HTTP status codes are used (200, 201, 400, 404, 409, 500)
+- Meaningful error messages for all scenarios
+- Follows RESTful conventions strictly
+- No sensitive data exposed in responses
