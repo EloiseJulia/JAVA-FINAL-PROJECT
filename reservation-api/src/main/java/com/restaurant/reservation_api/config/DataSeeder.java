@@ -14,7 +14,7 @@ public class DataSeeder {
             TableRepository tableRepo,
             CustomerRepository customerRepo) {
         return args -> {
-            // 1. 创建餐厅 (ID=1)
+            // base data
             Restaurant restaurant = new Restaurant();
             restaurant.setName("Pasta Paradise");
             restaurant.setAddress("123 Noodle St");
@@ -23,22 +23,20 @@ public class DataSeeder {
             restaurant.setCloseTime(LocalTime.of(22, 0));
             restaurantRepo.save(restaurant);
 
-            // 2. 创建桌子 (ID=1, ID=2)
             RestaurantTable t1 = new RestaurantTable();
             t1.setTableNumber(1);
-            t1.setCapacity(4); // 4人桌
+            t1.setCapacity(4);
             t1.setRestaurant(restaurant);
             tableRepo.save(t1);
 
-            // 3. 创建客户 (ID=1)
             Customer customer = new Customer();
             customer.setFirstName("John");
             customer.setLastName("Doe");
-            customer.setEmail("john@example.com"); // 注意这里的邮箱
+            customer.setEmail("john@example.com");
             customer.setPhoneNumber("1234567890");
             customerRepo.save(customer);
 
-            System.out.println("✅ 测试数据已准备就绪！");
+            System.out.println("✅ is already now");
         };
     }
 }

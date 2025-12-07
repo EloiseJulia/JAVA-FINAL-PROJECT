@@ -1,15 +1,11 @@
-### ==========================================
-### 全局配置
-### ==========================================
+### Global Configuration
 @baseUrl = http://localhost:8080/api
 @contentType = application/json
 
-### ==========================================
-### 1. 客户管理模块 (Customer Management)
-### ==========================================
+### 1. Customer Management
 
-### 1.1 注册新客户 (Alice)
-# 预期: 200 OK, 返回新客户信息 (ID应该是 2，因为ID 1被DataSeeder占用了)
+### 1.1 Register a new customer (Alice)
+# Expectation: 200 OK, returns new customer info (ID should be 2, since ID 1 is taken by DataSeeder)
 POST {{baseUrl}}/customers
 Content-Type: {{contentType}}
 
@@ -20,29 +16,27 @@ Content-Type: {{contentType}}
   "phoneNumber": "123-456-7890"
 }
 
-### 1.2 查看客户详情 
-# 预期: 200 OK
+### 1.2 Get customer details
+# Expectation: 200 OK
 GET {{baseUrl}}/customers/1
 
-### ==========================================
-### 2. 餐厅管理模块 (Restaurant Management)
-### ==========================================
 
-### 2.1 查看所有餐厅
-# 预期: 200 OK, 返回列表
+### 2. Restaurant Management
+
+### 2.1 Get all restaurants
+# Expectation: 200 OK, returns a list
 GET {{baseUrl}}/restaurants
 
-### 2.2 查看餐厅详情 (包含桌子信息)
-# 预期: 200 OK, 能看到 tables 列表
+### 2.2 Get restaurant details (including tables)
+# Expectation: 200 OK, tables list is visible
 GET {{baseUrl}}/restaurants/1
 
-### ==========================================
-### 3. 预订流程 - 成功案例 (Happy Path)
-### ==========================================
 
-### 3.1 创建一个完美的预订
-# 餐厅ID: 1, 客户ID: 1 (John), 时间: 未来的圣诞节 18:00, 人数: 2
-# 预期: 201 Created, 状态 CONFIRMED, 记住返回的 ID (应该是 1)
+### 3. Reservation Flow - Happy Path
+
+### 3.1 Create a perfect reservation
+# RestaurantID: 1, CustomerID: 1 (John), Time: Future Christmas 18:00, Guests: 2
+# Expectation: 201 Created, status CONFIRMED, note the returned ID (should be 1)
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -53,16 +47,15 @@ Content-Type: {{contentType}}
   "guestCount": 2
 }
 
-### 3.2 查看刚才的预订详情
-# 预期: 200 OK, 状态 CONFIRMED
+### 3.2 Get details of the reservation just created
+# Expectation: 200 OK, status CONFIRMED
 GET {{baseUrl}}/reservations/1
 
-### ==========================================
-### 4. 业务规则验证 - 失败案例 (Failures)
-### ==========================================
 
-### 4.1 [验证] 预订过去的时间
-# 预期: 400 Bad Request ("Reservation must be in the future")
+### 4. Business Rules Validation - Failure Scenarios
+
+### 4.1 [Validation] Book a time in the past
+# Expectation: 400 Bad Request ("Reservation must be in the future")
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -73,8 +66,8 @@ Content-Type: {{contentType}}
   "guestCount": 2
 }
 
-### 4.2 [规则] 预订人数超过桌子容量 (最大桌子才4人)
-# 预期: 409 Conflict ("No tables available...")
+### 4.2 [Rule] Guest count exceeds table capacity (Max capacity is 4)
+# Expectation: 409 Conflict ("No tables available...")
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -85,8 +78,8 @@ Content-Type: {{contentType}}
   "guestCount": 10
 }
 
-### 4.3 [规则] 餐厅关门时间 (22:00关门，21:00去吃是不行的，因为要吃2小时)
-# 预期: 409 Conflict ("Restaurant is closed...")
+### 4.3 [Rule] Restaurant closing time (Closes at 22:00, booking at 21:00 fails because duration is 2 hours)
+# Expectation: 409 Conflict ("Restaurant is closed...")
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -97,9 +90,9 @@ Content-Type: {{contentType}}
   "guestCount": 2
 }
 
-### 4.4 [规则] 重复预订 (Double Booking)
-# 尝试预订和 3.1 完全一样的时间和桌子
-# 预期: 409 Conflict ("No tables available...")
+### 4.4 [Rule] Double Booking
+# Attempt to book the exact same time and table as in step 3.1
+# Expectation: 409 Conflict ("No tables available...")
 POST {{baseUrl}}/reservations
 Content-Type: {{contentType}}
 
@@ -110,22 +103,21 @@ Content-Type: {{contentType}}
   "guestCount": 2
 }
 
-### ==========================================
-### 5. 取消逻辑验证 (Cancellation)
-### ==========================================
 
-### 5.1 查看客户历史 (取消前)
-# 预期: 看到 1 个 CONFIRMED 的预订
+### 5. Cancellation Logic Verification
+
+### 5.1 View customer history (Before cancellation)
+# Expectation: See 1 CONFIRMED reservation
 GET {{baseUrl}}/reservations/customer/1
 
-### 5.2 [成功] 取消预订 ID 1
-# 预期: 204 No Content (成功，无返回体)
+### 5.2 [Success] Cancel reservation ID 1
+# Expectation: 204 No Content (Success, no body returned)
 DELETE {{baseUrl}}/reservations/1
 
-### 5.3 再次查看预订详情
-# 预期: 200 OK, 状态变成了 CANCELLED
+### 5.3 Check reservation details again
+# Expectation: 200 OK, status changed to CANCELLED
 GET {{baseUrl}}/reservations/1
 
-### 5.4 [规则] 尝试取消“已经取消过”的订单 (验证刚才修的Bug)
-# 预期: 409 Conflict ("Reservation is already cancelled...")
+### 5.4 [Rule] Attempt to cancel an "already cancelled" reservation (Verify bug fix)
+# Expectation: 409 Conflict ("Reservation is already cancelled...")
 DELETE {{baseUrl}}/reservations/1
