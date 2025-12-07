@@ -33,8 +33,7 @@ public class ReservationController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ReservationResponse>> getCustomerHistory(
-            @RequestParam Long customerId) {
+    public ResponseEntity<List<ReservationResponse>> getCustomerHistory(@RequestParam Long customerId) {
         return ResponseEntity.ok(reservationService.getCustomerHistory(customerId));
     }
 
