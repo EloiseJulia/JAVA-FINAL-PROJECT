@@ -97,7 +97,7 @@ class ReservationServiceTest {
     // 2. Error: Too Early
     @Test
     @DisplayName("Should throw BadRequest when time is before opening")
-    void shouldThrowExceptionWhenTimeIsBeforeOpening() { // ✅ Updated naming
+    void shouldThrowExceptionWhenTimeIsBeforeOpening() {
         mockRequest.setTime(LocalTime.of(11, 0));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(mockRestaurant));
@@ -111,7 +111,7 @@ class ReservationServiceTest {
     @Test
     @DisplayName("Should throw BadRequest when time is not in valid slot")
     void shouldThrowExceptionWhenTimeIsNotInValidSlot() {
-        mockRequest.setTime(LocalTime.of(13, 0)); // 13:00 is not a 2-hour interval from 12:00
+        mockRequest.setTime(LocalTime.of(13, 0));
         when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(mockRestaurant));
 
@@ -130,7 +130,6 @@ class ReservationServiceTest {
         when(diningTableRepository.findByRestaurantIdAndCapacityGreaterThanEqualOrderByCapacityAsc(1L, 4))
                 .thenReturn(List.of(mockTable));
 
-        // Mock conflict: exists returns true
         when(reservationRepository.existsByTableIdAndReservationDateAndReservationTimeAndStatusNot(
                 any(), any(), any(), eq(ReservationStatus.CANCELLED)))
                 .thenReturn(true);
