@@ -3,10 +3,12 @@ package com.restaurant.reservation_api.dto;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
+import com.restaurant.reservation_api.entity.Customer;
+
 public class CreateReservationRequest {
     @NotBlank(message = "The customer name cannot be blank")
     @Size(max = 50, message = "The customer name cannot exceed 50 characters")
-    private String customerName;
+    private Customer customerName;
 
     @NotBlank(message = "The customer phone cannot be blank")
     @Pattern(regexp = "^1[3-9]\\d{9}$", message = "The customer phone format is invalid")
@@ -23,11 +25,12 @@ public class CreateReservationRequest {
     @NotNull(message = "The restaurant ID cannot be null")
     private Long restaurantId;
 
-    public String getCustomerName() {
+    public Customer getCustomerName() {
         return customerName;
     }
 
-    public void setCustomerName(String customerName) {
+    public void setCustomerName(
+            @NotBlank(message = "The customer name cannot be blank") @Size(max = 50, message = "The customer name cannot exceed 50 characters") Customer customerName) {
         this.customerName = customerName;
     }
 

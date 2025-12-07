@@ -54,7 +54,7 @@ public class ReservationService {
 
         TableEntity selectedTable = availableTables.get(0);
         Reservation reservation = new Reservation();
-        reservation.setCustomerName(request.getCustomerName());
+        reservation.setCustomer(request.getCustomerName());
         reservation.setCustomerPhone(request.getCustomerPhone());
         reservation.setReservationTime(request.getReservationTime());
         reservation.setPartySize(request.getPartySize());
@@ -63,6 +63,11 @@ public class ReservationService {
         Reservation savedReservation = reservationRepository.save(reservation);
 
         return new ReservationResponse(savedReservation);
+    }
+
+    private void validateBusinessHours(Restaurant restaurant, LocalDateTime reservationTime) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'validateBusinessHours'");
     }
 
     /**
