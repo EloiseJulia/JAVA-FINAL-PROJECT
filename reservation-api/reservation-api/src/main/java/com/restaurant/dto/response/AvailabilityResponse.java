@@ -20,9 +20,7 @@ public class AvailabilityResponse {
 
     private Integer numberOfGuests;
     private Boolean isAvailable;
-    // 这个也是还没写用String代替的
     private List<String> availableTables;
-    // 这个也是还没写用String代替的
     private List<String> suggestedTimeSlots;
 
     private String nextAvailableDate;

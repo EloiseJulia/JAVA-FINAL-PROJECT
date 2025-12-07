@@ -15,7 +15,6 @@ public class CustomerResponse {
     private String phone;
     private LocalTime openingTime;
     private LocalTime closingTime;
-    // 这里也是一个Table类还没写，先用String替代一下
     private List<String> tables;
     private Integer totalSeats;
 

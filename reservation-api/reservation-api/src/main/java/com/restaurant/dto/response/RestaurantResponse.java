@@ -30,13 +30,11 @@ public class RestaurantResponse {
         this.openingTime = restaurant.getOpeningTime();
         this.closingTime = restaurant.getClosingTime();
 
-        // Convert tables to TableResponse objects
         if (restaurant.getRestaurantTables() != null) {
             this.tables = restaurant.getRestaurantTables().stream()
                     .map(TableResponse::new)
                     .collect(Collectors.toList());
 
-            // Calculate total seats
             this.totalSeats = restaurant.getRestaurantTables().stream()
                     .mapToInt(com.restaurant.model.RestaurantTable::getCapacity)
                     .sum();
