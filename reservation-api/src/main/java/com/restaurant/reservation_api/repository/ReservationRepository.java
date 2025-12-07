@@ -22,6 +22,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                      @Param("end") LocalDateTime end,
                      @Param("cancelledStatuses") List<ReservationStatus> cancelledStatuses);
 
-       // ✅ 正确：通过 customer.id 查询（因为 Reservation 有 @ManyToOne Customer）
        List<Reservation> findByCustomerIdOrderByReservationTimeDesc(Long customerId);
 }

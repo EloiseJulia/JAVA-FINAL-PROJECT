@@ -29,16 +29,17 @@ public class TableService {
 
         TableEntity table = new TableEntity();
         table.setCapacity(dto.getCapacity());
-        table.setTableNumber(dto.getTableNumber()); // ✅ Integer 类型，与 DTO 一致
+        table.setTableNumber(dto.getTableNumber());
         table.setRestaurant(restaurant);
 
         table = tableEntityRepository.save(table);
         return mapToResponseDto(table);
     }
 
-    // ✅ 新增：根据 restaurantId 获取所有餐桌（验证餐厅存在）
+    // Add: get all tables by restaurantId (with restaurant existence validation)
     public List<TableEntityResponseDto> getTablesByRestaurantId(Long restaurantId) {
-        // 先验证餐厅是否存在（保持 API 一致性：404 而不是空列表）
+        // First validate that the restaurant exists (to maintain API consistency:
+        // return 404 instead of empty list)
         if (!restaurantRepository.existsById(restaurantId)) {
             throw new ResourceNotFoundException("Restaurant not found with ID: " + restaurantId);
         }
@@ -49,7 +50,7 @@ public class TableService {
                 .collect(Collectors.toList());
     }
 
-    // ✅ DTO 映射方法
+    // DTO mapping method
     private TableEntityResponseDto mapToResponseDto(TableEntity table) {
         TableEntityResponseDto response = new TableEntityResponseDto();
         response.setId(table.getId());

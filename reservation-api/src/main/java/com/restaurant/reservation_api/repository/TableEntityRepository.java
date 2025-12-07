@@ -8,6 +8,5 @@ import java.util.List;
 
 @Repository
 public interface TableEntityRepository extends JpaRepository<TableEntity, Long> {
-    // ✅ 显式声明方法，消除编译错误
     List<TableEntity> findByRestaurantId(Long restaurantId);
 }

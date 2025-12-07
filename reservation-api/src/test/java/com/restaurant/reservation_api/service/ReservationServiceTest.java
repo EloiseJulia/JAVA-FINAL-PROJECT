@@ -44,7 +44,6 @@ class ReservationServiceTest {
 
     @BeforeEach
     void setUp() {
-        // 准备通用测试数据
         customer = new Customer();
         customer.setId(1L);
         customer.setName("Alice");
@@ -63,8 +62,6 @@ class ReservationServiceTest {
         table.setRestaurant(restaurant);
     }
 
-    // ===== 成功场景 =====
-
     @Test
     void shouldCreateReservationSuccessfully_WhenAllConditionsMet() {
         // Given
@@ -73,7 +70,6 @@ class ReservationServiceTest {
         when(reservationRepository.findConflictingReservations(anyLong(), any(), any(), any()))
                 .thenReturn(Collections.emptyList());
 
-        // 👇 关键修复：mock save() 返回一个非 null 的 Reservation
         Reservation savedReservation = new Reservation();
         savedReservation.setId(100L);
         savedReservation.setCustomer(customer);
@@ -99,8 +95,6 @@ class ReservationServiceTest {
         assertEquals(3, result.getGuests());
         verify(reservationRepository).save(any(Reservation.class));
     }
-
-    // ===== 错误场景 =====
 
     @Test
     void shouldThrowBusinessException_WhenReservationTimeIsInPast() {

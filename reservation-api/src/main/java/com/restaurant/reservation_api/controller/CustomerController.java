@@ -19,10 +19,6 @@ public class CustomerController {
     @Autowired
     private CustomerService customerService;
 
-    // ❌ 移除对 ReservationService 的直接依赖（由 CustomerService 内部处理）
-    // @Autowired
-    // private ReservationService reservationService;
-
     @PostMapping
     public ResponseEntity<CustomerResponseDto> createCustomer(@Valid @RequestBody CustomerRequestDto dto) {
         CustomerResponseDto response = customerService.createCustomer(dto);
@@ -35,7 +31,7 @@ public class CustomerController {
         return ResponseEntity.ok(response);
     }
 
-    // ✅ 调用 customerService 获取预约历史（解耦）
+    // Call customerService to retrieve reservation history
     @GetMapping("/{customerId}/reservations")
     public ResponseEntity<List<ReservationResponseDto>> getCustomerReservations(@PathVariable Long customerId) {
         List<ReservationResponseDto> reservations = customerService.getReservationHistory(customerId);

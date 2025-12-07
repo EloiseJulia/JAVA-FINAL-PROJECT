@@ -19,7 +19,7 @@ public class RestaurantService {
     private RestaurantRepository restaurantRepository;
 
     @Autowired
-    private TableService tableService; // 新增依赖
+    private TableService tableService;
 
     public RestaurantResponseDto createRestaurant(RestaurantRequestDto dto) {
         Restaurant restaurant = new Restaurant();
@@ -28,13 +28,13 @@ public class RestaurantService {
         restaurant.setOpeningTime(dto.getOpeningTime());
         restaurant.setClosingTime(dto.getClosingTime());
         restaurant = restaurantRepository.save(restaurant);
-        return mapToResponseDto(restaurant, null); // 创建时可不带 tables
+        return mapToResponseDto(restaurant, null);
     }
 
     public RestaurantResponseDto getRestaurantById(Long id) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with ID: " + id));
-        // 获取该餐厅的所有桌子
+
         List<TableEntityResponseDto> tables = tableService.getTablesByRestaurantId(id);
         return mapToResponseDto(restaurant, tables);
     }
@@ -42,11 +42,10 @@ public class RestaurantService {
     public List<RestaurantResponseDto> getAllRestaurants() {
         List<Restaurant> restaurants = restaurantRepository.findAll();
         return restaurants.stream()
-                .map(r -> mapToResponseDto(r, null)) // 列表页可不带 tables
+                .map(r -> mapToResponseDto(r, null))
                 .collect(Collectors.toList());
     }
 
-    // 重载：支持传入 tables
     private RestaurantResponseDto mapToResponseDto(Restaurant restaurant, List<TableEntityResponseDto> tables) {
         RestaurantResponseDto response = new RestaurantResponseDto();
         response.setId(restaurant.getId());
@@ -54,7 +53,7 @@ public class RestaurantService {
         response.setAddress(restaurant.getAddress());
         response.setOpeningTime(restaurant.getOpeningTime());
         response.setClosingTime(restaurant.getClosingTime());
-        response.setTables(tables); // 设置 tables
+        response.setTables(tables);
         return response;
     }
 }

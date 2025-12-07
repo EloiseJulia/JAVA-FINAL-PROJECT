@@ -11,11 +11,10 @@
     <name>reservation-api</name>
     <description>餐厅预订系统API</description>
 
-    <!-- 关键：加上 Spring Boot 父项目，所有版本自动管理 -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.5</version>   <!-- 2025年12月最新稳定版 -->
+        <version>3.3.5</version>   
         <relativePath/>
     </parent>
 
@@ -40,7 +39,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- 新增这一行 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
@@ -59,7 +57,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- ✅ Bonus 4: Swagger/OpenAPI 依赖（新增） -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -69,7 +66,6 @@
 
     <build>
         <plugins>
-            <!-- Spring Boot 插件 -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -83,7 +79,6 @@
                 </configuration>
             </plugin>
 
-            <!-- 关键：加上这个 annotationProcessorPaths，解决 lombok 编译问题 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

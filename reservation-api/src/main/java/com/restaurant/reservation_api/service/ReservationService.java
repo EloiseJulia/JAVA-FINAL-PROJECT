@@ -30,27 +30,29 @@ public class ReservationService {
     private TableEntityRepository tableEntityRepository;
 
     public ReservationResponseDto createReservation(ReservationRequestDto dto) {
-        // 验证客户存在
+        // Validate that the customer exists
         Customer customer = customerRepository.findById(dto.getCustomerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + dto.getCustomerId()));
 
-        // 验证桌子存在
+        // Validate that the table exists
         TableEntity table = tableEntityRepository.findById(dto.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found with ID: " + dto.getTableId()));
 
-        // ✅ 新增：通过桌子获取所属餐厅（用于读取动态营业时间）
+        // Get the restaurant associated with the table (used to read dynamic opening
+        // hours)
         Restaurant restaurant = table.getRestaurant();
         if (restaurant == null) {
             throw new BusinessException("Table is not associated with any restaurant.");
         }
 
-        // 校验 1: 预约时间必须是未来时间
+        // Validation 1: Reservation time must be in the future
         LocalDateTime now = LocalDateTime.now();
         if (!dto.getReservationTime().isAfter(now)) {
             throw new BusinessException("Reservation time must be in the future.");
         }
 
-        // ✅ 校验 2: 营业时间限制 —— 从 restaurant 动态读取 openingTime / closingTime
+        // Validation 2: Business hours restriction — read openingTime / closingTime
+        // dynamically from restaurant
         LocalTime reservationTime = dto.getReservationTime().toLocalTime();
         LocalTime openTime = restaurant.getOpeningTime();
         LocalTime closeTime = restaurant.getClosingTime();
@@ -61,14 +63,14 @@ public class ReservationService {
                             openTime, closeTime, restaurant.getName()));
         }
 
-        // 检查容量是否足够
+        // Check if capacity is sufficient
         if (dto.getGuests() > table.getCapacity()) {
             throw new BusinessException("Number of guests exceeds table capacity.");
         }
 
-        // 检查时间冲突（排除已取消/已完成的预约）
+        // Check for time conflicts (excluding cancelled or completed reservations)
         LocalDateTime start = dto.getReservationTime();
-        LocalDateTime end = start.plusHours(2); // 假设每次预约最多占用2小时
+        LocalDateTime end = start.plusHours(2);
 
         List<ReservationStatus> cancelledStatuses = Arrays.asList(
                 ReservationStatus.CANCELLED,
@@ -81,7 +83,7 @@ public class ReservationService {
             throw new BusinessException("The table is already reserved during the requested time.");
         }
 
-        // 创建预约
+        // Create reservation
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setTableEntity(table);
@@ -93,14 +95,14 @@ public class ReservationService {
         return mapToResponseDto(reservation);
     }
 
-    // 根据 ID 获取单个预约
+    // Get reservation by ID
     public ReservationResponseDto getReservationById(Long id) {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
         return mapToResponseDto(reservation);
     }
 
-    // 根据客户 ID 获取所有预约
+    // Get all reservations by customer ID
     public List<ReservationResponseDto> getReservationsByCustomerId(Long customerId) {
         customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + customerId));
@@ -110,7 +112,7 @@ public class ReservationService {
                 .collect(Collectors.toList());
     }
 
-    // 取消预约
+    // Cancel reservation
     public void cancelReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + id));
@@ -127,7 +129,7 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
-    // 共用的映射方法
+    // Shared mapping method
     private ReservationResponseDto mapToResponseDto(Reservation reservation) {
         ReservationResponseDto dto = new ReservationResponseDto();
         dto.setId(reservation.getId());

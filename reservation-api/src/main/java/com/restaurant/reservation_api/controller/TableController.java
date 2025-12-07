@@ -18,14 +18,14 @@ public class TableController {
     @Autowired
     private TableService tableService;
 
-    // 创建餐桌：POST /api/tables
+    // Create table: POST /api/tables
     @PostMapping("/tables")
     public ResponseEntity<TableEntityResponseDto> createTable(@Valid @RequestBody TableEntityRequestDto dto) {
         TableEntityResponseDto response = tableService.createTable(dto);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    // 获取某餐厅的所有餐桌：GET /api/restaurants/{restaurantId}/tables
+    // Get all tables for a restaurant: GET /api/restaurants/{restaurantId}/tables
     @GetMapping("/restaurants/{restaurantId}/tables")
     public ResponseEntity<List<TableEntityResponseDto>> getTablesByRestaurant(
             @PathVariable Long restaurantId) {

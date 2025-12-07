@@ -18,7 +18,7 @@ public class CustomerService {
     private CustomerRepository customerRepository;
 
     @Autowired
-    private ReservationService reservationService; // 👈 注入 ReservationService
+    private ReservationService reservationService;
 
     public CustomerResponseDto createCustomer(CustomerRequestDto dto) {
         Customer customer = new Customer();
@@ -34,13 +34,11 @@ public class CustomerService {
         return mapToResponseDto(customer);
     }
 
-    // ✅ 新增：获取客户的预约历史
+    // Get customer's reservation history
     public List<ReservationResponseDto> getReservationHistory(Long customerId) {
-        // 先验证客户是否存在（可选，ReservationService 也会校验）
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found with ID: " + customerId);
         }
-        // 委托给 ReservationService 处理
         return reservationService.getReservationsByCustomerId(customerId);
     }
 

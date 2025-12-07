@@ -11,5 +11,5 @@ public class RestaurantResponseDto {
     private String address;
     private LocalTime openingTime;
     private LocalTime closingTime;
-    private List<TableEntityResponseDto> tables; // 新增字段
+    private List<TableEntityResponseDto> tables;
 }
