@@ -37,6 +37,15 @@ A fully functional, production-ready **Restaurant Reservation REST API** built w
 | POST   | `/reservations`                             | Create a reservation                 |
 | DELETE | `/reservations/{id}`                        | Cancel a reservation (PENDING/CONFIRMED only) |
 
+## How to Run
+
+1. Open a terminal and navigate to the project folder:
+
+```bash
+cd restaurant-reservation-system
+mvn clean compile
+mvn spring-boot:run
+
 ### Time Slots
 | Slot | Time Range     |
 |------|----------------|
@@ -138,3 +147,46 @@ restaurant-reservation-system/
             ├── application.yml
             ├── data.sql                 
             └── static/
+
+Design Decisions
+1. Why did you structure entities this way:
+
+Entities Structure:
+Restaurant → contains a list of DiningTable (One-to-Many relationship)
+DiningTable → belongs to one Restaurant, stores tableNumber and seats
+Reservation → belongs to one Customer and one DiningTable, stores reservationDate, timeSlot (0–4), guestCount, and status
+Added database-level unique constraint on (table_id, reservation_date, time_slot) to physically prevent double-booking
+
+I chose this structure to:
+Avoid data duplication
+Make it easy to query all tables for a restaurant
+Make it easy to find a customer's reservation history
+Ensure data integrity even under concurrent requests
+
+
+2. How does availability checking work:
+
+Used fixed 2-hour time slots (0=12:00, 1=14:00, ..., 4=20:00) — simpler and more reliable than free time ranges
+The /availability endpoint:
+Loads all tables for the requested restaurant
+For each slot (0–4), excludes tables that already have a PENDING or CONFIRMED reservation on that date and slot
+Returns a clean list of available tables for each time slot
+
+
+3. What status flow did you implement:
+
+Reservation status flow:
+PENDING → created by customer (default)
+CONFIRMED → (ready for future extension)
+CANCELLED → when customer cancels (only allowed from PENDING/CONFIRMED)
+COMPLETED → (ready for future extension)
+
+
+4. What business rules did you implement:
+
+Reservation business rules:
+Reservation date must be today or in the future (@FutureOrPresent)
+timeSlot must be between 0 and 4
+guestCount must not exceed table capacity → returns 409 Conflict
+Same table cannot be booked twice in the same slot on the same date → 409 Conflict (protected by DB constraint + service check)
+Only PENDING or CONFIRMED reservations can be cancelled → 409 Conflict if already cancelled/completed
