@@ -19,6 +19,14 @@ import java.util.stream.Collectors;
 @Transactional
 public class CustomerService {
 
+    public static final String ERROR_EMAIL_CANNOT_BE_NULL = "Email cannot be null";
+    public static final String ERROR_EMAIL_CANNOT_BE_EMPTY = "Email cannot be empty";
+    public static final String ERROR_EMAIL_IS_REQUIRED = "Email is required";
+    public static final String ERROR_NAME_IS_REQUIRED = "Name is required";
+    public static final String ERROR_EMAIL_ALREADY_EXISTS = "Customer with email already exists: ";
+    public static final String ERROR_CUSTOMER_NOT_FOUND = "Customer";
+    public static final String ERROR_CUSTOMER_WITH_EMAIL_NOT_FOUND = "Customer with email not found: ";
+    
     private final CustomerRepository customerRepository;
 
     public CustomerService(@NonNull CustomerRepository customerRepository) {
@@ -64,31 +72,35 @@ public class CustomerService {
 
     public void deleteCustomer(@NonNull Long id) {
         if (!customerRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Customer", id);
+            throw new ResourceNotFoundException(ERROR_CUSTOMER_NOT_FOUND, id);
         }
         customerRepository.deleteById(id);
     }
 
     @NonNull
     public CustomerResponse getCustomerByEmail(@NonNull String email) {
+        String trimmedEmail = Objects.requireNonNull(email, ERROR_EMAIL_CANNOT_BE_NULL).trim();
+        if (trimmedEmail.isEmpty()) {
+            throw new ValidationException(ERROR_EMAIL_CANNOT_BE_EMPTY);
+        }
         Customer customer = Objects.requireNonNull(
                 customerRepository.findByEmail(email)
-                                  .orElseThrow(() -> new ResourceNotFoundException("Customer", email)));
+                                  .orElseThrow(() -> new ResourceNotFoundException(ERROR_CUSTOMER_WITH_EMAIL_NOT_FOUND + email)));
         return mapToCustomerResponse(customer);
     }
 
     private void validateCustomerRequest(@NonNull CreateCustomerRequest request) {
         if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
-            throw new ValidationException("Email is required");
+            throw new ValidationException(ERROR_EMAIL_IS_REQUIRED);
         }
         if (request.getName() == null || request.getName().trim().isEmpty()) {
-            throw new ValidationException("Name is required");
+            throw new ValidationException(ERROR_NAME_IS_REQUIRED);
         }
     }
 
     private void checkDuplicateEmail(@NonNull String email) {
         if (customerRepository.existsByEmail(email)) {
-            throw new ConflictException("Customer with email already exists: " + email);
+            throw new ConflictException(ERROR_EMAIL_ALREADY_EXISTS + email);
         }
     }
 
@@ -96,16 +108,14 @@ public class CustomerService {
     private Customer findCustomerById(@NonNull Long id) {
         return Objects.requireNonNull(
                 customerRepository.findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException("Customer", id))
+                        .orElseThrow(() -> new ResourceNotFoundException(ERROR_CUSTOMER_NOT_FOUND, id))
         );
     }
 
     @NonNull
     private Customer buildCustomer(@NonNull CreateCustomerRequest request) {
         Customer customer = new Customer();
-        customer.setName(request.getName());
-        customer.setEmail(request.getEmail());
-        customer.setPhone(request.getPhone());
+        updateCustomerDetails(customer, request);
         return customer;
     }
 

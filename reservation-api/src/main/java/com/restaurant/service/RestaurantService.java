@@ -22,7 +22,15 @@ import java.util.stream.Collectors;
 @Transactional
 public class RestaurantService {
 
+    // Configuration constants
     private static final int MAX_TABLES_PER_RESTAURANT = 50;
+    
+    // Error message constants
+    private static final String ERROR_OPENING_TIME_BEFORE_CLOSING = "Opening time must be before closing time";
+    private static final String ERROR_RESTAURANT_NAME_REQUIRED = "Restaurant name is required";
+    private static final String ERROR_TABLE_NUMBER_ALREADY_EXISTS = "Table number already exists in this restaurant";
+    private static final String ERROR_MAX_TABLES_LIMIT = "Restaurant has reached maximum table limit";
+    private static final String ERROR_RESTAURANT_NOT_FOUND = "Restaurant";
 
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
@@ -43,10 +51,10 @@ public class RestaurantService {
 
     private void validateRestaurantRequest(@NonNull CreateRestaurantRequest request) {
         if (request.getOpeningTime().isAfter(request.getClosingTime())) {
-            throw new ValidationException("Opening time must be before closing time");
+            throw new ValidationException(ERROR_OPENING_TIME_BEFORE_CLOSING);
         }
         if (request.getName() == null || request.getName().trim().isEmpty()) {
-            throw new ValidationException("Restaurant name is required");
+            throw new ValidationException(ERROR_RESTAURANT_NAME_REQUIRED);
         }
     }
 
@@ -77,8 +85,8 @@ public class RestaurantService {
     }
 
     @NonNull
-    public TableResponse addTableToRestaurant(@NonNull CreateTableRequest request) {
-        Restaurant restaurant = Objects.requireNonNull(findRestaurantById(Objects.requireNonNull(request.getRestaurantId())));
+    public TableResponse addTableToRestaurant(@NonNull Long restaurantId, @NonNull CreateTableRequest request) {
+        Restaurant restaurant = Objects.requireNonNull(findRestaurantById(restaurantId));
         validateTableRequest(restaurant, request);
         RestaurantTable table = buildTable(request, restaurant);
         RestaurantTable saved = tableRepository.save(table);
@@ -90,10 +98,10 @@ public class RestaurantService {
         boolean exists = restaurant.getTables().stream()
                                    .anyMatch(t -> t.getTableNumber().equals(request.getTableNumber()));
         if (exists) {
-            throw new ValidationException("Table number already exists in this restaurant");
+            throw new ValidationException(ERROR_TABLE_NUMBER_ALREADY_EXISTS);
         }
         if (restaurant.getTables().size() >= MAX_TABLES_PER_RESTAURANT) {
-            throw new ValidationException("Restaurant has reached maximum table limit");
+            throw new ValidationException(ERROR_MAX_TABLES_LIMIT);
         }
     }
 
@@ -119,7 +127,7 @@ public class RestaurantService {
     private Restaurant findRestaurantById(@NonNull Long id) {
         return Objects.requireNonNull(
                 restaurantRepository.findById(Objects.requireNonNull(id))
-                        .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id))
+                        .orElseThrow(() -> new ResourceNotFoundException(ERROR_RESTAURANT_NOT_FOUND, id))
         );
     }
 

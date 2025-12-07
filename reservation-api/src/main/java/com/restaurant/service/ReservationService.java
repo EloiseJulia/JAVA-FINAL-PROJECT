@@ -30,9 +30,39 @@ import java.util.stream.Collectors;
 @Transactional
 public class ReservationService {
 
+    // Configuration constants
     private static final int RESERVATION_DURATION_HOURS = 2;
     private static final int MAX_ADVANCE_BOOKING_DAYS = 30;
     private static final int MIN_CANCELLATION_HOURS = 1;
+    private static final int TIME_SLOT_INTERVAL_MINUTES = 30;
+    
+    // Error message constants
+    private static final String ERROR_CUSTOMER_ID_REQUIRED = "Customer ID is required";
+    private static final String ERROR_TABLE_ID_REQUIRED = "Table ID is required";
+    private static final String ERROR_DATE_TIME_REQUIRED = "Reservation date and time are required";
+    private static final String ERROR_NUMBER_OF_GUESTS_POSITIVE = "Number of guests must be positive";
+    private static final String ERROR_RESERVATION_PAST_DATE = "Cannot make reservation for past date/time";
+    private static final String ERROR_MAX_ADVANCE_BOOKING = "Reservations can only be made up to " + MAX_ADVANCE_BOOKING_DAYS + " days in advance";
+    private static final String ERROR_OUTSIDE_RESTAURANT_HOURS = "Reservation time %s is outside restaurant hours (%s - %s)";
+    private static final String ERROR_BEFORE_OPENING = "Reservation time is before restaurant opening";
+    private static final String ERROR_AFTER_CLOSING = "Reservation extends past restaurant closing time";
+    private static final String ERROR_TABLE_CAPACITY_EXCEEDED = "Table capacity is %d guests, but requested %d";
+    private static final String ERROR_TABLE_ALREADY_BOOKED = "Table is already booked for this time slot";
+    private static final String ERROR_RESERVATION_ALREADY_CANCELLED = "Reservation is already cancelled";
+    private static final String ERROR_CANNOT_CANCEL_COMPLETED = "Cannot cancel a completed reservation";
+    private static final String ERROR_CANCEL_WITHIN_HOUR = "Cannot cancel within " + MIN_CANCELLATION_HOURS + " hour of reservation time";
+    private static final String ERROR_ONLY_PENDING_CAN_BE_CONFIRMED = "Only pending reservations can be confirmed";
+    private static final String ERROR_ONLY_CONFIRMED_CAN_BE_COMPLETED = "Only confirmed reservations can be completed";
+    private static final String ERROR_CANNOT_COMPLETE_FUTURE_RESERVATION = "Cannot complete a future reservation";
+    private static final String ERROR_CUSTOMER_NOT_FOUND = "Customer";
+    private static final String ERROR_TABLE_NOT_FOUND = "Table";
+    private static final String ERROR_RESERVATION_NOT_FOUND = "Reservation";
+    private static final String ERROR_RESTAURANT_NOT_FOUND = "Restaurant";
+    private static final String ERROR_RESERVATION_CANNOT_BE_NULL = "Reservation cannot be null";
+    private static final String ERROR_RESERVATION_CUSTOMER_CANNOT_BE_NULL = "Reservation customer cannot be null";
+    private static final String ERROR_RESERVATION_TABLE_CANNOT_BE_NULL = "Reservation table cannot be null";
+    private static final String ERROR_TABLE_RESTAURANT_CANNOT_BE_NULL = "Table restaurant cannot be null";
+    private static final String DEFAULT_CANCELLATION_REASON = "Cancelled by customer";
 
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
@@ -69,47 +99,60 @@ public class ReservationService {
     }
 
     private void validateReservationRequest(CreateReservationRequest request) {
+        if (request.getCustomerId() == null) {
+            throw new ValidationException(ERROR_CUSTOMER_ID_REQUIRED);
+        }
+        if (request.getTableId() == null) {
+            throw new ValidationException(ERROR_TABLE_ID_REQUIRED);
+        }
         if (request.getReservationDate() == null || request.getReservationTime() == null) {
-            throw new ValidationException("Reservation date and time are required");
+            throw new ValidationException(ERROR_DATE_TIME_REQUIRED);
         }
         if (request.getNumberOfGuests() == null || request.getNumberOfGuests() <= 0) {
-            throw new ValidationException("Number of guests must be positive");
+            throw new ValidationException(ERROR_NUMBER_OF_GUESTS_POSITIVE);
         }
     }
 
     private Customer findCustomerById(@NonNull Long customerId) {
         return customerRepository.findById(customerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
+                .orElseThrow(() -> new ResourceNotFoundException(ERROR_CUSTOMER_NOT_FOUND, customerId));
     }
 
     private RestaurantTable findTableById(@NonNull Long tableId) {
         return tableRepository.findById(tableId)
-                .orElseThrow(() -> new ResourceNotFoundException("Table", tableId));
+                .orElseThrow(() -> new ResourceNotFoundException(ERROR_TABLE_NOT_FOUND, tableId));
     }
 
     private void validateReservationDateTime(LocalDate date, LocalTime time) {
         LocalDateTime reservationDateTime = LocalDateTime.of(date, time);
         if (reservationDateTime.isBefore(LocalDateTime.now())) {
-            throw new ValidationException("Cannot make reservation for past date/time");
+            throw new ValidationException(ERROR_RESERVATION_PAST_DATE);
         }
         if (date.isAfter(LocalDate.now().plusDays(MAX_ADVANCE_BOOKING_DAYS))) {
-            throw new ValidationException("Reservations can only be made up to " + MAX_ADVANCE_BOOKING_DAYS + " days in advance");
+            throw new ValidationException(ERROR_MAX_ADVANCE_BOOKING);
         }
     }
 
     private void validateRestaurantHours(Restaurant restaurant, LocalTime reservationTime) {
+        if (reservationTime.isBefore(restaurant.getOpeningTime()) || 
+            reservationTime.isAfter(restaurant.getClosingTime())) {
+            throw new ValidationException(
+                String.format(ERROR_OUTSIDE_RESTAURANT_HOURS,
+                    reservationTime, restaurant.getOpeningTime(), restaurant.getClosingTime()));
+        }
         LocalTime endTime = reservationTime.plusHours(RESERVATION_DURATION_HOURS);
         if (reservationTime.isBefore(restaurant.getOpeningTime())) {
-            throw new ValidationException("Reservation time is before restaurant opening");
+            throw new ValidationException(ERROR_BEFORE_OPENING);
         }
         if (endTime.isAfter(restaurant.getClosingTime())) {
-            throw new ValidationException("Reservation extends past restaurant closing time");
+            throw new ValidationException(ERROR_AFTER_CLOSING);
         }
     }
 
     private void validateTableCapacity(RestaurantTable table, Integer numberOfGuests) {
         if (numberOfGuests > table.getCapacity()) {
-            throw new ValidationException("Table capacity is " + table.getCapacity() + " guests, but requested " + numberOfGuests);
+            throw new ValidationException(
+                String.format(ERROR_TABLE_CAPACITY_EXCEEDED, table.getCapacity(), numberOfGuests));
         }
     }
 
@@ -118,7 +161,7 @@ public class ReservationService {
         List<Reservation> conflicts = reservationRepository.findConflictingReservations(
                 table.getId(), date, time, endTime, List.of(ReservationStatus.CANCELLED));
         if (!conflicts.isEmpty()) {
-            throw new ConflictException("Table is already booked for this time slot");
+            throw new ConflictException(ERROR_TABLE_ALREADY_BOOKED);
         }
     }
 
@@ -141,7 +184,7 @@ public class ReservationService {
 
     private Reservation findReservationById(@NonNull Long id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
+                .orElseThrow(() -> new ResourceNotFoundException(ERROR_RESERVATION_NOT_FOUND, id));
     }
 
     public List<ReservationResponse> getReservationsByCustomer(@NonNull Long customerId) {
@@ -151,31 +194,34 @@ public class ReservationService {
                 .collect(Collectors.toList());
     }
 
-    public void cancelReservation(@NonNull Long reservationId) {
+    public void cancelReservation(@NonNull Long reservationId, String reason) {
+        String cancellationReason = (reason != null && !reason.trim().isEmpty())
+            ? reason.trim()
+            : DEFAULT_CANCELLATION_REASON;
         Reservation reservation = Objects.requireNonNull(findReservationById(reservationId));
         validateCancellation(reservation);
-        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservation.cancel(cancellationReason);
         reservationRepository.save(reservation);
     }
 
     private void validateCancellation(Reservation reservation) {
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
-            throw new ValidationException("Reservation is already cancelled");
+            throw new ValidationException(ERROR_RESERVATION_ALREADY_CANCELLED);
         }
         if (reservation.getStatus() == ReservationStatus.COMPLETED) {
-            throw new ValidationException("Cannot cancel a completed reservation");
+            throw new ValidationException(ERROR_CANNOT_CANCEL_COMPLETED);
         }
         LocalDateTime reservationDateTime = LocalDateTime.of(
                 reservation.getReservationDate(), reservation.getReservationTime());
         if (LocalDateTime.now().plusHours(MIN_CANCELLATION_HOURS).isAfter(reservationDateTime)) {
-            throw new ValidationException("Cannot cancel within " + MIN_CANCELLATION_HOURS + " hour of reservation time");
+            throw new ValidationException(ERROR_CANCEL_WITHIN_HOUR);
         }
     }
 
     public void confirmReservation(@NonNull Long reservationId) {
         Reservation reservation = Objects.requireNonNull(findReservationById(reservationId));
         if (reservation.getStatus() != ReservationStatus.PENDING) {
-            throw new ValidationException("Only pending reservations can be confirmed");
+            throw new ValidationException(ERROR_ONLY_PENDING_CAN_BE_CONFIRMED);
         }
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservationRepository.save(reservation);
@@ -184,14 +230,22 @@ public class ReservationService {
     public void completeReservation(@NonNull Long reservationId) {
         Reservation reservation = Objects.requireNonNull(findReservationById(reservationId));
         if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
-            throw new ValidationException("Only confirmed reservations can be completed");
+            throw new ValidationException(ERROR_ONLY_CONFIRMED_CAN_BE_COMPLETED);
         }
         LocalDateTime reservationDateTime = LocalDateTime.of(
                 reservation.getReservationDate(), reservation.getReservationTime());
         if (LocalDateTime.now().isBefore(reservationDateTime)) {
-            throw new ValidationException("Cannot complete a future reservation");
+            throw new ValidationException(ERROR_CANNOT_COMPLETE_FUTURE_RESERVATION);
         }
         reservation.setStatus(ReservationStatus.COMPLETED);
+        reservation.setCompletedAt(LocalDateTime.now());
+        
+        Customer customer = reservation.getCustomer();
+        if (customer != null) {
+            customer.recordVisit();
+            customerRepository.save(customer);
+        }
+        
         reservationRepository.save(reservation);
     }
 
@@ -205,7 +259,7 @@ public class ReservationService {
 
     private Restaurant findRestaurantById(@NonNull Long restaurantId) {
         return restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
+                .orElseThrow(() -> new ResourceNotFoundException(ERROR_RESTAURANT_NOT_FOUND, restaurantId));
     }
 
     private List<LocalTime> calculateAvailableTimeSlots(Restaurant restaurant, LocalDate date, List<RestaurantTable> tables) {
@@ -215,7 +269,7 @@ public class ReservationService {
             if (isTimeSlotAvailable(tables, date, time)) {
                 slots.add(time);
             }
-            time = time.plusMinutes(30);
+            time = time.plusMinutes(TIME_SLOT_INTERVAL_MINUTES);
         }
         return slots;
     }
@@ -240,6 +294,10 @@ public class ReservationService {
     }
 
     private ReservationResponse mapToReservationResponse(Reservation reservation) {
+        Objects.requireNonNull(reservation, ERROR_RESERVATION_CANNOT_BE_NULL);
+        Objects.requireNonNull(reservation.getCustomer(), ERROR_RESERVATION_CUSTOMER_CANNOT_BE_NULL);
+        Objects.requireNonNull(reservation.getTable(), ERROR_RESERVATION_TABLE_CANNOT_BE_NULL);
+        Objects.requireNonNull(reservation.getTable().getRestaurant(), ERROR_TABLE_RESTAURANT_CANNOT_BE_NULL);
         return Objects.requireNonNull(
                 ReservationResponse.builder()
                                    .id(reservation.getId())
