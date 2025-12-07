@@ -16,7 +16,6 @@ import java.util.List;
 @Service
 public class ReservationService {
 
-    // 常量：定义预订时长为 2 小时，避免在代码里写死 "2" (Magic Number)
     private static final int RESERVATION_DURATION_HOURS = 2;
 
     private final ReservationRepository reservationRepo;
@@ -36,70 +35,57 @@ public class ReservationService {
         this.customerRepo = customerRepo;
     }
 
-    // --- 核心方法：创建预订 ---
+    // create reservation
     public ReservationResponse createReservation(ReservationRequest request) {
-        // 1. 获取并验证实体存在性
         Restaurant restaurant = restaurantRepo.findById(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
         Customer customer = customerRepo.findById(request.getCustomerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
-        // 2. 验证业务规则：时间是否合法
         validateReservationTime(restaurant, request.getDateTime());
 
-        // 3. 寻找可用桌子 (核心难点)
         RestaurantTable table = findAvailableTable(restaurant, request.getDateTime(), request.getGuestCount());
 
-        // 4. 保存预订
         Reservation savedReservation = saveNewReservation(customer, table, request.getDateTime(),
                 request.getGuestCount());
-
-        // 5. 转换为 DTO 返回
         return mapToResponse(savedReservation);
     }
 
-    // --- 辅助方法 1: 验证时间 ---
+    // the right time
     private void validateReservationTime(Restaurant restaurant, LocalDateTime dateTime) {
         LocalTime time = dateTime.toLocalTime();
 
-        // 检查是否早于开门时间 或 晚于（关门时间 - 2小时）
-        // 比如 22:00 关门，那么 20:00 以后就不能预订了，因为要吃2小时
         if (time.isBefore(restaurant.getOpenTime()) ||
                 time.isAfter(restaurant.getCloseTime().minusHours(RESERVATION_DURATION_HOURS))) {
             throw new ConflictException("Restaurant is closed at this time");
         }
     }
 
-    // --- 辅助方法 2: 寻找可用桌子 ---
+    // available table
     private RestaurantTable findAvailableTable(Restaurant restaurant, LocalDateTime dateTime, Integer guests) {
-        // 步骤 A: 找出该餐厅所有容量足够的桌子
         List<RestaurantTable> candidates = tableRepo.findByRestaurantIdAndCapacityGreaterThanEqual(
                 restaurant.getId(), guests);
 
-        // 步骤 B: 遍历这些桌子，看看哪张在那个时间段是空的
         for (RestaurantTable table : candidates) {
             if (isTableFree(table, dateTime)) {
-                return table; // 找到第一张空桌子就返回
+                return table;
             }
         }
 
-        // 如果循环结束还没找到，说明满了
         throw new ConflictException("No tables available for this time and guest count");
     }
 
-    // --- 辅助方法 3: 检查单张桌子是否空闲 ---
+    // table is free
     private boolean isTableFree(RestaurantTable table, LocalDateTime start) {
         LocalDateTime end = start.plusHours(RESERVATION_DURATION_HOURS);
 
-        // 调用我们在 Repository 里写的自定义 SQL 查询
         List<Reservation> conflicts = reservationRepo.findConflictingReservations(table.getId(), start, end);
 
-        // 如果冲突列表是空的 (isEmpty)，说明桌子是自由的
         return conflicts.isEmpty();
     }
 
-    // --- 辅助方法 4: 保存逻辑 ---
+    // save the reservation
     private Reservation saveNewReservation(Customer customer, RestaurantTable table, LocalDateTime time,
             Integer guests) {
         Reservation reservation = new Reservation();
@@ -112,7 +98,7 @@ public class ReservationService {
         return reservationRepo.save(reservation);
     }
 
-    // --- 辅助方法 5: 实体转 DTO ---
+    // turn to DTO
     private ReservationResponse mapToResponse(Reservation r) {
         return new ReservationResponse(
                 r.getId(),
@@ -122,5 +108,37 @@ public class ReservationService {
                 r.getReservationTime(),
                 r.getGuestCount(),
                 r.getStatus());
+    }
+
+    // find reservation
+    public ReservationResponse getReservationById(Long id) {
+        Reservation reservation = reservationRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        return mapToResponse(reservation);
+    }
+
+    // cancel reservation
+    public void cancelReservation(Long id) {
+        Reservation reservation = reservationRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+
+        // only the reservation don't happen can be cancel
+        if (reservation.getReservationTime().isBefore(LocalDateTime.now())) {
+            throw new ConflictException("Cannot cancel past reservations");
+        }
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepo.save(reservation);
+    }
+
+    // find reservation by customer
+    public List<ReservationResponse> getCustomerReservations(Long customerId) {
+        if (!customerRepo.existsById(customerId)) {
+            throw new ResourceNotFoundException("Customer not found");
+        }
+
+        return reservationRepo.findByCustomerId(customerId).stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 }

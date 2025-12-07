@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import 
 
 // @RestController: 告诉 Spring 这是一个专门处理 REST API 请求的控制器。
 // 它会自动把方法的返回值转换成 JSON 格式，而不是去寻找 HTML 页面。
@@ -41,5 +42,23 @@ public class ReservationController {
         // HttpStatus.CREATED: 对应状态码 201。表示“资源创建成功”。这是 RESTful API 的标准做法（比返回 200 OK
         // 更专业）。
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponse> getReservation(@PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.getReservationById(id));
+    }
+
+    // 2. 取消预订 (使用 DELETE 方法)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
+        reservationService.cancelReservation(id);
+        return ResponseEntity.noContent().build(); // 返回 204 No Content
+    }
+    
+    // 3. 获取某客户的所有预订
+    @GetMapping("/customer/{customerId}")
+    public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long customerId) {
+        return ResponseEntity.ok(reservationService.getCustomerReservations(customerId));
     }
 }
