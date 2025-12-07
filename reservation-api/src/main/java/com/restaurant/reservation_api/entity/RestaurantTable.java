@@ -10,14 +10,12 @@ public class RestaurantTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Integer tableNumber; // 桌号，比如 1号桌
-    private Integer capacity; // 容量，比如 4人位
+    private Integer tableNumber;
+    private Integer capacity;
 
     @ManyToOne
     @JoinColumn(name = "restaurant_id")
     private Restaurant restaurant;
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

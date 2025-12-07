@@ -2,7 +2,6 @@ package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.entity.Customer;
 import com.restaurant.reservation_api.service.CustomerService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

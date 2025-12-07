@@ -11,7 +11,6 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 预订的具体日期和时间 (例如 2024-12-05 19:00)
     private LocalDateTime reservationTime;
 
     private Integer guestCount;
@@ -26,8 +25,6 @@ public class Reservation {
     @ManyToOne
     @JoinColumn(name = "table_id")
     private RestaurantTable table;
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

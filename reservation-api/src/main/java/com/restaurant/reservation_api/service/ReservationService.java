@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
-// @Service: 告诉 Spring 这是一个“服务层”组件。
-// Spring 会在启动时自动创建这个类的实例，并把它放入容器中管理。
 @Service
 public class ReservationService {
 
@@ -23,8 +21,6 @@ public class ReservationService {
     private final TableRepository tableRepo;
     private final CustomerRepository customerRepo;
 
-    // --- 构造函数注入 (Constructor Injection) ---
-    // Spring 推荐的方式。当 Spring 创建 Service 时，会自动把需要的 Repository 塞进来。
     public ReservationService(ReservationRepository reservationRepo,
             RestaurantRepository restaurantRepo,
             TableRepository tableRepo,
@@ -125,6 +121,11 @@ public class ReservationService {
         // only the reservation don't happen can be cancel
         if (reservation.getReservationTime().isBefore(LocalDateTime.now())) {
             throw new ConflictException("Cannot cancel past reservations");
+        }
+
+        // only pending or confirmed booking can cancel
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ConflictException("Reservation is already cancelled");
         }
 
         reservation.setStatus(ReservationStatus.CANCELLED);

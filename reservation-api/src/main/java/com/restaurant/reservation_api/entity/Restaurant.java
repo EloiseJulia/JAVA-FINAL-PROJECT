@@ -25,8 +25,6 @@ public class Restaurant {
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL)
     private List<RestaurantTable> tables;
 
-    // Getters and Setters
-
     public Long getId() {
         return id;
     }
