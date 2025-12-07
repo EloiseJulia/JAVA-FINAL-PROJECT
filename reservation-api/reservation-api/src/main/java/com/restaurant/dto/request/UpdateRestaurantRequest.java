@@ -15,7 +15,6 @@ public class UpdateRestaurantRequest {
     @Pattern(regexp = "^\\d{2}:\\d{2}:\\d{2}$")
     private String closingTime;
 
-    // Constructors
     public UpdateRestaurantRequest() {
     }
 
@@ -27,7 +26,6 @@ public class UpdateRestaurantRequest {
         this.closingTime = closingTime;
     }
 
-    // Getters and Setters
     public String getName() {
         return name;
     }

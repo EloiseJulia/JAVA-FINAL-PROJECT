@@ -5,7 +5,6 @@ public class CreateTableRequest {
     private int capacity;
     private Long restaurantId;
 
-    // Constructors
     public CreateTableRequest() {
     }
 
@@ -15,7 +14,6 @@ public class CreateTableRequest {
         this.restaurantId = restaurantId;
     }
 
-    // Getters and Setters
     public int getTableNumber() {
         return tableNumber;
     }
