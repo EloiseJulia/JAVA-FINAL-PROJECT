@@ -20,9 +20,9 @@ Content-Type: {{contentType}}
   "phoneNumber": "123-456-7890"
 }
 
-### 1.2 查看客户详情 (查看 DataSeeder 生成的 John Doe)
+### 1.2 查看客户详情 
 # 预期: 200 OK
-GET {{baseUrl}}/customers/1
+GET {{baseUrl}}/customers/2
 
 ### ==========================================
 ### 2. 餐厅管理模块 (Restaurant Management)
