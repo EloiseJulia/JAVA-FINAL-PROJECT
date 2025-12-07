@@ -122,16 +122,14 @@ Customers can browse restaurants, check availability, and make reservations with
 ### Availability Checking
 GET /api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=4
 
-text
-
-## How to Run
+## 🚀 How to Run
 
 ### Prerequisites
 - Java 21 or later
 - Maven 3.8+ (or use included wrapper)
 
 ### Steps
-1. Clone the repository:
+1. **Clone the repository:**
    ```bash
    git clone git@gitee.com:professor_baptiste/java-final-project.git
    cd java-final-project
@@ -156,32 +154,47 @@ Username: sa
 
 Password: (empty)
 
-Testing the API
+🧪 Testing the API
 Using api-tests.http
 The project includes a comprehensive test file with 32 test scenarios:
 
 Happy Path Tests (1-18): Successful operations
-
-Error Scenarios (19-28): Business rule violations
-
-Additional Tests (29-32): Edge cases and additional functionality
-
-Run tests using REST Client in VS Code or any HTTP client.
-
-Example Test Scenarios
 Create restaurant and tables
 
 Register customers
 
 Make reservations
 
-Test double-booking prevention
+Check availability
 
-Test capacity validation
+Update and cancel reservations
 
-Test past date validation
+Error Scenarios (19-28): Business rule violations
+Double-booking attempts
 
-Test opening hours validation
+Capacity exceedance
+
+Past date reservations
+
+Outside opening hours
+
+Invalid status transitions
+
+Additional Tests (29-32): Edge cases
+Invalid input formats
+
+Missing required fields
+
+Non-existent resources
+
+Boundary conditions
+
+Run tests using:
+VS Code with REST Client extension
+
+IntelliJ HTTP Client
+
+Any HTTP client (curl, Postman, etc.)
 
 ## Project Structure
 
@@ -272,7 +285,7 @@ CREATE TABLE reservations (
 );
 ``` 
 
-Key Design Decisions
+🔑 Key Design Decisions
 1. Time Slot Approach
 Used discrete reservation times instead of duration-based slots
 
@@ -309,39 +322,28 @@ Single Responsibility Principle followed
 
 Proper encapsulation with private fields
 
-Development Timeline
-Day 1: Project setup and entity design (2 commits)
-
-Day 2: Repository layer and data initialization (2 commits)
-
-Day 3: DTOs and Service layer implementation (2 commits)
-
-Day 4: Controller layer and exception handling (2 commits)
-
-Day 5: Input validation and API tests (2 commits)
-
-Day 6: Compilation fixes and code refactoring (2 commits)
-
-Day 7: Documentation and final testing (2 commits)
-
-Total: 14 meaningful commits showing logical progression.
-
-Testing
-Comprehensive test coverage including:
-
-✅ All happy path scenarios
-
-✅ All business rule violations
-
-✅ Validation errors
-
-✅ Edge cases
-
-✅ Error handling
+📅 Development Timeline
+Day	Focus Area	Commits	Key Achievements
+1	Project Setup & Entity Design	2	Spring Boot initialization, JPA entity modeling
+2	Repository Layer & Data Initialization	2	Repository interfaces, test data population
+3	Service Layer & DTOs	2	Business logic implementation, DTO creation
+4	Controller Layer & Exception Handling	2	REST endpoints, custom exceptions, global handler
+5	Validation & API Testing	2	Input validation, 32 comprehensive test scenarios
+6	Code Quality & Refactoring	2	Compilation fixes, method refactoring (≤25 lines)
+7	Documentation & Final Polish	3	README documentation, final testing, cleanup
+Total	Complete System Development	15	All requirements satisfied
+🧪 Testing
+Comprehensive Test Coverage
+✅ All happy path scenarios - Successful operations end-to-end
+✅ All business rule violations - Proper error handling for conflicts
+✅ Validation errors - Clear feedback for invalid inputs
+✅ Edge cases - Boundary conditions and unusual scenarios
+✅ Error handling - Consistent error responses with proper HTTP status codes
 
 See api-tests.http for 32 detailed test cases.
 
-Notes
+📝 Notes
+API Standards
 All API responses are in JSON format
 
 Proper HTTP status codes are used (200, 201, 400, 404, 409, 500)
@@ -351,3 +353,18 @@ Meaningful error messages for all scenarios
 Follows RESTful conventions strictly
 
 No sensitive data exposed in responses
+
+Code Quality
+Methods limited to ≤25 lines for readability
+
+Consistent naming conventions throughout
+
+Comprehensive documentation for complex logic
+
+Proper separation of concerns at all layers
+
+📋 Project Status: ✅ Complete and Ready for Grading
+👨‍🎓 Student: Marco (2023903114)
+📚 Course: Java Programming (OOP) - Spring Boot
+👨‍🏫 Instructor: Prof. Baptiste Dupuis
+🗓️ Submission Date: December 7, 2025
