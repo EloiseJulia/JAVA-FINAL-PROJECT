@@ -88,7 +88,7 @@ Just open it in VS Code and click **"Send Request"** on each block.
 ```plaintext
 restaurant-reservation-system/
 ├── pom.xml
-├── api-tests.http                  ← VS Code REST Client tests (required!)
+├── api-tests.http             
 ├── README.md                       ← You are reading it
 ├── .gitignore
 └── src/
@@ -136,5 +136,5 @@ restaurant-reservation-system/
         │           └── GlobalExceptionHandler.java
         └── resources/
             ├── application.yml
-            ├── data.sql                 ← Initial data (1 restaurant + 5 tables + 1 customer)
+            ├── data.sql                 
             └── static/

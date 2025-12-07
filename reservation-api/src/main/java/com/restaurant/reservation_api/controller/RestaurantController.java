@@ -1,4 +1,3 @@
-// controller/RestaurantController.java
 package com.restaurant.controller;
 
 import com.restaurant.dto.response.*;
@@ -12,22 +11,20 @@ import java.util.List;
 @RequestMapping("/restaurants")
 @RequiredArgsConstructor
 public class RestaurantController {
-    private final RestaurantService restaurantService;
+    private final RestaurantService service;
 
     @GetMapping
     public List<RestaurantResponse> list() {
-        return restaurantService.getAllRestaurants();
+        return service.list();
     }
 
     @GetMapping("/{id}")
     public RestaurantDetailResponse detail(@PathVariable Long id) {
-        return restaurantService.getRestaurantDetail(id);
+        return service.detail(id);
     }
 
     @GetMapping("/{id}/availability")
-    public List<SlotAvailability> availability(
-            @PathVariable Long id,
-            @RequestParam LocalDate date) {
-        return restaurantService.getAvailability(id, date);
+    public List<SlotAvailability> availability(@PathVariable Long id, @RequestParam LocalDate date) {
+        return service.availability(id, date);
     }
 }

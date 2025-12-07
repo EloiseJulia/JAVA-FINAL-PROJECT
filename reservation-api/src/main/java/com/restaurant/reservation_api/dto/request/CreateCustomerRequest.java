@@ -1,24 +1,15 @@
 package com.restaurant.dto.request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
-/**
- * Request DTO for creating a new customer
- */
 @Data
 public class CreateCustomerRequest {
-
-    @NotBlank(message = "Name is required")
+    @NotBlank
     private String name;
-
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
+    @NotBlank
+    @Email
     private String email;
-
-    @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "Invalid phone number format")
+    @NotBlank
     private String phone;
 }

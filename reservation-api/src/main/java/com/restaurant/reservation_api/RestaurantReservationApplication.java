@@ -1,13 +1,12 @@
-package com.restaurant.reservation_api;
+package com.restaurant;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ReservationApiApplication {
+public class RestaurantReservationApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ReservationApiApplication.class, args);
+		SpringApplication.run(RestaurantReservationApplication.class, args);
 	}
-
 }

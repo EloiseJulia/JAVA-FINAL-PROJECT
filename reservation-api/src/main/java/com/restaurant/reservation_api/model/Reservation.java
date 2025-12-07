@@ -13,14 +13,14 @@ import java.time.LocalDate;
 @Builder
 public class Reservation {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private Long id;
 
     @Column(name = "reservation_date", nullable = false)
     private LocalDate reservationDate;
 
-    @Column(name = "time_slot", nullable = false) // 0=12:00, 1=14:00, ..., 4=20:00
-    private int timeSlot;
+    @Column(name = "time_slot", nullable = false)
+    private int timeSlot; // 0=12:00, 1=14:00, ..., 4=20:00
 
     @Column(name = "guest_count", nullable = false)
     private int guestCount;

@@ -1,4 +1,3 @@
-// controller/CustomerController.java
 package com.restaurant.controller;
 
 import com.restaurant.dto.request.CreateCustomerRequest;
@@ -13,16 +12,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/customers")
 @RequiredArgsConstructor
 public class CustomerController {
-    private final CustomerService customerService;
+    private final CustomerService service;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerResponse create(@Valid @RequestBody CreateCustomerRequest req) {
-        return customerService.createCustomer(req);
+        return service.create(req);
     }
 
     @GetMapping("/{id}")
     public CustomerResponse get(@PathVariable Long id) {
-        return customerService.getCustomer(id);
+        return service.get(id);
     }
 }

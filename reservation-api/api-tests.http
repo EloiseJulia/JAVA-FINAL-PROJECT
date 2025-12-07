@@ -1,14 +1,14 @@
-### 1. Create a new customer
+### 1. Create a customer
 POST http://localhost:8080/api/customers
 Content-Type: application/json
 
 {
-  "name": "John Doe",
-  "email": "john@example.com",
-  "phone": "13800138002"
+  "name": "Alice Smith",
+  "email": "alice@example.com",
+  "phone": "13800138001"
 }
 
-### 2. Get all restaurants (1 restaurant exists by default)
+### 2. List all restaurants (1 exists by default)
 GET http://localhost:8080/api/restaurants
 
 ### 3. Get restaurant details with tables
@@ -17,7 +17,7 @@ GET http://localhost:8080/api/restaurants/1
 ### 4. Check availability for 2025-12-20
 GET http://localhost:8080/api/restaurants/1/availability?date=2025-12-20
 
-### 5. Create a successful reservation (table 3, slot 2 = 16:00-18:00)
+### 5. Create successful reservation (table 3, slot 2 = 16:00-18:00)
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -29,7 +29,7 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 6. Double booking → should return 409 Conflict
+### 6. Double booking → 409 Conflict
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -53,7 +53,7 @@ Content-Type: application/json
   "guestCount": 9
 }
 
-### 8. Book a past date → 400 Bad Request
+### 8. Book past date → 400 Bad Request
 POST http://localhost:8080/api/reservations
 Content-Type: application/json
 
@@ -65,5 +65,5 @@ Content-Type: application/json
   "guestCount": 2
 }
 
-### 9. Cancel the reservation we just made
+### 9. Cancel the reservation
 DELETE http://localhost:8080/api/reservations/1

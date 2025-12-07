@@ -1,4 +1,3 @@
-// service/CustomerService.java
 package com.restaurant.service;
 
 import com.restaurant.dto.request.CreateCustomerRequest;
@@ -12,27 +11,16 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class CustomerService {
-    private final CustomerRepository customerRepository;
+        private final CustomerRepository repo;
 
-    public CustomerResponse createCustomer(CreateCustomerRequest req) {
-        Customer customer = Customer.builder()
-                .name(req.getName())
-                .email(req.getEmail())
-                .phone(req.getPhone())
-                .build();
-        customer = customerRepository.save(customer);
-        return CustomerResponse.builder()
-                .id(customer.getId()).name(customer.getName())
-                .email(customer.getEmail()).phone(customer.getPhone())
-                .build();
-    }
+        public CustomerResponse create(CreateCustomerRequest req) {
+                Customer c = repo.save(Customer.builder()
+                                .name(req.getName()).email(req.getEmail()).phone(req.getPhone()).build());
+                return new CustomerResponse(c.getId(), c.getName(), c.getEmail(), c.getPhone());
+        }
 
-    public CustomerResponse getCustomer(Long id) {
-        Customer c = customerRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("客户不存在"));
-        return CustomerResponse.builder()
-                .id(c.getId()).name(c.getName())
-                .email(c.getEmail()).phone(c.getPhone())
-                .build();
-    }
+        public CustomerResponse get(Long id) {
+                Customer c = repo.findById(id).orElseThrow(() -> new NotFoundException("Customer not found"));
+                return new CustomerResponse(c.getId(), c.getName(), c.getEmail(), c.getPhone());
+        }
 }
