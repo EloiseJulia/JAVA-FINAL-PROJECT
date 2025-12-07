@@ -1,22 +1,22 @@
 # Restaurant Reservation API
 
-## Author
+## :bowtie:  Author
 - **Name:** Katie
 - **Student ID:** 2023905318
 
-## Project Description
+##  :heart: Project Description
 
 This project is a RESTful API service built with Spring Boot 3 for managing restaurant reservations. It addresses the core challenges of a booking system, including managing restaurant layout (tables and capacity), handling customer data, and most importantly, processing reservation requests with strict validation to prevent double-booking and ensure capacity constraints are met.
 
 The application uses an in-memory H2 database for development simplicity and follows standard Clean Architecture principles with a layered structure (Controller, Service, Repository, Model/Entity).
 
-## How to Run
+## :runner:  How to Run
 
-### Prerequisites
+###  :clap: Prerequisites
 - Java 21
 - Maven 3.5.9
 
-### Steps
+###  :point_up: Steps
 1. **Clone the repository**
 ```bash
 git clone git@gitee.com:professor_baptiste/java-final-project.git
@@ -37,13 +37,13 @@ mvn spring-boot:run
 6. ***The API will be accessible ***
 http://localhost:8080
 
-#### H2 console:
+#### :dancer:  H2 console:
 * URL: http://localhost:8080/h2-console
 * JDBC URL: jdbc:h2:mem:restaurantdb
 * User Name: sa
 * Password: (empty)
 
-#### test data
+####  :dolphin: test data
 ```sql
 INSERT INTO RESTAURANTS (id, name, address, open_time, close_time) 
 VALUES (1, 'Chinese barbecue', ' one Times Square', '10:00:00', '22:00:00');
@@ -74,7 +74,7 @@ SELECT * FROM RESTAURANT_TABLES;
 
 
 
-## API Endpoints
+##  :gift_heart: API Endpoints
 
 Below are the primary endpoints implemented in this API.
 
@@ -99,7 +99,7 @@ Below are the primary endpoints implemented in this API.
   "partySize": 4
 }
 
-## Design Decisions
+## :dancers:  Design Decisions
 
 ### 1. Entity Structure & Relationships
 
@@ -125,7 +125,7 @@ Data Transfer Objects (DTOs) are used for both incoming requests and outgoing re
 
 ---
 
-## Challenges & Solutions
+## :heavy_exclamation_mark:  Challenges & Solutions
 
 ### Challenge 1: Implementing precise time-overlap detection.
 
