@@ -155,7 +155,11 @@ public class ReservationService {
             LocalTime startLocalTime = startTime.toLocalTime();
             LocalTime endLocalTime = endTime.toLocalTime();
 
-            if (!hours.isWithinOpeningHours(startLocalTime, endLocalTime)) {
+            // Check if reservation crosses midnight (end time is on a different day)
+            boolean crossesMidnight = endTime.toLocalDate().isAfter(startTime.toLocalDate());
+
+            // If crosses midnight or times are outside opening hours, reject
+            if (crossesMidnight || !hours.isWithinOpeningHours(startLocalTime, endLocalTime)) {
                 throw new ValidationException(
                         "Reservation time is outside restaurant opening hours. " +
                                 "Restaurant is open from " + hours.getOpenTime() + " to " + hours.getCloseTime() +
