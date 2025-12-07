@@ -50,7 +50,6 @@ public class Reservation {
     
     public Reservation() {}
     
-    // Getter 和 Setter 方法
     public Long getId() {
         return id;
     }
