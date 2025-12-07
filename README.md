@@ -1,37 +1,100 @@
-# Restaurant Reservation System API
+# 🍽️ Restaurant Reservation System API
 
-## Student Information
-- **Name**: Marco
-- **Student ID**: 2023903114
-- **Course**: Java Programming (OOP) - Spring Boot
-- **Instructor**: Prof. Baptiste Dupuis
+**A production-ready RESTful API for managing restaurant table reservations**
 
-## Project Overview
-A complete RESTful API for restaurant table reservation management system. This system allows customers to browse restaurants, check table availability, make reservations, and manage their bookings.
+---
 
-## Features
-- **Restaurant Management**: Create and view restaurants with opening hours
-- **Table Management**: Add tables to restaurants with capacity information
-- **Customer Management**: Register and manage customer profiles
-- **Reservation System**: Make, confirm, cancel, and view reservations
-- **Availability Checking**: Real-time table availability based on date and party size
-- **Business Rules Enforcement**: Prevents double-booking, validates capacity, respects opening hours
+## 📋 Student Information
 
-## Business Rules Implemented
-1. ✅ **No Double-booking**: Same table cannot be reserved twice for the same time slot
-2. ✅ **Capacity Validation**: Number of guests must not exceed table capacity
-3. ✅ **Opening Hours**: Reservations only allowed during restaurant operating hours
-4. ✅ **No Past Reservations**: Cannot book for dates/times in the past
-5. ✅ **Status Transitions**: Valid state flow (PENDING → CONFIRMED → COMPLETED/CANCELLED)
-6. ✅ **Advance Booking**: Reservations must be made at least 1 hour in advance, max 30 days
+| Field               | Value                                |
+| ------------------- | ------------------------------------ |
+| **Name**            | Marco                                |
+| **Student ID**      | 2023903114                           |
+| **Course**          | Java Programming (OOP) - Spring Boot |
+| **Instructor**      | Prof. Baptiste Dupuis                |
+| **Submission Date** | December 7, 2025                     |
 
-## Technologies Used
-- **Spring Boot 3.2.0** - Framework
-- **Java 21** - Programming language
-- **Spring Data JPA** - Data persistence
-- **H2 Database** - In-memory database for development
-- **Spring Validation** - Input validation
-- **Maven** - Build tool
+---
+
+## 🎯 Project Overview
+
+This is a **real-world restaurant reservation API** similar to OpenTable, TheFork, or Resy. The system handles:
+
+- 🏪 **Restaurant Management** - Multiple restaurants with operating hours
+- 🪑 **Table Management** - Dynamic table configurations with capacity limits
+- 👥 **Customer Management** - Customer registration and profile management
+- 📅 **Reservation System** - Complete booking lifecycle with status tracking
+- ⚡ **Smart Availability** - Real-time table availability checking
+- 🛡️ **Business Rule Enforcement** - Comprehensive validation logic
+
+### Key Problem Solved
+
+Customers can browse restaurants, check availability, and make reservations without double-booking or violating business constraints. Restaurant owners can manage tables and track bookings efficiently.
+
+---
+
+## ✨ Core Features
+
+### 1. Restaurant Management
+- Create and manage multiple restaurants
+- Set operating hours (opening/closing times)
+- Add detailed descriptions and contact information
+- View all restaurants with their table configurations
+
+### 2. Table Management
+- Add tables with specific capacities
+- Organize tables by restaurant
+- Track table status and availability
+- Support different table sizes for flexible seating
+
+### 3. Customer Management
+- User registration with email validation
+- Customer profile management
+- Reservation history tracking
+- Contact information storage
+
+### 4. Reservation System
+- Create reservations with conflict detection
+- Confirm, complete, or cancel reservations
+- Track reservation status throughout lifecycle
+- Support special requests or notes
+
+### 5. Advanced Availability
+- Check real-time table availability
+- Filter by date, time, and party size
+- Prevent overlapping bookings
+- Respect restaurant operating hours
+
+---
+
+## 🛡️ Business Rules (Strictly Enforced)
+
+| Rule                     | Status | Details                                                           |
+| ------------------------ | ------ | ----------------------------------------------------------------- |
+| **No Double-booking**    | ✅      | Same table cannot be reserved twice for overlapping time slots    |
+| **Capacity Validation**  | ✅      | Number of guests must not exceed table capacity                   |
+| **Opening Hours**        | ✅      | Reservations only during restaurant operating hours (12:00-22:00) |
+| **No Past Reservations** | ✅      | Cannot create reservations for past dates/times                   |
+| **Status Transitions**   | ✅      | PENDING → CONFIRMED → COMPLETED (or CANCELLED at any time)        |
+| **Advance Booking**      | ✅      | Minimum 1 hour advance, maximum 30 days in advance                |
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology            | Version | Purpose                                |
+| --------------------- | ------- | -------------------------------------- |
+| **Spring Boot**       | 3.2.0   | Web framework & application foundation |
+| **Java**              | 21      | Programming language                   |
+| **Spring Data JPA**   | 3.2.0   | ORM & database access layer            |
+| **H2 Database**       | 2.2.x   | In-memory SQL database                 |
+| **Spring Validation** | 3.2.0   | Input validation framework             |
+| **Maven**             | 3.8+    | Build automation                       |
+| **Lombok** (Optional) | 1.18.x  | Code generation for boilerplate        |
+
+---
+
+## 📡 API Endpoints
 
 ## API Endpoints
 
