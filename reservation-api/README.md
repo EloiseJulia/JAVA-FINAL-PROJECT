@@ -96,7 +96,8 @@ mvn spring-boot:run
 
 ```bash
 
-# Turn to another terminal
+# Turn to another terminal 
+# make sure you are in the project directory
 mvn test
 ```
 
