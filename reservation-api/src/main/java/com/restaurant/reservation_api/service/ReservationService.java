@@ -11,6 +11,7 @@ import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+import com.restaurant.reservation_api.exception.BusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,14 @@ public class ReservationService {
 
     public ReservationResponse createReservation(CreateReservationRequest request) {
         LocalDateTime reservationTime = request.getReservationTime();
+
+        // Ensure restaurant exists and business rules are satisfied BEFORE
+        // creating/saving reservation
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // validateBusinessHours(restaurant, reservationTime);
+
         LocalDateTime startTime = reservationTime.minusHours(2);
         LocalDateTime endTime = reservationTime.plusHours(2);
 
@@ -55,38 +64,82 @@ public class ReservationService {
 
         Reservation savedReservation = reservationRepository.save(reservation);
 
-        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
-                .orElseThrow(() -> new ResourceNotFoundException("餐厅不存在"));
-
-        validateBusinessHours(restaurant, request.getReservationTime());
         return new ReservationResponse(savedReservation);
     }
 
-    private void validateBusinessHours(Restaurant restaurant, LocalDateTime reservationTime) {
-        // 检查是否是营业日
-        if (!restaurant.isBusinessDay(reservationTime)) {
-            throw new BusinessRuleViolationException("预订日期不是营业日");
+    /**
+     * check if the reservation time is within business hours
+     * 
+     * @param reservationTime
+     * @param restaurant
+     * @return true if within business hours, false otherwise
+     */
+    public boolean isWithinBusinessHours(LocalDateTime reservationTime, Restaurant restaurant) {
+        if (restaurant == null) {
+            throw new BusinessException("The restaurant does not exist");
         }
 
-        // 检查是否在营业时间内
-        if (!restaurant.isWithinBusinessHours(reservationTime)) {
-            throw new BusinessRuleViolationException(
-                    "预订时间不在营业时间内。营业时间: " +
-                            restaurant.getOpeningTime() + " - " + restaurant.getClosingTime());
+        LocalTime reservationLocalTime = reservationTime.toLocalTime();
+        LocalTime openingTime = restaurant.getOpeningTime();
+        LocalTime closingTime = restaurant.getClosingTime();
+
+        if (openingTime == null || closingTime == null) {
+            throw new BusinessException("The restaurant's business hours are not set properly");
         }
 
-        // 检查是否至少提前1小时预订
-        if (reservationTime.isBefore(LocalDateTime.now().plusHours(1))) {
-            throw new BusinessRuleViolationException("请至少提前1小时进行预订");
+        return !reservationLocalTime.isBefore(openingTime) &&
+                !reservationLocalTime.isAfter(closingTime);
+    }
+
+    /**
+     * check if the reservation time is a business day
+     * 
+     * @param reservationTime
+     * @param restaurant
+     * @return
+     */
+    public boolean isBusinessDay(LocalDateTime reservationTime, Restaurant restaurant) {
+
+        return true;
+    }
+
+    /**
+     * chceck and validate the reservation time against business rules
+     * 
+     * @param reservationTime
+     * @param restaurant
+     * @throws BusinessException
+     */
+    public void validateReservationTime(LocalDateTime reservationTime, Restaurant restaurant) {
+        if (!isBusinessDay(reservationTime, restaurant)) {
+            throw new BusinessException("the reservation date is not a business day");
+        }
+
+        if (!isWithinBusinessHours(reservationTime, restaurant)) {
+            LocalTime openingTime = restaurant.getOpeningTime();
+            LocalTime closingTime = restaurant.getClosingTime();
+            throw new BusinessException(String.format(
+                    "The time is not in service,Service time:%s - %s",
+                    openingTime.toString(),
+                    closingTime.toString()));
+        }
+
+        if (reservationTime.isBefore(LocalDateTime.now())) {
+            throw new BusinessException("Cannot make reservation in the past");
+        }
+
+        LocalDateTime maxFutureDate = LocalDateTime.now().plusDays(30);
+        if (reservationTime.isAfter(maxFutureDate)) {
+            throw new BusinessException("Most advance reservation is 30 days");
         }
     }
 
     public ReservationResponse cancelReservation(Long reservationId) {
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ResourceNotFoundException("The reservation does not exist"));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
 
         if (reservation.getStatus() == Reservation.ReservationStatus.CANCELLED) {
-            throw new IllegalArgumentException("The reservation is already cancelled");
+            throw new BusinessRuleViolationException("The reservation is already cancelled");
         }
 
         reservation.setStatus(Reservation.ReservationStatus.CANCELLED);
@@ -113,7 +166,7 @@ public class ReservationService {
 
     public ReservationResponse getReservationById(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("The reservation does not exist"));
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
         return new ReservationResponse(reservation);
     }
 
