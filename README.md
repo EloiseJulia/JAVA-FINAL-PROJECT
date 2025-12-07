@@ -145,15 +145,20 @@ Or using Maven wrapper:
 
 bash
 ./mvnw clean spring-boot:run
+Access the API:
 
-3. Access the API:
 API Base URL: http://localhost:8080/api
+
 H2 Database Console: http://localhost:8080/h2-console
+
 JDBC URL: jdbc:h2:mem:restaurantdb
+
 Username: sa
+
 Password: (empty)
 
 Testing the API 
+
 Using api-tests.http
 The project includes a comprehensive test file with 32 test scenarios:
 
@@ -276,7 +281,6 @@ CREATE TABLE reservations (
     FOREIGN KEY (customer_id) REFERENCES customers(id)
 );
 ``` 
-markdown
 ## Key Design Decisions
 
 ### 1. Time Slot Approach
