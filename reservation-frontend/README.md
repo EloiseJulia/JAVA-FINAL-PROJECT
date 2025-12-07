@@ -61,17 +61,25 @@ src/
 
 ## Key Features
 
-### Authentication & Security
-- **JWT Handling**: Tokens are securely stored in `localStorage` and automatically attached to outgoing requests via an Axios interceptor.
-- **Navigation Guards**: Protected routes (e.g., Admin Dashboard) redirect unauthorized users to the login page.
+### User Interface & Experience
+-   **LA Restaurant Context**: The application now features a diverse range of restaurants located in Los Angeles, providing a localized experience.
+-   **Interactive Restaurant Filters**: On the main restaurant list page, users can now interact with filter buttons (e.g., "Over 4.5 ★", "Under 30 min", "Price: $") to dynamically filter the displayed restaurants based on mocked data.
+-   **Enriched Restaurant Data**: Restaurant cards display more engaging mock data including dynamic ratings, delivery times, and delivery fees, enhancing the browsing experience.
+-   **Reactive Interfaces**: Utilizes Vue's Composition API for real-time form validation and state updates.
+-   **Dynamic Navbar**: Context-aware navigation that adapts based on user login status and role.
 
-### User Experience
-- **Reactive Interfaces**: Utilizes Vue's Composition API for real-time form validation and state updates.
-- **Dynamic Navbar**: Context-aware navigation that adapts based on user login status and role.
+### Authentication & Security
+-   **JWT Handling**: Tokens are securely stored in `localStorage` and automatically attached to outgoing requests via an Axios interceptor.
+-   **Navigation Guards**: Protected routes (e.g., Admin Dashboard) redirect unauthorized users to the login page.
+
+### Core Functionality
+-   **Restaurant Discovery**: Browse a list of available restaurants.
+-   **Reservation Management**: Users can create, view, and cancel their reservations.
+-   **Review Submission**: Customers can submit reviews for their completed reservations directly from their profile.
 
 ### Admin Dashboard
-- **Data Visualization**: Integrates Chart.js to render interactive bar charts for monthly reservation statistics.
-- **User Management**: Provides controls to view and manage registered customers.
+-   **Data Visualization**: Integrates Chart.js to render interactive bar charts for monthly reservation statistics.
+-   **User Management**: Provides controls to view and manage registered customers.
 
 ## Production Build
 

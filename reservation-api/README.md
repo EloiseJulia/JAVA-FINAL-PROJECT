@@ -46,11 +46,23 @@ The application follows a layered architecture to ensure separation of concerns:
 
 ### Database Initialization
 
-To seed the database with initial restaurants and the admin account, run the provided PowerShell script in a separate terminal while the application is running:
+To seed the database with an initial set of LA-themed restaurants and the default admin account, run the provided PowerShell script in a separate terminal while the Spring Boot application is running:
 
 ```powershell
 .\init_data.ps1
 ```
+
+## Features Implemented
+
+This backend API includes a comprehensive set of features:
+-   **Restaurant Management**: CRUD operations for restaurants and their tables.
+-   **Reservation System**: Supports creating, confirming, completing, and canceling reservations with robust business rule validation (e.g., no double-booking, capacity checks, operating hours).
+-   **Customer Management**: Registration, login, and profile management for customers. Admin can view and delete customers.
+-   **Authentication & Authorization**: Secure JWT-based authentication with role-based access control (Admin/Customer).
+-   **Loyalty Program**: Customers earn loyalty points upon completing reservations.
+-   **Review System**: Allows customers to submit reviews for completed reservations.
+-   **Reporting**: Provides monthly reservation statistics for administrators.
+-   **H2 Database Integration**: File-based H2 database with a TCP server for external access.
 
 ## API Documentation
 
