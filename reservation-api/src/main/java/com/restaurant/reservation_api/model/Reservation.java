@@ -25,6 +25,9 @@ public class Reservation {
     
     @Column(name = "number_of_guests", nullable = false)
     private Integer numberOfGuests;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -42,7 +45,9 @@ public class Reservation {
     @JoinColumn(name = "restaurant_id", nullable = false)
     private Restaurant restaurant;
     
-    public Reservation() {}
+    public Reservation() {
+        this.createdAt = LocalDateTime.now();
+    }
     
     public Reservation(LocalDate date, LocalTime time, Integer numberOfGuests,
                       Customer customer, RestaurantTable table, Restaurant restaurant) {
@@ -52,6 +57,7 @@ public class Reservation {
         this.customer = customer;
         this.table = table;
         this.restaurant = restaurant;
+        this.createdAt = LocalDateTime.now();
     }
     
     public LocalDateTime getDateTime() {
@@ -60,6 +66,10 @@ public class Reservation {
     
     public LocalDateTime getEndDateTime() {
         return getDateTime().plusHours(RESERVATION_DURATION_HOURS);
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
     
     public void cancel() {
@@ -84,6 +94,10 @@ public class Reservation {
             throw new IllegalStateException("Only confirmed reservations can be completed");
         }
         this.status = ReservationStatus.COMPLETED;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
     
     public boolean conflictsWith(Reservation other) {

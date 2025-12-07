@@ -14,7 +14,7 @@ public class RestaurantTable {
     private Long id;
     
     @Column(name = "table_number", nullable = false, length = 10)
-    private String tableNumber;
+    private Integer tableNumber;
     
     @Column(nullable = false)
     private Integer capacity;
@@ -28,7 +28,7 @@ public class RestaurantTable {
     
     public RestaurantTable() {}
     
-    public RestaurantTable(String tableNumber, Integer capacity, Restaurant restaurant) {
+    public RestaurantTable(Integer tableNumber, Integer capacity, Restaurant restaurant) {
         this.tableNumber = tableNumber;
         this.capacity = capacity;
         this.restaurant = restaurant;
@@ -41,8 +41,8 @@ public class RestaurantTable {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     
-    public String getTableNumber() { return tableNumber; }
-    public void setTableNumber(String tableNumber) { this.tableNumber = tableNumber; }
+    public Integer getTableNumber() { return tableNumber; }
+    public void setTableNumber(Integer tableNumber) { this.tableNumber = tableNumber; }
     
     public Integer getCapacity() { return capacity; }
     public void setCapacity(Integer capacity) { this.capacity = capacity; }
