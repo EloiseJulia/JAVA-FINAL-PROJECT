@@ -31,5 +31,4 @@ public class Customer {
     @OneToOne(mappedBy = "customer")
     private User user;
 
-    // getters & setters
 }

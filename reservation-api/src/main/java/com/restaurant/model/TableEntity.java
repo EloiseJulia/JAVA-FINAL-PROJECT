@@ -30,5 +30,4 @@ public class TableEntity {
     @OneToMany(mappedBy = "table", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reservation> reservations = new ArrayList<>();
 
-    // getters & setters
 }

@@ -36,5 +36,4 @@ public class Reservation {
     @NotNull(message = "Reservation status is required")
     private ReservationStatus status = ReservationStatus.PENDING;
 
-    // getters & setters
 }
