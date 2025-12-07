@@ -136,7 +136,8 @@ markdown
    git clone git@gitee.com:professor_baptiste/java-final-project.git
    cd java-final-project
    git checkout 2023903114
-Build and run:
+
+### 2. Build and run:
 
 bash
 mvn clean spring-boot:run
@@ -144,76 +145,51 @@ Or using Maven wrapper:
 
 bash
 ./mvnw clean spring-boot:run
-Access the API:
 
+### 3. Access the API:
 API Base URL: http://localhost:8080/api
-
 H2 Database Console: http://localhost:8080/h2-console
-
 JDBC URL: jdbc:h2:mem:restaurantdb
-
 Username: sa
-
 Password: (empty)
 
-🧪 Testing the API
-Using api-tests.http
+## 🧪 Testing the API
+### Using api-tests.http
 The project includes a comprehensive test file with 32 test scenarios:
 
 Happy Path Tests (1-18): Successful operations
 Create restaurant and tables
-
 Register customers
-
 Make reservations
-
 Check availability
-
 Update and cancel reservations
 
 Error Scenarios (19-28): Business rule violations
 Double-booking attempts
-
 Capacity exceedance
-
 Past date reservations
-
 Outside opening hours
-
 Invalid status transitions
 
 Additional Tests (29-32): Edge cases
 Invalid input formats
-
 Missing required fields
-
 Non-existent resources
-
 Boundary conditions
 
-Run tests using:
-REST Client in VS Code
+### Run tests using:
+VS Code with REST Client extension
+IntelliJ HTTP Client
+Any HTTP client (curl, Postman, etc.)
 
-Postman
-
-curl command line
-
-Any HTTP client
-
-Example Test Scenarios:
-Create restaurant and tables
-
-Register customers
-
-Make reservations
-
-Test double-booking prevention
-
-Test capacity validation
-
-Test past date validation
-
-Test opening hours validation
+### Example Test Scenarios:
+1.Create restaurant and tables
+2.Register customers
+3.Make reservations
+4.Test double-booking prevention
+5.Test capacity validation
+6.Test past date validation
+7.Test opening hours validation
 
 ## Project Structure
 
