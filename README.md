@@ -43,11 +43,12 @@ A RESTful API for managing restaurant reservations built with Spring Boot 3.x. T
 
 | Method | Endpoint | Description | Auth Required |
 |--------|----------|-------------|---------------|
-| GET | /api/tables | Get all tables | No |
 | GET | /api/tables/{id} | Get table by ID | No |
-| POST | /api/tables | Create a table | No |
+| POST | /api/restaurants/{restaurantId}/tables | Create a table for a restaurant | No |
 | PUT | /api/tables/{id} | Update a table | No |
 | DELETE | /api/tables/{id} | Delete a table | No |
+
+**Note:** To get all tables for a restaurant, use `GET /api/restaurants/{id}/tables` (listed under Restaurants section).
 
 ### Reservations
 
@@ -57,7 +58,7 @@ A RESTful API for managing restaurant reservations built with Spring Boot 3.x. T
 | GET | /api/reservations/{id} | Get reservation by ID | Yes |
 | POST | /api/reservations | Create a reservation | Yes |
 | PUT | /api/reservations/{id} | Update a reservation | Yes |
-| DELETE | /api/reservations/{id} | Cancel a reservation | Yes |
+| PUT | /api/reservations/{id}/cancel | Cancel a reservation | Yes |
 | PUT | /api/reservations/{id}/confirm | Confirm a reservation | Yes |
 | PUT | /api/reservations/{id}/complete | Complete a reservation | Yes |
 
@@ -91,7 +92,7 @@ The API uses JWT (JSON Web Token) for authentication. To access protected endpoi
 2. Login via `POST /api/auth/login` to receive a JWT token
 3. Include the token in the `Authorization` header: `Bearer <token>`
 
-Protected endpoints require a valid JWT token in the request header.
+Protected endpoints require a valid JWT token in the request header. All `/api/reservations/**` and `/api/reviews/**` endpoints require authentication.
 
 ## Design Decisions
 
@@ -107,61 +108,121 @@ Restaurant (1) ──── (N) Table (1) ──── (N) Reservation (N) ─�
                                                               (1) ──── (1) Review
 ```
 
-- **Restaurant** has many **Tables**
-- **Table** belongs to one **Restaurant** and can have many **Reservations**
-- **Reservation** belongs to one **Customer** and one **Table**
-- **Customer** has one **User** (for authentication) and can have many **Reservations**
-- **Review** has a one-to-one relationship with **Reservation** (only COMPLETED reservations can be reviewed)
+**Why this structure?**
 
-### Business Rules
+- **Restaurant → Table (One-to-Many):** A restaurant has multiple tables with different capacities, allowing flexible table management per restaurant.
 
-- **No double-booking:** Same table cannot be reserved for overlapping time slots
-- **Capacity validation:** Number of guests must not exceed table capacity
-- **Operating hours:** Reservations only allowed during restaurant opening hours
-- **No past reservations:** Cannot book for dates/times in the past
-- **Status flow:** PENDING → CONFIRMED → COMPLETED (or CANCELLED at any stage)
-- **Review restriction:** Only COMPLETED reservations can have reviews
-- **One review per reservation:** Each reservation can only have one review
+- **Table → Reservation (One-to-Many):** A table can have multiple reservations over time, but only one active reservation per time slot (enforced by business logic).
+
+- **Reservation → Customer (Many-to-One):** A customer can make multiple reservations, enabling reservation history tracking.
+
+- **Customer → User (One-to-One):** Each customer has one user account for authentication. This separation allows customer data management independent of authentication.
+
+- **Reservation → Review (One-to-One):** Each completed reservation can have exactly one review, ensuring data integrity and preventing duplicate reviews.
+
+### Availability Checking
+
+**How it works:**
+
+The `/api/restaurants/{id}/availability` endpoint currently returns all tables for a restaurant on a given date. When creating or updating a reservation, the system checks for conflicts using:
+
+- Custom JPA query `existsConflictingActiveReservation()` that checks for same table, date, and time
+- Only PENDING and CONFIRMED reservations are considered "active" - COMPLETED and CANCELLED reservations don't block new bookings
+- Conflict detection happens at both creation and update time
+
+**Implementation approach:**
+- Database-level query for efficient conflict detection
+- Excludes current reservation when updating (using `excludeId` parameter)
+- Returns boolean for fast conflict checking
+
+**Note:** The availability endpoint currently returns all tables. The repository includes `findAvailableTables()` method that can filter tables based on capacity and exclude tables with active reservations, which can be extended for real-time availability checking in the future.
+
+### Status Flow
+
+**Valid transitions:**
+- `PENDING` → `CONFIRMED` (via confirm endpoint)
+- `CONFIRMED` → `COMPLETED` (via complete endpoint)
+- `PENDING` or `CONFIRMED` → `CANCELLED` (via cancel endpoint)
+
+**Why this flow?**
+- **PENDING:** Initial state when reservation is created
+- **CONFIRMED:** Restaurant has confirmed the reservation
+- **COMPLETED:** Reservation has been fulfilled (can be reviewed)
+- **CANCELLED:** Reservation was cancelled (can happen from PENDING or CONFIRMED)
+
+Invalid transitions throw `ConflictException` with clear error messages. The state machine is implemented explicitly in `applyStatusTransition()` method for maintainability.
 
 ### Architecture
 
-- **Controller Layer:** HTTP request handling, input validation, Swagger documentation
-- **Service Layer:** Business logic implementation, transaction management
-- **Repository Layer:** Data access using Spring Data JPA
-- **DTO Pattern:** Separate request/response objects from entities
-- **Exception Handling:** Global exception handler with proper HTTP status codes
-- **Security:** JWT-based authentication with Spring Security
+**Three-Layer Architecture:**
 
-## Tech Stack
+1. **Controller Layer:** HTTP request handling, input validation, Swagger documentation
+2. **Service Layer:** Business logic implementation, transaction management, business rule validation
+3. **Repository Layer:** Data access using Spring Data JPA, custom queries for complex operations
 
-- Java 21
-- Spring Boot 3.2.0
-- Spring Data JPA
-- Spring Security
-- H2 Database (in-memory)
-- JWT (jjwt 0.12.3)
-- Bean Validation
-- SpringDoc OpenAPI (Swagger)
-- Maven
-- JUnit 5 & Mockito (for testing)
+**Key Design Patterns:**
+- **DTO Pattern:** Request/Response DTOs separate API contract from internal entities
+- **Exception Handling:** Custom exceptions with `GlobalExceptionHandler` for proper HTTP status codes
+- **Constants:** Magic numbers replaced with named constants (e.g., `MIN_TABLE_CAPACITY`, `DEFAULT_RATING`)
 
-## Features
+## Challenges & Solutions
 
-### Core Features
-- Restaurant and table management
-- Reservation management with business rule validation
-- Customer management
-- Availability checking
+### Challenge 1: Preventing Double-Booking
 
-### Bonus Features
-- **JWT Authentication:** User registration, login, and protected endpoints
-- **Review System:** Rating and comment system for completed reservations
-- **Swagger Documentation:** Interactive API documentation
-- **Unit Tests:** Comprehensive test coverage for service layer
+**Problem:** How to efficiently check if a table is already booked at a specific time?
 
-## Testing
+**Solution:**
+- Created custom JPA query `existsConflictingActiveReservation()` that checks for conflicts in a single database query
+- Only considers PENDING and CONFIRMED reservations as "active"
+- Excludes the current reservation when updating (using `excludeId` parameter)
+- **Key Insight:** Using a database-level query is more efficient than fetching all reservations and checking in Java.
 
-API tests are available in `api-tests.http` file. The project includes unit tests for the service layer using JUnit 5 and Mockito.
+### Challenge 2: Status Transition Validation
+
+**Problem:** Ensuring only valid status transitions are allowed (e.g., PENDING → CONFIRMED, not PENDING → COMPLETED).
+
+**Solution:**
+- Implemented `applyStatusTransition()` method with explicit state machine logic
+- Each valid transition is explicitly checked
+- Throws `ConflictException` for invalid transitions
+- **Key Insight:** Explicit state machine is more maintainable than complex conditional logic.
+
+### Challenge 3: Method Length and Code Quality
+
+**Problem:** Initial `updateReservation()` method was too long and violated Clean Code principles.
+
+**Solution:**
+- Extracted `UpdateContext` record to hold update parameters
+- Created separate methods: `extractUpdateContext()`, `validateUpdateRequest()`, `applyUpdates()`
+- Result: All methods now ≤25 lines, following Clean Code principles
+- **Key Insight:** Using Java records for data transfer objects simplifies code and improves readability.
+
+### Challenge 4: Magic Numbers
+
+**Problem:** Hard-coded values scattered throughout code.
+
+**Solution:**
+- Created constants: `MIN_TABLE_CAPACITY = 1`, `DEFAULT_RATING = 0.0`
+- All magic numbers replaced with named constants
+- Improves maintainability and makes code self-documenting
+
+### Challenge 5: JWT Authentication Integration
+
+**Problem:** Integrating JWT authentication with Spring Security while keeping some endpoints public.
+
+**Solution:**
+- Configured `SecurityConfig` with public endpoints (`/api/auth/**`, Swagger, H2 console) and protected endpoints (`/api/reservations/**`, `/api/reviews/**`)
+- Created `JwtAuthenticationFilter` to extract and validate JWT tokens
+- **Key Insight:** Flexible security configuration allows public browsing while protecting sensitive operations.
+
+### Challenge 6: Review System Business Rules
+
+**Problem:** Ensuring reviews can only be created for COMPLETED reservations and only one review per reservation.
+
+**Solution:**
+- Added `validateReservationStatus()` to check reservation is COMPLETED
+- Added `validateReviewNotExists()` to check no review already exists
+- Both validations happen before creating review with clear error messages
 
 ---
 
