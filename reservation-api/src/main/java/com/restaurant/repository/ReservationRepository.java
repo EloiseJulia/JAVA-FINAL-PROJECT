@@ -16,6 +16,16 @@ import java.util.Optional;
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     
+    // JPQL query constants
+    String QUERY_FIND_BY_TABLE_AND_DATE = "SELECT r FROM Reservation r WHERE r.table.id = :tableId AND r.reservationDate = :date";
+    String QUERY_FIND_BY_RESTAURANT_AND_DATE = "SELECT r FROM Reservation r JOIN r.table t WHERE t.restaurant.id = :restaurantId AND r.reservationDate = :date";
+    String QUERY_FIND_CONFLICTING_RESERVATIONS = "SELECT r FROM Reservation r WHERE r.table.id = :tableId AND r.reservationDate = :date AND r.reservationTime < :endTime AND r.reservationTime >= :startTime AND r.status NOT IN (:excludedStatuses)";
+    String QUERY_FIND_BY_DATE_RANGE = "SELECT r FROM Reservation r WHERE r.reservationDate BETWEEN :startDate AND :endDate";
+    String QUERY_FIND_UPCOMING_CUSTOMER_RESERVATIONS = "SELECT r FROM Reservation r WHERE r.customer.id = :customerId AND (r.reservationDate > :today OR (r.reservationDate = :today AND r.reservationTime > :now)) AND r.status IN (:activeStatuses)";
+    String QUERY_FIND_PAST_CUSTOMER_RESERVATIONS = "SELECT r FROM Reservation r WHERE r.customer.id = :customerId AND (r.reservationDate < :today OR (r.reservationDate = :today AND r.reservationTime < :now))";
+    String QUERY_COUNT_BY_RESTAURANT_ID = "SELECT COUNT(r) FROM Reservation r JOIN r.table t WHERE t.restaurant.id = :restaurantId";
+    String QUERY_FIND_DUPLICATE_RESERVATION = "SELECT r FROM Reservation r WHERE r.customer.id = :customerId AND r.table.id = :tableId AND r.reservationDate = :date AND r.reservationTime = :time";
+    
     /**
      * Find reservations by customer ID
      */
@@ -39,7 +49,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     /**
      * Find reservations by table and date
      */
-    @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId AND r.reservationDate = :date")
+    @Query(QUERY_FIND_BY_TABLE_AND_DATE)
     List<Reservation> findByTableAndDate(
             @Param("tableId") Long tableId,
             @Param("date") LocalDate date);
@@ -47,7 +57,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     /**
      * Find reservations by restaurant and date
      */
-    @Query("SELECT r FROM Reservation r JOIN r.table t WHERE t.restaurant.id = :restaurantId AND r.reservationDate = :date")
+    @Query(QUERY_FIND_BY_RESTAURANT_AND_DATE)
     List<Reservation> findByRestaurantAndDate(
             @Param("restaurantId") Long restaurantId,
             @Param("date") LocalDate date);
@@ -56,11 +66,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * Find conflicting reservations for time slot checking
      * This is the core method for preventing double-booking
      */
-    @Query("SELECT r FROM Reservation r WHERE r.table.id = :tableId " +
-           "AND r.reservationDate = :date " +
-           "AND r.reservationTime < :endTime " +
-           "AND r.reservationTime >= :startTime " +
-           "AND r.status NOT IN (:excludedStatuses)")
+    @Query(QUERY_FIND_CONFLICTING_RESERVATIONS)
     List<Reservation> findConflictingReservations(
             @Param("tableId") Long tableId,
             @Param("date") LocalDate date,
@@ -71,7 +77,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     /**
      * Find reservations within a date range
      */
-    @Query("SELECT r FROM Reservation r WHERE r.reservationDate BETWEEN :startDate AND :endDate")
+    @Query(QUERY_FIND_BY_DATE_RANGE)
     List<Reservation> findByDateRange(
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate);
@@ -79,9 +85,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     /**
      * Find upcoming reservations for a customer
      */
-    @Query("SELECT r FROM Reservation r WHERE r.customer.id = :customerId " +
-           "AND (r.reservationDate > :today OR (r.reservationDate = :today AND r.reservationTime > :now)) " +
-           "AND r.status IN (:activeStatuses)")
+    @Query(QUERY_FIND_UPCOMING_CUSTOMER_RESERVATIONS)
     List<Reservation> findUpcomingCustomerReservations(
             @Param("customerId") Long customerId,
             @Param("today") LocalDate today,
@@ -91,8 +95,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     /**
      * Find past reservations for a customer
      */
-    @Query("SELECT r FROM Reservation r WHERE r.customer.id = :customerId " +
-           "AND (r.reservationDate < :today OR (r.reservationDate = :today AND r.reservationTime < :now))")
+    @Query(QUERY_FIND_PAST_CUSTOMER_RESERVATIONS)
     List<Reservation> findPastCustomerReservations(
             @Param("customerId") Long customerId,
             @Param("today") LocalDate today,
@@ -116,17 +119,14 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     /**
      * Count reservations by restaurant
      */
-    @Query("SELECT COUNT(r) FROM Reservation r JOIN r.table t WHERE t.restaurant.id = :restaurantId")
+    @Query(QUERY_COUNT_BY_RESTAURANT_ID)
     long countByRestaurantId(@Param("restaurantId") Long restaurantId);
     
     /**
      * Find duplicate reservations (same customer, table, date, time)
      * Used for additional validation
      */
-    @Query("SELECT r FROM Reservation r WHERE r.customer.id = :customerId " +
-           "AND r.table.id = :tableId " +
-           "AND r.reservationDate = :date " +
-           "AND r.reservationTime = :time")
+    @Query(QUERY_FIND_DUPLICATE_RESERVATION)
     Optional<Reservation> findDuplicateReservation(
             @Param("customerId") Long customerId,
             @Param("tableId") Long tableId,

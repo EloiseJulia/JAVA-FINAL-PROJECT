@@ -12,6 +12,11 @@ import java.util.Optional;
 @Repository
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
     
+    // JPQL query constants
+    String QUERY_FIND_AVAILABLE_TABLES_BY_CAPACITY = "SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId AND t.capacity >= :capacity";
+    String QUERY_FIND_BY_RESTAURANT_ID_AND_CAPACITY_BETWEEN = "SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId AND t.capacity BETWEEN :minCapacity AND :maxCapacity";
+    String QUERY_FIND_LARGEST_TABLE_IN_RESTAURANT = "SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId ORDER BY t.capacity DESC";
+    
     /**
      * Find all tables belonging to a specific restaurant
      */
@@ -31,7 +36,7 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
      * Find available tables by capacity (for a specific restaurant)
      * Available means: tables with enough capacity
      */
-    @Query("SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId AND t.capacity >= :capacity")
+    @Query(QUERY_FIND_AVAILABLE_TABLES_BY_CAPACITY)
     List<RestaurantTable> findAvailableTablesByCapacity(
             @Param("restaurantId") Long restaurantId,
             @Param("capacity") Integer capacity);
@@ -44,7 +49,7 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
     /**
      * Find tables with capacity between min and max
      */
-    @Query("SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId AND t.capacity BETWEEN :minCapacity AND :maxCapacity")
+    @Query(QUERY_FIND_BY_RESTAURANT_ID_AND_CAPACITY_BETWEEN)
     List<RestaurantTable> findByRestaurantIdAndCapacityBetween(
             @Param("restaurantId") Long restaurantId,
             @Param("minCapacity") Integer minCapacity,
@@ -58,7 +63,7 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
     /**
      * Find the largest table in a restaurant
      */
-    @Query("SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId ORDER BY t.capacity DESC")
+    @Query(QUERY_FIND_LARGEST_TABLE_IN_RESTAURANT)
     List<RestaurantTable> findLargestTableInRestaurant(@Param("restaurantId") Long restaurantId);
     
     /**
