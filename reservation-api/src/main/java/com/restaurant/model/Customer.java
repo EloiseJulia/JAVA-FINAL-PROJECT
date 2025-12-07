@@ -28,5 +28,8 @@ public class Customer {
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     private List<Reservation> reservations = new ArrayList<>();
 
+    @OneToOne(mappedBy = "customer")
+    private User user;
+
     // getters & setters
 }
