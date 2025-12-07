@@ -22,14 +22,14 @@ public class CustomerController {
     }
 
     @PostMapping
-    public CustomerResponse create(@Validated @RequestBody CreateCustomerRequest req) {
-        return customerService.create(req);
+    public CustomerResponse create(@Validated @RequestBody CreateCustomerRequest customerRequest) {
+        return customerService.create(customerRequest);
     }
 
     @GetMapping("/{id}")
     public CustomerResponse get(@PathVariable Long id) {
-        Customer c = customerService.findEntity(id);
-        return new CustomerResponse(c.getId(), c.getName(), c.getEmail(), c.getPhone());
+        Customer customer = customerService.findEntity(id);
+        return new CustomerResponse(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhone());
     }
 
     @GetMapping("/{id}/reservations")

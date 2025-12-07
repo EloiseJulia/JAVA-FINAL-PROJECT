@@ -30,7 +30,7 @@ public class RestaurantController {
 
     @GetMapping
     public List<RestaurantResponse> all() {
-        return restaurantService.findAll().stream().map(r -> restaurantService.findDetail(r.getId()))
+        return restaurantService.findAll().stream().map(restaurant -> restaurantService.findDetail(restaurant.getId()))
                 .collect(Collectors.toList());
     }
 
@@ -44,12 +44,14 @@ public class RestaurantController {
             @RequestParam("start") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start) {
         List<TableEntity> tables = tableRepository.findByRestaurantId(id);
         return tables.stream()
-                .filter(t -> reservationRepository.findConflicting(t.getId(), start, start.plusHours(2)).isEmpty())
-                .map(t -> new TableResponse(t.getId(), t.getName(), t.getCapacity())).collect(Collectors.toList());
+                .filter(table -> reservationRepository.findConflicting(table.getId(), start, start.plusHours(2))
+                        .isEmpty())
+                .map(table -> new TableResponse(table.getId(), table.getName(), table.getCapacity()))
+                .collect(Collectors.toList());
     }
 
     @PostMapping
-    public RestaurantResponse create(@RequestBody CreateRestaurantRequest request) {
-        return restaurantService.create(request);
+    public RestaurantResponse create(@RequestBody CreateRestaurantRequest restaurantRequest) {
+        return restaurantService.create(restaurantRequest);
     }
 }

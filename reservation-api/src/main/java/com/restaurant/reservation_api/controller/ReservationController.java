@@ -16,8 +16,8 @@ public class ReservationController {
     }
 
     @PostMapping
-    public ReservationResponse create(@Validated @RequestBody CreateReservationRequest req) {
-        return reservationService.create(req);
+    public ReservationResponse create(@Validated @RequestBody CreateReservationRequest reservationRequest) {
+        return reservationService.create(reservationRequest);
     }
 
     @GetMapping("/{id}")
