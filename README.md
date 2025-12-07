@@ -122,7 +122,7 @@ Customers can browse restaurants, check availability, and make reservations with
 ### Availability Checking
 GET /api/reservations/availability?restaurantId=1&date=2024-12-25&partySize=4
 
-text
+markdown
 
 ## How to Run
 
@@ -136,8 +136,8 @@ text
    git clone git@gitee.com:professor_baptiste/java-final-project.git
    cd java-final-project
    git checkout 2023903114
-markdown
-Build and run:
+
+2. Build and run:
 
 ```bash
 mvn clean spring-boot:run
@@ -145,14 +145,16 @@ Or using Maven wrapper:
 
 bash
 ./mvnw clean spring-boot:run
-Access the API:
 
+3. Access the API:
 API Base URL: http://localhost:8080/api
 H2 Database Console: http://localhost:8080/h2-console
 JDBC URL: jdbc:h2:mem:restaurantdb
 Username: sa
 Password: (empty)
-Testing the API Using api-tests.http
+
+Testing the API 
+Using api-tests.http
 The project includes a comprehensive test file with 32 test scenarios:
 
 Happy Path Tests (1-18): Successful operations
