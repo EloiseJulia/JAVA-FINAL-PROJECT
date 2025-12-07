@@ -53,6 +53,7 @@ public class RestaurantService {
         RestaurantModel restaurant = new RestaurantModel();
         restaurant.setName(request.getName());
         restaurant.setAddress(request.getAddress());
+        restaurant.setPhone(request.getPhone());
         restaurant.setOpenTime(request.getOpenTime());
         restaurant.setCloseTime(request.getCloseTime());
 
@@ -83,6 +84,7 @@ public class RestaurantService {
         response.setId(restaurant.getId());
         response.setName(restaurant.getName());
         response.setAddress(restaurant.getAddress());
+        response.setPhone(restaurant.getPhone());
         response.setOpenTime(restaurant.getOpenTime());
         response.setCloseTime(restaurant.getCloseTime());
 
