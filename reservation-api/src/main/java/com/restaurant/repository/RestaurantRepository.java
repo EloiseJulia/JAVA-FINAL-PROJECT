@@ -10,6 +10,8 @@ import java.util.List;
  */
 public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
 
+    boolean existsByNameAndAddress(String name, String address);
+
     // Find restaurants with names containing the keyword (case-insensitive)
     List<Restaurant> findByNameContainingIgnoreCase(String name);
 

@@ -11,6 +11,9 @@ import java.util.List;
 
 @Entity
 @Data
+@Table(name = "restaurant", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "name", "address" })
+})
 public class Restaurant {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

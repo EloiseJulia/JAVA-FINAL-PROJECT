@@ -22,6 +22,14 @@ public class RestaurantService {
      * Create a new restaurant.
      */
     public Restaurant createRestaurant(Restaurant restaurant) {
+        boolean exists = restaurantRepository.existsByNameAndAddress(
+                restaurant.getName(),
+                restaurant.getAddress());
+
+        if (exists) {
+            throw new IllegalArgumentException("Restaurant already exists with same name and address.");
+        }
+
         return restaurantRepository.save(restaurant);
     }
 
