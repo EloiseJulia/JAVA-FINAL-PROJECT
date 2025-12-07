@@ -32,11 +32,21 @@ public class ReservationController {
         return ResponseEntity.ok(response); // 200 OK
     }
 
-    // ⭐️ 3. 新增：查询单个预订详情 (GET /api/reservations/{id})
+    // 3. 新增：查询单个预订详情 (GET /api/reservations/{id})
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getReservationById(@PathVariable Long id) {
         ReservationResponse response = reservationService.getReservationById(id);
         return ResponseEntity.ok(response); // 200 OK
+    }
+
+    // 4.
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
+        // 调用 Service 层的新方法
+        ReservationResponse response = reservationService.completeReservation(id);
+
+        // 返回 200 OK 和更新后的预订详情
+        return ResponseEntity.ok(response);
     }
 
 }

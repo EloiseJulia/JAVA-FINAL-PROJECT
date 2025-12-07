@@ -9,7 +9,7 @@ import com.restaurant.reservation.entity.Reservation;
 import com.restaurant.reservation.entity.ReservationStatus;
 import com.restaurant.reservation.entity.Restaurant;
 import com.restaurant.reservation.entity.Table;
-import com.restaurant.reservation.exception.ResourceConflictException; // ⭐️ 导入 409 异常
+import com.restaurant.reservation.exception.ResourceConflictException;
 import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.exception.ValidationException;
 import com.restaurant.reservation.repository.CustomerRepository;
@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional; // 确保导入 Optional
 import java.util.stream.Collectors;
 
 @Service
@@ -80,6 +81,23 @@ public class ReservationService {
     }
 
     // -----------------------------------------------------------------
+    // 2.5. 手动完成预订 (COMPLETE - Bonus 3 Prerequisite) ⭐️ 新增方法
+    // -----------------------------------------------------------------
+    @Transactional
+    public ReservationResponse completeReservation(Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with ID: " + reservationId));
+
+        // 验证状态：只有 PENDING 状态可以转换为 COMPLETED
+        validateCompletionStatus(reservation);
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        Reservation completedReservation = reservationRepository.save(reservation);
+
+        return new ReservationResponse(completedReservation);
+    }
+
+    // -----------------------------------------------------------------
     // 3. 高级查询：检查可用性 (READ)
     // -----------------------------------------------------------------
     @Transactional(readOnly = true)
@@ -106,7 +124,7 @@ public class ReservationService {
     }
 
     // -----------------------------------------------------------------
-    // 4. 获取单个预订详情 (READ - By ID) ⭐️ 新增此方法
+    // 4. 获取单个预订详情 (READ - By ID)
     // -----------------------------------------------------------------
     @Transactional(readOnly = true)
     public ReservationResponse getReservationById(Long reservationId) {
@@ -124,14 +142,14 @@ public class ReservationService {
 
     /** 辅助方法 1: 检查所有规则 */
     private void validateReservationRules(ReservationRequest request, Table table) {
-        // 业务规则 D: 检查日期是否在过去 (新增的校验)
+        // 业务规则 D: 检查日期是否在过去 (强制规则 #4)
         validateFutureDate(request.getDate()); // 抛出 ValidationException (400)
 
         // 业务规则 A: 检查桌位容量
         validateCapacity(request.getGuests(), table.getCapacity()); // 抛出 ValidationException (400)
 
         // 业务规则 B: 检查是否重复预订
-        validateDoubleBooking(request, table.getId()); // ⭐️ 修正：抛出 ResourceConflictException (409)
+        validateDoubleBooking(request, table.getId()); // 抛出 ResourceConflictException (409)
 
         // 业务规则 C: 检查营业时间
         validateOperatingHours(request, table.getRestaurant()); // 抛出 ValidationException (400)
@@ -154,21 +172,18 @@ public class ReservationService {
                 ReservationStatus.CANCELLED);
 
         if (isBooked) {
-            // ⭐️ 修正：双重预订是业务冲突，返回 409 Conflict
+            // 双重预订是业务冲突，返回 409 Conflict
             throw new ResourceConflictException("This table is already booked for this time slot.");
         }
     }
 
     /** 辅助方法 4: 验证营业时间 (业务规则 C) */
-    // 在 ReservationService.java 中
     private void validateOperatingHours(ReservationRequest request, Restaurant restaurant) {
         LocalTime reservationTime = request.getTime();
         LocalTime open = restaurant.getOpenTime();
         LocalTime close = restaurant.getCloseTime();
 
         // 校验逻辑：预订时间必须在 [openTime, closeTime) 之间
-        // 即：reservationTime >= open 且 reservationTime < close
-
         if (reservationTime.isBefore(open) || !reservationTime.isBefore(close)) {
             throw new ValidationException(
                     String.format("Reservation time %s is outside restaurant hours (%s to %s).", reservationTime, open,
@@ -179,6 +194,7 @@ public class ReservationService {
     /** 辅助方法 4.5: 验证日期是否在未来 (业务规则 D) */
     private void validateFutureDate(LocalDate date) {
         if (date.isBefore(LocalDate.now())) {
+            // ⭐️ 强制规则 #4 保持开启
             throw new ValidationException("Cannot make a reservation for a past date.");
         }
     }
@@ -188,7 +204,7 @@ public class ReservationService {
         // 重复取消或状态无效的取消，属于业务冲突
         if (reservation.getStatus() == ReservationStatus.COMPLETED ||
                 reservation.getStatus() == ReservationStatus.CANCELLED) {
-            // ⭐️ 修正：重复取消是业务冲突，返回 409 Conflict
+            // 重复取消是业务冲突，返回 409 Conflict
             throw new ResourceConflictException(
                     String.format("Cannot transition from status %s. Reservation is already cancelled or completed.",
                             reservation.getStatus()));
@@ -196,6 +212,24 @@ public class ReservationService {
         // 业务规则：不能取消过去的预订 (属于输入/逻辑校验错误)
         if (reservation.getReservationDate().isBefore(LocalDate.now())) {
             throw new ValidationException("Cannot cancel a reservation that is in the past.");
+        }
+    }
+
+    /** 辅助方法 5.5: 验证完成状态 (业务规则 E.5) ⭐️ 新增方法 */
+    private void validateCompletionStatus(Reservation reservation) {
+        // 只有 PENDING 状态可以转换为 COMPLETED。CANCELLED/COMPLETED 状态不能再次完成。
+        if (reservation.getStatus() == ReservationStatus.CANCELLED ||
+                reservation.getStatus() == ReservationStatus.COMPLETED) {
+
+            // 抛出 409 Conflict，表示状态转换冲突
+            throw new ResourceConflictException(
+                    String.format("Reservation status is already %s and cannot be marked as COMPLETED.",
+                            reservation.getStatus()));
+        }
+
+        // 增强校验：不能手动完成未来的预订（除非预订日期已过）
+        if (reservation.getReservationDate().isAfter(LocalDate.now())) {
+            throw new ValidationException("Cannot manually complete a reservation that is in the future.");
         }
     }
 

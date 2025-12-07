@@ -5,7 +5,7 @@
 
 // 确保在运行时是未来的日期
 @future_date = 2026-12-02 
-// 过去日期
+// 过去日期 (仅用于 3.8 失败测试)
 @past_date = 2024-01-01 
 @time_slot = 19:00:00
 
@@ -227,7 +227,6 @@ GET {{base_url}}/restaurants/1/availability?date={{future_date}}
 GET {{base_url}}/customers/1/reservations
 
 ### 3.12 成功创建第二笔预订 (Reservation 2) - ID 2 (用于 Bonus 3)
-// 使用 {{past_date}} 配合临时注释 @Future 的方式运行
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -235,10 +234,15 @@ Content-Type: application/json
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{past_date}}", 
+    "date": "{{future_date}}",
     "time": "{{time_review_2}}",
     "guests": 3
 }
+
+### 3.13 手动完成预订 2 (Prerequisite for Review) ⭐️ 新增步骤
+// 预订 ID 2 的状态变为 COMPLETED
+// 预期状态码: 200 OK
+PATCH {{base_url}}/reservations/2/complete
 
 
 ### ==============================================
@@ -271,7 +275,7 @@ GET {{base_url}}/customers/999
 ### 6. 点评模块测试 (Review Module) - Bonus 3
 ### ==============================================
 
-// **前提条件：** Reservation 1 (ID 1) 已被取消。Reservation 2 (ID 2) 用于点评。
+// **前提条件：** Reservation 1 (ID 1) 已被取消。Reservation 2 (ID 2) 已被手动完成。
 
 ### 6.1 失败创建点评 (Error Path: Cannot review cancelled)
 // 预订 ID 1 (已取消)
@@ -285,7 +289,7 @@ Content-Type: application/json
 }
 
 ### 6.2 成功创建点评 (Happy Path: Review Reservation 2, Rating 5)
-// 预订 ID 2
+// 预订 ID 2 (状态为 COMPLETED)
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations/2/reviews
 Content-Type: application/json
@@ -323,7 +327,6 @@ Content-Type: application/json
 }
 
 ### 6.6 成功创建第三笔预订 (Reservation 3) - ID 3
-// 使用 {{past_date}} 配合临时注释 @Future 的方式运行
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations
 Content-Type: application/json
@@ -331,13 +334,18 @@ Content-Type: application/json
 {
     "customerId": 1,
     "tableId": 1,
-    "date": "{{past_date}}", 
+    "date": "{{future_date}}",
     "time": "{{time_review_3}}",
     "guests": 2
 }
 
+### 6.6.5 手动完成预订 3 (Prerequisite for Review) ⭐️ 新增步骤
+// 预订 ID 3 的状态变为 COMPLETED
+// 预期状态码: 200 OK
+PATCH {{base_url}}/reservations/3/complete
+
 ### 6.7 创建第二条点评 (Rating 3)
-// 预订 ID 3
+// 预订 ID 3 (状态为 COMPLETED)
 // 预期状态码: 201 Created
 POST {{base_url}}/reservations/3/reviews
 Content-Type: application/json

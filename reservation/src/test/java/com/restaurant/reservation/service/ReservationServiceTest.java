@@ -3,12 +3,19 @@ package com.restaurant.reservation.service;
 import com.restaurant.reservation.dto.ReservationRequest;
 import com.restaurant.reservation.dto.ReservationResponse;
 import com.restaurant.reservation.entity.*;
-import com.restaurant.reservation.exception.ResourceConflictException; // ⭐️ 新增导入：修正单元测试断言
+import com.restaurant.reservation.exception.ResourceConflictException;
 import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.exception.ValidationException;
 import com.restaurant.reservation.repository.CustomerRepository;
 import com.restaurant.reservation.repository.ReservationRepository;
 import com.restaurant.reservation.repository.TableRepository;
+
+import com.restaurant.reservation.entity.Customer;
+import com.restaurant.reservation.entity.Reservation;
+import com.restaurant.reservation.entity.ReservationStatus;
+import com.restaurant.reservation.entity.Restaurant;
+import com.restaurant.reservation.entity.Table;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,7 +42,7 @@ class ReservationServiceTest {
     @Mock
     private TableRepository tableRepository;
 
-    // Mock 修正后的 RestaurantService
+    // Mock RestaurantService
     @Mock
     private RestaurantService restaurantService;
 
@@ -56,7 +63,6 @@ class ReservationServiceTest {
         // 1. 设置餐厅 (营业时间 17:00 - 23:00)
         mockRestaurant = new Restaurant();
         mockRestaurant.setId(1L);
-        // 【修正 1/3】: 修复 shouldReturnCorrectAvailability 错误，设置 Name
         mockRestaurant.setName("Test Restaurant Name");
         mockRestaurant.setOpenTime(LocalTime.of(17, 0));
         mockRestaurant.setCloseTime(LocalTime.of(23, 0));
@@ -97,7 +103,6 @@ class ReservationServiceTest {
         // 创建一个用于返回的 Reservation 实体
         Reservation savedReservation = new Reservation();
         savedReservation.setId(5L);
-        // 修复 NullPointerException，设置关联的实体
         savedReservation.setCustomer(mockCustomer);
         savedReservation.setTable(mockTable);
 
@@ -110,10 +115,6 @@ class ReservationServiceTest {
 
         verify(reservationRepository, times(1)).save(any(Reservation.class));
     }
-
-    // =========================================================================
-    // Test Case 2-4: ... (保持不变) ...
-    // =========================================================================
 
     // Test Case 2: 失败：找不到资源 (ResourceNotFound)
     @Test
@@ -140,7 +141,7 @@ class ReservationServiceTest {
 
     // Test Case 4: 失败：重复预订 (Double Booking)
     @Test
-    void shouldThrowValidationExceptionWhenDoubleBookingOccurs() {
+    void shouldThrowConflictExceptionWhenDoubleBookingOccurs() {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(mockTable));
 
@@ -148,7 +149,6 @@ class ReservationServiceTest {
                 anyLong(), any(LocalDate.class), any(LocalTime.class), any(ReservationStatus.class)))
                 .thenReturn(true);
 
-        // ⭐️ 修正点：API 要求 409，Service 抛出 ResourceConflictException，单元测试同步修改
         assertThrows(ResourceConflictException.class, () -> reservationService.createReservation(validRequest));
 
         verify(reservationRepository, never()).save(any(Reservation.class));
@@ -166,7 +166,6 @@ class ReservationServiceTest {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(mockTable));
 
-        // 【修正 2/3】: 现在 Service 已包含 validateFutureDate，测试应能捕获 ValidationException
         assertThrows(ValidationException.class, () -> reservationService.createReservation(validRequest));
 
         verify(reservationRepository, never()).save(any(Reservation.class));
@@ -186,7 +185,9 @@ class ReservationServiceTest {
         verify(reservationRepository, never()).save(any(Reservation.class));
     }
 
+    // =========================================================================
     // Test Case 7: 成功取消预订 (Cancel Happy Path)
+    // =========================================================================
     @Test
     void shouldCancelReservationSuccessfully() {
         Long reservationId = 1L;
@@ -194,9 +195,8 @@ class ReservationServiceTest {
         existingReservation.setId(reservationId);
         existingReservation.setStatus(ReservationStatus.PENDING);
         existingReservation.setReservationDate(futureDate);
-        // 修复 NullPointerException，设置关联的实体
         existingReservation.setCustomer(mockCustomer);
-        existingReservation.setTable(mockTable); // 【修正 3/3】: 修复第二个 NPE 错误
+        existingReservation.setTable(mockTable);
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(existingReservation));
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -204,6 +204,7 @@ class ReservationServiceTest {
         var response = reservationService.cancelReservation(reservationId);
 
         assertNotNull(response);
+        // ⭐️ 最终修正：删除 .name()，直接比较 Enum 类型
         assertEquals(ReservationStatus.CANCELLED, response.getStatus());
 
         verify(reservationRepository, times(1)).save(argThat(res -> res.getStatus() == ReservationStatus.CANCELLED));
@@ -211,7 +212,7 @@ class ReservationServiceTest {
 
     // Test Case 8: 失败：取消已完成/取消的预订 (Invalid Status Transition)
     @Test
-    void shouldThrowValidationExceptionWhenCancelingCompletedReservation() {
+    void shouldThrowConflictExceptionWhenCancelingCompletedReservation() {
         Long reservationId = 1L;
         Reservation completedReservation = new Reservation();
         completedReservation.setId(reservationId);
@@ -220,7 +221,6 @@ class ReservationServiceTest {
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(completedReservation));
 
-        // ⭐️ 修正点：API 要求 409，Service 抛出 ResourceConflictException，单元测试同步修改
         assertThrows(ResourceConflictException.class, () -> reservationService.cancelReservation(reservationId));
 
         verify(reservationRepository, never()).save(any(Reservation.class));
@@ -274,7 +274,6 @@ class ReservationServiceTest {
         // 3. 验证结果 (Then)
         assertNotNull(response);
         assertEquals(checkDate, response.getDate());
-        // 修复 shouldReturnCorrectAvailability 错误，断言餐厅名称
         assertEquals("Test Restaurant Name", response.getRestaurantName());
 
         // 假设餐厅开放时间是 17:00 到 23:00，间隔 60 分钟，应有 6 个时间段 (17, 18, 19, 20, 21, 22)
@@ -288,5 +287,80 @@ class ReservationServiceTest {
 
         assertEquals(2, slot1900.getAvailableTables(), "At 19:00, 2 tables should be available.");
         assertEquals(3, slot1900.getTotalTables(), "Total tables should be 3.");
+    }
+
+    // =========================================================================
+    // Test Case 10: 成功：完成预订 (Complete Happy Path)
+    // =========================================================================
+    @Test
+    void shouldCompleteReservationSuccessfully() {
+        // 1. Arrange
+        Reservation pendingReservation = new Reservation();
+        pendingReservation.setId(2L);
+        pendingReservation.setStatus(ReservationStatus.PENDING);
+        pendingReservation.setReservationDate(pastDate);
+        pendingReservation.setCustomer(mockCustomer);
+        pendingReservation.setTable(mockTable);
+
+        // 2. Mocking
+        when(reservationRepository.findById(2L)).thenReturn(Optional.of(pendingReservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(pendingReservation);
+
+        // 3. Act
+        ReservationResponse response = reservationService.completeReservation(2L);
+
+        // 4. Assert
+        assertEquals(ReservationStatus.COMPLETED, pendingReservation.getStatus());
+        // ⭐️ 最终修正：删除 .name()，直接比较 Enum 类型
+        assertEquals(ReservationStatus.COMPLETED, response.getStatus());
+        verify(reservationRepository, times(1)).save(any(Reservation.class));
+    }
+
+    // =========================================================================
+    // Test Case 11: 失败：完成已取消的预订 (Complete Conflict)
+    // =========================================================================
+    @Test
+    void shouldThrowConflictExceptionWhenCompletingCancelledReservation() {
+        // 1. Arrange
+        Reservation cancelledReservation = new Reservation();
+        cancelledReservation.setId(1L);
+        cancelledReservation.setStatus(ReservationStatus.CANCELLED);
+        cancelledReservation.setReservationDate(pastDate);
+        cancelledReservation.setCustomer(mockCustomer);
+        cancelledReservation.setTable(mockTable);
+
+        // 2. Mocking
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(cancelledReservation));
+
+        // 3. Act & Assert
+        assertThrows(ResourceConflictException.class, () -> {
+            reservationService.completeReservation(1L);
+        });
+        // 确保 save 方法没有被调用
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    // =========================================================================
+    // Test Case 12: 失败：完成未来的预订 (Complete Validation)
+    // =========================================================================
+    @Test
+    void shouldThrowValidationExceptionWhenCompletingFutureReservation() {
+        // 1. Arrange
+        Reservation futureReservation = new Reservation();
+        futureReservation.setId(3L);
+        futureReservation.setStatus(ReservationStatus.PENDING);
+        futureReservation.setReservationDate(futureDate);
+        futureReservation.setCustomer(mockCustomer);
+        futureReservation.setTable(mockTable);
+
+        // 2. Mocking
+        when(reservationRepository.findById(3L)).thenReturn(Optional.of(futureReservation));
+
+        // 3. Act & Assert
+        assertThrows(ValidationException.class, () -> {
+            reservationService.completeReservation(3L);
+        });
+        // 确保 save 方法没有被调用
+        verify(reservationRepository, never()).save(any(Reservation.class));
     }
 }
