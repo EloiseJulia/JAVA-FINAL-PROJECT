@@ -61,17 +61,11 @@ public class ReservationService {
 
         ReservationStatus current = reservation.getStatus();
 
-        // Disabled for testing: In production, we shouldn't complete future
-        // reservations.
-        // Commented out so we can mark reservations as COMPLETED to test reviews
-        // immediately.
-        /*
-         * if (newStatus == ReservationStatus.COMPLETED) {
-         * if (reservation.getReservationTime().isAfter(LocalDateTime.now())) {
-         * throw new ConflictException("Cannot complete a future reservation");
-         * }
-         * }
-         */
+        if (newStatus == ReservationStatus.COMPLETED) {
+            if (reservation.getReservationTime().isAfter(LocalDateTime.now())) {
+                throw new ConflictException("Cannot complete a future reservation");
+            }
+        }
 
         boolean allowed = switch (current) {
             case PENDING -> newStatus == ReservationStatus.CONFIRMED || newStatus == ReservationStatus.CANCELLED;

@@ -44,27 +44,6 @@ I have implemented **ALL** suggested bonus features and advanced architectural p
 
 -----
 
-## ⚠️ Important Note for Grading / Testing
-
-### Regarding "Future" Reservations & Reviews
-
-In a real production system, a reservation cannot be marked as `COMPLETED` before the actual dining time has passed.
-
-**However, for testing purposes, I have disabled this specific time check.**
-
-**Reason:**
-The API prevents creating reservations in the past (returns `400 Bad Request`). To test the **Review Feature** (which requires a `COMPLETED` status), you would normally have to wait hours for a "future" reservation to expire.
-
-I commented out the validation logic in `ReservationService.java` so you can:
-
-1.  Create a reservation for tomorrow.
-2.  Immediately update status to `COMPLETED`.
-3.  Submit a review right away.
-
-*(The validation code is preserved in comments to demonstrate I understand the correct business logic.)*
-
------
-
 ## 🛠️ Tech Stack
 
   - **Language:** Java 21
@@ -82,11 +61,12 @@ I commented out the validation logic in `ReservationService.java` so you can:
 1.  **Clone the repository**
 
     ```bash
-    git clone [repository-url]
+    git clone -b 2023905932 [https://gitee.com/professor_baptiste/java-final-project.git](https://gitee.com/professor_baptiste/java-final-project.git)
+    cd java-final-project
     ```
 
 2.  **Run the Application**
-
+    Make sure you have JDK 21 and Maven installed.
     ```bash
     mvn spring-boot:run
     ```
@@ -187,7 +167,6 @@ A `GlobalExceptionHandler` manages all exceptions, returning clean JSON errors w
 
 ## 🧪 Testing
 
-The project includes two types of tests:
+The project includes comprehensive unit testing:
 
-1.  **JUnit 5 Unit Tests:** Located in `src/test/java`, covering Service layer logic with Mockito.
-2.  **Automated Integration Script:** A Python script (`test_real_match.py`) is provided to automatically verify the entire system flow, including auth, happy paths, concurrent stress tests, and error scenarios.
+**JUnit 5 Unit Tests:** Located in `src/test/java`, covering Service layer logic with Mockito.

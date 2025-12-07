@@ -13,7 +13,6 @@ public class Reservation {
     private Long id;
 
     @NotNull
-    @Future
     private LocalDateTime reservationTime;
 
     @NotNull

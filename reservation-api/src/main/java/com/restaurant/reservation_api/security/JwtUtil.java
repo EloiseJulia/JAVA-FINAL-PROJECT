@@ -14,9 +14,8 @@ import java.util.Date;
 public class JwtUtil {
 
     private static final long EXPIRATION_MS = 86400000;
-    private static final String DEFAULT_SECRET = "mySecretKeyMustBeAtLeast32CharactersLongForSafety";
 
-    @Value("${jwt.secret:" + DEFAULT_SECRET + "}")
+    @Value("${jwt.secret}")
     private String secret;
 
     private Key key;

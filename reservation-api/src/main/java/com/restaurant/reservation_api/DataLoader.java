@@ -6,27 +6,36 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
 @Component
 public class DataLoader implements CommandLineRunner {
+
     private final RestaurantRepository restaurantRepository;
     private final CustomerRepository customerRepository;
+    private final ReservationRepository reservationRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.admin.password:password123}")
     private String adminPassword;
 
-    public DataLoader(RestaurantRepository r, CustomerRepository c, PasswordEncoder p) {
-        this.restaurantRepository = r;
-        this.customerRepository = c;
-        this.passwordEncoder = p;
+    public DataLoader(RestaurantRepository restaurantRepository,
+            CustomerRepository customerRepository,
+            ReservationRepository reservationRepository,
+            PasswordEncoder passwordEncoder) {
+        this.restaurantRepository = restaurantRepository;
+        this.customerRepository = customerRepository;
+        this.reservationRepository = reservationRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) {
         if (restaurantRepository.count() == 0) {
+
             Restaurant r1 = new Restaurant();
             r1.setName("Italian Bistro");
             r1.setAddress("123 Pasta Lane");
@@ -38,10 +47,12 @@ public class DataLoader implements CommandLineRunner {
             t1.setTableNumber(1);
             t1.setCapacity(2);
             t1.setRestaurant(r1);
+
             RestaurantTable t2 = new RestaurantTable();
             t2.setTableNumber(2);
             t2.setCapacity(4);
             t2.setRestaurant(r1);
+
             r1.setTables(List.of(t1, t2));
             restaurantRepository.save(r1);
 
@@ -53,6 +64,22 @@ public class DataLoader implements CommandLineRunner {
             c1.setPassword(passwordEncoder.encode(adminPassword));
             c1.setRole(UserRole.ROLE_ADMIN.name());
             customerRepository.save(c1);
+
+            Reservation pastCompletedReservation = new Reservation();
+            pastCompletedReservation.setCustomer(c1);
+            pastCompletedReservation.setTable(t1);
+            pastCompletedReservation.setReservationTime(LocalDateTime.now().minusDays(1).withHour(18).withMinute(0));
+            pastCompletedReservation.setGuestCount(2);
+            pastCompletedReservation.setStatus(ReservationStatus.COMPLETED);
+            reservationRepository.save(pastCompletedReservation);
+
+            Reservation pastConfirmedReservation = new Reservation();
+            pastConfirmedReservation.setCustomer(c1);
+            pastConfirmedReservation.setTable(t2);
+            pastConfirmedReservation.setReservationTime(LocalDateTime.now().minusDays(1).withHour(19).withMinute(0));
+            pastConfirmedReservation.setGuestCount(4);
+            pastConfirmedReservation.setStatus(ReservationStatus.CONFIRMED);
+            reservationRepository.save(pastConfirmedReservation);
         }
     }
 }

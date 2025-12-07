@@ -63,10 +63,11 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_Success() {
+        LocalDateTime futureTime = LocalDateTime.now().plusDays(1).withHour(12).withMinute(0);
         CreateReservationRequest request = new CreateReservationRequest(
-                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
+                CUSTOMER_ID, TABLE_ID, futureTime, 2);
 
-        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(tableRepository.findByIdWithLock(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
         when(reservationRepository.findPotentialConflictsForTable(any(), any(), any(), any()))
@@ -81,17 +82,17 @@ class ReservationServiceTest {
         Reservation result = reservationService.createReservation(request);
 
         assertNotNull(result);
-
         assertEquals(ReservationStatus.PENDING, result.getStatus());
         verify(reservationRepository).save(any(Reservation.class));
     }
 
     @Test
     void createReservation_CapacityExceeded_ThrowsValidation() {
+        LocalDateTime futureTime = LocalDateTime.now().plusDays(1).withHour(12).withMinute(0);
         CreateReservationRequest request = new CreateReservationRequest(
-                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 5);
+                CUSTOMER_ID, TABLE_ID, futureTime, 5);
 
-        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(tableRepository.findByIdWithLock(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
         assertThrows(ValidationException.class, () -> {
@@ -103,16 +104,17 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_TimeConflict_ThrowsConflict() {
+        LocalDateTime futureTime = LocalDateTime.now().plusDays(1).withHour(12).withMinute(0);
         CreateReservationRequest request = new CreateReservationRequest(
-                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
+                CUSTOMER_ID, TABLE_ID, futureTime, 2);
 
         Reservation conflictingReservation = new Reservation();
         conflictingReservation.setId(200L);
-        conflictingReservation.setReservationTime(LocalDateTime.of(2026, 1, 1, 13, 0));
+        conflictingReservation.setReservationTime(futureTime.plusMinutes(30));
         conflictingReservation.setTable(table);
         conflictingReservation.setStatus(ReservationStatus.CONFIRMED);
 
-        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(tableRepository.findByIdWithLock(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
         when(reservationRepository.findPotentialConflictsForTable(any(), any(), any(), any()))
@@ -125,10 +127,11 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_OutsideOpeningHours_ThrowsConflict() {
+        LocalDateTime outsideHours = LocalDateTime.now().plusDays(1).withHour(23).withMinute(0);
         CreateReservationRequest request = new CreateReservationRequest(
-                CUSTOMER_ID, TABLE_ID, LocalDateTime.of(2026, 1, 1, 21, 0), 2);
+                CUSTOMER_ID, TABLE_ID, outsideHours, 2);
 
-        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(tableRepository.findByIdWithLock(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
 
         assertThrows(ConflictException.class, () -> {
@@ -138,10 +141,11 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CustomerNotFound_ThrowsNotFound() {
+        LocalDateTime futureTime = LocalDateTime.now().plusDays(1).withHour(12).withMinute(0);
         CreateReservationRequest request = new CreateReservationRequest(
-                999L, TABLE_ID, LocalDateTime.of(2026, 1, 1, 12, 0), 2);
+                999L, TABLE_ID, futureTime, 2);
 
-        when(tableRepository.findById(TABLE_ID)).thenReturn(Optional.of(table));
+        when(tableRepository.findByIdWithLock(TABLE_ID)).thenReturn(Optional.of(table));
         when(customerRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> {
