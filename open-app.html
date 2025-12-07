@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Reservation API - 应用入口</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .status.checking {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status.running {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .links {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .link-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+        }
+        
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .link-card h2 {
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+        
+        .link-card p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+        
+        .link-card .url {
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            background: rgba(255,255,255,0.2);
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+        
+        .info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .info ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info li {
+            padding: 5px 0;
+            color: #666;
+        }
+        
+        .info li:before {
+            content: "✓ ";
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Restaurant Reservation API</h1>
+        <p class="subtitle">餐厅预订系统 - 应用运行入口</p>
+        
+        <div id="status" class="status checking">
+            🔍 正在检查应用状态...
+        </div>
+        
+        <div class="links">
+            <a href="http://localhost:8080/swagger-ui.html" target="_blank" class="link-card">
+                <h2>📚 Swagger UI</h2>
+                <p>可视化API文档和测试界面 - 推荐使用</p>
+                <div class="url">http://localhost:8080/swagger-ui.html</div>
+            </a>
+            
+            <a href="http://localhost:8080/h2-console" target="_blank" class="link-card">
+                <h2>💾 H2 数据库控制台</h2>
+                <p>查看和管理数据库数据</p>
+                <div class="url">http://localhost:8080/h2-console</div>
+            </a>
+            
+            <a href="http://localhost:8080/api/restaurants" target="_blank" class="link-card">
+                <h2>🍴 API 端点</h2>
+                <p>直接访问REST API</p>
+                <div class="url">http://localhost:8080/api/restaurants</div>
+            </a>
+        </div>
+        
+        <div class="info">
+            <h3>📋 使用说明</h3>
+            <ul>
+                <li>确保应用已启动（运行 <code>mvn spring-boot:run</code>）</li>
+                <li>Swagger UI 是最佳测试界面，支持在线测试所有API</li>
+                <li>H2 Console 连接信息：JDBC URL = <code>jdbc:h2:mem:reservationdb</code>, Username = <code>sa</code></li>
+                <li>首次使用需要先注册用户并登录获取JWT token</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // 检查应用是否运行
+        async function checkStatus() {
+            const statusDiv = document.getElementById('status');
+            try {
+                const response = await fetch('http://localhost:8080/api/restaurants', {
+                    method: 'GET',
+                    mode: 'no-cors'
+                });
+                statusDiv.className = 'status running';
+                statusDiv.innerHTML = '✅ 应用正在运行！点击上方链接访问';
+            } catch (error) {
+                // 尝试访问swagger
+                fetch('http://localhost:8080/swagger-ui.html', { mode: 'no-cors' })
+                    .then(() => {
+                        statusDiv.className = 'status running';
+                        statusDiv.innerHTML = '✅ 应用正在运行！点击上方链接访问';
+                    })
+                    .catch(() => {
+                        statusDiv.className = 'status error';
+                        statusDiv.innerHTML = '❌ 应用未运行。请先运行 <code>mvn spring-boot:run</code> 启动应用';
+                    });
+            }
+        }
+        
+        // 页面加载时检查
+        checkStatus();
+        
+        // 每5秒检查一次
+        setInterval(checkStatus, 5000);
+    </script>
+</body>
+</html>
+
