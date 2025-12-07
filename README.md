@@ -22,6 +22,68 @@ Course: Java Programming (OOP) - Spring Boot
 * Build Tool: Maven
 
 ---
+## Project Structure
+
+restaurant-api
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── com
+│   │   │       └── restaurant
+│   │   │           └── restaurant_api
+│   │   │               ├── controller               # API controller (REST Endpoints)
+│   │   │               │   ├── CustomerController.java
+│   │   │               │   ├── ReservationController.java
+│   │   │               │   ├── RestaurantController.java
+│   │   │               │   └── TableController.java
+│   │   │               ├── dto                      # data transfer object
+│   │   │               │   ├── request              # request parameter encapsulation
+│   │   │               │   │   ├── CreateCustomerRequest.java
+│   │   │               │   │   ├── CreateReservationRequest.java
+│   │   │               │   │   ├── CreateRestaurantRequest.java
+│   │   │               │   │   └── CreateTableRequest.java
+│   │   │               │   └── response             # response data encapsulation
+│   │   │               │       ├── CustomerResponse.java
+│   │   │               │       ├── ReservationResponse.java
+│   │   │               │       ├── RestaurantResponse.java
+│   │   │               │       └── TableResponse.java
+│   │   │               ├── exception                # global error deal
+│   │   │               │   ├── BusinessException.java
+│   │   │               │   ├── ConflictException.java
+│   │   │               │   ├── GlobalExceptionHandler.java
+│   │   │               │   └── NotFoundException.java
+│   │   │               ├── model                    # JPA entity (Database Entities)
+│   │   │               │   ├── Customer.java
+│   │   │               │   ├── DiningTable.java
+│   │   │               │   ├── Reservation.java
+│   │   │               │   ├── ReservationStatus.java
+│   │   │               │   └── Restaurant.java
+│   │   │               ├── repository               # (DAO)
+│   │   │               │   ├── CustomerRepository.java
+│   │   │               │   ├── ReservationRepository.java
+│   │   │               │   ├── RestaurantRepository.java
+│   │   │               │   └── TableRepository.java
+│   │   │               ├── service                  # business logic layer
+│   │   │               │   ├── CustomerService.java
+│   │   │               │   ├── ReservationService.java
+│   │   │               │   ├── RestaurantService.java
+│   │   │               │   └── TableService.java
+│   │   │               └── RestaurantApiApplication.java  # start
+│   │   └── resources
+│   │       ├── application.properties       
+│   │       └── data.sql                     # H2 database
+│   └── test                                 
+│       └── java
+│           └── com
+│               └── restaurant
+│                   └── restaurant_api
+│                       └── RestaurantApiApplicationTests.java
+├── api-test.http                            # IntelliJ HTTP Client test script**
+├── RestaurantAPI.postman_collection.json    # Postman test gathering
+├── HELP.md
+├── mvnw
+├── mvnw.cmd
+└── pom.xml                                  # Maven configuration
 
 ## Project Description
 
