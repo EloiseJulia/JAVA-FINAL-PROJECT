@@ -2,8 +2,8 @@
 
 ## 👤 Author
 
-* **Name:** [LEO 周逸朗]  
-* **Student ID:** [2023905934] 
+* **Name:** LEO 周逸朗  
+* **Student ID:** 2023905934 
 *  **Course:** Java Programming (OOP) - Spring Boot
 
 ---
@@ -14,17 +14,32 @@ This is a comprehensive RESTful API for a Restaurant Reservation System built wi
 
 The system allows customers to browse restaurants, register accounts, and make table reservations while enforcing strict business rules (capacity checks, operating hours, and conflict prevention). It also includes a review system for completed reservations.
 
-### Key Features
-* **Restaurant Management:** Manage restaurant details and table configurations.
-* **Customer Management:** User registration and profile retrieval.
-* **Reservation System:** Full booking lifecycle (Create → Pending → Completed/Cancelled).
-* **Business Logic Enforcement:**
-    * ✅ No double-booking (Time slot conflict detection).
-    * ✅ Capacity validation (Guest count ≤ Table capacity).
-    * ✅ Operating hours validation.
-* **Bonus Features:**
-    * ⭐ **Review System:** Customers can rate and review restaurants after completing a reservation.
-    * 🧪 **Unit Tests:** Comprehensive JUnit 5 tests for the Service layer.
+## ✨ Key Features & Highlights
+
+This project implements **all core requirements** and **all 4 bonus objectives**.
+
+### Core Features
+* **🍽️ Restaurant & Table Management:** Full CRUD with cascade operations.
+* **📅 Reservation Lifecycle:** Finite State Machine (PENDING → CONFIRMED → COMPLETED/CANCELLED).
+* **🛡️ Strict Business Rules:**
+    * **No Double-Booking:** Custom JPQL query detection.
+    * **Capacity Validation:** Guests must fit table capacity.
+    * **Opening Hours:** Validation against restaurant schedule.
+* **👤 Customer Portal:** Registration, profile management, and booking history.
+
+### 🌟 Advanced & Bonus Implementation
+* **🔐 Bonus 2: JWT Authentication:** * Stateless security with `BCrypt` password encoding.
+    * Role-Based Access Control (RBAC): Admin-only endpoints protected.
+    * **Security Best Practice:** Configuration separation (sensitive keys in `application.properties` that stored in your local pc).
+* **🧠 Bonus 4: Smart Algorithms:**
+    * **"Best Fit" Table Allocation:** Automatically selects the smallest available table that fits the party size to optimize resource usage.
+    * **Smart Suggestions:** Returns available time slots across the entire day if the requested time is fully booked.
+* **⭐ Bonus 3: Review System:**
+    * Closed-loop system: Only `COMPLETED` reservations can be reviewed.
+    * Prevents duplicate reviews and calculates real-time average ratings.
+* **🧪 Bonus 1: Comprehensive Testing:**
+    * **Integration Tests:** `api-tests.http` covering happy paths, error scenarios, and security flows.
+    * **Unit Tests:** JUnit 5 & Mockito achieving high coverage for Service layer logic (Success & Error cases).
 
 ---
 
@@ -43,9 +58,20 @@ The system allows customers to browse restaurants, register accounts, and make t
 
 1.  **Clone the repository:**
     ```bash
-    git clone [your-repository-url]
-    cd [your-project-folder]
+    git clone https://gitee.com/professor_baptiste/java-final-project.git
+
+    cd java-final-project/reservation_api
     ```
+    *(Note: Make sure you navigate into the `reservation_api` folder where the `pom.xml` is located)*
+
+### ⚠️ Important Configuration Step
+
+**Due to security reasons, the configuration file containing sensitive credentials (passwords) is NOT included directly.** Instead, I have provided an example file named `application.properties.example`.
+
+**Before building the project, you MUST:**
+1.  Navigate to `src/main/resources/`.
+2.  **Rename** `application.properties.example` to `application.properties`.
+3.  **Open** the file and update the database password (and username if necessary) to match your local environment.
 
 2.  **Build the project:**
     ```bash
@@ -64,7 +90,6 @@ The system allows customers to browse restaurants, register accounts, and make t
         * *JDBC URL:* `jdbc:h2:mem:restaurantdb`
         * *User:* `sa`
         * *Password:* (leave empty)
----
 
 ## 🔌 API Endpoints
 
@@ -75,6 +100,7 @@ The system allows customers to browse restaurants, register accounts, and make t
 | `GET` | `/api/restaurants` | Get a list of all restaurants |
 | `POST` | `/api/restaurants` | Create a new restaurant with tables |
 | `GET` | `/api/restaurants/{id}` | Get details of a specific restaurant |
+| `GET` | `/api/restaurants/{id}/availability` | Check available time slots for a specific date |
 
 ### 2. Customers
 
@@ -91,7 +117,8 @@ The system allows customers to browse restaurants, register accounts, and make t
 | `POST` | `/api/reservations` | Create a new reservation (Status: PENDING) |
 | `GET` | `/api/reservations/{id}` | Get reservation details |
 | `DELETE` | `/api/reservations/{id}` | Cancel a reservation |
-| `PUT` | `/api/reservations/{id}/complete` | Mark a reservation as COMPLETED (For testing flows) |
+| `PUT` | `/api/reservations/{id}/confirm` | **Merchant confirms** the reservation (PENDING → CONFIRMED) |
+| `PUT` | `/api/reservations/{id}/complete` | Mark a reservation as COMPLETED (CONFIRMED → COMPLETED) |
 
 ### 4. Reviews (Bonus Feature)
 
@@ -102,25 +129,22 @@ The system allows customers to browse restaurants, register accounts, and make t
 
 ---
 
-## 🏗️ Design Decisions
+## 🏗️ Design Decisions & Architecture
 
-### Architecture
-I followed a strict Layered Architecture (**Controller → Service → Repository**) to ensure Separation of Concerns.
-* **Entities:** Mapped to the database using JPA.
-* **DTOs:** Used `ReservationRequestDTO` and `ReviewRequestDTO` to transfer data safely, preventing direct exposure of internal Entity structures to the API client.
-* **Global Exception Handling:** Implemented `@RestControllerAdvice` to capture `BusinessException` and `ValidationException`, returning clean JSON error responses (400, 404, 409) instead of stack traces.
+### 1. Security & Encapsulation (Clean Code)
+* **Strict DTO Pattern:** I implemented a strictly separated DTO layer (`RequestDTO` and `ResponseDTO`).
+    * **Why:** To prevent **Mass Assignment Vulnerabilities** and avoid exposing sensitive data (like password hashes) or internal database structure in API responses.
+    * **Result:** Entities are never returned directly to the controller.
 
-### Availability Checking Logic
-To prevent **Double Booking**, I implemented a custom JPQL query in `ReservationRepository`.
-* Before creating a reservation, the system checks if there are any existing bookings for the same table at the specific start time.
-* If a conflict is found, a `409 Conflict` exception is thrown immediately.
+### 2. Intelligent Availability Logic
+* Instead of simple slot checking, I implemented a **Best Fit Algorithm**:
+    * The system filters tables by capacity (`>= guests`) and sorts them by capacity (`ASC`).
+    * It then iterates to find the first table without time conflicts.
+    * **Benefit:** This prevents a group of 2 blocking a table of 6, maximizing restaurant revenue.
 
-### Status Flow
-The reservation system follows this state machine:
-1.  **PENDING:** Default state upon creation.
-2.  **CANCELLED:** User cancels the booking (only allowed if currently PENDING).
-3.  **COMPLETED:** Customer fulfilled the reservation (Prerequisite for leaving a Review).
-
+### 3. Resilience & User Experience
+* **Global Exception Handling:** Used `@RestControllerAdvice` to map internal exceptions (`BusinessException`, `OptimisticLockingFailure`) to meaningful HTTP 400/404/409 responses with clear JSON error messages.
+* **Smart Suggestions:** When a booking fails due to capacity, the system proactively scans the day's schedule to suggest alternative times, improving UX.
 ---
 
 ## 🧪 Testing
