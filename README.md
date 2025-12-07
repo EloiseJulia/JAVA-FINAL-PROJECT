@@ -183,13 +183,13 @@ IntelliJ HTTP Client
 Any HTTP client (curl, Postman, etc.)
 
 ### Example Test Scenarios:
-1.Create restaurant and tables
-2.Register customers
-3.Make reservations
-4.Test double-booking prevention
-5.Test capacity validation
-6.Test past date validation
-7.Test opening hours validation
+1. Create restaurant and tables
+2. Register customers
+3. Make reservations
+4. Test double-booking prevention
+5. Test capacity validation
+6. Test past date validation
+7. Test opening hours validation
 
 ## Project Structure
 
