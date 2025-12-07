@@ -79,7 +79,7 @@ public class Reservation {
     }
     
     /**
-     * 确认预订
+     * Confirm reservation
      */
     public void confirm() {
         if (this.status == ReservationStatus.PENDING) {
@@ -89,7 +89,7 @@ public class Reservation {
     }
     
     /**
-     * 取消预订
+     * Cancel reservation
      */
     public void cancel() {
         if (this.status.isCancellable()) {
@@ -99,7 +99,7 @@ public class Reservation {
     }
     
     /**
-     * 完成预订
+     * Complete reservation
      */
     public void complete() {
         if (this.status == ReservationStatus.CONFIRMED) {
@@ -109,7 +109,7 @@ public class Reservation {
     }
     
     /**
-     * 标记为未到场
+     * Mark reservation as no-show
      */
     public void markAsNoShow() {
         if (this.status == ReservationStatus.CONFIRMED) {
@@ -119,28 +119,28 @@ public class Reservation {
     }
     
     /**
-     * 更新时间戳
+     * Update timestamp
      */
     private void updateTimestamp() {
         this.updatedAt = LocalDateTime.now();
     }
     
     /**
-     * 获取预订结束时间
+     * Get reservation end time
      */
     public LocalDateTime getEndTime() {
         return reservationTime.plusHours(RESERVATION_DURATION_HOURS);
     }
     
     /**
-     * 检查预订是否在指定时间范围内
+     * Check if reservation is within specified time range
      */
     public boolean isWithinTimeRange(LocalDateTime start, LocalDateTime end) {
         return !reservationTime.isBefore(start) && !reservationTime.isAfter(end);
     }
     
     /**
-     * 检查是否与另一个预订时间冲突
+     * Check if reservation conflicts with another reservation
      */
     public boolean conflictsWith(Reservation other) {
         LocalDateTime thisEnd = this.getEndTime();

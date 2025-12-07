@@ -51,35 +51,35 @@ public class Table {
     }
     
     /**
-     * 检查餐桌是否可以容纳指定人数
+     * Check if table can accommodate the specified party size
      */
     public boolean canAccommodate(int partySize) {
         return partySize <= capacity && status == TableStatus.AVAILABLE;
     }
     
     /**
-     * 标记餐桌为可用状态
+     * Mark table as available
      */
     public void markAsAvailable() {
         this.status = TableStatus.AVAILABLE;
     }
     
     /**
-     * 标记餐桌为已预订状态
+     * Mark table as reserved
      */
     public void markAsReserved() {
         this.status = TableStatus.RESERVED;
     }
     
     /**
-     * 标记餐桌为占用中状态
+     * Mark table as occupied
      */
     public void markAsOccupied() {
         this.status = TableStatus.OCCUPIED;
     }
     
     /**
-     * 标记餐桌为维护中状态
+     * Mark table as under maintenance
      */
     public void markAsMaintenance() {
         this.status = TableStatus.MAINTENANCE;

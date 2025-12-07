@@ -19,21 +19,21 @@ public enum ReservationStatus {
     }
     
     /**
-     * 检查预订是否处于活跃状态
+     * Check if reservation is in active state
      */
     public boolean isActive() {
         return this == PENDING || this == CONFIRMED;
     }
     
     /**
-     * 检查预订是否可以取消
+     * Check if reservation can be cancelled
      */
     public boolean isCancellable() {
         return this == PENDING || this == CONFIRMED;
     }
     
     /**
-     * 检查预订是否已完成
+     * Check if reservation is completed
      */
     public boolean isCompleted() {
         return this == COMPLETED || this == NO_SHOW;

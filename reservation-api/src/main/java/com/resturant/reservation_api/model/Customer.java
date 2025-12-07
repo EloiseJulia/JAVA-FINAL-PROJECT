@@ -45,7 +45,7 @@ public class Customer {
     }
     
     /**
-     * 获取客户活跃预订数量
+     * Get count of active reservations for this customer
      */
     public long getActiveReservationCount() {
         return reservations.stream()
@@ -54,7 +54,7 @@ public class Customer {
     }
     
     /**
-     * 获取客户已完成预订数量
+     * Get count of completed reservations for this customer
      */
     public long getCompletedReservationCount() {
         return reservations.stream()
@@ -63,7 +63,7 @@ public class Customer {
     }
     
     /**
-     * 添加预订
+     * Add reservation to customer
      */
     public void addReservation(Reservation reservation) {
         reservations.add(reservation);
@@ -71,7 +71,7 @@ public class Customer {
     }
     
     /**
-     * 移除预订
+     * Remove reservation from customer
      */
     public void removeReservation(Reservation reservation) {
         reservations.remove(reservation);

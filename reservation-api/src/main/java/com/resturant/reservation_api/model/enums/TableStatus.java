@@ -18,14 +18,14 @@ public enum TableStatus {
     }
     
     /**
-     * 检查餐桌是否可以预订
+     * Check if table is available for booking
      */
     public boolean isAvailableForBooking() {
         return this == AVAILABLE;
     }
     
     /**
-     * 检查餐桌是否在使用中
+     * Check if table is currently in use
      */
     public boolean isInUse() {
         return this == OCCUPIED || this == RESERVED;

@@ -68,28 +68,28 @@ public class Restaurant {
     }
     
     /**
-     * 检查指定时间是否在营业时间内
+     * Check if the specified time is within operating hours
      */
     public boolean isWithinOperatingHours(LocalTime time) {
         return !time.isBefore(openTime) && !time.isAfter(closeTime);
     }
     
     /**
-     * 检查餐厅是否在指定时间营业
+     * Check if the restaurant is open at the specified date and time
      */
     public boolean isOpenAt(java.time.LocalDateTime dateTime) {
         return isWithinOperatingHours(dateTime.toLocalTime());
     }
     
     /**
-     * 获取营业时长（分钟）
+     * Get operating duration in minutes
      */
     public int getOperatingMinutes() {
         return (int) java.time.Duration.between(openTime, closeTime).toMinutes();
     }
     
     /**
-     * 添加餐桌
+     * Add table to restaurant
      */
     public void addTable(Table table) {
         tables.add(table);
@@ -98,7 +98,7 @@ public class Restaurant {
     }
     
     /**
-     * 移除餐桌
+     * Remove table from restaurant
      */
     public void removeTable(Table table) {
         tables.remove(table);
@@ -107,7 +107,7 @@ public class Restaurant {
     }
     
     /**
-     * 更新餐厅总容量
+     * Update restaurant total capacity based on tables
      */
     public void updateCapacity() {
         this.capacity = tables.stream()
@@ -116,7 +116,7 @@ public class Restaurant {
     }
     
     /**
-     * 获取可用餐桌数量
+     * Get count of available tables
      */
     public long getAvailableTableCount() {
         return tables.stream()
