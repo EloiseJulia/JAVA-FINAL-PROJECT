@@ -15,6 +15,7 @@ import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+import com.restaurant.reservation_api.util.ResponseMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,16 +34,19 @@ public class ReservationService {
     private final CustomerRepository customerRepository;
     private final RestaurantRepository restaurantRepository;
     private final RestaurantTableRepository tableRepository;
+    private final ResponseMapper responseMapper;
     
 
     public ReservationService(ReservationRepository reservationRepository,
                              CustomerRepository customerRepository,
                              RestaurantRepository restaurantRepository,
-                             RestaurantTableRepository tableRepository) {
+                             RestaurantTableRepository tableRepository,
+                             ResponseMapper responseMapper) {
         this.reservationRepository = reservationRepository;
         this.customerRepository = customerRepository;
         this.restaurantRepository = restaurantRepository;
         this.tableRepository = tableRepository;
+        this.responseMapper = responseMapper;
     }
     
 
@@ -50,49 +54,38 @@ public class ReservationService {
         Customer customer = validateCustomerExists(request.getCustomerId());
         Restaurant restaurant = validateRestaurantExists(request.getRestaurantId());
         RestaurantTable table = validateTableExists(request.getTableId());
-
+        
         validateTableBelongsToRestaurant(table, restaurant);
         validateReservationBusinessRules(request, table, restaurant);
         validateNoDoubleBooking(request, table);
-
-        Reservation reservation = new Reservation(
-            request.getDate(),
-            request.getTime(),
-            request.getNumberOfGuests(),
-            customer,
-            table,
-            restaurant
-        );
-  
+        
+        Reservation reservation = createReservationFromRequest(request, customer, table, restaurant);
         Reservation savedReservation = reservationRepository.save(reservation);
-
+        
         return mapToResponse(savedReservation);
     }
-    
+
 
     @Transactional(readOnly = true)
     public ReservationResponse getReservationById(Long id) {
-        Reservation reservation = reservationRepository.findById(id)
-            .orElseThrow(() -> ResourceNotFoundException.forReservation(id));
-        
+        Reservation reservation = findReservationById(id);
         return mapToResponse(reservation);
     }
     
 
     @Transactional(readOnly = true)
     public List<ReservationResponse> getReservationsByCustomerId(Long customerId) {
-        customerRepository.findById(customerId)
-            .orElseThrow(() -> ResourceNotFoundException.forCustomer(customerId));
+        validateCustomerExists(customerId);
+        List<Reservation> reservations = reservationRepository.findByCustomerId(customerId);
         
-        return reservationRepository.findByCustomerId(customerId).stream()
+        return reservations.stream()
             .map(this::mapToResponse)
             .collect(Collectors.toList());
     }
     
 
     public ReservationResponse cancelReservation(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
-            .orElseThrow(() -> ResourceNotFoundException.forReservation(reservationId));
+        Reservation reservation = findReservationById(reservationId);
         
         try {
             reservation.cancel();
@@ -207,20 +200,28 @@ public class ReservationService {
     }
     
 
+    private Reservation createReservationFromRequest(CreateReservationRequest request,
+                                                   Customer customer,
+                                                   RestaurantTable table,
+                                                   Restaurant restaurant) {
+        return new Reservation(
+            request.getDate(),
+            request.getTime(),
+            request.getNumberOfGuests(),
+            customer,
+            table,
+            restaurant
+        );
+    }
+    
+
+    private Reservation findReservationById(Long id) {
+        return reservationRepository.findById(id)
+            .orElseThrow(() -> ResourceNotFoundException.forReservation(id));
+    }
+    
+
     private ReservationResponse mapToResponse(Reservation reservation) {
-        return ReservationResponse.builder()
-            .id(reservation.getId())
-            .date(reservation.getDate())
-            .time(reservation.getTime())
-            .numberOfGuests(reservation.getNumberOfGuests())
-            .status(reservation.getStatus().name())
-            .customerId(reservation.getCustomer().getId())
-            .customerName(reservation.getCustomer().getName())
-            .restaurantId(reservation.getRestaurant().getId())
-            .restaurantName(reservation.getRestaurant().getName())
-            .tableId(reservation.getTable().getId())
-            .tableNumber(reservation.getTable().getTableNumber())
-            .tableCapacity(reservation.getTable().getCapacity())
-            .build();
+        return responseMapper.mapToReservationResponse(reservation);
     }
 }

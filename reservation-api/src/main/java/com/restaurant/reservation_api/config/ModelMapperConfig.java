@@ -9,7 +9,7 @@ import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.time.LocalDateTime;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -41,7 +41,7 @@ public class ModelMapperConfig {
             modelMapper.createTypeMap(Customer.class, CustomerResponse.class);
         
         typeMap.addMapping(
-            source -> source.getReservations().size(), 
+            source -> source.getReservations() != null ? source.getReservations().size() : 0,
             CustomerResponse::setTotalReservations
         );
     }
@@ -61,7 +61,7 @@ public class ModelMapperConfig {
         );
         
         typeMap.addMapping(
-            source -> source.getTables().size(), 
+            source -> source.getTables() != null ? source.getTables().size() : 0, 
             RestaurantResponse::setTotalTables
         );
     }
@@ -73,46 +73,65 @@ public class ModelMapperConfig {
                 mapper.skip(Reservation::setStatus);
                 mapper.skip(Reservation::setCreatedAt);
                 mapper.skip(Reservation::setCustomer);
-                mapper.skip(Reservation::setRestaurantTable);
+                mapper.skip(Reservation::setTable);
+                mapper.skip(Reservation::setRestaurant);
             });
         
         TypeMap<Reservation, ReservationResponse> typeMap = 
             modelMapper.createTypeMap(Reservation.class, ReservationResponse.class);
         
         typeMap.addMapping(
-            source -> source.getCustomer().getName(), 
+            source -> source.getCustomer() != null ? source.getCustomer().getName() : null,
             ReservationResponse::setCustomerName
         );
         
         typeMap.addMapping(
-            source -> source.getRestaurantTable().getTableNumber(), 
+            source -> source.getTable() != null ? 
+                source.getTable().getTableNumber() != null ? 
+                    String.valueOf(source.getTable().getTableNumber()) : null : null, 
             ReservationResponse::setTableNumber
         );
         
         typeMap.addMapping(
-            source -> source.getRestaurantTable().getCapacity(), 
+            source -> source.getTable() != null ? source.getTable().getCapacity() : null, 
             ReservationResponse::setTableCapacity
         );
         
         typeMap.addMapping(
-            source -> source.getRestaurantTable().getRestaurant().getName(), 
+            source -> source.getTable() != null ? source.getTable().getId() : null, 
+            ReservationResponse::setTableId
+        );
+
+        typeMap.addMapping(
+            source -> source.getRestaurant() != null ? source.getRestaurant().getName() : null,
             ReservationResponse::setRestaurantName
         );
         
         typeMap.addMapping(
-            source -> source.getStatus().name(), 
+            source -> source.getRestaurant() != null ? source.getRestaurant().getId() : null, 
+            ReservationResponse::setRestaurantId
+        );
+
+        typeMap.addMapping(
+            source -> source.getStatus() != null ? source.getStatus().name() : null, 
             ReservationResponse::setStatus
         );
     }
     
     private void configureTableMapping(ModelMapper modelMapper) {
-        TypeMap<RestaurantTable, TableResponse> typeMap = 
-            modelMapper.createTypeMap(RestaurantTable.class, TableResponse.class);
-        
-        typeMap.addMapping(
-            source -> source.getRestaurant().getName(), 
-            TableResponse::setRestaurantName
-        );
+        try {
+            Class.forName("com.restaurant.reservation_api.dto.response.TableResponse");
+
+            TypeMap<RestaurantTable, TableResponse> typeMap = 
+                modelMapper.createTypeMap(RestaurantTable.class, TableResponse.class);
+            
+            typeMap.addMapping(
+                source -> source.getRestaurant() != null ? source.getRestaurant().getName() : null, 
+                TableResponse::setRestaurantName
+            );
+        } catch (ClassNotFoundException e) {
+            System.err.println("Warning: TableResponse class not found. Skipping table mapping configuration.");
+        }
     }
     
     private String formatTime(LocalTime time) {

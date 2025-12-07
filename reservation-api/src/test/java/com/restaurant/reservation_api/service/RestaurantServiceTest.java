@@ -274,7 +274,7 @@ class RestaurantServiceTest {
         
         // Assert
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getTableNumber()).isEqualTo("T-102");
+        assertThat(result.get(0).getTableNumber()).isEqualTo(102);
         
         verify(restaurantRepository).findById(1L);
         verify(tableRepository).findAvailableTablesByRestaurantIdAndGuests(1L, 4);
