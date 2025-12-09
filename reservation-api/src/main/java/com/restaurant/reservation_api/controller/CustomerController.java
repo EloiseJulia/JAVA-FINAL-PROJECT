@@ -7,7 +7,6 @@ import com.restaurant.reservation_api.service.CustomerService;
 import com.restaurant.reservation_api.service.ReservationService;
 import java.util.List;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
@@ -15,11 +14,15 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/customers")
-@RequiredArgsConstructor
 public class CustomerController {
 
     private final CustomerService customerService;
     private final ReservationService reservationService;
+
+    public CustomerController(CustomerService customerService, ReservationService reservationService) {
+        this.customerService = customerService;
+        this.reservationService = reservationService;
+    }
 
     @PostMapping
     public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CustomerRequest request) {

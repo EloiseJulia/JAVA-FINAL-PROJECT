@@ -13,7 +13,6 @@ import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,12 +27,18 @@ import static com.restaurant.reservation_api.model.ReservationStatus.CONFIRMED;
 import static com.restaurant.reservation_api.model.ReservationStatus.PENDING;
 
 @Service
-@RequiredArgsConstructor
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
     private final CustomerRepository customerRepository;
+
+    public ReservationService(ReservationRepository reservationRepository, RestaurantTableRepository tableRepository,
+            CustomerRepository customerRepository) {
+        this.reservationRepository = reservationRepository;
+        this.tableRepository = tableRepository;
+        this.customerRepository = customerRepository;
+    }
 
     // 常量：预订默认时长（2小时）
     private static final int RESERVATION_DURATION_HOURS = 2;

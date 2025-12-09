@@ -9,7 +9,6 @@ import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.model.ReservationStatus;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +19,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
+
+    public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository) {
+        this.restaurantRepository = restaurantRepository;
+        this.reservationRepository = reservationRepository;
+    }
 
     public Restaurant getRestaurantById(Long id) {
         return restaurantRepository.findById(id)
