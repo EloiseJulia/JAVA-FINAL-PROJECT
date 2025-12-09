@@ -10,9 +10,12 @@ import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.ReservationStatus;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.model.RoleName;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+import com.restaurant.reservation_api.security.SecurityUtils;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,12 +37,14 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
     private final CustomerRepository customerRepository;
+    private final SecurityUtils securityUtils;
 
     public ReservationService(ReservationRepository reservationRepository, RestaurantTableRepository tableRepository,
-            CustomerRepository customerRepository) {
+            CustomerRepository customerRepository, SecurityUtils securityUtils) {
         this.reservationRepository = reservationRepository;
         this.tableRepository = tableRepository;
         this.customerRepository = customerRepository;
+        this.securityUtils = securityUtils;
     }
 
     // 常量：预订默认时长（2小时）
@@ -50,6 +55,8 @@ public class ReservationService {
         Customer customer = customerRepository.findById(request.getCustomerId())
                 .orElseThrow(
                         () -> new ResourceNotFoundException("Customer not found with id: " + request.getCustomerId()));
+
+        ensureCustomerOwnership(customer.getId());
 
         RestaurantTable table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new ResourceNotFoundException("Table not found with id: " + request.getTableId()));
@@ -71,6 +78,7 @@ public class ReservationService {
     @Transactional(readOnly = true)
     public ReservationResponse getReservationDetails(Long id) {
         Reservation reservation = getReservationById(id);
+        ensureCustomerOwnership(reservation.getCustomer().getId());
         return mapEntityToResponse(reservation);
     }
 
@@ -78,6 +86,7 @@ public class ReservationService {
     public ReservationResponse cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
 
+        ensureCustomerOwnership(reservation.getCustomer().getId());
         validateCancellationStatus(reservation);
 
         reservation.setStatus(CANCELLED);
@@ -124,6 +133,7 @@ public class ReservationService {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found with id: " + customerId);
         }
+        ensureCustomerOwnership(customerId);
         return reservationRepository.findByCustomerId(customerId).stream()
                 .map(this::mapEntityToResponse)
                 .collect(Collectors.toList());
@@ -188,6 +198,17 @@ public class ReservationService {
         if (status != PENDING && status != CONFIRMED) {
             throw new ConflictException(
                     "Only PENDING or CONFIRMED reservations can be cancelled. Current status: " + status);
+        }
+    }
+
+    private void ensureCustomerOwnership(Long customerId) {
+        if (securityUtils.hasRole(RoleName.ADMIN)) {
+            return;
+        }
+        Long currentCustomerId = securityUtils.getCurrentCustomerId()
+                .orElseThrow(() -> new AccessDeniedException("Current user is not linked to a customer profile."));
+        if (!customerId.equals(currentCustomerId)) {
+            throw new AccessDeniedException("You can only access your own reservations.");
         }
     }
 

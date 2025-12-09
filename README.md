@@ -15,33 +15,43 @@ A professional RESTful API built with Spring Boot for managing restaurant tables
 ### Prerequisites
 - Java 21 (JDK)
 - Maven 3.x
+- PostgreSQL 16 (本地或容器，默认连接 `jdbc:postgresql://localhost:5432/dumplinghouse`)
 
 ### Steps
 
-1. **Clone the repository:**
+1. **启动数据库（示例：Docker）**
    ```bash
-   git clone https://gitee.com/professor_baptiste/java-final-project/blob/2023900902/ressources/grade.md
-   git checkout 202390090
-   cd reservation-api
+   docker run --name pg-dumpling \
+     -e POSTGRES_PASSWORD=postgres \
+     -e POSTGRES_USER=postgres \
+     -e POSTGRES_DB=dumplinghouse \
+     -p 5432:5432 -d postgres:16
    ```
 
-2. **Build and Run:**
+2. **启动后端**
    ```bash
+   cd reservation-api
    mvn spring-boot:run
    ```
 
-3. **Access the API:**
-   - **Base URL:** `http://localhost:8080/api`
-   - **H2 Database Console:** `http://localhost:8080/h2-console`
-     - JDBC URL: `jdbc:h2:mem:restaurantdb`
-     - User: `sa`
-     - Password: (empty)
+3. **访问 API**
+   - Base URL: `http://localhost:8080/api`
+   - 生产/开发数据源配置：`src/main/resources/application.properties`（Flyway 负责建表与校验）
+   - 测试使用 H2 + Flyway：`src/test/resources/application.properties`
 
 ---
 
 ## 🔌 API Endpoints
 
-### 1. Restaurants
+### 0. Auth
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/auth/register` | 用户注册（同时创建 Customer，返回 JWT） |
+| `POST` | `/api/auth/login` | 登录获取 access/refresh token |
+| `POST` | `/api/auth/refresh` | 使用 refresh token 换新 access token |
+
+### 1. Restaurants (公开)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -53,17 +63,20 @@ A professional RESTful API built with Spring Boot for managing restaurant tables
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/api/customers` | Register a new customer |
-| `GET` | `/api/customers/{id}` | Get customer profile details |
-| `GET` | `/api/customers/{id}/reservations` | View customer's reservation history |
+| `POST` | `/api/customers` | Admin 创建客户 |
+| `GET` | `/api/customers/{id}` | Admin 或本人查看客户信息 |
+| `GET` | `/api/customers/{id}/reservations` | Admin 或本人查看历史 |
 
 ### 3. Reservations
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/api/reservations` | Create a new reservation (with validation) |
-| `GET` | `/api/reservations/{id}` | Get reservation details |
-| `POST` | `/api/reservations/{id}/cancel` | Cancel a PENDING or CONFIRMED reservation |
+| `POST` | `/api/reservations` | Authenticated USER/ADMIN 创建预订（按权限校验 owner） |
+| `GET` | `/api/reservations/{id}` | Authenticated 查看详情（本人或 Admin） |
+| `POST` | `/api/reservations/{id}/cancel` | Authenticated 取消本人预订；Admin 也可取消 |
+| `POST` | `/api/reservations/{id}/confirm` | Admin 确认 |
+| `POST` | `/api/reservations/{id}/complete` | Admin 标记完成 |
+| `POST` | `/api/reservations/{id}/no-show` | Admin 标记未到店 |
 
 ---
 
@@ -111,16 +124,13 @@ To prevent **Double-Booking**, I implemented a custom algorithm in `ReservationS
 **Problem:** Checking if a restaurant has space requires checking every single table against all reservations.  
 **Solution:** I utilized a JPA custom query to fetch table reservations and then used Java Streams to filter and sort tables by capacity, setting an `available` boolean flag for the frontend.
 
-### Challenge 3: H2 Database Initialization
-**Problem:** The `data.sql` script was running before Hibernate created the tables, causing startup errors.  
-**Solution:** I configured `spring.jpa.defer-datasource-initialization=true` in `application.properties` to ensure tables exist before data insertion.
+### Challenge 3: Flyway + 多环境
+**Problem:** 同时支持 Postgres（生产）与 H2（测试）时，Schema 一致性容易偏离。  
+**Solution:** 使用 Flyway 统一管理迁移（V1..V4），`ddl-auto=validate` 强制校验；测试环境同样运行迁移。
 
 ---
 
 ## 🧪 Testing
 
-The project includes an `api-tests.http` file covering:
-- ✅ **Happy Paths:** Successful booking, registration, and cancellation.
-- ❌ **Error Scenarios:** Double booking (409), Capacity exceeded (400), Past dates (400).
-
-To run tests, use the REST Client extension in VS Code.
+- `mvn test`：H2 + Flyway + JUnit/Mockito/MockMvc 覆盖服务层与 JWT 鉴权流程。
+- `api-tests.http`：包含注册/登录/刷新、预订创建、冲突、越界等场景的手动验证脚本。

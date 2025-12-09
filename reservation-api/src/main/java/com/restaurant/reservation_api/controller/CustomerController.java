@@ -10,6 +10,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,18 +26,21 @@ public class CustomerController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CustomerRequest request) {
         CustomerResponse response = customerService.registerCustomer(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or #id == principal.customerId")
     public ResponseEntity<CustomerResponse> getCustomerProfile(@PathVariable Long id) {
         CustomerResponse response = customerService.getCustomerProfile(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}/reservations")
+    @PreAuthorize("hasRole('ADMIN') or #id == principal.customerId")
     public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long id) {
         List<ReservationResponse> responses = reservationService.getCustomerReservationHistory(id);
         return ResponseEntity.ok(responses);

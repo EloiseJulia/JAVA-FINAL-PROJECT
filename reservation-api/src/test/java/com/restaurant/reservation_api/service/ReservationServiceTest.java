@@ -8,9 +8,11 @@ import com.restaurant.reservation_api.model.Reservation;
 import com.restaurant.reservation_api.model.ReservationStatus;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
+import com.restaurant.reservation_api.model.RoleName;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
+import com.restaurant.reservation_api.security.SecurityUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +29,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,6 +44,9 @@ class ReservationServiceTest {
     @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
+    private SecurityUtils securityUtils;
+
     @InjectMocks
     private ReservationService reservationService;
 
@@ -49,6 +55,8 @@ class ReservationServiceTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(securityUtils.hasRole(RoleName.ADMIN)).thenReturn(true);
+
         customer = new Customer();
         customer.setId(1L);
         customer.setFirstName("Test");
@@ -132,6 +140,8 @@ class ReservationServiceTest {
     void cancelReservation_whenStatusCompleted_shouldThrowConflict() {
         Reservation reservation = new Reservation();
         reservation.setStatus(ReservationStatus.COMPLETED);
+        reservation.setCustomer(customer);
+        reservation.setTable(table);
 
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
 

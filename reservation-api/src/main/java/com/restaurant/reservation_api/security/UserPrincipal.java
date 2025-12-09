@@ -1,0 +1,89 @@
+package com.restaurant.reservation_api.security;
+
+import com.restaurant.reservation_api.model.Role;
+import com.restaurant.reservation_api.model.RoleName;
+import com.restaurant.reservation_api.model.UserAccount;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+public class UserPrincipal implements UserDetails {
+
+    private final Long id;
+    private final String email;
+    private final String password;
+    private final Set<RoleName> roles;
+    private final Long customerId;
+
+    private UserPrincipal(Long id, String email, String password, Set<RoleName> roles, Long customerId) {
+        this.id = id;
+        this.email = email;
+        this.password = password;
+        this.roles = roles;
+        this.customerId = customerId;
+    }
+
+    public static UserPrincipal fromUser(UserAccount user) {
+        Set<RoleName> roleNames = user.getRoles().stream()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
+        Long linkedCustomerId = Optional.ofNullable(user.getCustomer())
+                .map(customer -> customer.getId())
+                .orElse(null);
+        return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword(), roleNames, linkedCustomerId);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public Set<RoleName> getRoles() {
+        return roles;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
+                .toList();
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
+    }
+}
+
