@@ -11,10 +11,10 @@ import java.util.List;
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-    List<Reservation> findByTableIdAndDateAndStatusNot(Long tableId, LocalDate date, ReservationStatus status);
+    List<Reservation> findByTableIdAndDateAndStatusIn(Long tableId, LocalDate date, List<ReservationStatus> statuses);
 
     List<Reservation> findByCustomerId(Long customerId);
 
-    List<Reservation> findByTable_Restaurant_IdAndDateAndStatusNot(Long restaurantId, LocalDate date,
-            ReservationStatus status);
+    List<Reservation> findByTable_Restaurant_IdAndDateAndStatusIn(Long restaurantId, LocalDate date,
+            List<ReservationStatus> statuses);
 }

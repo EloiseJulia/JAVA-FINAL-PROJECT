@@ -68,8 +68,9 @@ public class RestaurantService {
 
         response.setCapacity(table.getCapacity());
 
+        List<ReservationStatus> activeStatuses = List.of(ReservationStatus.PENDING, ReservationStatus.CONFIRMED);
         List<Reservation> tableReservations = reservationRepository
-                .findByTableIdAndDateAndStatusNot(table.getId(), date, ReservationStatus.CANCELLED);
+                .findByTableIdAndDateAndStatusIn(table.getId(), date, activeStatuses);
 
         boolean isConflicting = isTableConflicting(tableReservations, requestedStartTime, requestedEndTime);
 

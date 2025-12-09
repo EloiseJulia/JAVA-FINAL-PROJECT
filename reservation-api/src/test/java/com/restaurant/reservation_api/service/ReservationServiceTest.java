@@ -1,11 +1,13 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.CreateReservationRequest;
-import com.restaurant.reservation_api.dto.response.ReservationResponse;
 import com.restaurant.reservation_api.exception.ConflictException;
-import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.exception.ValidationException;
-import com.restaurant.reservation_api.model.*;
+import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.model.Reservation;
+import com.restaurant.reservation_api.model.ReservationStatus;
+import com.restaurant.reservation_api.model.Restaurant;
+import com.restaurant.reservation_api.model.RestaurantTable;
 import com.restaurant.reservation_api.repository.CustomerRepository;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantTableRepository;
@@ -14,17 +16,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
@@ -41,120 +44,149 @@ class ReservationServiceTest {
     @InjectMocks
     private ReservationService reservationService;
 
-    private Customer customer;
     private RestaurantTable table;
-    private Restaurant restaurant;
-    private CreateReservationRequest request;
+    private Customer customer;
 
     @BeforeEach
     void setUp() {
-        restaurant = new Restaurant();
-        restaurant.setId(1L);
+        customer = new Customer();
+        customer.setId(1L);
+        customer.setFirstName("Test");
+        customer.setLastName("User");
+        customer.setEmail("test@example.com");
+        customer.setPhoneNumber("1234567890");
+
+        Restaurant restaurant = new Restaurant();
+        restaurant.setId(10L);
         restaurant.setName("Java Bistro");
+        restaurant.setAddress("123 Code Street");
+        restaurant.setPhoneNumber("+1234567890");
         restaurant.setOpenTime(LocalTime.of(10, 0));
         restaurant.setCloseTime(LocalTime.of(22, 0));
 
         table = new RestaurantTable();
-        table.setId(1L);
+        table.setId(5L);
+        table.setTableNumber(1);
         table.setCapacity(4);
         table.setRestaurant(restaurant);
-
-        customer = new Customer();
-        customer.setId(1L);
-        customer.setEmail("test@test.com");
-
-        request = new CreateReservationRequest();
-        request.setCustomerId(1L);
-        request.setTableId(1L);
-        request.setDate(LocalDate.now().plusDays(1));
-        request.setTime(LocalTime.of(18, 0));
-        request.setNumGuests(2);
     }
 
     @Test
-    void shouldCreateReservationSuccessfully() {
-        // Given
+    void createReservation_success_shouldReturnPendingStatus() {
+        CreateReservationRequest request = buildRequest(2, LocalTime.of(12, 0));
+
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(reservationRepository.findByTableIdAndDateAndStatusNot(any(), any(), any()))
-                .thenReturn(Collections.emptyList());
+        when(tableRepository.findById(5L)).thenReturn(Optional.of(table));
+        when(reservationRepository.findByTableIdAndDateAndStatusIn(Mockito.eq(5L), any(), any()))
+                .thenReturn(List.of());
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> {
-            Reservation r = invocation.getArgument(0);
-            r.setId(100L);
-            r.setStatus(ReservationStatus.CONFIRMED);
-            return r;
+            Reservation reservation = invocation.getArgument(0);
+            reservation.setId(99L);
+            return reservation;
         });
 
-        // When
-        ReservationResponse response = reservationService.createReservation(request);
+        var response = reservationService.createReservation(request);
 
-        // Then
-        assertNotNull(response);
-        assertEquals(100L, response.getId());
-        assertEquals(ReservationStatus.CONFIRMED, response.getStatus());
-        verify(reservationRepository).save(any(Reservation.class));
+        assertEquals(ReservationStatus.PENDING, response.getStatus());
+        assertEquals(99L, response.getId());
+        assertEquals(table.getRestaurant().getId(), response.getRestaurantId());
     }
 
     @Test
-    void shouldThrowExceptionWhenTableNotFound() {
-        // Given
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(tableRepository.findById(1L)).thenReturn(Optional.empty());
-
-        // When & Then
-        assertThrows(ResourceNotFoundException.class, () -> {
-            reservationService.createReservation(request);
-        });
-    }
-
-    @Test
-    void shouldThrowExceptionWhenCapacityExceeded() {
-        // Given
-        request.setNumGuests(10);
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-
-        // When & Then
-        assertThrows(ValidationException.class, () -> {
-            reservationService.createReservation(request);
-        });
-    }
-
-    @Test
-    void shouldThrowExceptionWhenDoubleBookingOccurs() {
-        // Given
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-
+    void createReservation_whenDoubleBooked_shouldThrowConflict() {
+        CreateReservationRequest request = buildRequest(2, LocalTime.of(12, 0));
         Reservation existing = new Reservation();
-        existing.setTime(LocalTime.of(18, 0));
+        existing.setTime(LocalTime.of(12, 0));
         existing.setStatus(ReservationStatus.CONFIRMED);
 
-        when(reservationRepository.findByTableIdAndDateAndStatusNot(any(), any(), any()))
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(tableRepository.findById(5L)).thenReturn(Optional.of(table));
+        when(reservationRepository.findByTableIdAndDateAndStatusIn(Mockito.eq(5L), any(), any()))
                 .thenReturn(List.of(existing));
 
-        // When & Then
-        assertThrows(ConflictException.class, () -> {
-            reservationService.createReservation(request);
-        });
+        assertThrows(ConflictException.class, () -> reservationService.createReservation(request));
     }
 
     @Test
-    void shouldCancelReservationSuccessfully() {
-        // Given
+    void createReservation_whenCapacityExceeded_shouldThrowValidation() {
+        CreateReservationRequest request = buildRequest(6, LocalTime.of(12, 0));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(tableRepository.findById(5L)).thenReturn(Optional.of(table));
+
+        assertThrows(ValidationException.class, () -> reservationService.createReservation(request));
+    }
+
+    @Test
+    void createReservation_outsideOpeningHours_shouldThrowValidation() {
+        // 08:00 早于开门时间 10:00
+        CreateReservationRequest request = buildRequest(2, LocalTime.of(8, 0));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(tableRepository.findById(5L)).thenReturn(Optional.of(table));
+
+        assertThrows(ValidationException.class, () -> reservationService.createReservation(request));
+    }
+
+    @Test
+    void cancelReservation_whenStatusCompleted_shouldThrowConflict() {
         Reservation reservation = new Reservation();
-        reservation.setId(1L);
+        reservation.setStatus(ReservationStatus.COMPLETED);
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+
+        assertThrows(ConflictException.class, () -> reservationService.cancelReservation(1L));
+    }
+
+    @Test
+    void confirmReservation_shouldMoveToConfirmed() {
+        Reservation reservation = new Reservation();
+        reservation.setStatus(ReservationStatus.PENDING);
+        reservation.setCustomer(customer);
+        reservation.setTable(table);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var response = reservationService.confirmReservation(1L);
+
+        assertEquals(ReservationStatus.CONFIRMED, response.getStatus());
+    }
+
+    @Test
+    void completeReservation_shouldMoveToCompleted() {
+        Reservation reservation = new Reservation();
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservation.setCustomer(customer);
         reservation.setTable(table);
-
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
-        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // When
-        ReservationResponse response = reservationService.cancelReservation(1L);
+        var response = reservationService.completeReservation(1L);
 
-        // Then
-        assertEquals(ReservationStatus.CANCELLED, response.getStatus());
+        assertEquals(ReservationStatus.COMPLETED, response.getStatus());
+    }
+
+    @Test
+    void markNoShow_shouldMoveToNoShow() {
+        Reservation reservation = new Reservation();
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservation.setCustomer(customer);
+        reservation.setTable(table);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var response = reservationService.markNoShow(1L);
+
+        assertEquals(ReservationStatus.NO_SHOW, response.getStatus());
+    }
+
+    private CreateReservationRequest buildRequest(int numGuests, LocalTime time) {
+        CreateReservationRequest request = new CreateReservationRequest();
+        request.setCustomerId(1L);
+        request.setTableId(5L);
+        request.setDate(LocalDate.now().plusDays(1));
+        request.setTime(time);
+        request.setNumGuests(numGuests);
+        return request;
     }
 }

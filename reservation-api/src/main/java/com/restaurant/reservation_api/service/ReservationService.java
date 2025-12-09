@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.restaurant.reservation_api.model.ReservationStatus.CANCELLED;
+import static com.restaurant.reservation_api.model.ReservationStatus.COMPLETED;
 import static com.restaurant.reservation_api.model.ReservationStatus.CONFIRMED;
+import static com.restaurant.reservation_api.model.ReservationStatus.NO_SHOW;
 import static com.restaurant.reservation_api.model.ReservationStatus.PENDING;
 
 @Service
@@ -59,7 +61,7 @@ public class ReservationService {
         checkDoubleBooking(table, request.getDate(), request.getTime());
 
         Reservation reservation = mapRequestToEntity(request, customer, table);
-        reservation.setStatus(CONFIRMED);
+        reservation.setStatus(PENDING);
 
         Reservation savedReservation = reservationRepository.save(reservation);
 
@@ -82,6 +84,39 @@ public class ReservationService {
         Reservation cancelledReservation = reservationRepository.save(reservation);
 
         return mapEntityToResponse(cancelledReservation);
+    }
+
+    @Transactional
+    public ReservationResponse confirmReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+        if (reservation.getStatus() != PENDING) {
+            throw new ConflictException(
+                    "Only PENDING reservations can be confirmed. Current status: " + reservation.getStatus());
+        }
+        reservation.setStatus(CONFIRMED);
+        return mapEntityToResponse(reservationRepository.save(reservation));
+    }
+
+    @Transactional
+    public ReservationResponse completeReservation(Long id) {
+        Reservation reservation = getReservationById(id);
+        if (reservation.getStatus() != CONFIRMED) {
+            throw new ConflictException(
+                    "Only CONFIRMED reservations can be completed. Current status: " + reservation.getStatus());
+        }
+        reservation.setStatus(COMPLETED);
+        return mapEntityToResponse(reservationRepository.save(reservation));
+    }
+
+    @Transactional
+    public ReservationResponse markNoShow(Long id) {
+        Reservation reservation = getReservationById(id);
+        if (reservation.getStatus() != CONFIRMED) {
+            throw new ConflictException(
+                    "Only CONFIRMED reservations can be marked as no-show. Current status: " + reservation.getStatus());
+        }
+        reservation.setStatus(NO_SHOW);
+        return mapEntityToResponse(reservationRepository.save(reservation));
     }
 
     @Transactional(readOnly = true)
@@ -134,8 +169,9 @@ public class ReservationService {
     private void checkDoubleBooking(RestaurantTable table, LocalDate date, LocalTime requestedStartTime) {
         LocalTime requestedEndTime = requestedStartTime.plusHours(RESERVATION_DURATION_HOURS);
 
+        List<ReservationStatus> activeStatuses = List.of(PENDING, CONFIRMED);
         List<Reservation> existingReservations = reservationRepository
-                .findByTableIdAndDateAndStatusNot(table.getId(), date, ReservationStatus.CANCELLED);
+                .findByTableIdAndDateAndStatusIn(table.getId(), date, activeStatuses);
 
         for (Reservation existing : existingReservations) {
             LocalTime existingStart = existing.getTime();
