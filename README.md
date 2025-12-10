@@ -172,6 +172,9 @@ Metabase (analytics) remains in `docker-compose.metabase.yml` and can be started
 - Database: use managed Postgres (Railway/Render); paste the connection string into the backend env vars.
 - Frontend: deploy static build to Vercel/Netlify; build command `npm run build`, output `dist`; set `VITE_API_BASE` to the deployed backend URL.
 - Domain: bind a custom domain for the frontend; if the backend is public, add that domain to CORS.
+- Helpers:
+  - Local build/push: `cd reservation && ./scripts/build-and-push-backend.ps1 -Image yourname/reservation-backend:latest -Push`.
+  - GitHub Actions manual deploy: `.github/workflows/deploy.yml` (`workflow_dispatch`) builds/pushes the Docker image with `REGISTRY_USERNAME/REGISTRY_TOKEN` secrets; optional Netlify deploy with `NETLIFY_AUTH_TOKEN/NETLIFY_SITE_ID` and `frontend_api_base`.
 
 ## Phase 8: Documentation polish
 
