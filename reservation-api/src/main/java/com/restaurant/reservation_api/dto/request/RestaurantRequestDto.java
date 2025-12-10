@@ -2,10 +2,8 @@ package com.restaurant.reservation_api.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
 import java.time.LocalTime;
 
-@Data
 public class RestaurantRequestDto {
     @NotBlank(message = "Name is required")
     private String name;
@@ -18,4 +16,36 @@ public class RestaurantRequestDto {
 
     @NotNull(message = "Closing time is required")
     private LocalTime closingTime;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public LocalTime getOpeningTime() {
+        return openingTime;
+    }
+
+    public void setOpeningTime(LocalTime openingTime) {
+        this.openingTime = openingTime;
+    }
+
+    public LocalTime getClosingTime() {
+        return closingTime;
+    }
+
+    public void setClosingTime(LocalTime closingTime) {
+        this.closingTime = closingTime;
+    }
 }

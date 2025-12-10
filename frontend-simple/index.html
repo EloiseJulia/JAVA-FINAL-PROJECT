@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Reservation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .restaurant-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: transform 0.2s;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+
+        .restaurant-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .restaurant-card p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-buttons button {
+            flex: 1;
+        }
+
+        .tab-buttons button.active {
+            background: #764ba2;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Restaurant Reservation System</h1>
+            <p style="text-align: center; color: #666; margin-top: 10px;">
+                Phase 1-4 Demonstration
+            </p>
+        </header>
+
+        <div class="tab-buttons">
+            <button onclick="showTab('restaurants')" class="active" id="tab-restaurants">餐厅列表</button>
+            <button onclick="showTab('reservation')" id="tab-reservation">预订餐位</button>
+            <button onclick="showTab('my-reservations')" id="tab-my-reservations">我的预订</button>
+            <button onclick="showTab('auth')" id="tab-auth">登录/注册</button>
+        </div>
+
+        <!-- User Info Bar -->
+        <div id="user-info" class="card" style="display: none;">
+            <p>👤 已登录: <strong id="username-display"></strong>
+                <button onclick="logout()" style="background: #dc3545;">退出登录</button>
+            </p>
+        </div>
+
+        <!-- Restaurants Tab -->
+        <div id="content-restaurants" class="card">
+            <h2>📍 Available Restaurants</h2>
+            <div id="restaurants-list" class="restaurant-grid">
+                <div class="loading">Loading restaurants...</div>
+            </div>
+        </div>
+
+        <!-- Reservation Tab -->
+        <div id="content-reservation" class="card hidden">
+            <h2>📝 Make a Reservation</h2>
+            <div id="reservation-message"></div>
+            <form id="reservation-form">
+                <div class="form-group">
+                    <label for="restaurant-select">Select Restaurant:</label>
+                    <select id="restaurant-select" required>
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="customer-name">Your Name:</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-email">Email:</label>
+                    <input type="email" id="customer-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">Phone:</label>
+                    <input type="tel" id="customer-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="reservation-date">Date:</label>
+                    <input type="date" id="reservation-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="reservation-time">Time:</label>
+                    <input type="time" id="reservation-time" required>
+                </div>
+                <div class="form-group">
+                    <label for="num-guests">Number of Guests:</label>
+                    <input type="number" id="num-guests" min="1" max="20" value="2" required>
+                </div>
+                <button type="submit">Make Reservation</button>
+            </form>
+        </div>
+
+        <!-- My Reservations Tab -->
+        <div id="content-my-reservations" class="card hidden">
+            <h2>📋 My Reservations</h2>
+            <div id="my-reservations-list">
+                <p style="color: #666;">Enter your email to view reservations</p>
+                <div class="form-group">
+                    <input type="email" id="search-email" placeholder="Your email">
+                    <button onclick="searchReservations()">Search</button>
+                </div>
+                <div id="reservations-results"></div>
+            </div>
+        </div>
+
+        <!-- Auth Tab -->
+        <div id="content-auth" class="card hidden">
+            <h2>🔑 Login / Register</h2>
+            <div id="auth-message"></div>
+
+            <div class="tab-buttons" style="margin-top: 20px;">
+                <button onclick="showAuthForm('login')" class="active" id="auth-tab-login">登录</button>
+                <button onclick="showAuthForm('register')" id="auth-tab-register">注册</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label for="login-username">Username:</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit">Login</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="hidden" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label for="register-username">Username:</label>
+                    <input type="text" id="register-username" minlength="3" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password:</label>
+                    <input type="password" id="register-password" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password-confirm">Confirm Password:</label>
+                    <input type="password" id="register-password-confirm" minlength="6" required>
+                </div>
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let restaurants = [];
+        let tables = [];
+        let currentToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        // Check if user is logged in on page load
+        if (currentToken) {
+            loadCurrentUser();
+        }
+
+        // Auth functions
+        function showAuthForm(formType) {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('auth-tab-login').classList.remove('active');
+            document.getElementById('auth-tab-register').classList.remove('active');
+
+            if (formType === 'login') {
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('auth-tab-login').classList.add('active');
+            } else {
+                document.getElementById('register-form').classList.remove('hidden');
+                document.getElementById('auth-tab-register').classList.add('active');
+            }
+        }
+
+        // Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!response.ok) throw new Error('Login failed');
+
+                const data = await response.json();
+                localStorage.setItem('token', data.token);
+                currentToken = data.token;
+                currentUser = { username: data.username, email: data.email };
+
+                document.getElementById('auth-message').innerHTML =
+                    '<div class="success">✅ Login successful!</div>';
+                document.getElementById('login-form').reset();
+
+                updateUserInfo();
+                showTab('restaurants');
+            } catch (error) {
+                document.getElementById('auth-message').innerHTML =
+                    '<div class="error">❌ Login failed. Check your credentials.</div>';
+            }
+        });
+
+        // Register
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-password-confirm').value;
+
+            if (password !== confirm) {
+                document.getElementById('auth-message').innerHTML =
+                    '<div class="error">Passwords do not match!</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Registration failed');
+                }
+
+                document.getElementById('auth-message').innerHTML =
+                    '<div class="success">✅ Registration successful! Please login.</div>';
+                document.getElementById('register-form').reset();
+                showAuthForm('login');
+            } catch (error) {
+                document.getElementById('auth-message').innerHTML =
+                    `<div class="error">❌ ${error.message}</div>`;
+            }
+        });
+
+        // Load current user
+        async function loadCurrentUser() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                if (!response.ok) {
+                    logout();
+                    return;
+                }
+
+                currentUser = await response.json();
+                updateUserInfo();
+            } catch (error) {
+                logout();
+            }
+        }
+
+        // Update user info display
+        function updateUserInfo() {
+            if (currentUser) {
+                document.getElementById('user-info').style.display = 'block';
+                document.getElementById('username-display').textContent = currentUser.username;
+            } else {
+                document.getElementById('user-info').style.display = 'none';
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            currentToken = null;
+            currentUser = null;
+            updateUserInfo();
+            showTab('restaurants');
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('[id^="content-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // Load restaurants
+        async function loadRestaurants() {
+            try {
+                const response = await fetch(`${API_BASE}/restaurants`);
+                restaurants = await response.json();
+
+                displayRestaurants();
+                populateRestaurantSelect();
+            } catch (error) {
+                console.error('Error loading restaurants:', error);
+                document.getElementById('restaurants-list').innerHTML =
+                    '<div class="error">Failed to load restaurants. Make sure the backend is running on http://localhost:8080</div>';
+            }
+        }
+
+        // Display restaurants
+        function displayRestaurants() {
+            const container = document.getElementById('restaurants-list');
+            if (restaurants.length === 0) {
+                container.innerHTML = '<p style="color: #666;">No restaurants available. Start the backend to see data.</p>';
+                return;
+            }
+
+            container.innerHTML = restaurants.map(restaurant => `
+                <div class="restaurant-card">
+                    <h3>${restaurant.name}</h3>
+                    <p>📍 ${restaurant.address}</p>
+                    <p>🕐 ${restaurant.openingTime} - ${restaurant.closingTime}</p>
+                    <button onclick="showReservationForm(${restaurant.id})">Make Reservation</button>
+                </div>
+            `).join('');
+        }
+
+        // Populate restaurant select
+        function populateRestaurantSelect() {
+            const select = document.getElementById('restaurant-select');
+            select.innerHTML = '<option value="">Select a restaurant</option>' +
+                restaurants.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        }
+
+        // Show reservation form
+        function showReservationForm(restaurantId) {
+            showTab('reservation');
+            document.getElementById('restaurant-select').value = restaurantId;
+        }
+
+        // Handle reservation submission
+        document.getElementById('reservation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                customerName: document.getElementById('customer-name').value,
+                customerEmail: document.getElementById('customer-email').value,
+                customerPhone: document.getElementById('customer-phone').value,
+                restaurantId: parseInt(document.getElementById('restaurant-select').value),
+                reservationDate: document.getElementById('reservation-date').value,
+                reservationTime: document.getElementById('reservation-time').value,
+                numberOfGuests: parseInt(document.getElementById('num-guests').value)
+            };
+
+            try {
+                // This would call your actual API endpoint
+                const messageDiv = document.getElementById('reservation-message');
+                messageDiv.innerHTML = '<div class="success">✅ Reservation created successfully! (Demo mode - connect to backend for real booking)</div>';
+
+                // Reset form
+                e.target.reset();
+
+                console.log('Reservation data:', formData);
+            } catch (error) {
+                console.error('Error creating reservation:', error);
+                document.getElementById('reservation-message').innerHTML =
+                    '<div class="error">Failed to create reservation. Please try again.</div>';
+            }
+        });
+
+        // Search reservations
+        async function searchReservations() {
+            const email = document.getElementById('search-email').value;
+            const resultsDiv = document.getElementById('reservations-results');
+
+            if (!email) {
+                resultsDiv.innerHTML = '<div class="error">Please enter your email</div>';
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="loading">Searching...</div>';
+
+            // This would call your actual API endpoint
+            setTimeout(() => {
+                resultsDiv.innerHTML = '<div class="success">Connect to backend to view your reservations (Demo mode)</div>';
+            }, 500);
+        }
+
+        // Set minimum date to today
+        document.getElementById('reservation-date').min = new Date().toISOString().split('T')[0];
+
+        // Initialize
+        loadRestaurants();
+    </script>
+</body>
+
+</html>
