@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.restaurant.reservation.dto.request.AuthLoginRequest;
 import com.restaurant.reservation.dto.request.AuthRegisterRequest;
 import com.restaurant.reservation.dto.response.AuthTokenResponse;
+import com.restaurant.reservation.exception.BusinessConflictException;
 import com.restaurant.reservation.model.User;
 import com.restaurant.reservation.repository.UserRepository;
 import com.restaurant.reservation.security.JwtUtil;
@@ -19,13 +20,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
@@ -72,8 +71,7 @@ class AuthServiceTest {
 
         when(userRepository.existsByUsername("john")).thenReturn(true);
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.register(request));
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
+        assertThrows(BusinessConflictException.class, () -> authService.register(request));
     }
 
     @Test
@@ -86,8 +84,7 @@ class AuthServiceTest {
         when(userRepository.existsByUsername("john")).thenReturn(false);
         when(userRepository.existsByEmail("john@example.com")).thenReturn(true);
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.register(request));
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
+        assertThrows(BusinessConflictException.class, () -> authService.register(request));
     }
 
     @Test

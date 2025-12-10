@@ -10,6 +10,8 @@ import static org.mockito.Mockito.when;
 
 import com.restaurant.reservation.dto.request.CreateReservationRequest;
 import com.restaurant.reservation.dto.response.ReservationResponse;
+import com.restaurant.reservation.exception.BadRequestException;
+import com.restaurant.reservation.exception.BusinessConflictException;
 import com.restaurant.reservation.model.Customer;
 import com.restaurant.reservation.model.Reservation;
 import com.restaurant.reservation.model.ReservationStatus;
@@ -27,9 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
@@ -52,10 +52,8 @@ class ReservationServiceTest {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(buildCustomer(1L)));
         when(restaurantTableRepository.findById(2L)).thenReturn(Optional.of(table));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
             () -> reservationService.createReservation(request));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     @Test
@@ -65,10 +63,8 @@ class ReservationServiceTest {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(buildCustomer(1L)));
         when(restaurantTableRepository.findById(2L)).thenReturn(Optional.of(buildTable(2, 4)));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
             () -> reservationService.createReservation(request));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     @Test
@@ -86,10 +82,8 @@ class ReservationServiceTest {
             anyLong(), any(LocalDate.class), any()))
             .thenReturn(List.of(existing));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BusinessConflictException.class,
             () -> reservationService.createReservation(request));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
     }
 
     @Test
@@ -111,10 +105,8 @@ class ReservationServiceTest {
         reservation.setStatus(ReservationStatus.CANCELLED);
         when(reservationRepository.findById(13L)).thenReturn(Optional.of(reservation));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BusinessConflictException.class,
             () -> reservationService.cancelReservation(13L));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
     }
 
     @Test
@@ -135,10 +127,8 @@ class ReservationServiceTest {
         reservation.setStatus(ReservationStatus.PENDING);
         when(reservationRepository.findById(12L)).thenReturn(Optional.of(reservation));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BusinessConflictException.class,
             () -> reservationService.completeReservation(12L));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
     }
 
     @Test
@@ -149,10 +139,8 @@ class ReservationServiceTest {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(buildCustomer(1L)));
         when(restaurantTableRepository.findById(2L)).thenReturn(Optional.of(table));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
             () -> reservationService.createReservation(request));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     private CreateReservationRequest baseRequest() {

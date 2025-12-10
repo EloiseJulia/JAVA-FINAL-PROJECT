@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 
 import com.restaurant.reservation.dto.response.AvailabilitySlotResponse;
+import com.restaurant.reservation.exception.BadRequestException;
 import com.restaurant.reservation.model.Reservation;
 import com.restaurant.reservation.model.ReservationStatus;
 import com.restaurant.reservation.model.Restaurant;
@@ -23,9 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class RestaurantServiceTest {
@@ -83,10 +82,8 @@ class RestaurantServiceTest {
         restaurant.setCloseTime(LocalTime.of(22, 0));
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
             () -> restaurantService.getAvailability(1L, LocalDate.now().plusDays(1), LocalTime.of(23, 0)));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     private Restaurant buildRestaurant() {

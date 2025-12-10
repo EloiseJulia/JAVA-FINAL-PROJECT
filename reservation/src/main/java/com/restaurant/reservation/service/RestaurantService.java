@@ -3,6 +3,8 @@ package com.restaurant.reservation.service;
 import com.restaurant.reservation.dto.request.CreateRestaurantRequest;
 import com.restaurant.reservation.dto.response.AvailabilitySlotResponse;
 import com.restaurant.reservation.dto.response.RestaurantResponse;
+import com.restaurant.reservation.exception.BadRequestException;
+import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.mapper.RestaurantMapper;
 import com.restaurant.reservation.mapper.TableMapper;
 import com.restaurant.reservation.model.Restaurant;
@@ -17,9 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RestaurantService {
@@ -51,7 +51,7 @@ public class RestaurantService {
 
     public RestaurantResponse getRestaurant(Long id) {
         Restaurant restaurant = restaurantRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurant not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
         return RestaurantMapper.toResponse(restaurant);
     }
 
@@ -72,14 +72,14 @@ public class RestaurantService {
                                                           LocalDate date,
                                                           LocalTime startTime) {
         if (date == null || startTime == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "date and time are required");
+            throw new BadRequestException("date and time are required");
         }
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurant not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
         validateWithinBusinessHours(restaurant, startTime);
         LocalTime endTime = startTime.plus(SLOT_DURATION);
         if (endTime.isAfter(restaurant.getCloseTime())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Outside business hours");
+            throw new BadRequestException("Outside business hours");
         }
         List<RestaurantTable> tables = restaurantTableRepository.findByRestaurantId(restaurantId);
         return tables.stream()
@@ -90,10 +90,10 @@ public class RestaurantService {
 
     private void validateWithinBusinessHours(Restaurant restaurant, LocalTime startTime) {
         if (startTime.isBefore(restaurant.getOpenTime())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Before opening time");
+            throw new BadRequestException("Before opening time");
         }
         if (!startTime.isBefore(restaurant.getCloseTime())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At or after closing time");
+            throw new BadRequestException("At or after closing time");
         }
     }
 

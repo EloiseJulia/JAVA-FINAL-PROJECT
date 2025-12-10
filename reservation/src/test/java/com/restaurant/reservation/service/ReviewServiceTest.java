@@ -7,6 +7,9 @@ import static org.mockito.Mockito.when;
 
 import com.restaurant.reservation.dto.request.CreateReviewRequest;
 import com.restaurant.reservation.dto.response.ReviewResponse;
+import com.restaurant.reservation.exception.BusinessConflictException;
+import com.restaurant.reservation.exception.ForbiddenException;
+import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.model.Customer;
 import com.restaurant.reservation.model.Reservation;
 import com.restaurant.reservation.model.ReservationStatus;
@@ -21,9 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class ReviewServiceTest {
@@ -64,10 +65,8 @@ class ReviewServiceTest {
         Reservation reservation = buildReservation(ReservationStatus.PENDING, 1L);
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(BusinessConflictException.class,
             () -> reviewService.createReview(1L, request));
-
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.CONFLICT.value());
     }
 
     @Test
@@ -80,10 +79,9 @@ class ReviewServiceTest {
         Reservation reservation = buildReservation(ReservationStatus.COMPLETED, 2L);
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(ForbiddenException.class,
             () -> reviewService.createReview(1L, request));
 
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.FORBIDDEN.value());
     }
 
     @Test
@@ -95,10 +93,23 @@ class ReviewServiceTest {
 
         when(reservationRepository.findById(99L)).thenReturn(Optional.empty());
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        assertThrows(ResourceNotFoundException.class,
             () -> reviewService.createReview(1L, request));
+    }
 
-        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.NOT_FOUND.value());
+    @Test
+    void createReviewFailsWhenAlreadyReviewed() {
+        CreateReviewRequest request = new CreateReviewRequest();
+        request.setReservationId(1L);
+        request.setRating(4);
+        request.setComment("Ok");
+
+        Reservation reservation = buildReservation(ReservationStatus.COMPLETED, 1L);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reviewRepository.existsByReservationId(1L)).thenReturn(true);
+
+        assertThrows(BusinessConflictException.class,
+            () -> reviewService.createReview(1L, request));
     }
 
     private Reservation buildReservation(ReservationStatus status, Long customerId) {

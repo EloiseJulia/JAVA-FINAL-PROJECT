@@ -3,17 +3,16 @@ package com.restaurant.reservation.service;
 import com.restaurant.reservation.dto.request.AuthLoginRequest;
 import com.restaurant.reservation.dto.request.AuthRegisterRequest;
 import com.restaurant.reservation.dto.response.AuthTokenResponse;
+import com.restaurant.reservation.exception.BusinessConflictException;
 import com.restaurant.reservation.model.User;
 import com.restaurant.reservation.repository.UserRepository;
 import com.restaurant.reservation.security.JwtUtil;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthService {
@@ -35,10 +34,10 @@ public class AuthService {
 
     public AuthTokenResponse register(AuthRegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken");
+            throw new BusinessConflictException("Username already taken");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already taken");
+            throw new BusinessConflictException("Email already taken");
         }
         User user = new User();
         user.setUsername(request.getUsername());

@@ -2,6 +2,10 @@ package com.restaurant.reservation.service;
 
 import com.restaurant.reservation.dto.request.CreateReviewRequest;
 import com.restaurant.reservation.dto.response.ReviewResponse;
+import com.restaurant.reservation.exception.BadRequestException;
+import com.restaurant.reservation.exception.BusinessConflictException;
+import com.restaurant.reservation.exception.ForbiddenException;
+import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.mapper.ReviewMapper;
 import com.restaurant.reservation.model.Reservation;
 import com.restaurant.reservation.model.ReservationStatus;
@@ -10,9 +14,7 @@ import com.restaurant.reservation.repository.ReservationRepository;
 import com.restaurant.reservation.repository.ReviewRepository;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReviewService {
@@ -28,16 +30,19 @@ public class ReviewService {
 
     public ReviewResponse createReview(Long customerId, CreateReviewRequest request) {
         Reservation reservation = reservationRepository.findById(request.getReservationId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        if (reviewRepository.existsByReservationId(request.getReservationId())) {
+            throw new BusinessConflictException("Reservation already has a review");
+        }
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only completed reservations can be reviewed");
+            throw new BusinessConflictException("Only completed reservations can be reviewed");
         }
         if (reservation.getCustomer() == null || !reservation.getCustomer().getId().equals(customerId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Review not allowed for this reservation");
+            throw new ForbiddenException("Review not allowed for this reservation");
         }
         if (reservation.getRestaurantTable() == null
             || reservation.getRestaurantTable().getRestaurant() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Table missing restaurant");
+            throw new BadRequestException("Table missing restaurant");
         }
         Review review = ReviewMapper.fromRequest(
             request,
@@ -64,10 +69,7 @@ public class ReviewService {
     }
 
     public List<ReviewResponse> listReviews(Long restaurantId, Long customerId, Long reservationId) {
-        return reviewRepository.findAll().stream()
-            .filter(review -> restaurantId == null || (review.getRestaurant() != null && restaurantId.equals(review.getRestaurant().getId())))
-            .filter(review -> customerId == null || (review.getCustomer() != null && customerId.equals(review.getCustomer().getId())))
-            .filter(review -> reservationId == null || (review.getReservation() != null && reservationId.equals(review.getReservation().getId())))
+        return reviewRepository.findByFilters(restaurantId, customerId, reservationId).stream()
             .map(ReviewMapper::toResponse)
             .collect(Collectors.toList());
     }

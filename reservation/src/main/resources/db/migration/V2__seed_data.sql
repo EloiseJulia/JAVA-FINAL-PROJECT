@@ -12,7 +12,8 @@ VALUES ('Alice', 'alice@example.com', '111-222', CURRENT_TIMESTAMP);
 INSERT INTO reservations (reservation_date, start_time, party_size, status, created_at, customer_id, table_id)
 SELECT CURRENT_DATE, '12:00:00', 2, 'COMPLETED', CURRENT_TIMESTAMP, c.id, t.id
 FROM customers c
-JOIN restaurant_tables t ON t.table_number = 'T1';
+JOIN restaurant_tables t ON t.table_number = 'T1'
+LIMIT 1;
 
 INSERT INTO users (username, email, password, role, created_at)
 VALUES ('demo', 'demo@example.com',

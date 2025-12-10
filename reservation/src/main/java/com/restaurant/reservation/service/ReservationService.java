@@ -2,6 +2,9 @@ package com.restaurant.reservation.service;
 
 import com.restaurant.reservation.dto.request.CreateReservationRequest;
 import com.restaurant.reservation.dto.response.ReservationResponse;
+import com.restaurant.reservation.exception.BadRequestException;
+import com.restaurant.reservation.exception.BusinessConflictException;
+import com.restaurant.reservation.exception.ResourceNotFoundException;
 import com.restaurant.reservation.mapper.ReservationMapper;
 import com.restaurant.reservation.model.Customer;
 import com.restaurant.reservation.model.Reservation;
@@ -16,9 +19,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReservationService {
@@ -55,21 +56,16 @@ public class ReservationService {
     }
 
     public List<ReservationResponse> listReservations(Long customerId, String status, LocalDate date) {
-        List<Reservation> all = reservationRepository.findAll();
-        return all.stream()
-            .filter(res -> customerId == null || (res.getCustomer() != null && customerId.equals(res.getCustomer().getId())))
-            .filter(res -> date == null || date.equals(res.getReservationDate()))
-            .filter(res -> {
-                if (status == null) {
-                    return true;
-                }
-                try {
-                    ReservationStatus target = ReservationStatus.valueOf(status.toUpperCase(Locale.ROOT));
-                    return res.getStatus() == target;
-                } catch (IllegalArgumentException ex) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown status: " + status);
-                }
-            })
+        ReservationStatus target = null;
+        if (status != null) {
+            try {
+                target = ReservationStatus.valueOf(status.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ex) {
+                throw new BadRequestException("Unknown status: " + status);
+            }
+        }
+        return reservationRepository.findByFilters(customerId, target, date)
+            .stream()
             .map(ReservationMapper::toResponse)
             .toList();
     }
@@ -101,39 +97,39 @@ public class ReservationService {
 
     private Customer loadCustomer(Long customerId) {
         return customerRepository.findById(customerId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
     }
 
     private RestaurantTable loadTable(Long tableId) {
         return restaurantTableRepository.findById(tableId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Table not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Table not found"));
     }
 
     private void validateCapacity(CreateReservationRequest request, RestaurantTable table) {
         if (request.getPartySize() > table.getCapacity()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Party size exceeds table capacity");
+            throw new BadRequestException("Party size exceeds table capacity");
         }
     }
 
     private void validateBusinessHours(RestaurantTable table, LocalTime startTime) {
         if (table.getRestaurant() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Table missing restaurant");
+            throw new BadRequestException("Table missing restaurant");
         }
         LocalTime openTime = table.getRestaurant().getOpenTime();
         LocalTime closeTime = table.getRestaurant().getCloseTime();
         if (startTime.isBefore(openTime)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Before opening time");
+            throw new BadRequestException("Before opening time");
         }
         LocalTime endTime = startTime.plus(SLOT_DURATION);
         if (endTime.isAfter(closeTime)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Outside business hours");
+            throw new BadRequestException("Outside business hours");
         }
     }
 
     private void validateNotInPast(LocalDate date, LocalTime startTime) {
         LocalDateTime startDateTime = LocalDateTime.of(date, startTime);
         if (startDateTime.isBefore(LocalDateTime.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot book in the past");
+            throw new BadRequestException("Cannot book in the past");
         }
     }
 
@@ -148,7 +144,7 @@ public class ReservationService {
             endTime
         ));
         if (conflict) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Table already booked for this slot");
+            throw new BusinessConflictException("Table already booked for this slot");
         }
     }
 
@@ -158,7 +154,7 @@ public class ReservationService {
 
     private Reservation findReservation(Long id) {
         return reservationRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
     }
 
     private void updateStatusOrFail(Reservation reservation,
@@ -166,7 +162,7 @@ public class ReservationService {
                                     List<ReservationStatus> allowedCurrent,
                                     String conflictMessage) {
         if (!allowedCurrent.contains(reservation.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, conflictMessage);
+            throw new BusinessConflictException(conflictMessage);
         }
         reservation.setStatus(target);
     }
