@@ -63,6 +63,7 @@ build/
 !frontend/vite.config.ts
 !frontend/index.html
 !frontend/.gitignore
+!frontend/.env.example
 
 # Compose / env for tooling
 !docker-compose.metabase.yml
@@ -71,3 +72,7 @@ build/
 !Dockerfile
 !frontend/Dockerfile
 !.env.docker.example
+
+# CI
+!.github/
+!.github/**

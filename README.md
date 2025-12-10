@@ -57,7 +57,7 @@ Typical statuses: `400` (validation/business rule), `401/403` (auth/authz), `404
 - Party size cannot exceed table capacity.
 - Booking must be within restaurant opening hours.
 - Cannot book in the past.
-- Reservation status transitions controlled (only pending→confirmed, pending/confirmed→cancelled, confirmed→completed).
+- Reservation status transitions controlled (only pending->confirmed, pending/confirmed->cancelled, confirmed->completed).
 
 ## API Endpoints
 
@@ -113,15 +113,15 @@ See `api-tests.http` for ready-to-run requests. Typical flow:
 - **Layered architecture:** Controllers handle HTTP, Services enforce business rules, Repositories handle persistence.
 - **Business rules:** Capacity validation, no double-booking (per table/time/status), opening hours check, no past reservations, controlled status transitions.
 - **JWT security:** `/api/auth/**` and `/h2-console/**` are public; others require Bearer token.
-- **Data seeding:** `data.sql` seeds a demo restaurant, tables, user, and sample reservation for quick testing.
+- **Data seeding:** Flyway migrations (`V1__init_schema.sql`, `V2__seed_data.sql`) create schema and seed demo restaurant/tables/users/reservations.
 - **DTOs and mappers:** Requests/responses decouple API from entities; bean validation on DTOs.
 - **Exception handling:** Custom exceptions with a global handler returning consistent JSON errors.
 
 ## Challenges & Solutions
-- **Schema vs data initialization race:** Enabled `spring.jpa.defer-datasource-initialization=true` so `data.sql` runs after schema creation.
-- **H2 insert quoting issues:** Fixed `data.sql` string quoting to avoid syntax errors.
+- **Schema ownership:** Flyway owns schema and seed data; `spring.jpa.hibernate.ddl-auto=validate` prevents accidental schema drift.
+- **Postgres vs H2:** `application-dev` uses in-memory H2 (PostgreSQL mode), `application-postgres` targets real Postgres with `flyway.baseline-on-migrate=true` for existing dbs.
 - **Port conflicts:** Configured `server.port=8090` to avoid clashes; document override option via `--server.port`.
-- **Demo data collisions:** Removed hard-coded IDs in seeds to let identity columns generate, preventing PK conflicts.
+- **Demo data collisions:** Let identity columns generate IDs in seeds, preventing PK conflicts.
 - **JWT key robustness:** Added validation for Base64/256-bit secret and documented override via `SECURITY_JWT_SECRET`.
 
 ## Unit & API Tests
@@ -166,24 +166,24 @@ Services:
 
 Metabase (analytics) remains in `docker-compose.metabase.yml` and can be started separately if needed.
 
-## Phase 7: Cloud Deployment (参考方案)
+## Phase 7: Cloud Deployment (reference)
 
-- 后端：将后端 Docker 镜像推送到镜像仓库（GHCR/Docker Hub），在 Railway/Render 部署容器，环境变量需包含 `SPRING_PROFILES_ACTIVE=postgres`、`DB_URL/DB_USERNAME/DB_PASSWORD`、`SECURITY_JWT_SECRET`、`SERVER_PORT=8090`。
-- 数据库：使用托管 Postgres（Railway/Render 提供），把连接串填入后端环境变量。
-- 前端：在 Vercel/Netlify 部署静态站点，构建命令 `npm run build`，输出目录 `dist`，设置环境变量 `VITE_API_BASE` 指向已部署后端地址。
-- 域名：前端可绑定自定义域；后端若暴露公网注意 CORS 允许域设置。
+- Backend: push the backend Docker image to GHCR/Docker Hub and deploy to Railway/Render. Env vars: `SPRING_PROFILES_ACTIVE=postgres`, `DB_URL/DB_USERNAME/DB_PASSWORD`, `SECURITY_JWT_SECRET`, `SERVER_PORT=8090`, `SECURITY_CORS_ALLOWED_ORIGINS`.
+- Database: use managed Postgres (Railway/Render); paste the connection string into the backend env vars.
+- Frontend: deploy static build to Vercel/Netlify; build command `npm run build`, output `dist`; set `VITE_API_BASE` to the deployed backend URL.
+- Domain: bind a custom domain for the frontend; if the backend is public, add that domain to CORS.
 
-## Phase 8: Documentation 进一步完善
+## Phase 8: Documentation polish
 
-- 在 README 补充：部署环境变量清单、前端/后端访问地址、常见故障排查（CORS/数据库连通/时区）。
-- 若有 CI/CD（GitHub Actions），记录触发条件与所需密钥（如 REGISTRY_TOKEN）。
+- Extend README with env var checklist, service URLs, and troubleshooting (CORS, DB connectivity, timezone).
+- If adding CI/CD (GitHub Actions), document triggers and required secrets (e.g., registry token).
 
-## Phase 9: WeChat 小程序愿景（文档）
+## Phase 9: WeChat mini-program (docs only)
 
-- 说明同一 REST API 可服务小程序；需新增微信登录 token 交换、支付（若需要）对接。
-- 前端技术栈：WXML/WXSS/JS；开发工具：微信开发者工具；认证：微信登录换取后端 JWT。
+- Outline how the same REST API can serve a WeChat mini-program; add WeChat login token exchange and (if needed) payment integration.
+- Frontend stack: WXML/WXSS/JS with WeChat DevTools; auth: WeChat login exchanged for backend JWT.
 
-## Phase 10: 可适配性
+## Phase 10: Portability
 
-- 简述如何用其他栈重建（如 Node/Nest、ASP.NET Core），保持相同 REST 契约与数据库模式。
-- 提到可选的数据库切换（MySQL/SQLite）和差异注意点（方言、时间类型、索引）。
+- Note how to rebuild with other stacks (Node/Nest, ASP.NET Core) while keeping the same REST contract and DB schema.
+- Mention DB swap options (MySQL/SQLite) and caveats (SQL dialect, time types, indexes).
