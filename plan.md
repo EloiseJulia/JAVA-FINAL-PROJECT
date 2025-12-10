@@ -33,6 +33,48 @@
 3) 构建命令：`npm run build`；发布目录：`dist`。
 4) 部署完成后获得前端域名；如自定义域，配置 DNS 并在后端 CORS 中加入该域名。
 
+## 后端+前端部署（阿里云云服务器 ECS）
+- 准备：有一台公网 ECS（含公网 IP），开放 80/443/8090/4173 端口（安全组放通），安装 Docker（可选 Docker Compose）。
+- 数据库：
+  - 选项 A：使用阿里云 RDS PostgreSQL，更省心。创建实例后，拿到连接串（host/port/db/user/pass）。
+  - 选项 B：在 ECS 用 Docker 跑 Postgres（注意数据卷持久化）：`docker run -d --name app-db -e POSTGRES_DB=restaurantdb -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=xxxx -p 5432:5432 postgres:16`
+- 后端部署（两种方式）：
+  - 方式 1：直接用 docker-compose（需先推镜像或本地 build）：
+    ```bash
+    cd reservation
+    # 若用本地镜像：docker build -t yourname/reservation-backend:latest .
+    # 拉取镜像示例：docker pull yourname/reservation-backend:latest
+    DB_URL=jdbc:postgresql://<rds_host>:<port>/<db> \
+    DB_USERNAME=<user> DB_PASSWORD=<pass> \
+    SECURITY_JWT_SECRET=<Base64 32B> \
+    SECURITY_CORS_ALLOWED_ORIGINS=https://<your-frontend-domain> \
+    SERVER_PORT=8090 \
+    APP_DB_HOST=<db_host> APP_DB_PORT=<db_port> APP_DB_NAME=<db> APP_DB_USER=<user> APP_DB_PASSWORD=<pass> \
+    docker compose up -d backend  # 如果用 compose 里的 Postgres，先 up -d app-db，再 backend
+    ```
+  - 方式 2：单容器运行：
+    ```bash
+    docker run -d --name reservation-backend -p 8090:8090 \
+      -e SPRING_PROFILES_ACTIVE=postgres \
+      -e DB_URL=jdbc:postgresql://<db_host>:<port>/<db> \
+      -e DB_USERNAME=<user> -e DB_PASSWORD=<pass> \
+      -e SECURITY_JWT_SECRET=<Base64 32B> \
+      -e SECURITY_CORS_ALLOWED_ORIGINS=https://<your-frontend-domain> \
+      yourname/reservation-backend:latest
+    ```
+- 前端部署：
+  - 方案 A：静态文件放 Nginx（ECS）：
+    ```bash
+    cd reservation/frontend
+    VITE_API_BASE=https://<backend-domain> npm run build
+    # 把 dist/ 拷贝到 /usr/share/nginx/html 或自定义目录
+    docker run -d --name reservation-frontend -p 80:80 -v /path/to/dist:/usr/share/nginx/html:ro nginx:1.27
+    ```
+  - 方案 B：继续用 compose 里的 frontend 服务（当前 compose 暴露 4173，可映射到 80）：`docker compose up -d frontend` 并在安全组放通 4173 或改映射 `- "80:4173"`.
+- HTTPS：建议在 ECS 配置 Nginx 反代，申请免费证书（阿里云证书服务或 certbot），前端/后端域名都走 443，并在后端 CORS 加入 `https://<your-domain>`.
+- 环境变量清单（阿里云场景）：同前文，重点：`DB_URL/DB_USERNAME/DB_PASSWORD`（指向 RDS），`SECURITY_CORS_ALLOWED_ORIGINS`（前端域名），`SECURITY_JWT_SECRET`。
+- 自定义域名：在域名解析添加 A 记录指向 ECS 公网 IP，前端/后端可用不同子域。CORS 中加入前端域名。
+
 ## GitHub Actions 与 Secrets
 - CI（ci.yml）：无需额外 secrets。
 - 手动部署（deploy.yml）：必需 `REGISTRY_USERNAME`、`REGISTRY_TOKEN`，可选 `REGISTRY_HOST`（默认 docker.io）、`NETLIFY_AUTH_TOKEN`、`NETLIFY_SITE_ID`（若启用 Netlify 部署），`REGISTRY_REPO` 用于 docker-release。
