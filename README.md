@@ -175,15 +175,29 @@ Metabase (analytics) remains in `docker-compose.metabase.yml` and can be started
 
 ## Phase 8: Documentation polish
 
-- Extend README with env var checklist, service URLs, and troubleshooting (CORS, DB connectivity, timezone).
-- If adding CI/CD (GitHub Actions), document triggers and required secrets (e.g., registry token).
+- Env vars checklist:
+  - `SPRING_PROFILES_ACTIVE=postgres` (cloud) or `dev` (local H2)
+  - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` (Postgres)
+  - `SECURITY_JWT_SECRET` (Base64 256-bit), `SECURITY_JWT_EXP_MINUTES`
+  - `SECURITY_CORS_ALLOWED_ORIGINS` (comma-separated domains)
+  - `SERVER_PORT` (default 8090), `TZ` if host timezone differs
+  - Frontend: `VITE_API_BASE` pointing to backend URL
+- Service URLs (docker compose defaults): backend `http://localhost:8090`, frontend `http://localhost:4173`, Metabase `http://localhost:3000`.
+- Troubleshooting:
+  - CORS 403: add your frontend domain to `security.cors.allowed-origins`.
+  - DB connect errors: verify host/port/user/pass match Postgres service; check Flyway table `flyway_schema_history` exists.
+  - Timezone offsets: set `TZ` for containers and ensure DB uses UTC or consistent zone.
+  - JWT invalid: ensure `SECURITY_JWT_SECRET` is Base64-encoded 32-byte key.
+- CI/CD: if using GitHub Actions to push images, add secrets like `REGISTRY_USERNAME`, `REGISTRY_TOKEN`; consider a second workflow to build+push Docker images on tag.
 
 ## Phase 9: WeChat mini-program (docs only)
 
-- Outline how the same REST API can serve a WeChat mini-program; add WeChat login token exchange and (if needed) payment integration.
-- Frontend stack: WXML/WXSS/JS with WeChat DevTools; auth: WeChat login exchanged for backend JWT.
+- API reuse: mini-program calls the same REST endpoints; add an auth endpoint to exchange WeChat login code for backend JWT.
+- Additions (future): WeChat OAuth verification, optional payment callbacks if enabling paid reservations.
+- Frontend stack: WXML/WXSS/JS with WeChat DevTools; keep API contract unchanged to avoid backend changes.
 
 ## Phase 10: Portability
 
-- Note how to rebuild with other stacks (Node/Nest, ASP.NET Core) while keeping the same REST contract and DB schema.
-- Mention DB swap options (MySQL/SQLite) and caveats (SQL dialect, time types, indexes).
+- Backend swap: can be rebuilt with Node/NestJS or ASP.NET Core while keeping the same REST paths/payloads and DB schema.
+- DB swap: MySQL/SQLite workable; adjust JDBC URL, dialect, indexes, and Flyway scripts for dialect differences.
+- Frontend swap: React app can be replicated in Vue/Svelte while hitting the same API and `VITE_API_BASE` equivalent.
