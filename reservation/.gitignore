@@ -63,6 +63,7 @@ build/
 !frontend/vite.config.ts
 !frontend/index.html
 !frontend/.gitignore
+frontend/node_modules/
 !frontend/.env.example
 
 # Compose / env for tooling
