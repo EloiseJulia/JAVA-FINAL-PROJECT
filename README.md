@@ -175,6 +175,8 @@ Metabase (analytics) remains in `docker-compose.metabase.yml` and can be started
 - Helpers:
   - Local build/push: `cd reservation && ./scripts/build-and-push-backend.ps1 -Image yourname/reservation-backend:latest -Push`.
   - GitHub Actions manual deploy: `.github/workflows/deploy.yml` (`workflow_dispatch`) builds/pushes the Docker image with `REGISTRY_USERNAME/REGISTRY_TOKEN` secrets; optional Netlify deploy with `NETLIFY_AUTH_TOKEN/NETLIFY_SITE_ID` and `frontend_api_base`.
+  - Render: `reservation/render.yaml` preset for Docker web service; still need to set DB/JWT/CORS envs in dashboard.
+  - Netlify: `reservation/netlify.toml` preconfigures build (`base=frontend`, publish `dist`); set `VITE_API_BASE` to backend URL in Netlify env.
 
 ## Phase 8: Documentation polish
 

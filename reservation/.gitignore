@@ -72,6 +72,8 @@ build/
 !Dockerfile
 !frontend/Dockerfile
 !.env.docker.example
+!netlify.toml
+!render.yaml
 
 # CI
 !.github/
