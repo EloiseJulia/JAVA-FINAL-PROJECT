@@ -127,3 +127,63 @@ See `api-tests.http` for ready-to-run requests. Typical flow:
 ## Unit & API Tests
 - JUnit 5 + Mockito service/controller tests under `src/test/java/com/restaurant/reservation`.
 - Manual/REST-client flows captured in `reservation/api-tests.http`; auto-token script `scripts/save-token.ps1`.
+
+## Phase 5: Analytics (Metabase) Quick Start
+
+Spin up Metabase + Postgres (for analytics/dev) via Docker:
+
+```bash
+cd reservation
+docker compose -f docker-compose.metabase.yml up -d
+```
+
+Defaults (override via env vars):
+- App DB: `postgres://postgres:postgres@localhost:5432/restaurantdb`
+- Metabase UI: http://localhost:3000
+
+After Metabase starts:
+1) Open the UI, create the admin user.
+2) Add a database source pointing to the app DB above.
+3) Build simple dashboards: reservations per day, reservations by restaurant/status, reviews by restaurant.
+
+## Phase 6: Dockerized Stack (Backend + Frontend + Postgres)
+
+Prepare env (optional):
+```
+cp .env.docker.example .env.docker  # adjust as needed
+```
+
+Build & run:
+```
+cd reservation
+docker compose up -d --build
+```
+
+Services:
+- Backend API: http://localhost:8090 (profile `postgres`, talks to containerized Postgres)
+- Frontend (nginx): http://localhost:4173
+- Postgres: localhost:5432 (db/user/pass from env, defaults in .env.docker.example)
+
+Metabase (analytics) remains in `docker-compose.metabase.yml` and can be started separately if needed.
+
+## Phase 7: Cloud Deployment (参考方案)
+
+- 后端：将后端 Docker 镜像推送到镜像仓库（GHCR/Docker Hub），在 Railway/Render 部署容器，环境变量需包含 `SPRING_PROFILES_ACTIVE=postgres`、`DB_URL/DB_USERNAME/DB_PASSWORD`、`SECURITY_JWT_SECRET`、`SERVER_PORT=8090`。
+- 数据库：使用托管 Postgres（Railway/Render 提供），把连接串填入后端环境变量。
+- 前端：在 Vercel/Netlify 部署静态站点，构建命令 `npm run build`，输出目录 `dist`，设置环境变量 `VITE_API_BASE` 指向已部署后端地址。
+- 域名：前端可绑定自定义域；后端若暴露公网注意 CORS 允许域设置。
+
+## Phase 8: Documentation 进一步完善
+
+- 在 README 补充：部署环境变量清单、前端/后端访问地址、常见故障排查（CORS/数据库连通/时区）。
+- 若有 CI/CD（GitHub Actions），记录触发条件与所需密钥（如 REGISTRY_TOKEN）。
+
+## Phase 9: WeChat 小程序愿景（文档）
+
+- 说明同一 REST API 可服务小程序；需新增微信登录 token 交换、支付（若需要）对接。
+- 前端技术栈：WXML/WXSS/JS；开发工具：微信开发者工具；认证：微信登录换取后端 JWT。
+
+## Phase 10: 可适配性
+
+- 简述如何用其他栈重建（如 Node/Nest、ASP.NET Core），保持相同 REST 契约与数据库模式。
+- 提到可选的数据库切换（MySQL/SQLite）和差异注意点（方言、时间类型、索引）。

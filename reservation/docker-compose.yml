@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  app-db:
+    image: postgres:16
+    container_name: reservation-app-db
+    environment:
+      POSTGRES_DB: ${APP_DB_NAME:-restaurantdb}
+      POSTGRES_USER: ${APP_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:-postgres}
+    ports:
+      - "${APP_DB_PORT:-5432}:5432"
+    volumes:
+      - app-db-data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reservation-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://${APP_DB_HOST:-app-db}:${APP_DB_PORT:-5432}/${APP_DB_NAME:-restaurantdb}
+      DB_USERNAME: ${APP_DB_USER:-postgres}
+      DB_PASSWORD: ${APP_DB_PASSWORD:-postgres}
+      SECURITY_JWT_SECRET: ${SECURITY_JWT_SECRET:-KAszesNa1yZCYxRCmDd4zrSzlI2ocWg7o3pLLPeZltI=}
+      SERVER_PORT: ${SERVER_PORT:-8090}
+    ports:
+      - "${SERVER_PORT:-8090}:8090"
+    depends_on:
+      - app-db
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://localhost:8090}
+    container_name: reservation-frontend
+    ports:
+      - "4173:4173"
+    depends_on:
+      - backend
+
+volumes:
+  app-db-data:

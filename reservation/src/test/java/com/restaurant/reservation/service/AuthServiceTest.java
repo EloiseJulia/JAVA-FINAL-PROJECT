@@ -14,6 +14,7 @@ import com.restaurant.reservation.exception.BusinessConflictException;
 import com.restaurant.reservation.model.User;
 import com.restaurant.reservation.repository.UserRepository;
 import com.restaurant.reservation.security.JwtUtil;
+import com.restaurant.reservation.service.CustomUserDetailsService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +38,8 @@ class AuthServiceTest {
     private AuthenticationManager authenticationManager;
     @Mock
     private JwtUtil jwtUtil;
+    @Mock
+    private CustomUserDetailsService userDetailsService;
 
     @InjectMocks
     private AuthService authService;
@@ -106,5 +109,22 @@ class AuthServiceTest {
         assertThat(response.getRole()).isEqualTo("ROLE_USER");
         verify(authenticationManager).authenticate(any(Authentication.class));
         verify(jwtUtil).generateToken(eq("john"));
+    }
+
+    @Test
+    void refreshSucceedsWithValidToken() {
+        when(jwtUtil.extractUsername("oldToken")).thenReturn("john");
+        var userDetails = org.springframework.security.core.userdetails.User.withUsername("john")
+            .password("secret")
+            .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+            .build();
+        when(userDetailsService.loadUserByUsername("john")).thenReturn(userDetails);
+        when(jwtUtil.validateToken("oldToken", userDetails)).thenReturn(true);
+        when(jwtUtil.generateToken("john")).thenReturn("newToken");
+
+        AuthTokenResponse response = authService.refresh("Bearer oldToken");
+
+        assertThat(response.getToken()).isEqualTo("newToken");
+        assertThat(response.getUsername()).isEqualTo("john");
     }
 }

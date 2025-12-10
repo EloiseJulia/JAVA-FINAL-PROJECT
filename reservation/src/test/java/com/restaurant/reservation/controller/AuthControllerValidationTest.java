@@ -81,6 +81,17 @@ class AuthControllerValidationTest {
                     {"username":"user1","email":"user@example.com","password":"short"}
                     """))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Password must be at least 8 characters")));
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Password must be between 8 and 64 characters")));
+    }
+
+    @Test
+    void registerFailsWhenPasswordWeak() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"username":"user1","email":"user@example.com","password":"alllowercase1"}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Password must include uppercase")));
     }
 }
