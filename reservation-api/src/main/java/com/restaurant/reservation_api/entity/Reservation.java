@@ -36,7 +36,7 @@ public class Reservation {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    private Object phone;
+    private String customerPhone;
 
     public enum ReservationStatus {
         CONFIRMED, CANCELLED, COMPLETED
@@ -49,7 +49,7 @@ public class Reservation {
             Integer partySize, TableEntity table) {
 
         this.customer = customerName;
-        this.phone = customerPhone;
+        this.customerPhone = customerPhone;
         this.reservationTime = reservationTime;
         this.partySize = partySize;
         this.table = table;
@@ -107,12 +107,15 @@ public class Reservation {
         this.createdAt = createdAt;
     }
 
+    public String getCustomerPhone() {
+        return customerPhone;
+    }
+
     public void setCustomerPhone(String customerPhone) {
-        throw new UnsupportedOperationException("Unimplemented method 'setCustomerPhone'");
+        this.customerPhone = customerPhone;
     }
 
     public void setCustomer(Customer customer) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setCustomer'");
+        this.customer = customer;
     }
 }

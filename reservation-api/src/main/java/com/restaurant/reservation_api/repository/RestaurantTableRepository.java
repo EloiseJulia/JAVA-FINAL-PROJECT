@@ -13,7 +13,7 @@ public interface RestaurantTableRepository extends JpaRepository<TableEntity, Lo
 
         List<TableEntity> findByRestaurantId(Long restaurantId);
 
-        @Query("SELECT t FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId " +
+        @Query("SELECT t FROM TableEntity t WHERE t.restaurant.id = :restaurantId " +
                         "AND t.capacity >= :partySize AND t.id NOT IN " +
                         "(SELECT r.table.id FROM Reservation r WHERE r.reservationTime BETWEEN :startTime AND :endTime "
                         +

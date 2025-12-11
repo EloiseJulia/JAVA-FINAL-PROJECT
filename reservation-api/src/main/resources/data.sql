@@ -235,9 +235,7 @@ INSERT INTO reservations (
         reservation_time,
         party_size,
         status,
-        special_requests,
-        created_at,
-        updated_at
+        created_at
     )
 VALUES (
         1,
@@ -245,8 +243,6 @@ VALUES (
         '2025-12-08 14:30:00',
         4,
         'CONFIRMED',
-        'Birthday celebration, need birthday cake',
-        CURRENT_TIMESTAMP,
         CURRENT_TIMESTAMP
     ),
     (
@@ -255,8 +251,6 @@ VALUES (
         '2025-12-09 19:00:00',
         2,
         'CONFIRMED',
-        'Anniversary dinner, window seat preferred',
-        CURRENT_TIMESTAMP,
         CURRENT_TIMESTAMP
     ),
     (
@@ -264,9 +258,7 @@ VALUES (
         8,
         '2025-12-10 12:00:00',
         6,
-        'PENDING',
-        'Business lunch meeting',
-        CURRENT_TIMESTAMP,
+        'CONFIRMED',
         CURRENT_TIMESTAMP
     ),
     (
@@ -275,7 +267,5 @@ VALUES (
         '2025-12-11 20:30:00',
         4,
         'CONFIRMED',
-        'Vegetarian options required',
-        CURRENT_TIMESTAMP,
         CURRENT_TIMESTAMP
     );
