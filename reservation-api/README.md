@@ -3,10 +3,10 @@ Author: Wade
 ID: 2023903989
 
 ## Project Overview
-A Spring Boot 3 / Java 21 REST API for managing restaurants, customers, and table reservations. It supports creating restaurants with table layouts, registering customers, booking and cancelling reservations, and enforces rules such as capacity limits, opening hours, and overlap prevention. DTOs are used at the API boundary with custom exceptions for clear error handling. H2 in-memory database is used for development.
+A Spring Boot 3 / Java 21 REST API for managing restaurants, customers, and table reservations. It supports creating restaurants with table layouts, registering customers, booking and cancelling reservations, and enforces rules such as capacity limits, opening hours, and overlap prevention. DTOs are used at the API boundary with custom exceptions for clear error handling. H2 in-memory database is used for development
 
 ## Technologies
-- Java 21
+- Java
 - Spring Boot 3 (Web, Data JPA, Validation)
 - H2 in-memory database
 - Maven
