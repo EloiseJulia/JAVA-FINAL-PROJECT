@@ -1,25 +1,170 @@
-# Restaurant Reservation API
+# Restaurant Reservation System
 
-A professional RESTful API built with Spring Boot for managing restaurant tables, customers, and reservations. This system is designed to handle real-world scenarios including capacity checking, double-booking prevention, and operating hour validation.
+A full-stack restaurant reservation system with JWT authentication and role-based access control.
 
-## Author Information
+## Project Status
 
-- **Name:** Charles
-- **Student ID:** 2023900902
-- **Course:** Java Programming
+### ✅ Phase 1: Foundation Enhancement
+- ✅ Clean architecture (Controller/Service/Repository layers)
+- ✅ Comprehensive input validation with Bean Validation annotations
+- ✅ Custom exceptions with proper HTTP status codes
+- ✅ Multi-restaurant support
+- ✅ Reservation status workflow (PENDING → CONFIRMED → COMPLETED, with CANCELLED/NO_SHOW)
+- ✅ Unit tests for critical business logic
+
+### ✅ Phase 2: Production Database
+- ✅ PostgreSQL configured and running
+- ✅ All tables created via Flyway migrations (V1-V4)
+- ✅ Hibernate set to validate mode only
+- ✅ Indexes added for performance (table_id, date, status, customer_id)
+
+### ✅ Phase 3: Security & Authentication
+- ✅ JWT authentication implemented
+- ✅ User registration and login endpoints
+- ✅ Role-based access control (RBAC) with @PreAuthorize
+- ✅ Passwords hashed with BCrypt
+- ✅ Protected endpoints require valid JWT
+- ✅ CORS configured for frontend
+
+### ✅ Phase 4: Frontend Application
+- ✅ Vue 3 + Vite project setup
+- ✅ Professional directory structure (api/, components/, composables/, router/, stores/, views/, layouts/)
+- ✅ Home page with restaurant listing
+- ✅ Reservation creation flow
+- ✅ My Reservations page with cancel functionality
+- ✅ Login/Register pages
+- ✅ API integration with Axios
+- ✅ Loading states and error handling
+
+---
+
+## Project Structure
+
+### Backend (`reservation-api/`)
+
+```
+reservation-api/src/main/java/com/restaurant/reservation_api/
+├── config/
+│   ├── AdminInitializer.java      ← Initializes default admin user on startup
+│   └── SecurityConfig.java        ← Spring Security configuration (JWT, CORS, RBAC)
+│
+├── controller/                     ← REST API endpoints
+│   ├── AuthController.java        ← /api/auth/* (register, login, refresh)
+│   ├── RestaurantController.java  ← /api/restaurants/* (public GET endpoints)
+│   ├── ReservationController.java ← /api/reservations/* (CRUD + status changes)
+│   └── CustomerController.java    ← /api/customers/* (view customer info/history)
+│
+├── service/                        ← Business logic layer
+│   ├── AuthService.java           ← User registration, login, JWT generation
+│   ├── RestaurantService.java     ← Restaurant operations, availability checking
+│   ├── ReservationService.java    ← Reservation CRUD, conflict checking, status transitions
+│   └── CustomerService.java       ← Customer management
+│
+├── repository/                     ← Data access layer (Spring Data JPA)
+│   ├── RestaurantRepository.java
+│   ├── ReservationRepository.java ← Custom queries for conflict checking
+│   ├── CustomerRepository.java
+│   ├── UserAccountRepository.java
+│   └── RoleRepository.java
+│
+├── model/                          ← JPA entities
+│   ├── Restaurant.java            ← Restaurant entity
+│   ├── RestaurantTable.java       ← Table entity
+│   ├── Customer.java              ← Customer entity (linked to UserAccount)
+│   ├── Reservation.java           ← Reservation entity with status enum
+│   ├── UserAccount.java           ← User authentication entity
+│   ├── Role.java                  ← Role entity
+│   └── ReservationStatus.java     ← Enum: PENDING, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW
+│
+├── dto/
+│   ├── request/                   ← Input DTOs with validation
+│   │   ├── RegisterRequest.java
+│   │   ├── LoginRequest.java
+│   │   ├── CreateReservationRequest.java
+│   │   └── ...
+│   └── response/                  ← Output DTOs
+│       ├── AuthResponse.java
+│       ├── RestaurantResponse.java
+│       ├── ReservationResponse.java
+│       └── ...
+│
+├── security/                       ← JWT and security components
+│   ├── JwtService.java            ← JWT generation and validation
+│   ├── JwtAuthenticationFilter.java ← Filters requests to extract/validate JWT
+│   ├── UserAccountDetailsService.java ← Loads user details for authentication
+│   ├── UserPrincipal.java         ← Custom UserDetails implementation
+│   ├── SecurityUtils.java         ← Utility for accessing current user
+│   ├── RestAuthenticationEntryPoint.java ← Handles 401 errors
+│   └── RestAccessDeniedHandler.java ← Handles 403 errors
+│
+└── exception/                      ← Custom exception handling
+    ├── GlobalExceptionHandler.java ← Global exception handler with @ControllerAdvice
+    ├── ResourceNotFoundException.java ← 404 errors
+    ├── ValidationException.java    ← 400 errors
+    ├── ConflictException.java      ← 409 errors (double-booking)
+    └── BusinessException.java      ← Base exception class
+
+db/migration/                       ← Flyway migration scripts
+├── V1__init_schema.sql            ← Creates restaurants, tables, customers, reservations
+├── V2__seed_data.sql              ← Seeds initial restaurant and table data
+├── V3__add_auth_tables.sql        ← Creates users, roles, user_roles tables
+└── V4__seed_roles.sql             ← Seeds ADMIN and USER roles
+```
+
+### Frontend (`frontend/`)
+
+```
+frontend/src/
+├── api/                            ← API service modules
+│   ├── index.js                   ← Axios instance with JWT interceptor
+│   ├── auth.js                    ← Authentication API calls
+│   ├── restaurant.js              ← Restaurant API calls
+│   └── reservation.js             ← Reservation API calls
+│
+├── components/                     ← Reusable Vue components
+│   ├── LoginForm.vue              ← Login/Register form
+│   ├── RestaurantList.vue         ← Restaurant table display
+│   ├── RestaurantDetail.vue       ← Restaurant details with availability checker
+│   ├── ReservationDialog.vue      ← Reservation creation dialog
+│   └── ReservationList.vue        ← My reservations list
+│
+├── composables/                    ← Vue 3 Composition API composables
+│   ├── useAuth.js                 ← Authentication logic (login, register, logout)
+│   ├── useRestaurant.js           ← Restaurant data fetching and availability checking
+│   └── useReservation.js          ← Reservation CRUD operations
+│
+├── stores/                         ← Pinia state management
+│   └── auth.js                    ← Global authentication state store
+│
+├── views/                          ← Page components
+│   ├── Home.vue                   ← Main page (restaurant list, details, reservations)
+│   ├── Login.vue                  ← Login/Register page
+│   └── Reservations.vue           ← My reservations page
+│
+├── layouts/                        ← Layout components
+│   └── MainLayout.vue             ← Main layout with header and navigation
+│
+├── router/                         ← Vue Router configuration
+│   └── index.js                   ← Route definitions and auth guards
+│
+├── App.vue                         ← Root component (router outlet)
+└── main.js                         ← Application entry point (Vue, Pinia, Router setup)
+```
 
 ---
 
 ## 🚀 How to Run
 
 ### Prerequisites
-- Java 21 (JDK)
+- Java 21
 - Maven 3.x
-- PostgreSQL 16 (本地或容器，默认连接 `jdbc:postgresql://localhost:5432/dumplinghouse`)
+- PostgreSQL 16
+- Node.js 18+
+- Docker (optional, for PostgreSQL)
 
-### Steps
+### Backend Setup
 
-1. **启动数据库（示例：Docker）**
+1. **Start PostgreSQL** (using Docker):
    ```bash
    docker run --name pg-dumpling \
      -e POSTGRES_PASSWORD=postgres \
@@ -28,109 +173,118 @@ A professional RESTful API built with Spring Boot for managing restaurant tables
      -p 5432:5432 -d postgres:16
    ```
 
-2. **启动后端**
+2. **Run the backend**:
    ```bash
    cd reservation-api
    mvn spring-boot:run
    ```
 
-3. **访问 API**
-   - Base URL: `http://localhost:8080/api`
-   - 生产/开发数据源配置：`src/main/resources/application.properties`（Flyway 负责建表与校验）
-   - 测试使用 H2 + Flyway：`src/test/resources/application.properties`
+   The API will be available at `http://localhost:8080/api`
+
+### Frontend Setup
+
+1. **Install dependencies**:
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+2. **Start development server**:
+   ```bash
+   npm run dev
+   ```
+
+   The frontend will be available at `http://localhost:5173`
 
 ---
 
 ## 🔌 API Endpoints
 
-### 0. Auth
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login and get JWT token
+- `POST /api/auth/refresh` - Refresh access token
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/auth/register` | 用户注册（同时创建 Customer，返回 JWT） |
-| `POST` | `/api/auth/login` | 登录获取 access/refresh token |
-| `POST` | `/api/auth/refresh` | 使用 refresh token 换新 access token |
+### Restaurants (Public)
+- `GET /api/restaurants` - List all restaurants
+- `GET /api/restaurants/{id}` - Get restaurant details
+- `GET /api/restaurants/{id}/availability?date=YYYY-MM-DD&time=HH:mm` - Check table availability
 
-### 1. Restaurants (公开)
+### Reservations (Requires Authentication)
+- `POST /api/reservations` - Create reservation
+- `GET /api/reservations/{id}` - Get reservation details
+- `POST /api/reservations/{id}/cancel` - Cancel reservation
+- `POST /api/reservations/{id}/confirm` - Confirm reservation (Admin only)
+- `POST /api/reservations/{id}/complete` - Mark as completed (Admin only)
+- `POST /api/reservations/{id}/no-show` - Mark as no-show (Admin only)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/restaurants` | Get a list of all restaurants |
-| `GET` | `/api/restaurants/{id}` | Get restaurant details (including tables) |
-| `GET` | `/api/restaurants/{id}/availability` | Check available tables for a specific date/time |
-
-### 2. Customers
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/customers` | Admin 创建客户 |
-| `GET` | `/api/customers/{id}` | Admin 或本人查看客户信息 |
-| `GET` | `/api/customers/{id}/reservations` | Admin 或本人查看历史 |
-
-### 3. Reservations
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/reservations` | Authenticated USER/ADMIN 创建预订（按权限校验 owner） |
-| `GET` | `/api/reservations/{id}` | Authenticated 查看详情（本人或 Admin） |
-| `POST` | `/api/reservations/{id}/cancel` | Authenticated 取消本人预订；Admin 也可取消 |
-| `POST` | `/api/reservations/{id}/confirm` | Admin 确认 |
-| `POST` | `/api/reservations/{id}/complete` | Admin 标记完成 |
-| `POST` | `/api/reservations/{id}/no-show` | Admin 标记未到店 |
+### Customers (Requires Authentication)
+- `GET /api/customers/{id}` - Get customer info
+- `GET /api/customers/{id}/reservations` - Get customer reservation history
 
 ---
 
-## 🏗️ Design Decisions
+## 🔐 Authentication & Authorization
 
-### 1. Architecture Pattern
-I implemented a **Layered Architecture** strictly following **Clean Code principles**:
-- **Controller Layer:** Handles HTTP requests and input validation (`@Valid`). Returns DTOs, never Entities.
-- **Service Layer:** Contains all business logic (e.g., checking conflicts, verifying capacity).
-- **Repository Layer:** Handles data access using Spring Data JPA.
+### Default Admin Account
+- Email: `admin@dumplinghouse.local`
+- Password: `Admin@123`
 
-### 2. Entity Relationships
-- **Restaurant 1:N Table:** Configured with `CascadeType.ALL` to manage lifecycle.
-- **Customer 1:N Reservation:** Using helper methods (`addReservation`) to ensure bidirectional consistency and prevent FK issues.
-- **Reservation N:1 Table:** Linked to ensure a table can be tracked across dates.
+### User Roles
+- **ADMIN**: Full access to all endpoints
+- **USER**: Can create/view/cancel own reservations
 
-### 3. Availability & Conflict Logic
-To prevent **Double-Booking**, I implemented a custom algorithm in `ReservationService`:
-1. Query all existing reservations for the specific table on the requested date.
-2. Filter out `CANCELLED` reservations.
-3. Check for time overlaps using the formula:
-   > (RequestStart < ExistingEnd) && (RequestEnd > ExistingStart)
-   
-   If this condition is true, a `ConflictException` (409) is thrown.
-
----
-
-## 🛡️ Business Rules Implemented
-
-1. **No Double Booking:** A table cannot be reserved if the time slot overlaps with an existing reservation.
-2. **Capacity Check:** The number of guests (`numGuests`) must not exceed the table's `capacity`.
-3. **Opening Hours:** Reservations are only allowed within the restaurant's `openTime` and `closeTime`.
-4. **Future Dates:** Cannot book reservations in the past (validated using `@FutureOrPresent` and custom logic).
-5. **Cancellation Policy:** Only `PENDING` or `CONFIRMED` reservations can be cancelled.
-
----
-
-## 🧩 Challenges & Solutions
-
-### Challenge 1: Handling "LazyInitializationException"
-**Problem:** Returning Entities directly from the Controller caused serialization errors due to `FetchType.LAZY`.  
-**Solution:** I implemented the **DTO Pattern**. I created separate Request and Response DTOs (e.g., `ReservationResponse`) and manually mapped entities to DTOs in the Service layer.
-
-### Challenge 2: Checking Availability Efficiently
-**Problem:** Checking if a restaurant has space requires checking every single table against all reservations.  
-**Solution:** I utilized a JPA custom query to fetch table reservations and then used Java Streams to filter and sort tables by capacity, setting an `available` boolean flag for the frontend.
-
-### Challenge 3: Flyway + 多环境
-**Problem:** 同时支持 Postgres（生产）与 H2（测试）时，Schema 一致性容易偏离。  
-**Solution:** 使用 Flyway 统一管理迁移（V1..V4），`ddl-auto=validate` 强制校验；测试环境同样运行迁移。
+### JWT Token Usage
+After login, include the token in request headers:
+```
+Authorization: Bearer <access_token>
+```
 
 ---
 
 ## 🧪 Testing
 
-- `mvn test`：H2 + Flyway + JUnit/Mockito/MockMvc 覆盖服务层与 JWT 鉴权流程。
-- `api-tests.http`：包含注册/登录/刷新、预订创建、冲突、越界等场景的手动验证脚本。
+### Backend Tests
+```bash
+cd reservation-api
+mvn test
+```
+
+Tests use H2 in-memory database with Flyway migrations.
+
+### API Testing
+Use `api-tests.http` for manual API testing (compatible with IntelliJ HTTP Client or VS Code REST Client).
+
+---
+
+## 📝 Configuration
+
+### Backend Configuration
+- Production DB: `reservation-api/src/main/resources/application.properties`
+- Test DB: `reservation-api/src/test/resources/application.properties`
+
+### Frontend Configuration
+- API Base URL: `frontend/src/api/index.js` (default: `http://localhost:8080/api`)
+
+---
+
+## 🏗️ Key Features
+
+- ✅ Multi-restaurant support
+- ✅ Table availability checking with conflict prevention
+- ✅ Reservation status workflow (PENDING → CONFIRMED → COMPLETED)
+- ✅ JWT-based authentication
+- ✅ Role-based access control (RBAC)
+- ✅ Password hashing with BCrypt
+- ✅ Database migrations with Flyway
+- ✅ Clean architecture with layered design
+- ✅ Comprehensive error handling
+- ✅ Modern Vue 3 frontend with component-based architecture
+
+---
+
+## Author
+
+- **Name:** Charles
+- **Student ID:** 2023900902
+- **Course:** Java Programming
