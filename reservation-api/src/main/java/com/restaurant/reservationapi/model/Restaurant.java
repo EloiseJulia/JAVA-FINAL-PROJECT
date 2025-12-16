@@ -37,6 +37,9 @@ public class Restaurant {
     @Column(nullable = false)
     private String address;
 
+    @Column(nullable = false)
+    private String city;
+
     private String phone;
 
     @Column(nullable = false)

@@ -22,6 +22,12 @@ public class GlobalExceptionHandler {
                 .body(new ProblemDetails(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ProblemDetails> handleForbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ProblemDetails(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetails> handleValidationException(MethodArgumentNotValidException ex) {
         var message = ex.getBindingResult().getFieldErrors().stream()

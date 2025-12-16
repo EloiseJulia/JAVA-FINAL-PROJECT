@@ -20,8 +20,12 @@ public class RestaurantService {
     private final ReviewRepository reviewRepository;
 
     @Transactional(readOnly = true)
-    public List<RestaurantResponseDTO> getAllRestaurants() {
-        return restaurantRepository.findAll().stream()
+    public List<RestaurantResponseDTO> getAllRestaurants(String cityFilter) {
+        List<Restaurant> restaurants = cityFilter == null || cityFilter.isBlank()
+                ? restaurantRepository.findAll()
+                : restaurantRepository.findAllByCityIgnoreCaseOrderByNameAsc(cityFilter.trim());
+
+        return restaurants.stream()
                 .map(this::toRestaurantResponse)
                 .toList();
     }
@@ -44,6 +48,7 @@ public class RestaurantService {
                 restaurant.getId(),
                 restaurant.getName(),
                 restaurant.getAddress(),
+                restaurant.getCity(),
                 restaurant.getPhone(),
                 restaurant.getOpenTime(),
                 restaurant.getCloseTime(),

@@ -67,6 +67,7 @@ class ReservationServiceTest {
                 .id(1L)
                 .name("Test Restaurant")
                 .address("123 Test St")
+                .city("Test City")
                 .openTime(LocalTime.of(11, 0))
                 .closeTime(LocalTime.of(22, 0))
                 .build();
@@ -301,6 +302,133 @@ class ReservationServiceTest {
         });
 
         assertEquals("Reservation can no longer be cancelled", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should confirm reservation when status is PENDING")
+    void shouldConfirmPendingReservation() {
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.PENDING)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+
+        ReservationResponseDTO result = reservationService.confirmReservation(1L);
+
+        assertEquals(ReservationStatus.CONFIRMED, result.status());
+        verify(reservationRepository).save(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when confirming non-pending reservation")
+    void shouldNotConfirmNonPendingReservation() {
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.CONFIRMED)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+
+        BusinessException exception = assertThrows(BusinessException.class, () -> reservationService.confirmReservation(1L));
+        assertEquals("Only pending reservations can be confirmed", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should complete reservation when status is CONFIRMED")
+    void shouldCompleteConfirmedReservation() {
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.CONFIRMED)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+
+        ReservationResponseDTO result = reservationService.completeReservation(1L);
+
+        assertEquals(ReservationStatus.COMPLETED, result.status());
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when completing non-confirmed reservation")
+    void shouldNotCompleteNonConfirmedReservation() {
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.PENDING)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+
+        BusinessException exception = assertThrows(BusinessException.class, () -> reservationService.completeReservation(1L));
+        assertEquals("Only confirmed reservations can be completed", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should mark no-show when status is CONFIRMED")
+    void shouldMarkNoShowForConfirmedReservation() {
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.CONFIRMED)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+
+        ReservationResponseDTO result = reservationService.markNoShow(1L);
+
+        assertEquals(ReservationStatus.NO_SHOW, result.status());
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when marking no-show for non-confirmed reservation")
+    void shouldNotMarkNoShowForNonConfirmedReservation() {
+        Reservation reservation = Reservation.builder()
+                .id(1L)
+                .table(table)
+                .customer(customer)
+                .reservationTime(futureDateTime)
+                .endTime(futureDateTime.plusMinutes(120))
+                .durationMinutes(120)
+                .numGuests(2)
+                .status(ReservationStatus.PENDING)
+                .build();
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+
+        BusinessException exception = assertThrows(BusinessException.class, () -> reservationService.markNoShow(1L));
+        assertEquals("Only confirmed reservations can be marked as no-show", exception.getMessage());
     }
 }
 

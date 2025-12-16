@@ -14,6 +14,9 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,9 +55,12 @@ public class CustomerController {
             @ApiResponse(responseCode = "404", description = "Customer not found")
     })
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('CUSTOMER')")
     public CustomerResponseDTO getCustomer(
             @Parameter(description = "Customer ID", required = true, example = "1")
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        customerService.assertCustomerMatchesId(id, userDetails.getUsername());
         return customerService.getCustomer(id);
     }
 
@@ -67,9 +73,12 @@ public class CustomerController {
             @ApiResponse(responseCode = "404", description = "Customer not found")
     })
     @GetMapping("/{id}/reservations")
+    @PreAuthorize("hasRole('CUSTOMER')")
     public List<ReservationResponseDTO> getCustomerReservations(
             @Parameter(description = "Customer ID", required = true, example = "1")
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        customerService.assertCustomerMatchesId(id, userDetails.getUsername());
         return reservationService.getReservationsForCustomer(id);
     }
 }

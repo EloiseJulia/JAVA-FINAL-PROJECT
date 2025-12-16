@@ -3,10 +3,13 @@ package com.restaurant.reservationapi.service;
 import com.restaurant.reservationapi.dto.request.CustomerRegistrationRequestDTO;
 import com.restaurant.reservationapi.dto.response.CustomerResponseDTO;
 import com.restaurant.reservationapi.exception.DuplicateResourceException;
+import com.restaurant.reservationapi.exception.ForbiddenException;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Customer;
+import com.restaurant.reservationapi.model.UserRole;
 import com.restaurant.reservationapi.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public CustomerResponseDTO registerCustomer(CustomerRegistrationRequestDTO request) {
@@ -27,6 +31,9 @@ public class CustomerService {
                 .email(normalizedEmail)
                 .name(request.name().trim())
                 .phone(trimToNull(request.phone()))
+                 // Legacy registration: default password "password" so user can still log in if needed
+                 .passwordHash(passwordEncoder.encode("password"))
+                 .role(UserRole.CUSTOMER)
                 .build();
 
         Customer saved = customerRepository.save(customer);
@@ -38,6 +45,22 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
         return toResponse(customer);
+    }
+
+    @Transactional(readOnly = true)
+    public Long getCustomerIdByEmail(String email) {
+        String normalized = normalizeEmail(email);
+        Customer customer = customerRepository.findByEmail(normalized)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + normalized));
+        return customer.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public void assertCustomerMatchesId(Long id, String email) {
+        Long currentId = getCustomerIdByEmail(email);
+        if (!currentId.equals(id)) {
+            throw new ForbiddenException("You can only access your own customer data");
+        }
     }
 
     private CustomerResponseDTO toResponse(Customer customer) {

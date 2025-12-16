@@ -75,14 +75,114 @@ public class ReservationService {
         return toResponse(reservation);
     }
 
+    @Transactional(readOnly = true)
+    public ReservationResponseDTO getReservationForCustomer(Long id, String email) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        assertOwnership(reservation, email);
+        return toResponse(reservation);
+    }
+
     @Transactional
     public ReservationResponseDTO cancelReservation(Long id) {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
-        if (reservation.getStatus() == ReservationStatus.CANCELLED || reservation.getStatus() == ReservationStatus.COMPLETED) {
+        if (reservation.getStatus() == ReservationStatus.CANCELLED
+                || reservation.getStatus() == ReservationStatus.COMPLETED
+                || reservation.getStatus() == ReservationStatus.NO_SHOW) {
             throw new BusinessException("Reservation can no longer be cancelled");
         }
         reservation.setStatus(ReservationStatus.CANCELLED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO confirmReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new BusinessException("Only pending reservations can be confirmed");
+        }
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO completeReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only confirmed reservations can be completed");
+        }
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO markNoShow(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only confirmed reservations can be marked as no-show");
+        }
+        reservation.setStatus(ReservationStatus.NO_SHOW);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO cancelReservationForCustomer(Long id, String email) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        assertOwnership(reservation, email);
+        if (reservation.getStatus() == ReservationStatus.CANCELLED
+                || reservation.getStatus() == ReservationStatus.COMPLETED
+                || reservation.getStatus() == ReservationStatus.NO_SHOW) {
+            throw new BusinessException("Reservation can no longer be cancelled");
+        }
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO confirmReservationForCustomer(Long id, String email) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        assertOwnership(reservation, email);
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new BusinessException("Only pending reservations can be confirmed");
+        }
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO completeReservationForCustomer(Long id, String email) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        assertOwnership(reservation, email);
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only confirmed reservations can be completed");
+        }
+        reservation.setStatus(ReservationStatus.COMPLETED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponseDTO markNoShowForCustomer(Long id, String email) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + id));
+        assertOwnership(reservation, email);
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessException("Only confirmed reservations can be marked as no-show");
+        }
+        reservation.setStatus(ReservationStatus.NO_SHOW);
         Reservation saved = reservationRepository.save(reservation);
         return toResponse(saved);
     }
@@ -137,6 +237,13 @@ public class ReservationService {
         boolean endsAfterClose = end.isAfter(restaurant.getCloseTime());
         if (startsBeforeOpen || endsAfterClose) {
             throw new BusinessException("Reservation time is outside restaurant operating hours");
+        }
+    }
+
+    private void assertOwnership(Reservation reservation, String email) {
+        String ownerEmail = reservation.getCustomer().getEmail();
+        if (ownerEmail == null || !ownerEmail.equalsIgnoreCase(email)) {
+            throw new com.restaurant.reservationapi.exception.ForbiddenException("You can only manage your own reservations");
         }
     }
 

@@ -31,8 +31,10 @@ public class RestaurantController {
     @Operation(summary = "Get all restaurants", description = "Retrieve a list of all restaurants with their tables")
     @ApiResponse(responseCode = "200", description = "Successfully retrieved restaurants")
     @GetMapping
-    public List<RestaurantResponseDTO> listRestaurants() {
-        return restaurantService.getAllRestaurants();
+    public List<RestaurantResponseDTO> listRestaurants(
+            @Parameter(description = "Optional city filter (case-insensitive)", example = "Xi'an")
+            @RequestParam(value = "city", required = false) String city) {
+        return restaurantService.getAllRestaurants(city);
     }
 
     @Operation(summary = "Get restaurant by ID", description = "Retrieve detailed information about a specific restaurant including all its tables")

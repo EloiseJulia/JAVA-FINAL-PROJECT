@@ -28,6 +28,7 @@ This API powers a restaurant booking platform similar to OpenTable or TheFork.
 
 - Java 21
 - Maven 3.x
+- PostgreSQL 14+ (local) or a PostgreSQL-compatible service
 
 ### Steps
 
@@ -54,10 +55,29 @@ This API powers a restaurant booking platform similar to OpenTable or TheFork.
 
 5. **Access the API**
    - Base URL: `http://localhost:8080/api`
-   - H2 Console: `http://localhost:8080/h2-console`
-     - JDBC URL: `jdbc:h2:mem:restaurantdb`
-     - Username: `sa`
-     - Password: (leave empty)
+   - OpenAPI UI: `http://localhost:8080/swagger-ui.html`
+
+### Database (PostgreSQL)
+
+The app now uses PostgreSQL with Flyway migrations.
+
+Set environment variables (or edit `application.properties`):
+```bash
+export DB_URL=jdbc:postgresql://localhost:5432/restaurantdb
+export DB_USER=postgres
+export DB_PASSWORD=postgres
+```
+
+Run PostgreSQL locally (example via Docker):
+```bash
+docker run -d --name restaurant-postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_DB=restaurantdb \
+  -p 5432:5432 postgres:16
+```
+
+Flyway migrations live in `src/main/resources/db/migration` and run automatically at startup. JPA is set to `validate` to keep the schema managed by Flyway.
 
 ### Test Data
 
@@ -73,7 +93,7 @@ The application automatically initializes test data on startup:
 
 | Method | Endpoint                              | Description                          |
 |--------|---------------------------------------|--------------------------------------|
-| GET    | `/api/restaurants`                    | Get all restaurants                  |
+| GET    | `/api/restaurants`                    | Get all restaurants (optional `city` filter) |
 | GET    | `/api/restaurants/{id}`               | Get restaurant details with tables   |
 | GET    | `/api/restaurants/{id}/availability`  | Check available tables for a time slot<br/>Query params: `reservationTime`, `numGuests` |
 
@@ -100,6 +120,9 @@ The application automatically initializes test data on startup:
 | POST   | `/api/reservations`             | Create a new reservation      |
 | GET    | `/api/reservations/{id}`         | Get reservation details        |
 | PATCH  | `/api/reservations/{id}/cancel`  | Cancel a reservation           |
+| PATCH  | `/api/reservations/{id}/confirm` | Confirm a reservation (PENDING → CONFIRMED) |
+| PATCH  | `/api/reservations/{id}/complete`| Mark reservation as completed (CONFIRMED → COMPLETED) |
+| PATCH  | `/api/reservations/{id}/no-show` | Mark reservation as no-show (CONFIRMED → NO_SHOW) |
 
 ### Example Requests
 

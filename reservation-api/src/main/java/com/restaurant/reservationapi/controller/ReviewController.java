@@ -11,6 +11,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,8 +44,11 @@ public class ReviewController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReviewResponseDTO createReview(@Valid @RequestBody ReviewRequestDTO request) {
-        return reviewService.createReview(request);
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ReviewResponseDTO createReview(
+            @Valid @RequestBody ReviewRequestDTO request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        return reviewService.createReview(request, userDetails.getUsername());
     }
 
     @Operation(

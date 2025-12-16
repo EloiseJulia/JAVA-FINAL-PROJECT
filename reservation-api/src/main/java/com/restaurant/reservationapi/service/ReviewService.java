@@ -4,6 +4,7 @@ import com.restaurant.reservationapi.dto.request.ReviewRequestDTO;
 import com.restaurant.reservationapi.dto.response.ReviewResponseDTO;
 import com.restaurant.reservationapi.exception.BusinessException;
 import com.restaurant.reservationapi.exception.DuplicateResourceException;
+import com.restaurant.reservationapi.exception.ForbiddenException;
 import com.restaurant.reservationapi.exception.ResourceNotFoundException;
 import com.restaurant.reservationapi.model.Reservation;
 import com.restaurant.reservationapi.model.ReservationStatus;
@@ -26,9 +27,15 @@ public class ReviewService {
     private final RestaurantRepository restaurantRepository;
 
     @Transactional
-    public ReviewResponseDTO createReview(ReviewRequestDTO request) {
+    public ReviewResponseDTO createReview(ReviewRequestDTO request, String customerEmail) {
         Reservation reservation = reservationRepository.findById(request.reservationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + request.reservationId()));
+
+        if (reservation.getCustomer() == null
+                || reservation.getCustomer().getEmail() == null
+                || !reservation.getCustomer().getEmail().equalsIgnoreCase(customerEmail)) {
+            throw new ForbiddenException("You can only review your own reservations");
+        }
 
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
             throw new BusinessException("Only completed reservations can be reviewed");

@@ -13,7 +13,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             SELECT COUNT(r) > 0
             FROM Reservation r
             WHERE r.table.id = :tableId
-              AND r.status <> com.restaurant.reservationapi.model.ReservationStatus.CANCELLED
+              AND r.status NOT IN (
+                    com.restaurant.reservationapi.model.ReservationStatus.CANCELLED,
+                    com.restaurant.reservationapi.model.ReservationStatus.NO_SHOW)
               AND r.reservationTime < :requestedEnd
               AND r.endTime > :requestedStart
             """)

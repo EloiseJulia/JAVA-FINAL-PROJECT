@@ -7,6 +7,7 @@ public record RestaurantResponseDTO(
         Long id,
         String name,
         String address,
+        String city,
         String phone,
         LocalTime openTime,
         LocalTime closeTime,
