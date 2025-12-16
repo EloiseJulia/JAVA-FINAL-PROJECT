@@ -59,28 +59,14 @@ public class RestaurantService {
     @Transactional(readOnly = true)
     public RestaurantResponse getRestaurantDetails(Long id) {
         Restaurant restaurant = getRestaurantById(id);
-        // Check if MANAGER can access this restaurant
-        if (securityUtils.hasRole(RoleName.MANAGER)) {
-            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
-                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
-            if (!id.equals(managerRestaurantId)) {
-                throw new AccessDeniedException("Manager can only access their assigned restaurant.");
-            }
-        }
+        ensureManagerRestaurantAccess(id);
         return mapEntityToResponse(restaurant);
     }
 
     @Transactional(readOnly = true)
     public List<RestaurantTableResponse> getAvailableTables(Long restaurantId, LocalDate date, LocalTime time) {
         Restaurant restaurant = getRestaurantById(restaurantId);
-        // Check if MANAGER can access this restaurant
-        if (securityUtils.hasRole(RoleName.MANAGER)) {
-            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
-                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
-            if (!restaurantId.equals(managerRestaurantId)) {
-                throw new AccessDeniedException("Manager can only access tables from their assigned restaurant.");
-            }
-        }
+        ensureManagerRestaurantAccess(restaurantId);
 
         LocalTime requestedEndTime = time.plusHours(2);
 
@@ -146,8 +132,17 @@ public class RestaurantService {
         response.setId(table.getId());
         response.setTableNumber(table.getTableNumber());
         response.setCapacity(table.getCapacity());
-
         response.setAvailable(true);
         return response;
+    }
+
+    private void ensureManagerRestaurantAccess(Long restaurantId) {
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
+                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
+            if (!restaurantId.equals(managerRestaurantId)) {
+                throw new AccessDeniedException("Manager can only access their assigned restaurant.");
+            }
+        }
     }
 }

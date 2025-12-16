@@ -1,5 +1,7 @@
 package com.restaurant.reservation_api.security;
 
+import com.restaurant.reservation_api.model.Customer;
+import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.Role;
 import com.restaurant.reservation_api.model.RoleName;
 import com.restaurant.reservation_api.model.UserAccount;
@@ -34,10 +36,10 @@ public class UserPrincipal implements UserDetails {
                 .map(Role::getName)
                 .collect(Collectors.toSet());
         Long linkedCustomerId = Optional.ofNullable(user.getCustomer())
-                .map(customer -> customer.getId())
+                .map(Customer::getId)
                 .orElse(null);
         Long linkedRestaurantId = Optional.ofNullable(user.getRestaurant())
-                .map(restaurant -> restaurant.getId())
+                .map(Restaurant::getId)
                 .orElse(null);
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword(), roleNames, linkedCustomerId, linkedRestaurantId);
     }
