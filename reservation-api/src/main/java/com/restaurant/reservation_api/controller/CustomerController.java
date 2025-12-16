@@ -13,6 +13,11 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST controller for customer management endpoints.
+ * Handles customer registration, profile viewing, and reservation history.
+ * All endpoints require authentication and role-based authorization.
+ */
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
@@ -25,6 +30,14 @@ public class CustomerController {
         this.reservationService = reservationService;
     }
 
+    /**
+     * Register a new customer (without creating a user account).
+     * Requires ADMIN role only.
+     * Note: User registration with customer profile is handled by AuthController.register.
+     * 
+     * @param request Customer registration request
+     * @return Created customer details
+     */
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CustomerRequest request) {
@@ -32,6 +45,14 @@ public class CustomerController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    /**
+     * Get customer profile information.
+     * Requires ADMIN, MANAGER role, or the customer must be viewing their own profile.
+     * MANAGER can view any customer profile within their restaurant.
+     * 
+     * @param id Customer ID
+     * @return Customer profile details
+     */
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.customerId")
     public ResponseEntity<CustomerResponse> getCustomerProfile(@PathVariable Long id) {
@@ -39,6 +60,14 @@ public class CustomerController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Get all reservations for a specific customer.
+     * Requires ADMIN, MANAGER role, or the customer must be viewing their own reservations.
+     * MANAGER can only view reservations for customers within their restaurant.
+     * 
+     * @param id Customer ID
+     * @return List of customer's reservations
+     */
     @GetMapping("/{id}/reservations")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.customerId")
     public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long id) {

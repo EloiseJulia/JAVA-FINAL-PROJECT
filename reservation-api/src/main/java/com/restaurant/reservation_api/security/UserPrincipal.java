@@ -13,6 +13,11 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+/**
+ * Custom UserDetails implementation for Spring Security.
+ * Wraps UserAccount entity with security-related information including roles, customer ID, and restaurant ID.
+ * This class bridges between our domain model (UserAccount) and Spring Security's authentication mechanism.
+ */
 public class UserPrincipal implements UserDetails {
 
     private final Long id;
@@ -31,6 +36,13 @@ public class UserPrincipal implements UserDetails {
         this.restaurantId = restaurantId;
     }
 
+    /**
+     * Factory method to create UserPrincipal from UserAccount entity.
+     * Extracts roles, customer ID, and restaurant ID from the user account.
+     * 
+     * @param user UserAccount entity
+     * @return UserPrincipal instance
+     */
     public static UserPrincipal fromUser(UserAccount user) {
         Set<RoleName> roleNames = user.getRoles().stream()
                 .map(Role::getName)
@@ -60,6 +72,9 @@ public class UserPrincipal implements UserDetails {
         return roles;
     }
 
+    /**
+     * Convert roles to Spring Security GrantedAuthority format (ROLE_ADMIN, ROLE_USER, etc.).
+     */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles.stream()
@@ -72,11 +87,15 @@ public class UserPrincipal implements UserDetails {
         return password;
     }
 
+    /**
+     * Username is the user's email address.
+     */
     @Override
     public String getUsername() {
         return email;
     }
 
+    // All account status checks return true (accounts are always active)
     @Override
     public boolean isAccountNonExpired() {
         return true;
