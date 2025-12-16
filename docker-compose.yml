@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: reservation-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dumplinghouse}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - reservation-network
+
+  # Spring Boot Backend API
+  api:
+    build:
+      context: ./reservation-api
+      dockerfile: Dockerfile
+    container_name: reservation-api
+    environment:
+      # Database configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-dumplinghouse}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      # JWT configuration (Spring Boot converts APP_SECURITY_JWT_SECRET to app.security.jwt.secret)
+      APP_SECURITY_JWT_SECRET: ${JWT_SECRET:-change-me-please-32chars-minimum-token-key}
+      APP_SECURITY_JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
+      # Admin configuration
+      APP_SECURITY_ADMIN_ENABLED: ${ADMIN_ENABLED:-true}
+      APP_SECURITY_ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@dumplinghouse.local}
+      APP_SECURITY_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      # Manager configuration
+      APP_SECURITY_MANAGER_PASSWORD: ${MANAGER_PASSWORD:-Manager@123}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - reservation-network
+
+  # Vue.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:${API_PORT:-8080}/api
+    container_name: reservation-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - reservation-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  reservation-network:
+    driver: bridge
+

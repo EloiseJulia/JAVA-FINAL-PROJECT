@@ -1,7 +1,10 @@
 import axios from 'axios'
 
+// Use environment variable for API base URL, fallback to default for development
+const apiBaseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
+
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api'
+  baseURL: apiBaseURL
 })
 
 let accessToken = null

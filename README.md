@@ -160,7 +160,124 @@ frontend/src/
 - Maven 3.x
 - PostgreSQL 16
 - Node.js 18+
-- Docker (optional, for PostgreSQL)
+- Docker & Docker Compose (推荐使用 Docker 方式启动)
+
+---
+
+## 🐳 Docker Compose 启动（推荐）
+
+使用 Docker Compose 一键启动所有服务（数据库、后端 API、前端）。
+
+### 快速启动
+
+```bash
+# 1. 进入项目根目录
+cd /home/charles/java-final-project
+
+# 2. 启动所有服务（首次启动会自动构建镜像）
+docker compose up -d
+
+# 3. 查看服务状态
+docker compose ps
+```
+
+### 访问地址
+
+- **前端应用**: http://localhost:5173
+- **后端 API**: http://localhost:8080/api
+- **数据库**: localhost:5432
+
+### 常用命令
+
+```bash
+# 启动服务（后台运行）
+docker compose up -d
+
+# 查看服务状态
+docker compose ps
+
+# 查看日志
+docker compose logs -f              # 所有服务日志
+docker compose logs -f api          # 后端 API 日志
+docker compose logs -f frontend     # 前端日志
+docker compose logs -f db           # 数据库日志
+
+# 停止服务（容器保留，可快速重启）
+docker compose stop
+
+# 启动已停止的服务
+docker compose start
+
+# 重启服务（停止后立即启动）
+docker compose restart
+
+# 停止并删除容器（保留数据卷）
+docker compose down
+
+# 重新构建并启动（代码更新后）
+docker compose up -d --build
+```
+
+### 演示时的启动/停止流程
+
+**开始演示：**
+```bash
+# 进入项目目录
+cd /home/charles/java-final-project
+
+# 启动所有服务
+docker compose up -d
+
+# 等待几秒后查看状态（确认所有服务都是 healthy）
+docker compose ps
+```
+
+**演示结束：**
+```bash
+# 停止所有服务（保留容器和数据）
+docker compose stop
+
+# 或者完全清理（删除容器，但保留数据卷）
+docker compose down
+```
+
+**下次演示：**
+```bash
+# 如果之前用的是 stop，直接用 start 更快
+docker compose start
+
+# 如果之前用的是 down，需要重新启动
+docker compose up -d
+```
+
+### 启动前检查
+
+确保以下端口未被占用：
+- **5432** (数据库)
+- **8080** (API)
+- **5173** (前端)
+
+如果端口被占用，需要先停止占用该端口的服务：
+- 如果本地有 Spring Boot 后端在运行，按 `Ctrl+C` 停止
+- 如果本地有前端开发服务器在运行，按 `Ctrl+C` 停止
+- 如果其他 Docker 容器占用端口，使用 `docker stop <container_name>` 停止
+
+### 验证启动成功
+
+```bash
+# 查看 API 日志，确认启动成功
+docker compose logs api | grep "Started ReservationApiApplication"
+
+# 测试 API 是否正常
+curl http://localhost:8080/api/restaurants
+
+# 测试前端是否正常
+curl http://localhost:5173
+```
+
+---
+
+## 📦 传统方式启动（开发环境）
 
 ### Backend Setup
 
@@ -196,6 +313,8 @@ frontend/src/
 
    The frontend will be available at `http://localhost:5173`
 
+> 💡 **提示**: 推荐使用上面的 Docker Compose 方式启动，更简单且环境一致。
+
 ---
 
 ## 🔌 API Endpoints
@@ -203,7 +322,6 @@ frontend/src/
 ### Authentication
 - `POST /api/auth/register` - Register new user
 - `POST /api/auth/login` - Login and get JWT token
-- `POST /api/auth/refresh` - Refresh access token
 
 ### Restaurants (Public)
 - `GET /api/restaurants` - List all restaurants
