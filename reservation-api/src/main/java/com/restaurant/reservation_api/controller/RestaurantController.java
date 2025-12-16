@@ -11,11 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-/**
- * REST controller for restaurant-related endpoints.
- * Handles restaurant listing, details, and table availability checking.
- * GET endpoints are publicly accessible; other operations require authentication.
- */
+// 餐厅控制器：处理餐厅列表、详情和桌子可用性查询（GET 端点公开访问）
 @RestController
 @RequestMapping("/api/restaurants")
 public class RestaurantController {
@@ -26,44 +22,21 @@ public class RestaurantController {
         this.restaurantService = restaurantService;
     }
 
-    /**
-     * Get list of all restaurants.
-     * For MANAGER role, returns only their assigned restaurant.
-     * Public endpoint (no authentication required).
-     * 
-     * @return List of all restaurants
-     */
+    // 获取所有餐厅列表（MANAGER 只能看到自己管理的餐厅，公开端点）
     @GetMapping
     public ResponseEntity<List<RestaurantResponse>> getAllRestaurants() {
         List<RestaurantResponse> responses = restaurantService.getAllRestaurants();
         return ResponseEntity.ok(responses);
     }
 
-    /**
-     * Get detailed information about a specific restaurant including its tables.
-     * MANAGER role can only access their assigned restaurant.
-     * Public endpoint (no authentication required).
-     * 
-     * @param id Restaurant ID
-     * @return Restaurant details with tables
-     */
+    // 获取餐厅详细信息（包括所有桌子，MANAGER 只能访问自己管理的餐厅，公开端点）
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getRestaurantDetails(@PathVariable Long id) {
         RestaurantResponse response = restaurantService.getRestaurantDetails(id);
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Check table availability for a specific date and time.
-     * Returns list of tables with availability status (available/unavailable).
-     * MANAGER role can only check availability for their assigned restaurant.
-     * Public endpoint (no authentication required).
-     * 
-     * @param id Restaurant ID
-     * @param date Date to check availability for (ISO format: yyyy-MM-dd)
-     * @param time Time to check availability for (ISO format: HH:mm)
-     * @return List of tables with availability status
-     */
+    // 查询指定日期和时间的桌子可用性（返回所有桌子的可用状态，MANAGER 只能查询自己餐厅，公开端点）
     @GetMapping("/{id}/availability")
     public ResponseEntity<List<RestaurantTableResponse>> getAvailableTables(
             @PathVariable Long id,

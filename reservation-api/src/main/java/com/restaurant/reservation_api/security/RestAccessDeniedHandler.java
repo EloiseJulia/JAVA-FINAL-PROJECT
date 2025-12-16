@@ -11,20 +11,13 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
-/**
- * Handler for unauthorized requests (403 Forbidden).
- * Returns JSON error response when an authenticated user tries to access a resource without sufficient permissions.
- * Used by Spring Security when user is authenticated but lacks required role or permission.
- */
+// 处理无权限请求（403）：当已认证用户访问无权限资源时返回 JSON 错误响应
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    /**
-     * Called when an authenticated user attempts to access a resource without sufficient permissions.
-     * Returns 403 FORBIDDEN status with JSON error message.
-     */
+    // 已认证用户尝试访问无权限资源时调用，返回 403 状态和 JSON 错误信息
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException)
             throws IOException, ServletException {
@@ -32,9 +25,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
                 "You do not have permission to access this resource.");
     }
 
-    /**
-     * Write error response as JSON.
-     */
+    // 将错误响应写入 JSON 格式
     private void writeError(HttpServletResponse response, int status, String code, String message) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json");

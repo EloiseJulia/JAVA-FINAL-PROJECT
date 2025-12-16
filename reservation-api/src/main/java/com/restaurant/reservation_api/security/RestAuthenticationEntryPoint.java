@@ -11,20 +11,13 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
-/**
- * Handler for unauthenticated requests (401 Unauthorized).
- * Returns JSON error response when a user tries to access a protected endpoint without authentication.
- * Used by Spring Security when authentication is required but not provided.
- */
+// 处理未认证请求（401）：当用户未登录访问受保护端点时返回 JSON 错误响应
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    /**
-     * Called when an unauthenticated user attempts to access a protected resource.
-     * Returns 401 UNAUTHORIZED status with JSON error message.
-     */
+    // 未认证用户尝试访问受保护资源时调用，返回 401 状态和 JSON 错误信息
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException authException) throws IOException, ServletException {
@@ -32,9 +25,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
                 "Authentication is required to access this resource.");
     }
 
-    /**
-     * Write error response as JSON.
-     */
+    // 将错误响应写入 JSON 格式
     private void writeError(HttpServletResponse response, int status, String code, String message) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json");

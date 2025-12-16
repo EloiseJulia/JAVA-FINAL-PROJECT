@@ -17,13 +17,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Initializes manager user accounts for each restaurant on application startup.
- * Creates one manager account per restaurant and links them together.
- * Runs after AdminInitializer (@Order(2)).
- */
+// 应用启动时为每个餐厅初始化店长账户（每个餐厅一个店长账户并关联，在 AdminInitializer 之后运行）
 @Component
-@Order(2) // Run after AdminInitializer
+@Order(2)
 public class ManagerInitializer implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ManagerInitializer.class);
@@ -34,7 +30,7 @@ public class ManagerInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.security.manager.password:Manager@123}")
-    private String managerPassword; // Shared password for all manager accounts
+    private String managerPassword;
 
     public ManagerInitializer(UserAccountRepository userAccountRepository, RoleRepository roleRepository,
             RestaurantRepository restaurantRepository, PasswordEncoder passwordEncoder) {
@@ -44,41 +40,24 @@ public class ManagerInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /**
-     * Creates manager accounts for each restaurant in the database.
-     * Each manager is linked to a specific restaurant and can only manage that restaurant.
-     */
+    // 为数据库中的每个餐厅创建店长账户（每个店长关联到特定餐厅）
     @Override
     @Transactional
     public void run(String... args) {
         Role managerRole = ensureRole(RoleName.MANAGER);
 
-        // Create manager for Restaurant 1 (Java Bistro)
         createManagerIfNotExists("manager1@dumplinghouse.local", managerPassword, 1L, managerRole, "Java Bistro");
-
-        // Create manager for Restaurant 2 (Dragon Noodle House)
         createManagerIfNotExists("manager2@dumplinghouse.local", managerPassword, 2L, managerRole,
                 "Dragon Noodle House");
-
-        // Create manager for Restaurant 3 (Golden Dumpling Restaurant)
         createManagerIfNotExists("manager3@dumplinghouse.local", managerPassword, 3L, managerRole,
                 "Golden Dumpling Restaurant");
     }
 
-    /**
-     * Creates a manager account if it doesn't exist, or updates it if the restaurant link is missing.
-     * 
-     * @param email Manager email address
-     * @param password Plain text password (will be hashed)
-     * @param restaurantId ID of the restaurant this manager manages
-     * @param managerRole MANAGER role entity
-     * @param restaurantName Restaurant name for logging
-     */
+    // 创建店长账户（如果不存在则创建，如果存在但未关联餐厅则更新关联）
     private void createManagerIfNotExists(String email, String password, Long restaurantId, Role managerRole,
             String restaurantName) {
         userAccountRepository.findByEmail(email).ifPresentOrElse(
                 existing -> {
-                    // Update existing account: link to restaurant if not linked
                     Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
                     if (restaurant != null && (existing.getRestaurant() == null
                             || !existing.getRestaurant().getId().equals(restaurantId))) {
@@ -91,23 +70,20 @@ public class ManagerInitializer implements CommandLineRunner {
                     }
                 },
                 () -> {
-                    // Create new manager account linked to restaurant
                     Restaurant restaurant = restaurantRepository.findById(restaurantId)
                             .orElseThrow(() -> new RuntimeException(
                                     "Restaurant not found with id: " + restaurantId + " (" + restaurantName + ")"));
                     UserAccount manager = new UserAccount();
                     manager.setEmail(email);
-                    manager.setPassword(passwordEncoder.encode(password)); // Hash password with BCrypt
-                    manager.setRoles(Set.of(managerRole)); // Assign MANAGER role
-                    manager.setRestaurant(restaurant); // Link to restaurant
+                    manager.setPassword(passwordEncoder.encode(password));
+                    manager.setRoles(Set.of(managerRole));
+                    manager.setRestaurant(restaurant);
                     userAccountRepository.save(manager);
                     log.info("Manager user created: {} for restaurant {}", email, restaurantName);
                 });
     }
 
-    /**
-     * Ensures a role exists in the database, creates it if missing.
-     */
+    // 确保角色存在，如果不存在则创建
     private Role ensureRole(RoleName roleName) {
         return roleRepository.findByName(roleName).orElseGet(() -> roleRepository.save(new Role(roleName)));
     }

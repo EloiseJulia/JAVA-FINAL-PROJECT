@@ -40,9 +40,10 @@ public class RestaurantService {
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + id));
     }
 
+    // 获取所有餐厅列表（MANAGER 只能看到自己管理的餐厅，ADMIN 和未登录用户可以看到所有）
     @Transactional(readOnly = true)
     public List<RestaurantResponse> getAllRestaurants() {
-        // For MANAGER, only return their assigned restaurant
+        // MANAGER 只能看到自己管理的餐厅
         if (securityUtils.hasRole(RoleName.MANAGER)) {
             Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
                     .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
@@ -50,26 +51,31 @@ public class RestaurantService {
                     .map(restaurant -> List.of(mapEntityToResponse(restaurant)))
                     .orElse(List.of());
         }
-        // For ADMIN and public access, return all restaurants
+        
+        // ADMIN 和未登录用户可以看到所有餐厅
         return restaurantRepository.findAll().stream()
                 .map(this::mapEntityToResponse)
                 .collect(Collectors.toList());
     }
 
+    // 获取餐厅详细信息（包括所有桌子）
     @Transactional(readOnly = true)
     public RestaurantResponse getRestaurantDetails(Long id) {
         Restaurant restaurant = getRestaurantById(id);
+        // 权限检查：MANAGER 只能查看自己管理的餐厅
         ensureManagerRestaurantAccess(id);
         return mapEntityToResponse(restaurant);
     }
 
+    // 获取指定餐厅在指定日期和时间段的可用桌子列表
     @Transactional(readOnly = true)
     public List<RestaurantTableResponse> getAvailableTables(Long restaurantId, LocalDate date, LocalTime time) {
         Restaurant restaurant = getRestaurantById(restaurantId);
+        // 权限检查：MANAGER 只能查看自己餐厅的桌子
         ensureManagerRestaurantAccess(restaurantId);
 
+        // 计算预订结束时间（默认2小时），遍历所有桌子检查可用性，按容量排序
         LocalTime requestedEndTime = time.plusHours(2);
-
         return restaurant.getTables().stream()
                 .map(table -> mapTableToResponse(table, date, time, requestedEndTime))
                 .sorted(Comparator.comparing(RestaurantTableResponse::getCapacity))

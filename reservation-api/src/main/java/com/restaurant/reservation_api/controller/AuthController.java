@@ -12,11 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * REST controller for user authentication endpoints.
- * Handles user registration and login, returns JWT tokens for authenticated users.
- * All endpoints are publicly accessible (no authentication required).
- */
+// 用户认证控制器：处理注册和登录，返回 JWT token（所有端点公开访问）
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -27,23 +23,13 @@ public class AuthController {
         this.authService = authService;
     }
 
-    /**
-     * Register a new user account and create associated customer profile.
-     * 
-     * @param request Registration request containing email, password, and customer info
-     * @return AuthResponse with JWT token and user details
-     */
+    // 注册新用户账户并创建关联的客户资料
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         return new ResponseEntity<>(authService.register(request), HttpStatus.CREATED);
     }
 
-    /**
-     * Authenticate user with email and password, return JWT token.
-     * 
-     * @param request Login request containing email and password
-     * @return AuthResponse with JWT token, user ID, customer ID, and roles
-     */
+    // 用户登录：验证邮箱密码，返回 JWT token
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));

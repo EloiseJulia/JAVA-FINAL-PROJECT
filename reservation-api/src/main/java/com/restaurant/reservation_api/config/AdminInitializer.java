@@ -14,10 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Initializes the default admin user account on application startup.
- * Reads admin credentials from application.properties and creates/updates the admin account.
- */
+// 应用启动时初始化默认管理员账户（从配置文件读取管理员凭证并创建/更新账户）
 @Component
 public class AdminInitializer implements CommandLineRunner {
 
@@ -43,10 +40,7 @@ public class AdminInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /**
-     * Creates or updates the admin user account on startup.
-     * If admin is disabled in config, this method returns early.
-     */
+    // 启动时创建或更新管理员账户（如果配置中禁用了管理员则跳过）
     @Override
     @Transactional
     public void run(String... args) {
@@ -57,10 +51,8 @@ public class AdminInitializer implements CommandLineRunner {
         Role adminRole = ensureRole(RoleName.ADMIN);
         Role userRole = ensureRole(RoleName.USER);
 
-        // Check if admin account exists, update roles if needed, or create new account
         userAccountRepository.findByEmail(adminEmail).ifPresentOrElse(
                 existing -> {
-                    // Update existing account: add ADMIN role if missing
                     if (!existing.getRoles().contains(adminRole)) {
                         existing.addRole(adminRole);
                         existing.addRole(userRole);
@@ -69,19 +61,16 @@ public class AdminInitializer implements CommandLineRunner {
                     }
                 },
                 () -> {
-                    // Create new admin account
                     UserAccount admin = new UserAccount();
                     admin.setEmail(adminEmail);
-                    admin.setPassword(passwordEncoder.encode(adminPassword)); // Hash password with BCrypt
-                    admin.setRoles(Set.of(adminRole, userRole)); // Assign ADMIN and USER roles
+                    admin.setPassword(passwordEncoder.encode(adminPassword));
+                    admin.setRoles(Set.of(adminRole, userRole));
                     userAccountRepository.save(admin);
                     log.info("Admin user created with email {}", adminEmail);
                 });
     }
 
-    /**
-     * Ensures a role exists in the database, creates it if missing.
-     */
+    // 确保角色存在，如果不存在则创建
     private Role ensureRole(RoleName roleName) {
         return roleRepository.findByName(roleName).orElseGet(() -> roleRepository.save(new Role(roleName)));
     }

@@ -22,11 +22,14 @@ public class CustomerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
     }
 
+    // 注册新客户（管理员操作，普通用户注册应使用 AuthService.register()）
     public CustomerResponse registerCustomer(CustomerRequest request) {
+        // 检查邮箱是否已被使用
         if (customerRepository.existsByEmail(request.getEmail())) {
             throw new ConflictException("Customer with this email already exists.");
         }
 
+        // 创建客户实体并保存
         Customer customer = new Customer();
         mapRequestToEntity(request, customer);
         Customer savedCustomer = customerRepository.save(customer);
@@ -34,6 +37,7 @@ public class CustomerService {
         return mapEntityToResponse(savedCustomer);
     }
 
+    // 获取客户详细信息（权限检查在 Controller 层通过 @PreAuthorize 完成）
     public CustomerResponse getCustomerProfile(Long id) {
         Customer customer = getCustomerById(id);
         return mapEntityToResponse(customer);

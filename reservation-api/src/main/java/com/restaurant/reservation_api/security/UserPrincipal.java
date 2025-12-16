@@ -13,11 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/**
- * Custom UserDetails implementation for Spring Security.
- * Wraps UserAccount entity with security-related information including roles, customer ID, and restaurant ID.
- * This class bridges between our domain model (UserAccount) and Spring Security's authentication mechanism.
- */
+// 自定义 UserDetails 实现：封装用户账户信息，包括角色、客户ID、餐厅ID等
 public class UserPrincipal implements UserDetails {
 
     private final Long id;
@@ -36,13 +32,7 @@ public class UserPrincipal implements UserDetails {
         this.restaurantId = restaurantId;
     }
 
-    /**
-     * Factory method to create UserPrincipal from UserAccount entity.
-     * Extracts roles, customer ID, and restaurant ID from the user account.
-     * 
-     * @param user UserAccount entity
-     * @return UserPrincipal instance
-     */
+    // 从 UserAccount 实体创建 UserPrincipal（提取角色、客户ID、餐厅ID）
     public static UserPrincipal fromUser(UserAccount user) {
         Set<RoleName> roleNames = user.getRoles().stream()
                 .map(Role::getName)
@@ -72,9 +62,7 @@ public class UserPrincipal implements UserDetails {
         return roles;
     }
 
-    /**
-     * Convert roles to Spring Security GrantedAuthority format (ROLE_ADMIN, ROLE_USER, etc.).
-     */
+    // 将角色转换为 Spring Security 的 GrantedAuthority 格式（ROLE_ADMIN, ROLE_USER 等）
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles.stream()
@@ -87,15 +75,13 @@ public class UserPrincipal implements UserDetails {
         return password;
     }
 
-    /**
-     * Username is the user's email address.
-     */
+    // 用户名是用户的邮箱地址
     @Override
     public String getUsername() {
         return email;
     }
 
-    // All account status checks return true (accounts are always active)
+    // 账户状态检查（所有都返回 true，表示账户始终激活）
     @Override
     public boolean isAccountNonExpired() {
         return true;

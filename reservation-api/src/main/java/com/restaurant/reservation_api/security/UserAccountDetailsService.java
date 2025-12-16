@@ -7,11 +7,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/**
- * Service that loads user details for Spring Security authentication.
- * Implements UserDetailsService to load user information from database by email (username).
- * Used by JwtAuthenticationFilter to load user details when validating JWT tokens.
- */
+// 用户详情服务：根据邮箱从数据库加载用户信息，供 Spring Security 认证使用
 @Service
 public class UserAccountDetailsService implements UserDetailsService {
 
@@ -21,13 +17,7 @@ public class UserAccountDetailsService implements UserDetailsService {
         this.userAccountRepository = userAccountRepository;
     }
 
-    /**
-     * Load user by email (username) from database and convert to UserPrincipal.
-     * 
-     * @param username User email address
-     * @return UserPrincipal containing user security information
-     * @throws UsernameNotFoundException if user not found
-     */
+    // 根据邮箱（用户名）从数据库加载用户并转换为 UserPrincipal
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserAccount user = userAccountRepository.findByEmail(username)

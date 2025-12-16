@@ -22,12 +22,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Spring Security configuration class.
- * Configures JWT authentication, CORS, password encoding, and access control rules.
- */
+// Spring Security 配置类：配置 JWT 认证、CORS、密码编码和访问控制规则
 @Configuration
-@EnableMethodSecurity // Enables @PreAuthorize annotation for method-level security
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -43,14 +40,7 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
     }
 
-    /**
-     * Configures the security filter chain.
-     * - Disables CSRF (not needed for stateless JWT API)
-     * - Configures CORS for frontend access
-     * - Sets stateless session policy (JWT-based)
-     * - Defines public endpoints (auth and restaurant listing)
-     * - Requires authentication for all other endpoints
-     */
+    // 配置安全过滤器链：禁用 CSRF，配置 CORS，设置无状态会话，定义公开端点
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
@@ -69,9 +59,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * Configures authentication provider to use our UserDetailsService and BCrypt password encoder.
-     */
+    // 配置认证提供者：使用 UserDetailsService 和 BCrypt 密码编码器
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -80,26 +68,19 @@ public class SecurityConfig {
         return provider;
     }
 
-    /**
-     * Exposes AuthenticationManager bean for login authentication.
-     */
+    // 暴露 AuthenticationManager bean 用于登录认证
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
-    /**
-     * BCrypt password encoder bean for hashing passwords.
-     */
+    // BCrypt 密码编码器 bean，用于密码加密
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /**
-     * CORS configuration to allow frontend to access the API.
-     * Currently allows all origins (should be restricted in production).
-     */
+    // CORS 配置：允许前端访问 API（目前允许所有来源）
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

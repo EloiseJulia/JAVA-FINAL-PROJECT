@@ -18,10 +18,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 
-/**
- * Service for JWT (JSON Web Token) operations.
- * Handles token generation, validation, and claims extraction.
- */
+// JWT token 操作服务：生成、验证和提取 token 信息
 @Service
 public class JwtService {
 
@@ -35,63 +32,34 @@ public class JwtService {
         this.expirationMillis = expirationMillis;
     }
 
-    /**
-     * Generate an access token for a user.
-     * Token contains user ID, roles, customer ID (if exists), and expiration time.
-     * 
-     * @param userPrincipal User principal containing user information
-     * @return JWT access token as string
-     */
+    // 为用户生成访问 token（包含用户ID、角色、客户ID等信息）
     public String generateAccessToken(UserPrincipal userPrincipal) {
         return buildToken(userPrincipal, expirationMillis, "access");
     }
 
-    /**
-     * Extract username (email) from JWT token.
-     * 
-     * @param token JWT token
-     * @return Username (email) from token subject
-     */
+    // 从 token 中提取用户名（邮箱）
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    /**
-     * Validate if a token is valid for a given user.
-     * Checks if username matches and token is not expired.
-     * 
-     * @param token JWT token to validate
-     * @param userDetails User details to validate against
-     * @return true if token is valid, false otherwise
-     */
+    // 验证 token 是否有效（检查用户名是否匹配且 token 未过期）
     public boolean isTokenValid(String token, UserDetails userDetails) {
         String username = extractUsername(token);
         return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
     }
 
-    /**
-     * Get access token time-to-live in milliseconds.
-     */
+    // 获取访问 token 的过期时间（毫秒）
     public long getAccessTokenTtlMillis() {
         return expirationMillis;
     }
 
-    /**
-     * Extract a specific claim from token using a claims resolver function.
-     */
+    // 从 token 中提取指定的 claim
     private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    /**
-     * Build a JWT token with user information and claims.
-     * 
-     * @param userPrincipal User principal containing user data
-     * @param validityMillis Token validity duration in milliseconds
-     * @param tokenType Token type (always "access" for access tokens)
-     * @return Signed JWT token string
-     */
+    // 构建 JWT token（包含用户信息和过期时间）
     private String buildToken(UserPrincipal userPrincipal, long validityMillis, String tokenType) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userPrincipal.getId());
@@ -113,12 +81,7 @@ public class JwtService {
                 .compact();
     }
 
-    /**
-     * Extract all claims from a JWT token.
-     * 
-     * @param token JWT token
-     * @return Claims object containing all token claims
-     */
+    // 从 token 中提取所有 claims
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
@@ -127,36 +90,24 @@ public class JwtService {
                 .getPayload();
     }
 
-    /**
-     * Check if a token has expired.
-     * 
-     * @param token JWT token to check
-     * @return true if token is expired, false otherwise
-     */
+    // 检查 token 是否已过期
     private boolean isTokenExpired(String token) {
         Date expiration = extractClaim(token, Claims::getExpiration);
         return expiration.before(new Date());
     }
 
-    /**
-     * Get the signing key for JWT token signing and verification.
-     * Uses HMAC SHA algorithm with the secret key.
-     */
+    // 获取 JWT token 签名密钥（使用 HMAC SHA 算法）
     private SecretKey getSigningKey() {
         byte[] keyBytes = Decoders.BASE64.decode(encodeSecret(secret));
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    /**
-     * Encode secret string to Base64 format.
-     */
+    // 将密钥字符串编码为 Base64 格式
     private String encodeSecret(String value) {
         return java.util.Base64.getEncoder().encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    /**
-     * Convert set of RoleName enums to list of role name strings.
-     */
+    // 将 RoleName 枚举集合转换为字符串列表
     private List<String> toRoleStrings(Set<RoleName> roles) {
         return roles.stream().map(RoleName::name).collect(Collectors.toList());
     }
