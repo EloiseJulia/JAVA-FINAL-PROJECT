@@ -1,4 +1,4 @@
--- V2: 初始化示例数据
+-- V2: Initialize example data
 
 INSERT INTO restaurants (name, address, phone_number, open_time, close_time)
 VALUES ('Java Bistro', '123 Code Street', '+1234567890', '10:00:00', '22:00:00');

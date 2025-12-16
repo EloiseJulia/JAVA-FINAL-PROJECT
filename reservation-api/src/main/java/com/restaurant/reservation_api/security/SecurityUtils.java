@@ -25,6 +25,10 @@ public class SecurityUtils {
         return getCurrentUser().map(UserPrincipal::getCustomerId);
     }
 
+    public Optional<Long> getCurrentRestaurantId() {
+        return getCurrentUser().map(UserPrincipal::getRestaurantId);
+    }
+
     public boolean hasRole(RoleName role) {
         return getCurrentUser()
                 .map(user -> user.getRoles().contains(role))

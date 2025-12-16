@@ -27,35 +27,35 @@ public class ReservationController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     public ResponseEntity<ReservationResponse> getReservationDetails(@PathVariable Long id) {
         ReservationResponse response = reservationService.getReservationDetails(id);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
         ReservationResponse response = reservationService.cancelReservation(id);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/confirm")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
         ReservationResponse response = reservationService.confirmReservation(id);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
         ReservationResponse response = reservationService.completeReservation(id);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/no-show")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReservationResponse> markNoShow(@PathVariable Long id) {
         ReservationResponse response = reservationService.markNoShow(id);
         return ResponseEntity.ok(response);

@@ -6,9 +6,10 @@ import { ElMessage } from 'element-plus'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('accessToken') || '')
-  const customerId = ref(null)
-  const userId = ref(null)
-  const email = ref('')
+  const customerId = ref(parseInt(localStorage.getItem('customerId')) || null)
+  const userId = ref(parseInt(localStorage.getItem('userId')) || null)
+  const email = ref(localStorage.getItem('email') || '')
+  const roles = ref(JSON.parse(localStorage.getItem('roles') || '[]'))
   
   const authMode = ref('login')
   const authLoading = ref(false)
@@ -21,6 +22,9 @@ export const useAuthStore = defineStore('auth', () => {
   })
   
   const isAuthenticated = computed(() => !!token.value)
+  const isAdmin = computed(() => roles.value.includes('ADMIN'))
+  const isManager = computed(() => roles.value.includes('MANAGER'))
+  const isAdminOrManager = computed(() => isAdmin.value || isManager.value)
   
   const me = computed(() => ({
     token: token.value,
@@ -41,7 +45,12 @@ export const useAuthStore = defineStore('auth', () => {
       customerId.value = data.customerId
       userId.value = data.userId
       email.value = data.email
+      roles.value = Array.isArray(data.roles) ? data.roles : []
       setToken(data.accessToken)
+      localStorage.setItem('customerId', data.customerId || '')
+      localStorage.setItem('userId', data.userId || '')
+      localStorage.setItem('email', data.email || '')
+      localStorage.setItem('roles', JSON.stringify(roles.value))
       ElMessage.success('Login successful')
       return data
     } catch (error) {
@@ -93,7 +102,12 @@ export const useAuthStore = defineStore('auth', () => {
     customerId.value = null
     userId.value = null
     email.value = ''
+    roles.value = []
     clearToken()
+    localStorage.removeItem('customerId')
+    localStorage.removeItem('userId')
+    localStorage.removeItem('email')
+    localStorage.removeItem('roles')
   }
   
   // Initialize from localStorage if token exists
@@ -101,6 +115,10 @@ export const useAuthStore = defineStore('auth', () => {
     const savedToken = localStorage.getItem('accessToken')
     if (savedToken && !token.value) {
       token.value = savedToken
+      customerId.value = parseInt(localStorage.getItem('customerId')) || null
+      userId.value = parseInt(localStorage.getItem('userId')) || null
+      email.value = localStorage.getItem('email') || ''
+      roles.value = JSON.parse(localStorage.getItem('roles') || '[]')
     }
   }
   
@@ -109,10 +127,14 @@ export const useAuthStore = defineStore('auth', () => {
     customerId,
     userId,
     email,
+    roles,
     authMode,
     authLoading,
     authForm,
     isAuthenticated,
+    isAdmin,
+    isManager,
+    isAdminOrManager,
     me,
     resetAuth,
     login,

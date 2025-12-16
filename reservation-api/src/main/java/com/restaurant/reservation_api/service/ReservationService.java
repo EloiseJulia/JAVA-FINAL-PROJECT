@@ -78,15 +78,24 @@ public class ReservationService {
     @Transactional(readOnly = true)
     public ReservationResponse getReservationDetails(Long id) {
         Reservation reservation = getReservationById(id);
-        ensureCustomerOwnership(reservation.getCustomer().getId());
+        Long restaurantId = reservation.getTable().getRestaurant().getId();
+        ensureRestaurantAccess(restaurantId);
+        // Also check customer ownership for USER role
+        if (!securityUtils.hasRole(RoleName.ADMIN) && !securityUtils.hasRole(RoleName.MANAGER)) {
+            ensureCustomerOwnership(reservation.getCustomer().getId());
+        }
         return mapEntityToResponse(reservation);
     }
 
     @Transactional
     public ReservationResponse cancelReservation(Long id) {
         Reservation reservation = getReservationById(id);
-
-        ensureCustomerOwnership(reservation.getCustomer().getId());
+        Long restaurantId = reservation.getTable().getRestaurant().getId();
+        ensureRestaurantAccess(restaurantId);
+        // Also check customer ownership for USER role
+        if (!securityUtils.hasRole(RoleName.ADMIN) && !securityUtils.hasRole(RoleName.MANAGER)) {
+            ensureCustomerOwnership(reservation.getCustomer().getId());
+        }
         validateCancellationStatus(reservation);
 
         reservation.setStatus(CANCELLED);
@@ -98,6 +107,8 @@ public class ReservationService {
     @Transactional
     public ReservationResponse confirmReservation(Long id) {
         Reservation reservation = getReservationById(id);
+        Long restaurantId = reservation.getTable().getRestaurant().getId();
+        ensureRestaurantAccess(restaurantId);
         if (reservation.getStatus() != PENDING) {
             throw new ConflictException(
                     "Only PENDING reservations can be confirmed. Current status: " + reservation.getStatus());
@@ -109,6 +120,8 @@ public class ReservationService {
     @Transactional
     public ReservationResponse completeReservation(Long id) {
         Reservation reservation = getReservationById(id);
+        Long restaurantId = reservation.getTable().getRestaurant().getId();
+        ensureRestaurantAccess(restaurantId);
         if (reservation.getStatus() != CONFIRMED) {
             throw new ConflictException(
                     "Only CONFIRMED reservations can be completed. Current status: " + reservation.getStatus());
@@ -120,6 +133,8 @@ public class ReservationService {
     @Transactional
     public ReservationResponse markNoShow(Long id) {
         Reservation reservation = getReservationById(id);
+        Long restaurantId = reservation.getTable().getRestaurant().getId();
+        ensureRestaurantAccess(restaurantId);
         if (reservation.getStatus() != CONFIRMED) {
             throw new ConflictException(
                     "Only CONFIRMED reservations can be marked as no-show. Current status: " + reservation.getStatus());
@@ -133,7 +148,20 @@ public class ReservationService {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found with id: " + customerId);
         }
-        ensureCustomerOwnership(customerId);
+        // For USER role, check customer ownership
+        // For MANAGER/ADMIN, they can access via restaurant ownership (filtered in controller/service)
+        if (!securityUtils.hasRole(RoleName.ADMIN) && !securityUtils.hasRole(RoleName.MANAGER)) {
+            ensureCustomerOwnership(customerId);
+        }
+        // For MANAGER, filter by their restaurant
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
+                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
+            return reservationRepository.findByCustomerId(customerId).stream()
+                    .filter(reservation -> reservation.getTable().getRestaurant().getId().equals(managerRestaurantId))
+                    .map(this::mapEntityToResponse)
+                    .collect(Collectors.toList());
+        }
         return reservationRepository.findByCustomerId(customerId).stream()
                 .map(this::mapEntityToResponse)
                 .collect(Collectors.toList());
@@ -201,10 +229,31 @@ public class ReservationService {
         }
     }
 
+    private void ensureRestaurantAccess(Long restaurantId) {
+        if (securityUtils.hasRole(RoleName.ADMIN)) {
+            return; // Admin can access all restaurants
+        }
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            Long currentRestaurantId = securityUtils.getCurrentRestaurantId()
+                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
+            if (!restaurantId.equals(currentRestaurantId)) {
+                throw new AccessDeniedException("Manager can only access reservations from their assigned restaurant.");
+            }
+            return; // Manager has access to their restaurant
+        }
+        // For USER role, they access via customer ownership, not restaurant
+    }
+
     private void ensureCustomerOwnership(Long customerId) {
         if (securityUtils.hasRole(RoleName.ADMIN)) {
+            return; // Admin can access all
+        }
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            // Manager access is checked via restaurant ownership, not customer
+            // This method is not used for manager checks
             return;
         }
+        // For USER role, check customer ownership
         Long currentCustomerId = securityUtils.getCurrentCustomerId()
                 .orElseThrow(() -> new AccessDeniedException("Current user is not linked to a customer profile."));
         if (!customerId.equals(currentCustomerId)) {

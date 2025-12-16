@@ -33,14 +33,14 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or #id == principal.customerId")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.customerId")
     public ResponseEntity<CustomerResponse> getCustomerProfile(@PathVariable Long id) {
         CustomerResponse response = customerService.getCustomerProfile(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}/reservations")
-    @PreAuthorize("hasRole('ADMIN') or #id == principal.customerId")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.customerId")
     public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long id) {
         List<ReservationResponse> responses = reservationService.getCustomerReservationHistory(id);
         return ResponseEntity.ok(responses);

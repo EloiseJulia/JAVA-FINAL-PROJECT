@@ -5,6 +5,11 @@
       <nav v-if="me.token" class="nav">
         <router-link to="/">Home</router-link>
         <router-link to="/reservations">My Reservations</router-link>
+        <el-divider direction="vertical" v-if="authStore.isAdminOrManager" />
+        <template v-if="authStore.isAdminOrManager">
+          <router-link to="/admin/reservations">{{ authStore.isAdmin ? 'Admin' : 'Manager' }}: Reservations</router-link>
+          <router-link v-if="authStore.isAdmin" to="/admin/customers">Admin: Customers</router-link>
+        </template>
         <el-button size="small" @click="handleLogout">Logout</el-button>
       </nav>
     </header>

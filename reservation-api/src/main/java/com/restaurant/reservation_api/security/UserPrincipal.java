@@ -18,13 +18,15 @@ public class UserPrincipal implements UserDetails {
     private final String password;
     private final Set<RoleName> roles;
     private final Long customerId;
+    private final Long restaurantId;
 
-    private UserPrincipal(Long id, String email, String password, Set<RoleName> roles, Long customerId) {
+    private UserPrincipal(Long id, String email, String password, Set<RoleName> roles, Long customerId, Long restaurantId) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.roles = roles;
         this.customerId = customerId;
+        this.restaurantId = restaurantId;
     }
 
     public static UserPrincipal fromUser(UserAccount user) {
@@ -34,7 +36,10 @@ public class UserPrincipal implements UserDetails {
         Long linkedCustomerId = Optional.ofNullable(user.getCustomer())
                 .map(customer -> customer.getId())
                 .orElse(null);
-        return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword(), roleNames, linkedCustomerId);
+        Long linkedRestaurantId = Optional.ofNullable(user.getRestaurant())
+                .map(restaurant -> restaurant.getId())
+                .orElse(null);
+        return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword(), roleNames, linkedCustomerId, linkedRestaurantId);
     }
 
     public Long getId() {
@@ -43,6 +48,10 @@ public class UserPrincipal implements UserDetails {
 
     public Long getCustomerId() {
         return customerId;
+    }
+
+    public Long getRestaurantId() {
+        return restaurantId;
     }
 
     public Set<RoleName> getRoles() {

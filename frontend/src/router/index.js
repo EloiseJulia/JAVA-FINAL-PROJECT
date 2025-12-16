@@ -2,7 +2,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import Login from '../views/Login.vue'
 import Reservations from '../views/Reservations.vue'
+import AdminReservations from '../views/AdminReservations.vue'
+import AdminCustomers from '../views/AdminCustomers.vue'
 import MainLayout from '../layouts/MainLayout.vue'
+import { useAuthStore } from '../stores/auth'
 
 const routes = [
   {
@@ -19,6 +22,18 @@ const routes = [
         path: 'reservations',
         name: 'Reservations',
         component: Reservations
+      },
+      {
+        path: 'admin/reservations',
+        name: 'AdminReservations',
+        component: AdminReservations,
+        meta: { requiresAdminOrManager: true }
+      },
+      {
+        path: 'admin/customers',
+        name: 'AdminCustomers',
+        component: AdminCustomers,
+        meta: { requiresAdmin: true }
       }
     ]
   },
@@ -36,11 +51,22 @@ const router = createRouter({
 
 // Navigation guard for auth
 router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+  authStore.initFromStorage() // Ensure store is initialized
+  
   const token = localStorage.getItem('accessToken')
   
   // Redirect to login if route requires auth and no token
   if (to.meta.requiresAuth && !token) {
     next('/login')
+  }
+  // Check admin permission
+  else if (to.meta.requiresAdmin && !authStore.isAdmin) {
+    next('/')
+  }
+  // Check admin or manager permission
+  else if (to.meta.requiresAdminOrManager && !authStore.isAdminOrManager) {
+    next('/')
   }
   // Redirect to home if already logged in and trying to access login page
   else if (to.path === '/login' && token) {

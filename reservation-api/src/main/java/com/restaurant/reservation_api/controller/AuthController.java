@@ -1,7 +1,6 @@
 package com.restaurant.reservation_api.controller;
 
 import com.restaurant.reservation_api.dto.request.LoginRequest;
-import com.restaurant.reservation_api.dto.request.RefreshTokenRequest;
 import com.restaurant.reservation_api.dto.request.RegisterRequest;
 import com.restaurant.reservation_api.dto.response.AuthResponse;
 import com.restaurant.reservation_api.service.AuthService;
@@ -31,11 +30,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
-    }
-
-    @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
-        return ResponseEntity.ok(authService.refresh(request));
     }
 }
 

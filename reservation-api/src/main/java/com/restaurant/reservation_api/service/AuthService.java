@@ -1,7 +1,6 @@
 package com.restaurant.reservation_api.service;
 
 import com.restaurant.reservation_api.dto.request.LoginRequest;
-import com.restaurant.reservation_api.dto.request.RefreshTokenRequest;
 import com.restaurant.reservation_api.dto.request.RegisterRequest;
 import com.restaurant.reservation_api.dto.response.AuthResponse;
 import com.restaurant.reservation_api.exception.ConflictException;
@@ -80,22 +79,6 @@ public class AuthService {
         return buildAuthResponse(UserPrincipal.fromUser(user));
     }
 
-    public AuthResponse refresh(RefreshTokenRequest request) {
-        if (!jwtService.isRefreshToken(request.getRefreshToken())) {
-            throw new ValidationException("Invalid refresh token.");
-        }
-
-        String username = jwtService.extractUsername(request.getRefreshToken());
-        UserAccount user = userAccountRepository.findByEmail(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + username));
-
-        if (!jwtService.isTokenValid(request.getRefreshToken(), UserPrincipal.fromUser(user))) {
-            throw new ValidationException("Refresh token is expired or invalid.");
-        }
-
-        return buildAuthResponse(UserPrincipal.fromUser(user));
-    }
-
     private AuthResponse buildAuthResponse(UserPrincipal principal) {
         AuthResponse response = new AuthResponse();
         response.setEmail(principal.getUsername());
@@ -103,7 +86,6 @@ public class AuthService {
         response.setCustomerId(principal.getCustomerId());
         response.setRoles(principal.getRoles());
         response.setAccessToken(jwtService.generateAccessToken(principal));
-        response.setRefreshToken(jwtService.generateRefreshToken(principal));
         response.setExpiresIn(jwtService.getAccessTokenTtlMillis());
         return response;
     }

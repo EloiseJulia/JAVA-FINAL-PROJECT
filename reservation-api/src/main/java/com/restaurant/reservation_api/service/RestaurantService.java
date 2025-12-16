@@ -4,11 +4,14 @@ import com.restaurant.reservation_api.dto.response.RestaurantResponse;
 import com.restaurant.reservation_api.dto.response.RestaurantTableResponse;
 import com.restaurant.reservation_api.exception.ResourceNotFoundException;
 import com.restaurant.reservation_api.model.Reservation;
+import com.restaurant.reservation_api.model.ReservationStatus;
 import com.restaurant.reservation_api.model.Restaurant;
 import com.restaurant.reservation_api.model.RestaurantTable;
-import com.restaurant.reservation_api.model.ReservationStatus;
+import com.restaurant.reservation_api.model.RoleName;
 import com.restaurant.reservation_api.repository.ReservationRepository;
 import com.restaurant.reservation_api.repository.RestaurantRepository;
+import com.restaurant.reservation_api.security.SecurityUtils;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +26,13 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final ReservationRepository reservationRepository;
+    private final SecurityUtils securityUtils;
 
-    public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository) {
+    public RestaurantService(RestaurantRepository restaurantRepository, ReservationRepository reservationRepository,
+            SecurityUtils securityUtils) {
         this.restaurantRepository = restaurantRepository;
         this.reservationRepository = reservationRepository;
+        this.securityUtils = securityUtils;
     }
 
     public Restaurant getRestaurantById(Long id) {
@@ -36,6 +42,15 @@ public class RestaurantService {
 
     @Transactional(readOnly = true)
     public List<RestaurantResponse> getAllRestaurants() {
+        // For MANAGER, only return their assigned restaurant
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
+                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
+            return restaurantRepository.findById(managerRestaurantId)
+                    .map(restaurant -> List.of(mapEntityToResponse(restaurant)))
+                    .orElse(List.of());
+        }
+        // For ADMIN and public access, return all restaurants
         return restaurantRepository.findAll().stream()
                 .map(this::mapEntityToResponse)
                 .collect(Collectors.toList());
@@ -44,12 +59,28 @@ public class RestaurantService {
     @Transactional(readOnly = true)
     public RestaurantResponse getRestaurantDetails(Long id) {
         Restaurant restaurant = getRestaurantById(id);
+        // Check if MANAGER can access this restaurant
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
+                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
+            if (!id.equals(managerRestaurantId)) {
+                throw new AccessDeniedException("Manager can only access their assigned restaurant.");
+            }
+        }
         return mapEntityToResponse(restaurant);
     }
 
     @Transactional(readOnly = true)
     public List<RestaurantTableResponse> getAvailableTables(Long restaurantId, LocalDate date, LocalTime time) {
         Restaurant restaurant = getRestaurantById(restaurantId);
+        // Check if MANAGER can access this restaurant
+        if (securityUtils.hasRole(RoleName.MANAGER)) {
+            Long managerRestaurantId = securityUtils.getCurrentRestaurantId()
+                    .orElseThrow(() -> new AccessDeniedException("Manager is not assigned to a restaurant."));
+            if (!restaurantId.equals(managerRestaurantId)) {
+                throw new AccessDeniedException("Manager can only access tables from their assigned restaurant.");
+            }
+        }
 
         LocalTime requestedEndTime = time.plusHours(2);
 
