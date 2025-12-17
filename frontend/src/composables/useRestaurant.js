@@ -2,7 +2,7 @@ import { ref, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { restaurantApi } from '../api/restaurant'
 
-// 餐厅相关的可复用逻辑：获取餐厅列表、详情、查询可用性等
+// Reusable restaurant logic: get list, details, check availability
 export function useRestaurant() {
   const restaurants = ref([])
   const restaurantDetail = ref(null)
@@ -12,7 +12,7 @@ export function useRestaurant() {
     time: ''
   })
   
-  // 获取所有餐厅列表
+  // Get all restaurants list
   const fetchRestaurants = async () => {
     loading.value = true
     try {
@@ -27,7 +27,7 @@ export function useRestaurant() {
     }
   }
   
-  // 查看餐厅详情：获取餐厅详细信息（包括所有桌子）
+  // View restaurant details: get restaurant info including all tables
   const viewRestaurant = async (restaurant) => {
     try {
       const { data } = await restaurantApi.getById(restaurant.id)
@@ -40,7 +40,7 @@ export function useRestaurant() {
     }
   }
   
-  // 清除桌子可用性状态（恢复初始状态）
+  // Clear table availability status (reset to initial state)
   const clearAvailability = () => {
     // Clear availability status from tables
     if (restaurantDetail.value?.tables) {
@@ -53,7 +53,7 @@ export function useRestaurant() {
     }
   }
   
-  // 检查桌子可用性：查询指定日期和时间的桌子可用状态，更新到餐厅详情中
+  // Check table availability: query availability for date and time, update restaurant details
   const checkAvailability = async () => {
     if (!restaurantDetail.value || !availabilityQuery.value.date || !availabilityQuery.value.time) {
       ElMessage.warning('Please select date and time')

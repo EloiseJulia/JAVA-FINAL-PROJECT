@@ -13,7 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-// 自定义 UserDetails 实现：封装用户账户信息，包括角色、客户ID、餐厅ID等
+// Custom UserDetails implementation: encapsulates user account info including roles, customerId, restaurantId
 public class UserPrincipal implements UserDetails {
 
     private final Long id;
@@ -32,7 +32,7 @@ public class UserPrincipal implements UserDetails {
         this.restaurantId = restaurantId;
     }
 
-    // 从 UserAccount 实体创建 UserPrincipal（提取角色、客户ID、餐厅ID）
+    // Create UserPrincipal from UserAccount entity (extract roles, customerId, restaurantId)
     public static UserPrincipal fromUser(UserAccount user) {
         Set<RoleName> roleNames = user.getRoles().stream()
                 .map(Role::getName)
@@ -62,7 +62,7 @@ public class UserPrincipal implements UserDetails {
         return roles;
     }
 
-    // 将角色转换为 Spring Security 的 GrantedAuthority 格式（ROLE_ADMIN, ROLE_USER 等）
+    // Convert roles to Spring Security GrantedAuthority format (ROLE_ADMIN, ROLE_USER, etc.)
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles.stream()
@@ -75,13 +75,13 @@ public class UserPrincipal implements UserDetails {
         return password;
     }
 
-    // 用户名是用户的邮箱地址
+    // Username is user's email address
     @Override
     public String getUsername() {
         return email;
     }
 
-    // 账户状态检查（所有都返回 true，表示账户始终激活）
+    // Account status checks (all return true, meaning account is always active)
     @Override
     public boolean isAccountNonExpired() {
         return true;

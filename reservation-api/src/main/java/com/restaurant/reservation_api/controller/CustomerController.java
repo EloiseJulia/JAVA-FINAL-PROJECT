@@ -13,7 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-// 客户管理控制器：处理客户注册、资料查看和预订历史（需要认证和权限控制）
+// Customer controller: handles customer registration, profile view, and reservation history (requires auth and permissions)
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
@@ -26,7 +26,7 @@ public class CustomerController {
         this.reservationService = reservationService;
     }
 
-    // 注册新客户（仅管理员操作，不创建用户账户）
+    // Register new customer (admin only, does not create user account)
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CustomerResponse> registerCustomer(@Valid @RequestBody CustomerRequest request) {
@@ -34,7 +34,7 @@ public class CustomerController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    // 获取客户资料（ADMIN/MANAGER 可查看任何客户，用户只能查看自己的）
+    // Get customer profile (ADMIN/MANAGER can view any, user can only view own)
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.customerId")
     public ResponseEntity<CustomerResponse> getCustomerProfile(@PathVariable Long id) {
@@ -42,7 +42,7 @@ public class CustomerController {
         return ResponseEntity.ok(response);
     }
 
-    // 获取客户的所有预订历史（ADMIN/MANAGER 可查看任何客户，用户只能查看自己的）
+    // Get all reservation history for customer (ADMIN/MANAGER can view any, user can only view own)
     @GetMapping("/{id}/reservations")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.customerId")
     public ResponseEntity<List<ReservationResponse>> getCustomerReservations(@PathVariable Long id) {

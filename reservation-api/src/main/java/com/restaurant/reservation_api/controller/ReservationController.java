@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-// 预订管理控制器：处理预订的 CRUD 操作和状态变更（需要认证和权限控制）
+// Reservation controller: handles CRUD operations and status changes (requires auth and permissions)
 @RestController
 @RequestMapping("/api/reservations")
 public class ReservationController {
@@ -20,7 +20,7 @@ public class ReservationController {
         this.reservationService = reservationService;
     }
 
-    // 创建新预订（需要 ADMIN 或 USER 角色，USER 只能为自己创建）
+    // Create new reservation (requires ADMIN or USER role, USER can only create for themselves)
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody CreateReservationRequest request) {
@@ -28,7 +28,7 @@ public class ReservationController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    // 获取预订详细信息（USER 只能查看自己的，MANAGER 只能查看自己餐厅的）
+    // Get reservation details (USER can only view own, MANAGER can only view own restaurant)
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     public ResponseEntity<ReservationResponse> getReservationDetails(@PathVariable Long id) {
@@ -36,7 +36,7 @@ public class ReservationController {
         return ResponseEntity.ok(response);
     }
 
-    // 取消预订（状态：PENDING/CONFIRMED → CANCELLED）
+    // Cancel reservation (status: PENDING/CONFIRMED → CANCELLED)
     @PostMapping("/{id}/cancel")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
@@ -44,7 +44,7 @@ public class ReservationController {
         return ResponseEntity.ok(response);
     }
 
-    // 确认预订（管理员/店长操作，状态：PENDING → CONFIRMED）
+    // Confirm reservation (admin/manager only, status: PENDING → CONFIRMED)
     @PostMapping("/{id}/confirm")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
@@ -52,7 +52,7 @@ public class ReservationController {
         return ResponseEntity.ok(response);
     }
 
-    // 完成预订（管理员/店长操作，状态：CONFIRMED → COMPLETED）
+    // Complete reservation (admin/manager only, status: CONFIRMED → COMPLETED)
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
@@ -60,7 +60,7 @@ public class ReservationController {
         return ResponseEntity.ok(response);
     }
 
-    // 标记为未到（管理员/店长操作，状态：CONFIRMED → NO_SHOW）
+    // Mark as no-show (admin/manager only, status: CONFIRMED → NO_SHOW)
     @PostMapping("/{id}/no-show")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReservationResponse> markNoShow(@PathVariable Long id) {

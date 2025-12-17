@@ -4,17 +4,17 @@ import { authApi } from '../api/auth'
 import { setToken, clearToken } from '../api/index'
 import { ElMessage } from 'element-plus'
 
-// 认证状态管理 Store（Pinia）：管理登录状态、用户信息、角色权限等
+// Auth store: manages login state, user info, and roles
 export const useAuthStore = defineStore('auth', () => {
-  // 状态定义：从 localStorage 初始化
+  // State: initialize from localStorage
   const token = ref(localStorage.getItem('accessToken') || '')
   const customerId = ref(parseInt(localStorage.getItem('customerId')) || null)
   const userId = ref(parseInt(localStorage.getItem('userId')) || null)
   const email = ref(localStorage.getItem('email') || '')
   const roles = ref(JSON.parse(localStorage.getItem('roles') || '[]'))
   
-  const authMode = ref('login')  // 登录模式：'login' 或 'register'
-  const authLoading = ref(false)  // 登录/注册加载状态
+  const authMode = ref('login')  // 'login' or 'register'
+  const authLoading = ref(false)  // Loading state for login/register
   const authForm = ref({
     email: '',
     password: '',
@@ -23,7 +23,7 @@ export const useAuthStore = defineStore('auth', () => {
     phoneNumber: ''
   })
   
-  // 计算属性：判断用户状态和权限
+  // Computed: check user status and permissions
   const isAuthenticated = computed(() => !!token.value)
   const isAdmin = computed(() => roles.value.includes('ADMIN'))
   const isManager = computed(() => roles.value.includes('MANAGER'))
@@ -36,12 +36,12 @@ export const useAuthStore = defineStore('auth', () => {
     email: email.value
   }))
   
-  // 重置登录表单
+  // Reset login form
   const resetAuth = () => {
     authForm.value = { email: '', password: '', firstName: '', lastName: '', phoneNumber: '' }
   }
   
-  // 用户登录：调用API，保存token和用户信息到store和localStorage
+  // User login: call API, save token and user info to store and localStorage
   const login = async (loginData) => {
     authLoading.value = true
     try {
@@ -66,7 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
   
-  // 用户注册：调用API注册新用户，成功后切换到登录模式
+  // User register: call API to register new user, switch to login mode after success
   const register = async (registerData) => {
     authLoading.value = true
     try {
@@ -81,7 +81,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
   
-  // 处理认证：根据authMode决定是登录还是注册
+  // Handle auth: decide login or register based on authMode
   const handleAuth = async () => {
     if (!authForm.value.email || !authForm.value.password) {
       ElMessage.warning('Please fill in email and password')
@@ -104,7 +104,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
   
-  // 退出登录：清除所有用户信息和token
+  // Logout: clear all user info and token
   const logout = () => {
     token.value = ''
     customerId.value = null
@@ -118,7 +118,7 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('roles')
   }
   
-  // 从 localStorage 初始化认证状态（应用启动或页面刷新时调用）
+  // Initialize auth state from localStorage (called on app start or page refresh)
   const initFromStorage = () => {
     const savedToken = localStorage.getItem('accessToken')
     if (savedToken && !token.value) {

@@ -32,34 +32,34 @@ public class JwtService {
         this.expirationMillis = expirationMillis;
     }
 
-    // 为用户生成访问 token（包含用户ID、角色、客户ID等信息）
+    // Generate access token for user (contains userId, roles, customerId, etc.)
     public String generateAccessToken(UserPrincipal userPrincipal) {
         return buildToken(userPrincipal, expirationMillis, "access");
     }
 
-    // 从 token 中提取用户名（邮箱）
+    // Extract username (email) from token
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    // 验证 token 是否有效（检查用户名是否匹配且 token 未过期）
+    // Validate if token is valid (check username matches and token not expired)
     public boolean isTokenValid(String token, UserDetails userDetails) {
         String username = extractUsername(token);
         return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
     }
 
-    // 获取访问 token 的过期时间（毫秒）
+    // Get access token expiration time (milliseconds)
     public long getAccessTokenTtlMillis() {
         return expirationMillis;
     }
 
-    // 从 token 中提取指定的 claim
+    // Extract specified claim from token
     private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    // 构建 JWT token（包含用户信息和过期时间）
+    // Build JWT token (contains user info and expiration time)
     private String buildToken(UserPrincipal userPrincipal, long validityMillis, String tokenType) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userPrincipal.getId());
@@ -81,7 +81,7 @@ public class JwtService {
                 .compact();
     }
 
-    // 从 token 中提取所有 claims
+    // Extract all claims from token
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
@@ -90,24 +90,24 @@ public class JwtService {
                 .getPayload();
     }
 
-    // 检查 token 是否已过期
+    // Check if token is expired
     private boolean isTokenExpired(String token) {
         Date expiration = extractClaim(token, Claims::getExpiration);
         return expiration.before(new Date());
     }
 
-    // 获取 JWT token 签名密钥（使用 HMAC SHA 算法）
+    // Get JWT token signing key (using HMAC SHA algorithm)
     private SecretKey getSigningKey() {
         byte[] keyBytes = Decoders.BASE64.decode(encodeSecret(secret));
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    // 将密钥字符串编码为 Base64 格式
+    // Encode secret string to Base64 format
     private String encodeSecret(String value) {
         return java.util.Base64.getEncoder().encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    // 将 RoleName 枚举集合转换为字符串列表
+    // Convert RoleName enum set to string list
     private List<String> toRoleStrings(Set<RoleName> roles) {
         return roles.stream().map(RoleName::name).collect(Collectors.toList());
     }

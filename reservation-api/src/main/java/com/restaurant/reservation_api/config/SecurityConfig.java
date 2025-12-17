@@ -40,7 +40,7 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
     }
 
-    // 配置安全过滤器链：禁用 CSRF，配置 CORS，设置无状态会话，定义公开端点
+    // Configure security filter chain: disable CSRF, set CORS, stateless session, define public endpoints
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
@@ -59,7 +59,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // 配置认证提供者：使用 UserDetailsService 和 BCrypt 密码编码器
+    // Configure authentication provider: use UserDetailsService and BCrypt password encoder
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -68,19 +68,19 @@ public class SecurityConfig {
         return provider;
     }
 
-    // 暴露 AuthenticationManager bean 用于登录认证
+    // Expose AuthenticationManager bean for login authentication
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
-    // BCrypt 密码编码器 bean，用于密码加密
+    // BCrypt password encoder bean for password hashing
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // CORS 配置：允许前端访问 API（目前允许所有来源）
+    // CORS configuration: allow frontend to access API (currently allows all origins)
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

@@ -26,7 +26,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.userDetailsService = userDetailsService;
     }
 
-    // 处理请求：提取并验证 JWT token，如果有效则设置到 SecurityContext
+    // Process request: extract and validate JWT token, set to SecurityContext if valid
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {

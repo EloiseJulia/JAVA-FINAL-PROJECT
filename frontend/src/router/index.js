@@ -7,7 +7,7 @@ import AdminCustomers from '../views/AdminCustomers.vue'
 import MainLayout from '../layouts/MainLayout.vue'
 import { useAuthStore } from '../stores/auth'
 
-// 定义所有路由：首页、登录、预订、管理员页面等
+// Define all routes: home, login, reservations, admin pages
 const routes = [
   {
     path: '/',
@@ -45,13 +45,13 @@ const routes = [
   }
 ]
 
-// 创建路由实例
+// Create router instance
 const router = createRouter({
   history: createWebHistory(),
   routes
 })
 
-// 路由守卫：在每次路由跳转前检查登录状态和权限
+// Route guard: check login status and permissions before each route change
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
   authStore.initFromStorage() // Ensure store is initialized

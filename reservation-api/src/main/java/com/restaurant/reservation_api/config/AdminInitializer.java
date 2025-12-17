@@ -40,7 +40,7 @@ public class AdminInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // 启动时创建或更新管理员账户（如果配置中禁用了管理员则跳过）
+    // Create or update admin account on startup (skip if admin is disabled in config)
     @Override
     @Transactional
     public void run(String... args) {
@@ -70,7 +70,7 @@ public class AdminInitializer implements CommandLineRunner {
                 });
     }
 
-    // 确保角色存在，如果不存在则创建
+    // Ensure role exists in database, create if missing
     private Role ensureRole(RoleName roleName) {
         return roleRepository.findByName(roleName).orElseGet(() -> roleRepository.save(new Role(roleName)));
     }

@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { reservationApi } from '../api/reservation'
 
-// 预订相关的可复用逻辑：创建、查询、取消预订等
+// Reusable reservation logic: create, query, cancel reservations
 export function useReservation() {
   const myReservations = ref([])
   const myLoading = ref(false)
@@ -17,7 +17,7 @@ export function useReservation() {
     numGuests: 2
   })
   
-  // 加载当前客户的所有预订列表
+  // Load all reservations for current customer
   const loadMyReservations = async (customerId) => {
     if (!customerId) return
     myLoading.value = true
@@ -33,7 +33,7 @@ export function useReservation() {
     }
   }
   
-  // 提交预订：创建新预订，成功后刷新预订列表
+  // Submit reservation: create new reservation, refresh list after success
   const submitReservation = async (customerId) => {
     if (!reservationForm.value.tableId || !reservationForm.value.date || !reservationForm.value.time) {
       ElMessage.warning('Please complete the form')
@@ -59,7 +59,7 @@ export function useReservation() {
     }
   }
   
-  // 取消预订：调用API取消预订，成功后刷新预订列表
+  // Cancel reservation: call API to cancel, refresh list after success
   const cancelReservation = async (id, customerId) => {
     try {
       await reservationApi.cancel(id)
@@ -71,7 +71,7 @@ export function useReservation() {
     }
   }
   
-  // 打开预订对话框：初始化表单并显示对话框
+  // Open reservation dialog: initialize form and show dialog
   const openReservationDialog = (restaurant) => {
     selectedRestaurant.value = restaurant
     reservationForm.value = {

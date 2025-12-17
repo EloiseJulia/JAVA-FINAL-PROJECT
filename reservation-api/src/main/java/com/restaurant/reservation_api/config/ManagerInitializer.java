@@ -17,7 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-// 应用启动时为每个餐厅初始化店长账户（每个餐厅一个店长账户并关联，在 AdminInitializer 之后运行）
+// Initialize manager account for each restaurant on app startup (one manager per restaurant, runs after AdminInitializer)
 @Component
 @Order(2)
 public class ManagerInitializer implements CommandLineRunner {
@@ -40,7 +40,7 @@ public class ManagerInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // 为数据库中的每个餐厅创建店长账户（每个店长关联到特定餐厅）
+    // Create manager account for each restaurant in database (each manager linked to specific restaurant)
     @Override
     @Transactional
     public void run(String... args) {
@@ -53,7 +53,7 @@ public class ManagerInitializer implements CommandLineRunner {
                 "Golden Dumpling Restaurant");
     }
 
-    // 创建店长账户（如果不存在则创建，如果存在但未关联餐厅则更新关联）
+    // Create manager account if not exists, or update restaurant link if exists
     private void createManagerIfNotExists(String email, String password, Long restaurantId, Role managerRole,
             String restaurantName) {
         userAccountRepository.findByEmail(email).ifPresentOrElse(
@@ -83,7 +83,7 @@ public class ManagerInitializer implements CommandLineRunner {
                 });
     }
 
-    // 确保角色存在，如果不存在则创建
+    // Ensure role exists in database, create if missing
     private Role ensureRole(RoleName roleName) {
         return roleRepository.findByName(roleName).orElseGet(() -> roleRepository.save(new Role(roleName)));
     }

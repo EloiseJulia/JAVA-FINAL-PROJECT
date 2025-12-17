@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-// 餐厅控制器：处理餐厅列表、详情和桌子可用性查询（GET 端点公开访问）
+// Restaurant controller: handles restaurant list, details, and availability queries (GET endpoints are public)
 @RestController
 @RequestMapping("/api/restaurants")
 public class RestaurantController {
@@ -22,21 +22,21 @@ public class RestaurantController {
         this.restaurantService = restaurantService;
     }
 
-    // 获取所有餐厅列表（MANAGER 只能看到自己管理的餐厅，公开端点）
+    // Get all restaurants list (MANAGER can only see own restaurant, public endpoint)
     @GetMapping
     public ResponseEntity<List<RestaurantResponse>> getAllRestaurants() {
         List<RestaurantResponse> responses = restaurantService.getAllRestaurants();
         return ResponseEntity.ok(responses);
     }
 
-    // 获取餐厅详细信息（包括所有桌子，MANAGER 只能访问自己管理的餐厅，公开端点）
+    // Get restaurant details including all tables (MANAGER can only access own restaurant, public endpoint)
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getRestaurantDetails(@PathVariable Long id) {
         RestaurantResponse response = restaurantService.getRestaurantDetails(id);
         return ResponseEntity.ok(response);
     }
 
-    // 查询指定日期和时间的桌子可用性（返回所有桌子的可用状态，MANAGER 只能查询自己餐厅，公开端点）
+    // Check table availability for date and time (returns all tables with availability status, MANAGER can only query own restaurant, public endpoint)
     @GetMapping("/{id}/availability")
     public ResponseEntity<List<RestaurantTableResponse>> getAvailableTables(
             @PathVariable Long id,
