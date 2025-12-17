@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+:root {
+  --el-color-primary: #ff1a3d;
+  --el-color-primary-light-3: #ff4d63;
+  --el-color-primary-light-5: #ff7b8a;
+  --el-color-primary-light-7: #ffa3b0;
+  --el-color-primary-light-8: #ffbcc5;
+  --el-color-primary-light-9: #ffd6dd;
+  --el-color-primary-dark-2: #d10f2f;
+
+  --surface-dark: #020617; /* near-black page background */
+  --surface-card: #111827; /* slightly lighter cards */
+  --surface-border: #1f2937;
+  --text-primary: #f5f6f8;
+  --text-secondary: #c7cad1;
+}
+
+html,
+body {
+  background-color: var(--surface-dark);
+  color: var(--text-primary);
+  font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+a {
+  color: var(--el-color-primary);
+}
+
+.el-card {
+  background-color: var(--surface-card) !important;
+  border-color: var(--surface-border) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.el-table {
+  --el-table-header-bg-color: #1b1b27;
+  --el-table-row-hover-bg-color: rgba(255, 26, 61, 0.08);
+  --el-table-text-color: var(--text-primary);
+  --el-table-header-text-color: var(--text-primary);
+  background-color: transparent;
+}
+
+.el-table th,
+.el-table tr {
+  background-color: transparent;
+}
+
+.el-alert {
+  border: 1px solid rgba(255, 26, 61, 0.35);
+  background: rgba(255, 26, 61, 0.1);
+  color: var(--text-primary);
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #ff1a3d 0%, #ff4800 100%) !important;
+  border-color: #ff1a3d !important;
+  box-shadow: 0 10px 20px rgba(255, 26, 61, 0.25);
+}
+
+.el-button--text {
+  color: var(--text-secondary) !important;
+}
+
+.el-input__wrapper,
+.el-select .el-input__wrapper {
+  background-color: #101019 !important;
+  border-color: #20202c !important;
+  box-shadow: inset 0 0 0 1px #20202c;
+}
+
+.el-form-item__label {
+  color: var(--text-secondary) !important;
+}
+
+.page-title {
+  color: #ff1a3d;
+  letter-spacing: 0.5px;
+}
+
+/* ----- Form placeholder visibility (Element Plus) ----- */
+.el-input__inner::placeholder,
+.el-input__inner::-webkit-input-placeholder,
+.el-input__inner::-moz-placeholder,
+.el-input__inner:-ms-input-placeholder,
+.el-input__inner:-moz-placeholder {
+  color: #cbd5e1 !important; /* light, high-contrast gray */
+}
+
+/* Date/number pickers also use el-input__inner, so they inherit this style */
+

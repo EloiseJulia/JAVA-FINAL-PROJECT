@@ -28,9 +28,9 @@ This API powers a restaurant booking platform similar to OpenTable or TheFork.
 
 - Java 21
 - Maven 3.x
-- PostgreSQL 14+ (local) or a PostgreSQL-compatible service
+- PostgreSQL 14+ (可选，若使用本地内存库可省略数据库安装)
 
-### Steps
+### Steps (默认无需外部数据库)
 
 1. **Clone the repository** (if not already done)
    ```bash
@@ -48,7 +48,7 @@ This API powers a restaurant booking platform similar to OpenTable or TheFork.
    export JAVA_HOME=$(/usr/libexec/java_home -v 21)  # macOS
    ```
 
-4. **Run the application**
+4. **Run the application（默认 profile=local，使用内存 H2）**
    ```bash
    mvn spring-boot:run
    ```
@@ -57,27 +57,26 @@ This API powers a restaurant booking platform similar to OpenTable or TheFork.
    - Base URL: `http://localhost:8080/api`
    - OpenAPI UI: `http://localhost:8080/swagger-ui.html`
 
-### Database (PostgreSQL)
+### 切换到 PostgreSQL（可选，用于与生产一致）
 
-The app now uses PostgreSQL with Flyway migrations.
+- 启动 Postgres（示例 Docker）：
+  ```bash
+  docker run -d --name restaurant-postgres \
+    -e POSTGRES_PASSWORD=postgres \
+    -e POSTGRES_USER=postgres \
+    -e POSTGRES_DB=restaurantdb \
+    -p 5432:5432 postgres:16
+  ```
+- 设置环境变量并启用 postgres profile：
+  ```bash
+  export DB_URL=jdbc:postgresql://localhost:5432/restaurantdb
+  export DB_USER=postgres
+  export DB_PASSWORD=postgres
+  export SPRING_PROFILES_ACTIVE=postgres
+  mvn spring-boot:run
+  ```
 
-Set environment variables (or edit `application.properties`):
-```bash
-export DB_URL=jdbc:postgresql://localhost:5432/restaurantdb
-export DB_USER=postgres
-export DB_PASSWORD=postgres
-```
-
-Run PostgreSQL locally (example via Docker):
-```bash
-docker run -d --name restaurant-postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_DB=restaurantdb \
-  -p 5432:5432 postgres:16
-```
-
-Flyway migrations live in `src/main/resources/db/migration` and run automatically at startup. JPA is set to `validate` to keep the schema managed by Flyway.
+Flyway migrations 仍在 `src/main/resources/db/migration`，启动时自动执行；PostgreSQL profile 下 JPA 设为 `validate`，由 Flyway 管理 schema。
 
 ### Test Data
 
