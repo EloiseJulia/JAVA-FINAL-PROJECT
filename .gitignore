@@ -4,3 +4,5 @@
 **/.env
 **/.idea/
 **/*.log
+frontend/dist/
+metabase-data/
